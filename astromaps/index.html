@@ -1479,7 +1479,7 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
     `<circle cx="${f(cx-ux*2.3)}" cy="${f(cy-uy*2.3)}" r="2.4" fill="${T.gold}"/><circle cx="${f(cx+ux*2.3)}" cy="${f(cy+uy*2.3)}" r="2.4" fill="#e4e8ee"/></g>`}));
   if(mh)h+=`<defs><radialGradient id="eawmeetg"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="${T.gold}"/><stop offset="1" stop-color="${T.gold}" stop-opacity="0"/></radialGradient><linearGradient id="eawmeets" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f5"/><stop offset=".5" stop-color="#b9c0ca"/><stop offset="1" stop-color="${T.gold}"/></linearGradient></defs>`+mh}
  /* aspect circle: tap for the next aspect set, double tap to make it large */
- const pp={};L.forEach(x=>pp[x.k]=x.l);if(angles){pp.AS=n360(cu[1]);pp.MC=n360(cu[10])}
+ const pp={};L.forEach(x=>pp[x.k]=x.l);if(angles){const tA=cu.asc!=null?cu.asc:cu.even?null:cu[1],tM=cu.mc!=null?cu.mc:cu.even?null:cu[10];if(tA!=null)pp.AS=n360(tA);if(tM!=null)pp.MC=n360(tM)}
  const at=k=>pp[k]!=null?xy(pp[k],RI-2):null;
  h+=`<g data-eaw="asp" tabindex="0" role="button" aria-label="Aspects${opts.setLabel?': '+opts.setLabel:''}. Click for the next aspect set, double-click to change the Earth" style="cursor:pointer;touch-action:pan-y;outline:none"><title>Click: next aspects (Major, Minor, Symmetry). Double-click: Earth small, large, or none.</title><circle r="${RI}" fill="${T.aspBg}" stroke="${T.line}" stroke-width="1"/>`;
  if(opts.pictures){for(const q of opts.pictures(pp)||[]){const a=at(q.a),b=at(q.b),c=at(q.c);if(!a||!b||!c)continue;h+=`<path d="M${f(a[0])} ${f(a[1])}L${f(c[0])} ${f(c[1])}L${f(b[0])} ${f(b[1])}" fill="none" stroke="${q.color||T.axis}" stroke-width="${big?1.2:.9}" opacity="${PINS?.2:.8}"/>`}}
