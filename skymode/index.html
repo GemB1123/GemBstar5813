@@ -196,10 +196,10 @@ body.night{filter:grayscale(1) sepia(1) saturate(9) hue-rotate(-40deg) brightnes
  <p class="sub">Tip: tap an icon to turn it on or off, hold it for its settings. Holding Armillary or Orion opens a row of smaller icons.</p></div>
 <div id="charts" class="sheet" hidden role="dialog" aria-label="Charts"><button class="x" data-close aria-label="Close">×</button><h3>Charts</h3>
  <div class="ctabs" role="tablist"><button data-ctab="data" role="tab">Data</button><button data-ctab="display" role="tab">Display</button><button data-ctab="design" role="tab">Design</button></div>
- <div data-cpane="data" id="chpane"><p class="sub">Showing: <b id="chcur"></b></p><div class="row"><button id="chnew">Enter Chart Data</button><button id="chnow">Current Transits</button></div>
+ <div data-cpane="data" id="chpane"><p class="sub">Showing: <b id="chcur"></b></p><div class="row"><button id="chnew">Enter Chart Data</button><button id="chnow">Current Transits</button><button id="chsvnow">Save This Moment</button></div>
  <div id="chpick"><div class="cap">RECENT</div><div id="chlists"><div id="chrec"></div><div class="row"><button id="chclr">Clear Recents</button></div>
  <div class="cap">FAVORITES</div><div id="chfavs"></div>
- <div class="cap">OPEN SAVED CHART</div><input id="chq" type="search" placeholder="Search names and notes" aria-label="Search saved charts" autocomplete="off"><div id="chsav"></div></div></div></div>
+ <div class="cap">OPEN SAVED CHART</div><input id="chq" type="search" placeholder="Search names and notes" aria-label="Search saved charts" autocomplete="off"><div id="chsav"></div><div class="row"><button id="chexp">Export Charts</button><button id="chimp">Import Charts</button></div><p class="sub">Chart files carry your saved charts and favorites to the Device and the other Earthstrology apps.</p></div></div></div>
  <div data-cpane="display" hidden><div class="cap">HOUSES</div><div class="row hscroll" id="chhs"></div>
  <div class="cap">PLANETS</div><div class="row"><button id="chplb" aria-expanded="false">Displayed Planets ▾</button></div><div id="chpl" class="chbox" hidden><p class="sub">Tap to show or hide.</p><div class="row"><button data-chide="Sun">Sun</button><button data-chide="Moon">Moon</button><button data-chide="Mercury">Mercury</button><button data-chide="Venus">Venus</button><button data-chide="Mars">Mars</button><button data-chide="Jupiter">Jupiter</button><button data-chide="Saturn">Saturn</button><button data-chide="Uranus">Uranus</button><button data-chide="Neptune">Neptune</button><button data-chide="Pluto">Pluto</button><button data-chide="Node">North Node</button><button data-chide="SNode">South Node</button></div></div>
  <div class="cap">ASPECTS</div><div class="row"><button data-casp="major">Major</button><button data-casp="minor">Major And Minor</button><button data-casp="sym">Symmetry Pictures</button><button data-casp="custom">Choose Each</button><button data-casp="none">None</button></div><div id="chat" hidden></div><div class="cap">EARTH</div><div class="row"><button data-cea="small">Small Earth</button><button data-cea="large">Large Earth</button><button data-cea="none">No Earth</button></div>
@@ -324,6 +324,80 @@ const API={
  onChange(fn){listeners.push(fn)}
 };
 window.EA_CHARTS=API})();
+</script>
+<script>/* THE EARTHSTROLOGY CHART FORMAT (Gemini, Dec 4 2026): one way to keep charts for the Device and every standalone app,
+   so charts move between apps. Spec: docs/chart-format.md.
+   - In each app, charts live in this browser's storage under the Device's own keys:
+       apparatus-charts-v1   {charts:[record], favs:[id], ...}   (other fields are the Device's and are kept as they are)
+       apparatus-recents-v1  [record]                            (Recents; never exported: they are cleared between clients)
+   - A record: {id, name, type, date:'YYYY-MM-DD', time:'HH:MM', unknown, place:{label, lat, lon, tz}, notes?}
+   - Between apps (and Mac, PC, phone): a chart file, Export Charts / Import Charts:
+       {format:'earthstrology-charts', version:1, exported, from, charts:[record], favs:[id]}
+   window.EACharts = {KEY, RKEY, read, recents, save, normalize, fileText, importText, download, pickFile}
+   No server, no account: nothing leaves the device unless the person saves or sends the file. */
+(function () {
+  'use strict';
+  var KEY = 'apparatus-charts-v1', RKEY = 'apparatus-recents-v1', FORMAT = 'earthstrology-charts';
+  function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function read() { var o = get(KEY, {}) || {}; o.charts = Array.isArray(o.charts) ? o.charts : []; o.favs = Array.isArray(o.favs) ? o.favs : []; return o; }
+  function recents() { var r = get(RKEY, []); return Array.isArray(r) ? r : []; }
+  function save(o) { return set(KEY, o); }
+  var two = function (n) { return String(n).padStart(2, '0'); };
+  /* any chart record we have met (the Device's, AstroTarot's, the old AstroSynth panel's {d, t, u}) -> the standard record, or null */
+  function normalize(r) {
+    if (!r || typeof r !== 'object') return null;
+    var date = r.date || r.d, time = r.time != null ? r.time : r.t, unknown = !!(r.unknown != null ? r.unknown : r.u), p = r.place || {};
+    if (!/^-?\d{1,6}-\d{2}-\d{2}$/.test(String(date || ''))) return null;
+    var lat = +(p.lat != null ? p.lat : p.latitude), lon = +(p.lon != null ? p.lon : p.longitude), tz = p.tz || p.timezone;
+    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180 || !tz) return null;
+    var m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(String(time || '')), tm = m ? two(m[1]) + ':' + m[2] + (m[3] && m[3] !== '00' ? ':' + m[3] : '') : '12:00';
+    var out = { id: String(r.id || ('c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))), name: String(r.name || 'Chart').slice(0, 80), type: r.type || 'Birth',
+      date: String(date), time: unknown ? (m ? tm : '12:00') : tm, unknown: unknown, place: { label: String(p.label || p.q || p.name || ''), lat: lat, lon: lon, tz: String(tz) } };
+    ['cal', 'ut', 'notes'].forEach(function (k) { if (r[k] != null && r[k] !== '') out[k] = r[k]; });
+    return out;
+  }
+  var same = function (a, b) { return a.name === b.name && a.date === b.date && a.time === b.time && Math.abs(a.place.lat - b.place.lat) < 1e-3 && Math.abs(a.place.lon - b.place.lon) < 1e-3; };
+  /* the chart file: saved charts and favorites (Gemini's own chart rides along only if she saved it); Recents stay behind */
+  function fileText(from) {
+    var o = read(), charts = o.charts.map(normalize).filter(Boolean), ids = {};
+    charts.forEach(function (c) { ids[c.id] = 1; });
+    return JSON.stringify({ format: FORMAT, version: 1, exported: new Date().toISOString(), from: from || 'Earthstrology', charts: charts, favs: o.favs.filter(function (id) { return ids[id]; }) }, null, 1);
+  }
+  /* bring a chart file (or a plain list of records) into this app's charts: new charts are added, ones already here are skipped */
+  function importText(txt) {
+    var j; try { j = JSON.parse(txt); } catch (e) { return { error: 'This is not an Earthstrology chart file.' }; }
+    var list = Array.isArray(j) ? j : j && Array.isArray(j.charts) ? j.charts : j && Array.isArray(j.L) ? j.L : null;
+    if (!list) return { error: 'This is not an Earthstrology chart file.' };
+    var favIn = j && Array.isArray(j.favs) ? j.favs : [], o = read(), have = o.charts.map(normalize).filter(Boolean), added = 0, skipped = 0, bad = 0, map = {};
+    list.forEach(function (r) {
+      var c = normalize(r); if (!c) { bad++; return; }
+      var hit = have.filter(function (h) { return same(h, c); })[0];
+      if (hit) { skipped++; map[c.id] = hit.id; return; }
+      if (have.some(function (h) { return h.id === c.id; })) c.id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      map[r.id || c.id] = c.id; o.charts.push(c); have.push(c); added++;
+    });
+    favIn.forEach(function (id) { var nid = map[id]; if (nid && o.favs.indexOf(nid) < 0) o.favs.push(nid); });
+    if (added && !save(o)) return { error: 'This browser would not save the charts (a private window or blocked site data).' };
+    return { added: added, skipped: skipped, bad: bad };
+  }
+  /* save a file: the host's downloads, the Save box, or a plain download */
+  async function download(name, text, type) {
+    var blob = new Blob([text], { type: type || 'application/json' }), dl = null;
+    try { dl = window.claude && await window.claude.use('downloads'); } catch (e) {}
+    if (dl) { await dl.save({ filename: name, data: blob }); return 'saved'; }
+    if (window.showSaveFilePicker) { var h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Earthstrology Charts', accept: { 'application/json': ['.json'] } }] }); var w = await h.createWritable(); await w.write(blob); await w.close(); return 'saved'; }
+    var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.addEventListener('click', function (e) { e.stopPropagation(); }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000); return 'downloads';
+  }
+  function pickFile() {
+    return new Promise(function (res) {
+      var i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.style.display = 'none'; i.addEventListener('click', function (e) { e.stopPropagation(); });   /* the app's own click-away does not close the open menu */
+      i.addEventListener('change', function () { var f = i.files && i.files[0]; i.remove(); if (!f) return res(null); f.text().then(res, function () { res(null); }); });
+      document.body.appendChild(i); i.click();
+    });
+  }
+  window.EACharts = { KEY: KEY, RKEY: RKEY, FORMAT: FORMAT, read: read, recents: recents, save: save, normalize: normalize, fileText: fileText, importText: importText, download: download, pickFile: pickFile };
+})();
 </script>
 <script>/* Simple Wheel (Painter World, Gemini, Nov 13 2026): one easy-to-read chart wheel that every World and app can use,
    on a phone or a desktop. Our own look (Gemini asked that it not resemble other apps): a zodiac ring of alternating
@@ -588,7 +662,7 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
  rings.forEach((r,i)=>{const t=RP-H*(rings.length-1-i);h+=`<circle r="${f(t-H)}" fill="none" stroke="${T.line}" stroke-width=".6"/>`;band(r.pos,r.ret||{},t,r.color||RCOL[i]||T.soft,false,i+1)});
  const L=band(P,RX,RP-H*rings.length,null,true);
  /* aspect circle: tap for the next aspect set, double tap to make it large */
- const pp={};L.forEach(x=>pp[x.k]=x.l);if(angles){const tA=cu.asc!=null?cu.asc:cu.even?null:cu[1],tM=cu.mc!=null?cu.mc:cu.even?null:cu[10];if(tA!=null)pp.AS=n360(tA);if(tM!=null)pp.MC=n360(tM)}
+ const pp={};L.forEach(x=>pp[x.k]=x.l);if(angles){pp.AS=n360(cu[1]);pp.MC=n360(cu[10])}
  const at=k=>pp[k]!=null?xy(pp[k],RI-2):null;
  h+=`<g data-eaw="asp" tabindex="0" role="button" aria-label="Aspects${opts.setLabel?': '+opts.setLabel:''}. Click for the next aspect set, double-click to change the Earth" style="cursor:pointer;touch-action:manipulation;outline:none"><title>Click: next aspects (Major, Minor, Symmetry). Double-click: Earth small, large, or none.</title><circle r="${RI}" fill="${T.aspBg}" stroke="${T.line}" stroke-width="1"/>`;
  if(opts.pictures){for(const q of opts.pictures(pp)||[]){const a=at(q.a),b=at(q.b),c=at(q.c);if(!a||!b||!c)continue;h+=`<path d="M${f(a[0])} ${f(a[1])}L${f(c[0])} ${f(c[1])}L${f(b[0])} ${f(b[1])}" fill="none" stroke="${q.color||T.axis}" stroke-width="${big?1.2:.9}" opacity=".8"/>`}}
@@ -2442,7 +2516,9 @@ document.addEventListener('click',e=>{if(!e.target.closest('#charts,#chform'))re
  if(o){const t=o.dataset.cho,L={r:CHL.rec,f:CHL.fav,s:CHL.sav}[t[0]];chOpen(L&&L[+t.slice(1)]);return}
  if(f){CHS.toggleFav(f.dataset.chf);return}
  if(e.target.id==='chclr'){CHS.clearRecents();CHREC=null;homeBack();TOFF=0;SKY=null;K=null;barText();chList();say('Recent charts cleared. Back to now.',3000)}
- if(e.target.id==='chnew')chForm(null);if(e.target.id==='chnow'){CHREC=null;homeBack();TOFF=0;SKY=null;K=null;barText();closeSheets()}});
+ if(e.target.id==='chnew')chForm(null);if(e.target.id==='chsvnow'){chForm(Object.assign(chNowRec(),{name:''}));setTimeout(()=>{$('cfmsg').textContent='Name this moment, then tap Save.';$('cfn').focus()},50)}
+ if(e.target.id==='chexp'&&window.EACharts){const d=new Date(),i=x=>String(x).padStart(2,'0');EACharts.download(`Earthstrology-Charts-${d.getFullYear()}-${i(d.getMonth()+1)}-${i(d.getDate())}.json`,EACharts.fileText('Earthstrology Sky')).then(()=>say('Charts exported.',2500),()=>{})}
+ if(e.target.id==='chimp'&&window.EACharts){EACharts.pickFile().then(t=>{if(t==null)return;const r=EACharts.importText(t);if(r.error){say(r.error,4000);return}say(`${r.added} chart${r.added===1?'':'s'} added`+(r.skipped?`, ${r.skipped} already here`:'')+'.',4000);chList()})}if(e.target.id==='chnow'){CHREC=null;homeBack();TOFF=0;SKY=null;K=null;barText();closeSheets()}});
 $('chq').addEventListener('input',chList);
 /* Enter Chart Data: name, date, time, and place, as in Main's pop-up */
 let CHF={place:null,rec:null};
