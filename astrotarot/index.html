@@ -519,13 +519,12 @@ html.mn-pre,html.mn-pre body{background:#070a1c}html.mn-pre body>*:not(.mn-splas
 .mn-chio button{flex:1;min-height:44px;background:rgba(232,196,106,.08);border:1px solid rgba(232,196,106,.45);color:#f3e6c4;border-radius:8px;font:inherit;cursor:pointer}
 
 .mn-chs{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
-/* THE FULL ASTROTAROT EASTER EGG (Gemini, Dec 5; egg.js): the Magician irises out to the full Decan Wheel, the plate fades to AstroTarot with the gb and spark logos */
+/* THE FULL ASTROTAROT EASTER EGG (Gemini, Dec 5; egg.js): the Magician irises out to the full Decan Wheel, the plate becomes AstroTarot with the gb and spark logos the moment the iris starts (no fade, Gemini Dec 5) */
 .mn-full{position:fixed;z-index:1;touch-action:manipulation;cursor:pointer}
 .mn-full[hidden]{display:none}
 .mn-full canvas{display:block}
 #mn-ring .mn-ctr{cursor:pointer}
-.mn-head>div{transition:opacity .9s ease}
-.mn-eggt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;opacity:0;pointer-events:none;transition:opacity .9s ease}
+.mn-eggt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;opacity:0;pointer-events:none}
 .mn-eggt b{font-family:Cinzel,Georgia,serif;font-weight:600;font-size:26px;letter-spacing:.06em;color:#e8c46a;line-height:1}
 .mn-eggt span{display:flex;gap:16px;align-items:flex-end}
 .mn-eggt img{height:24px;width:auto;display:block}
@@ -3935,7 +3934,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
 <script>/* ---------- THE FULL ASTROTAROT EASTER EGG (Gemini, Dec 5; the stand-alone app only) ----------
    With no card out, a tap on the Magician in the middle of the ring irises out to the full AstroTarot Decan Wheel (all 78:
    the 36 decan cards, 12 courts, 12 sign cards of the Major Arcana, and the four Aces in the center, the same wheel as the
-   full AstroTarot World), and the chart plate fades to "AstroTarot" with the small gb and Earthstrology spark logos beneath
+   full AstroTarot World), and the chart plate turns to "AstroTarot" with the small gb and Earthstrology spark logos beneath
    ("only way to get our logos on the screen, an Easter egg for us"). A tap on any card opens its Essence; a tap in the
    center (the Aces) irises back out to the chart's Decans view. Esc goes back too.
    Reads: EA_TAROT_DATA, TAROT_IMG, APP_GLYK, AT_PLG, EA_TAROT_RING.outN, and the 'ea-chart' message solo.js posts. */
