@@ -2297,8 +2297,8 @@ function gdSphere(c, row) { const S = GL() && GL().SEPH[c.n]; return S ? row('Sp
 function gdAngels(c, row) { if (!GL() || c.decan == null) return ''; const [a, b] = GL().angels(c.decan); return row('Angels', a + ' and ' + b + '<br><small>Shem ha-Mephorash, one for each half of the decan</small>'); }
 document.addEventListener('click', e => { const b = e.target.closest('.mn-tone'); if (b && GL()) GL().play(+b.dataset.step); });
 /* CARD BUTTONS (Gemini, Dec 5): on a phone a chosen card no longer opens its details over the whole screen. Two buttons
-   rise above the bottom row instead, for the card chosen last: its Keys and its Oracle (the Interpretation window). */
-const PHONE = () => innerWidth <= 700, PICK_INFO = 'Keys';
+   rise above the bottom row instead, for the card chosen last: its Essence and its Oracle (the Interpretation window). */
+const PHONE = () => innerWidth <= 700, PICK_INFO = 'Essence';
 const pk = document.createElement('div'); pk.id = 'mn-cpick'; pk.className = 'mn-cpick'; pk.hidden = true; pk.setAttribute('role', 'group');
 pk.innerHTML = '<button type="button" id="mn-cpi">' + PICK_INFO + '</button><button type="button" id="mn-cpr">Oracle</button>';
 document.body.appendChild(pk); let pickC = null;
