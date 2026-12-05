@@ -372,6 +372,11 @@ a{color:var(--gold)}
 
 /* a card just picked on a phone fills the screen (Gemini, Dec 5); a tap sends it into the wheel, where Essence and Oracle wait */
 html.mn-dimmed .mn-cpick{display:none}
+/* PINCH ZOOM ANYWHERE (Gemini, Dec 5): the page pinches everywhere, windows included; the browser's double-tap zoom is off
+   so a double tap can return the page to size or close a window (closers.js). The enlarged card pinches on its own. */
+html{touch-action:manipulation}
+.mn-info{touch-action:pan-y pinch-zoom}.mn-const{touch-action:pan-x pan-y pinch-zoom}.mn-chs{touch-action:pan-y pinch-zoom}
+.mn-card.big{will-change:auto}.mn-card.zoomed{z-index:22;box-shadow:none}
 /* AstroTarot SOLO and phone (Gemini, Dec 4): stand-alone, no boots, no Device menus */
 .mn-chs[hidden]{display:none}
 .mn-chb{font-weight:700!important;color:#f0cf7a!important;border-color:rgba(232,196,106,.7)!important}
@@ -2213,7 +2218,9 @@ function rowSlots(n) {
 function layout() {
   const { cx, cy, k } = ringBox(), S = rowSlots(OPEN.length);
   OPEN.forEach((o, i) => { if (!o.landed || o.drag) return;
-    if (o === big) { const w = Math.min(2 * R.out * k, innerHeight * 0.96) * 825 / 1429; place(o.n, cx, cy, w, 0); }
+    if (o === big) { const z = o.z || 1;
+      if (PHONE()) { const H = Math.min(innerHeight * 0.95, innerWidth * 0.97 * 1429 / 825); place(o.n, innerWidth / 2 + (o.px || 0), innerHeight / 2 + (o.py || 0), H * 825 / 1429 * z, 0); }   /* Gemini, Dec 5: on a phone the picked card fills the screen */
+      else { const w = Math.min(2 * R.out * k, innerHeight * 0.96) * 825 / 1429; place(o.n, cx + (o.px || 0), cy + (o.py || 0), w * z, 0); } }
     else place(o.n, cx + S[i].x * k, cy + S[i].y * k, CTR.w * k, S[i].rot); });
 }
 function front(o) { open = o; if (o.n.parentNode === deck) deck.appendChild(o.n); if (PHONE() && o.landed) pickRow(o.c); }   /* the card touched last comes forward */
@@ -2254,7 +2261,7 @@ function putBack(o, instant) {
 function putAll(instant) { cmenu(null); while (OPEN.length) putBack(OPEN[OPEN.length - 1], instant); }
 /* ENLARGE: the one card grows to the ring's diameter; everything else, here and in the Device around it, fades to 20% */
 function setBig(o) {
-  if (big) big.n.classList.remove('big'); big = o || null;
+  if (big) { big.n.classList.remove('big', 'zoomed'); big.z = 1; big.px = big.py = 0; } big = o || null;
   if (big) { big.n.classList.add('big'); front(big); }
   dim.hidden = !big; document.documentElement.classList.toggle('mn-dimmed', !!big);
   try { if (window.parent !== window) window.parent.postMessage({ type: 'ea-at-dim', on: !!big }, '*'); } catch (e) { }
@@ -2265,7 +2272,20 @@ dim.addEventListener('click', () => setBig(null));
 /* tap: enlarge or shrink. drag: move it; let go on the ring or beyond and it goes home. right-click or long-press: its menu */
 function cardEvents(o) {
   const n = o.n; let p = null;
-  n.addEventListener('pointerdown', e => { if (e.button !== 0 || !o.landed) return; e.preventDefault(); n.focus({ preventScroll: true });
+  /* PINCH ZOOM ON THE ENLARGED CARD (Gemini, Dec 5): two fingers zoom it (up to 6x) around the point between them, one finger
+     moves it about while it is zoomed, and a double tap returns it to its size. A single tap on a zoomed card does nothing. */
+  const pts = new Map(); let pin = null, lastTap = 0;
+  const zoomTo = (z, px, py) => { o.z = Math.max(1, Math.min(6, z)); if (o.z === 1) { px = py = 0; } o.px = px; o.py = py; n.classList.toggle('zoomed', o.z > 1); layout(); };
+  const two = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  n.addEventListener('pointerdown', e => { if (o !== big || e.pointerType === 'mouse') return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) { if (p) { clearTimeout(p.lp); p = null; } const t = two(); pin = { d0: t.d, x0: t.x, y0: t.y, z0: o.z || 1, px0: o.px || 0, py0: o.py || 0 }; n.classList.add('drag'); } }, true);
+  n.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const q = pts.get(e.pointerId), dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY;
+    if (pin && pts.size >= 2) { const t = two(), z = Math.max(1, Math.min(6, pin.z0 * t.d / pin.d0)), cx = innerWidth / 2, cy = innerHeight / 2, f = z / pin.z0;
+      zoomTo(z, t.x - cx - (pin.x0 - cx - pin.px0) * f, t.y - cy - (pin.y0 - cy - pin.py0) * f); }
+    else if (!pin && (o.z || 1) > 1 && p) { if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 7) { p.panned = true; clearTimeout(p.lp); n.classList.add('drag'); } if (p.panned) zoomTo(o.z, (o.px || 0) + dx, (o.py || 0) + dy); } }, true);
+  const lift = e => { if (!pts.delete(e.pointerId)) return; if (pts.size < 2) pin = null; if (!pts.size) n.classList.remove('drag'); };
+  n.addEventListener('pointerup', lift, true); n.addEventListener('pointercancel', lift, true);
+  n.addEventListener('pointerdown', e => { if (e.button !== 0 || !o.landed) return; e.preventDefault(); if (pin || pts.size > 1) return; n.focus({ preventScroll: true });
     p = { x: e.clientX, y: e.clientY, moved: false, id: e.pointerId };
     p.lp = setTimeout(() => { if (p && !p.moved) { p.menu = true; cmenu(o, p.x, p.y); } }, 600); });
   n.addEventListener('pointermove', e => { if (!p || p.menu || o === big) return; const dx = e.clientX - p.x, dy = e.clientY - p.y;
@@ -2275,7 +2295,10 @@ function cardEvents(o) {
     n.style.transform = 'translate(' + (p.tx + dx) + 'px,' + (p.ty + dy) + 'px) ' + p.rest; });
   const up = e => { if (!p) return; clearTimeout(p.lp); const q = p; p = null; n.classList.remove('drag');
     if (q.menu) return;
-    if (!q.moved) { if (e.type === 'pointerup') { focusCard(o); toggleBig(o); } return; }
+    if (q.panned) return;
+    if (!q.moved) { if (e.type !== 'pointerup') return; const now = Date.now(), dbl = now - lastTap < 320; lastTap = now;
+      if (o === big && (o.z || 1) > 1) { if (dbl) { lastTap = 0; zoomTo(1, 0, 0); } return; }
+      focusCard(o); toggleBig(o); return; }
     o.drag = false; const { cx, cy, k } = ringBox(), b = n.getBoundingClientRect(), d = Math.hypot(b.left + b.width / 2 - cx, b.top + b.height / 2 - cy) / k;
     if (d > R.in) putBack(o); else layout(); };
   n.addEventListener('pointerup', up); n.addEventListener('pointercancel', up);
@@ -3233,6 +3256,34 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
   setTimeout(watch, 1500);
+  /* PINCH ZOOM AND DOUBLE TAP (Gemini, Dec 5): two fingers zoom the page anywhere (CSS lets every window pinch). A double tap
+     while the page is zoomed returns it to its own size; at its own size a double tap on a window's text, or on a menu, closes
+     it. The browser's own double-tap zoom is off (touch-action: manipulation), so these taps are counted here. */
+  const zoomed = () => window.visualViewport && visualViewport.scale > 1.02;
+  function unzoom() {
+    const m = document.querySelector('meta[name=viewport]'); if (!m) return; const was = m.content;
+    m.content = was.replace(/,?\s*maximum-scale=[^,]*/g, '') + ',maximum-scale=1';
+    setTimeout(() => { m.content = was; }, 400);
+  }
+  function closeAt(t) {
+    if (t.closest(SKIP) || t.closest('.mn-card')) return false;
+    const pop = t.closest('.mn-pop'); if (pop) { const x = pop.querySelector('.mn-pop-x'); if (x) { x.click(); return true; } }
+    for (const [id, x] of WIN) { const w = document.getElementById(id); if (w && !w.hidden && w.contains(t)) { const b = document.getElementById(x); if (b) { b.click(); return true; } } }
+    return false;
+  }
+  let tap = null, swallow = 0;
+  document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || !e.isPrimary) return; tap = Object.assign(tap || {}, { sx: e.clientX, sy: e.clientY, multi: false }); }, true);
+  document.addEventListener('pointerdown', e => { if (!e.isPrimary && tap) tap.multi = true; }, true);
+  document.addEventListener('pointerup', e => {
+    if (e.pointerType === 'mouse' || !e.isPrimary || !tap) return;
+    if (tap.multi || Math.hypot(e.clientX - tap.sx, e.clientY - tap.sy) > 12) { tap.t = 0; return; }
+    const now = Date.now(), dbl = tap.t && now - tap.t < 330 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 40;
+    tap.t = dbl ? 0 : now; tap.x = e.clientX; tap.y = e.clientY; if (!dbl) return;
+    if (zoomed()) { if (e.target.closest('.mn-card.zoomed')) return; unzoom(); swallow = now; return; }
+    if (closeAt(e.target)) swallow = now;
+  }, true);
+  document.addEventListener('dblclick', e => { if (Date.now() - swallow < 700) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+    const p = e.target.closest('.mn-pop'); if (p && !e.target.closest(SKIP)) { const x = p.querySelector('.mn-pop-x'); if (x) x.click(); } }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
   setTimeout(wire, 1500);   /* the Charts sheet and Learn are added by later scripts */
 })();
