@@ -3952,7 +3952,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   if (reduce) return pre();
   const ov = document.createElement('div'); ov.className = 'mn-splash'; ov.setAttribute('aria-hidden', 'true'); document.body.appendChild(ov);
   document.documentElement.classList.add('mn-opening'); pre();
-  /* SHIMMER (Gemini, Dec 5; was a golden aura): a wave of gold light crosses the Magician from upper left to lower right for a second, full screen, then he flies slowly into the wheel */
+  /* THE PAUSE (Gemini, Dec 5): the Magician holds full screen for a second (no aura, no shimmer), then flies slowly into the wheel */
   const HOLD = 1000, DUR = 6500; let done = false, t0 = 0;
   function finish() { if (done) return; done = true; document.documentElement.classList.remove('mn-opening'); const r = document.getElementById('mn-ring'); if (r) r.style.transform = r.style.opacity = '';
     ov.style.transition = 'opacity .5s'; ov.style.opacity = '0'; setTimeout(() => ov.remove(), 550); }
@@ -3961,18 +3961,11 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   function go() {
     const ctr = document.querySelector('#mn-ring .mn-ctr'), ring = document.getElementById('mn-ring'); if (!ctr || !ring) return void setTimeout(go, 60);
     const to = ctr.getBoundingClientRect(), W = 230 * 825 / 1429, H = 230, RW = () => parseFloat(getComputedStyle(ring).width) || ring.getBoundingClientRect().width, kw = to.width / RW(), kh = to.height / RW();   /* the card's size as a share of the ring */
-    ov.innerHTML = '<svg viewBox="' + (-W / 2) + ' ' + (-H / 2) + ' ' + W + ' ' + H + '">' + ctr.innerHTML
-      + '<defs><linearGradient id="mn-shim" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff3c8" stop-opacity="0"/><stop offset=".38" stop-color="#ffd66e" stop-opacity=".18"/><stop offset=".5" stop-color="#fffbe8" stop-opacity=".85"/><stop offset=".62" stop-color="#ffd66e" stop-opacity=".18"/><stop offset="1" stop-color="#fff3c8" stop-opacity="0"/></linearGradient>'
-      + '<clipPath id="mn-shimc"><rect x="' + (-W / 2) + '" y="' + (-H / 2) + '" width="' + W + '" height="' + H + '" rx="9"/></clipPath></defs>'
-      + '<rect x="' + (-W / 2) + '" y="' + (-H / 2) + '" width="' + W + '" height="' + H + '" fill="url(#mn-shim)" clip-path="url(#mn-shimc)" style="mix-blend-mode:screen"/></svg>';
-    const sv = ov.firstChild, shim = sv.querySelector('#mn-shim'), dl = Math.hypot(W, H), ux = W / dl, uy = H / dl, bw = dl * 0.32;
-    const wave = k => { const c = -dl / 2 - bw + k * (dl + 2 * bw);   /* the band's center along the diagonal */
-      shim.setAttribute('x1', (ux * (c - bw)).toFixed(2)); shim.setAttribute('y1', (uy * (c - bw)).toFixed(2)); shim.setAttribute('x2', (ux * (c + bw)).toFixed(2)); shim.setAttribute('y2', (uy * (c + bw)).toFixed(2)); };
-    wave(0);
+    ov.innerHTML = '<svg viewBox="' + (-W / 2) + ' ' + (-H / 2) + ' ' + W + ' ' + H + '">' + ctr.innerHTML + '</svg>';
+    const sv = ov.firstChild;
     const fh = Math.min(innerHeight * 0.94, innerWidth * 0.94 * H / W), fw = fh * W / H;   /* full screen, card shaped */
     t0 = performance.now();
     const step = now => { if (done) return; const el = now - t0, t = Math.max(0, Math.min(1, (el - HOLD) / DUR)), e = ease(t);
-      wave(Math.min(1, el / (HOLD * 0.95)));   /* the shimmer crosses him once, then he flies */
       /* aim at where the wheel's center is NOW, every frame (Gemini, Dec 5: "sometimes he misses" when the page shifts as Safari's bars move) */
       const rr = ring.getBoundingClientRect(), tx = rr.left + rr.width / 2, ty = rr.top + rr.height / 2, rw = RW(), tw = kw * rw, th = kh * rw;
       const w = fw + (tw - fw) * e, h = fh + (th - fh) * e, cx = innerWidth / 2 + (tx - innerWidth / 2) * e, cy = innerHeight / 2 + (ty - innerHeight / 2) * e;
