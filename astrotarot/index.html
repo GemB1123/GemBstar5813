@@ -383,6 +383,28 @@ html.mn-dealt .mn-cpick{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 104p
 body:has(#mn-info:not([hidden])) .mn-cpick,body:has(#mn-read:not([hidden])) .mn-cpick,body:has(#mn-const:not([hidden])) .mn-cpick,body:has(#mn-sp:not([hidden])) .mn-cpick,body:has(#mn-tree:not([hidden])) .mn-cpick,body:has(#mn-learn:not([hidden])) .mn-cpick,body:has(#mn-ch:not([hidden])) .mn-cpick,body:has(.mn-pop:not([hidden])) .mn-cpick{display:none}
 /* on a phone the Constellation is the cards alone; the Tree opens from its own Tree Of Life button (Gemini, Dec 5) */
 @media (max-width:700px){#mn-const .mn-ctree{display:none}}
+/* EXPLORE (Gemini, Dec 5): the deck by family, and every card's correspondences */
+.mn-exv .mn-lbody{max-width:900px;margin:0 auto}
+.mn-extabs{flex-wrap:wrap;justify-content:center}
+.mn-exg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px}
+.mn-exc{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;color:#efe6d2;cursor:pointer;text-align:center;font:inherit;min-width:0}
+.mn-exc img{width:100%;aspect-ratio:432/748;object-fit:cover;border-radius:6px;display:block;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.mn-exc b{font-size:13px;line-height:1.2;margin-top:4px}.mn-exc small{font-size:11.5px;color:#b9b2a0;line-height:1.25}
+.mn-exc:focus-visible{outline:2px solid #e8c46a;outline-offset:3px}
+.mn-extab tr{cursor:pointer}.mn-extab td{font-size:14px}.mn-exth{width:46px}.mn-exth img{width:40px;border-radius:3px;display:block}
+.mn-exv h4{color:#e8c46a;margin:18px 0 6px}
+.mn-cst .mn-exv{z-index:24}
+body:has(#mn-ex:not([hidden])) .mn-cpick{display:none}
+.mn-blab{position:fixed;left:0;right:0;z-index:21;display:flex;justify-content:center;align-items:center;gap:8px;height:44px;color:#f1dc9e;font:600 20px/1 inherit;font-family:inherit;pointer-events:none}
+.mn-blab[hidden]{display:none}.mn-blab img{width:30px;height:30px}.mn-blab svg{width:30px;height:30px;margin-left:10px}
+/* phone bottom row: two lines, so every button shows (Gemini, Dec 5: Image was cut off) */
+@media (max-width:700px){
+  .mn-img{left:58px;right:8px;flex-wrap:wrap;justify-content:center;row-gap:6px}
+  .mn-foot{bottom:16px}
+  .mn-cpick{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 88px)}
+  html.mn-dealt .mn-cpick{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 104px)}
+}
+@media (max-width:700px){html.mn-dealt .mn-img,html.mn-dealt .mn-foot{visibility:hidden}.mn-exv{background:rgba(3,5,14,.985)}}   /* a dealt spread has the bottom to itself */
 /* AstroTarot SOLO and phone (Gemini, Dec 4): stand-alone, no boots, no Device menus */
 .mn-chs[hidden]{display:none}
 .mn-chb{font-weight:700!important;color:#f0cf7a!important;border-color:rgba(232,196,106,.7)!important}
@@ -2236,7 +2258,8 @@ function layout() {
   const { cx, cy, k } = ringBox(), S = rowSlots(OPEN.length);
   OPEN.forEach((o, i) => { if (!o.landed || o.drag) return;
     if (o === big) { const z = o.z || 1;
-      if (PHONE()) { const H = Math.min(innerHeight * 0.95, innerWidth * 0.97 * 1429 / 825); place(o.n, innerWidth / 2 + (o.px || 0), innerHeight / 2 + (o.py || 0), H * 825 / 1429 * z, 0); }   /* Gemini, Dec 5: on a phone the picked card fills the screen */
+      if (PHONE()) { const lab = o.c.decan != null ? 58 : 0, H = Math.min(innerHeight * 0.95 - lab, innerWidth * 0.97 * 1429 / 825), cy2 = innerHeight / 2 + lab / 2;   /* Gemini, Dec 5: on a phone the picked card fills the screen, with room above for its decan */
+        place(o.n, innerWidth / 2 + (o.px || 0), cy2 + (o.py || 0), H * 825 / 1429 * z, 0); bigLab(lab && z === 1 ? o.c : null, cy2 - H / 2); }
       else { const w = Math.min(2 * R.out * k, innerHeight * 0.96) * 825 / 1429; place(o.n, cx + (o.px || 0), cy + (o.py || 0), w * z, 0); } }
     else place(o.n, cx + S[i].x * k, cy + S[i].y * k, CTR.w * k, S[i].rot); });
 }
@@ -2277,7 +2300,17 @@ function putBack(o, instant) {
 }
 function putAll(instant) { cmenu(null); while (OPEN.length) putBack(OPEN[OPEN.length - 1], instant); }
 /* ENLARGE: the one card grows to the ring's diameter; everything else, here and in the Device around it, fades to 20% */
+/* the decan above the enlarged card on a phone: sign glyph, sign and decan number, Guide glyph and name (Gemini, Dec 5) */
+const blab = document.createElement('div'); blab.className = 'mn-blab'; blab.hidden = true; blab.setAttribute('aria-hidden', 'true'); document.body.appendChild(blab);
+function bigLab(c, top) {
+  if (!c) { blab.hidden = true; return; }
+  const s = c.signs[0], sg = window.APP_GLYK && APP_GLYK[s], pg = window.AT_PLG && AT_PLG[c.guide];
+  blab.innerHTML = (sg ? '<img src="' + sg + '" alt="">' : '') + '<span>' + D.SIGNS[s] + ' ' + (c.decan % 3 + 1) + '</span>'
+    + (pg ? '<svg viewBox="-14 -14 28 28" aria-hidden="true"><g fill="none" stroke="#e8c46a" color="#e8c46a" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">' + pg + '</g></svg>' : '') + '<span>' + c.guide + '</span>';
+  blab.hidden = false; blab.style.top = Math.max(6, top - 50) + 'px';
+}
 function setBig(o) {
+  if (!o) bigLab(null);
   if (big) { big.n.classList.remove('big', 'zoomed'); big.z = 1; big.px = big.py = 0; } big = o || null;
   if (big) { big.n.classList.add('big'); front(big); }
   dim.hidden = !big; document.documentElement.classList.toggle('mn-dimmed', !!big);
@@ -3245,10 +3278,76 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   window.EA_AT_LEARN = { open, close };
 })();
 </script>
+<script>/* EXPLORE (Gemini, Dec 5): tour the whole deck by family (Majors, Wands, Cups, Swords, Pentacles), and one page with the full
+   correspondences of all 78 cards (Majors, Aces, courts, and the decan cards). A card opens its Essence over the page;
+   closing it comes back to the tour. Opened from the Explore button and from the Correspondences tile in Settings. */
+(function () {
+  const $ = id => document.getElementById(id), D = window.EA_TAROT_DATA, G = window.EA_GD_LORE || {};
+  if (!D) return;
+  const IM = window.TAROT_IMG || {}, SIGNS = D.SIGNS || [];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const roman = n => { if (!n) return '0'; const R = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; for (const [v, r] of R) while (n >= v) { s += r; n -= v; } return s; };
+  const degIn = L => { L = ((L % 360) + 360) % 360; return Math.round(L % 30) + '° ' + SIGNS[Math.floor(L / 30)]; };
+  const FAM = [['majors', 'Majors'], ['Wands', 'Wands'], ['Cups', 'Cups'], ['Swords', 'Swords'], ['Pentacles', 'Pentacles'], ['corr', 'Correspondences']];
+  /* the card's astrology in one short line, and its Kabbalah in another */
+  function astro(c) {
+    if (c.decan != null) return SIGNS[c.signs[0]] + ' ' + (c.decan % 3 + 1) + ' · ' + c.guide;
+    if (c.arcana === 'Major') return c.body || c.element || '';
+    if (c.span) return degIn(c.span.from) + ' to ' + degIn(c.span.to);
+    return c.element || '';
+  }
+  function tree(c) {
+    if (c.arcana === 'Major') { const L = G.LETTER && G.LETTER[c.letter]; return (L ? L[0] + ' ' : '') + c.letter + ' · path ' + c.path; }
+    return (c.gdRank ? c.gdRank + ' · ' : '') + (c.sephirah || '') + (c.elementOf ? ' · ' + c.elementOf : '');
+  }
+  const famOf = f => D.cards.filter(c => f === 'majors' ? c.arcana === 'Major' : c.suit === f);
+  const label = c => c.arcana === 'Major' ? roman(c.n) : c.rank || (c.n === 1 ? 'Ace' : c.n);
+  function grid(f) {
+    return '<div class="mn-exg">' + famOf(f).map(c => '<button type="button" class="mn-exc" data-card="' + c.id + '" aria-label="' + esc(c.name) + '">'
+      + (IM[c.id] ? '<img src="' + IM[c.id] + '" alt="" loading="lazy">' : '') + '<b>' + esc(c.name) + '</b><small>' + esc(astro(c)) + '</small></button>').join('') + '</div>';
+  }
+  function corr() {
+    const row = c => '<tr data-card="' + c.id + '"><td class="mn-exth">' + (IM[c.id] ? '<img src="' + IM[c.id] + '" alt="" loading="lazy">' : '') + '</td><td><b>' + esc(c.name) + '</b>'
+      + (c.title ? '<br><small>' + esc(c.title) + '</small>' : '') + '</td><td>' + esc(astro(c)) + '<br><small>' + esc(tree(c)) + '</small></td></tr>';
+    return FAM.slice(0, 5).map(([f, n]) => '<h4>' + n + '</h4><table class="mn-ltab mn-extab"><tbody>' + famOf(f).map(row).join('') + '</tbody></table>').join('')
+      + '<p><small>Golden Dawn (Book T and 777), Waite-Smith numbering: 8 Strength, 11 Justice.</small></p>';
+  }
+  const box = document.createElement('div'); box.id = 'mn-ex'; box.className = 'mn-const mn-learnv mn-exv'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'mn-ex-h');
+  box.innerHTML = '<button type="button" class="mn-x mn-cx" id="mn-exx" aria-label="Close Explore">&times;</button><h2 id="mn-ex-h">Explore</h2><div class="mn-ltabs mn-extabs" role="tablist">'
+    + FAM.map(([k, n]) => '<button type="button" role="tab" data-ex="' + k + '">' + n + '</button>').join('') + '</div><div id="mn-exbody" class="mn-lbody"></div>';
+  document.body.appendChild(box);
+  function show(f) {
+    box.querySelectorAll('[data-ex]').forEach(b => b.setAttribute('aria-selected', b.dataset.ex === f ? 'true' : 'false'));
+    $('mn-exbody').innerHTML = f === 'corr' ? corr() : grid(f); box.scrollTop = 0;
+    try { localStorage.setItem('at-explore', f); } catch (e) { }
+  }
+  function open(f) { if (!f) { try { f = localStorage.getItem('at-explore'); } catch (e) { } } show(FAM.some(x => x[0] === f) ? f : 'majors');
+    box.hidden = false; document.body.classList.add('mn-cst'); requestAnimationFrame(() => box.classList.add('on'));
+    try { if (window.parent !== window) window.parent.postMessage({ type: 'ea-at-dim', on: true }, '*'); } catch (e) { } }
+  function close() { box.classList.remove('on'); box.hidden = true; document.body.classList.remove('mn-cst');
+    try { if (window.parent !== window) window.parent.postMessage({ type: 'ea-at-dim', on: false }, '*'); } catch (e) { } }
+  box.addEventListener('click', e => {
+    const t = e.target.closest('[data-ex]'); if (t) { show(t.dataset.ex); return; }
+    if (e.target.closest('#mn-exx')) { close(); return; }
+    const cd = e.target.closest('[data-card]'); if (cd && window.EA_TAROT_RING) EA_TAROT_RING.info(cd.dataset.card);   /* Essence over the tour */
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden && ($('mn-info') || {}).hidden !== false) { e.stopPropagation(); close(); } }, true);
+  /* the Explore button beside Reading, and a Correspondences tile in Settings */
+  const rg = $('mn-readg');
+  if (rg) { const b = document.createElement('button'); b.type = 'button'; b.id = 'mn-exb'; b.className = 'mn-readg'; b.title = 'Explore the 78 cards';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="5" width="8" height="14" rx="1.5" transform="rotate(-8 7 12)"/><rect x="13" y="5" width="8" height="14" rx="1.5" transform="rotate(8 17 12)"/></svg> Explore';
+    b.onclick = () => open(); rg.after(b); }
+  const tiles = document.querySelector('#pop-set .mn-pop-b');
+  if (tiles) { const b = document.createElement('button'); b.type = 'button'; b.id = 'set-corr'; b.className = 'mn-tile';
+    b.innerHTML = '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><g fill="none" stroke="#e8c46a" stroke-width="4" stroke-linecap="round"><rect x="18" y="16" width="64" height="68" rx="6"/><path d="M18 36h64M18 56h64M40 16v68"/></g></svg><small>Correspondences</small>';
+    b.onclick = () => { const p = $('pop-set'); if (p) p.hidden = true; open('corr'); }; tiles.appendChild(b); }
+  window.EA_AT_EXPLORE = { open, close };
+})();
+</script>
 <script>/* CLOSERS (Gemini, Dec 5): every text window also has an X at its bottom right corner (it stays in view as the text scrolls),
    and a double click or double tap on the window's own text closes it, as the X at the top does. */
 (function () {
-  const WIN = [['mn-info', 'mn-x'], ['mn-read', 'mn-rx'], ['mn-const', 'mn-cx'], ['mn-sp', 'mn-spx'], ['mn-tree', 'mn-tx'], ['mn-learn', 'mn-lx'], ['mn-ch', 'mn-chx']];
+  const WIN = [['mn-info', 'mn-x'], ['mn-read', 'mn-rx'], ['mn-const', 'mn-cx'], ['mn-sp', 'mn-spx'], ['mn-tree', 'mn-tx'], ['mn-learn', 'mn-lx'], ['mn-ch', 'mn-chx'], ['mn-ex', 'mn-exx']];
   const SKIP = 'button,a,input,select,textarea,label,img,svg,canvas,[data-card],[data-ch],[data-pl],[role=option]';
   function ensure(w, x) {
     const host = w.id === 'mn-ch' ? w.querySelector('.mn-chin') : w; if (!host || host.querySelector(':scope > .mn-xb')) return;
@@ -3267,11 +3366,11 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   }
   /* ONE WINDOW AT A TIME ON A PHONE (Gemini, Dec 5): opening a text window closes the one that was open. A spread's page stays
      under the card windows opened from it, but opening a spread closes them. */
-  const ONE = ['mn-info', 'mn-read', 'mn-const', 'mn-tree', 'mn-learn', 'mn-ch', 'mn-sp'], X = Object.fromEntries(WIN);
+  const ONE = ['mn-info', 'mn-read', 'mn-const', 'mn-tree', 'mn-learn', 'mn-ch', 'mn-sp', 'mn-ex'], X = Object.fromEntries(WIN);
   const shown = id => { const w = document.getElementById(id); return w && !w.hidden; };
   function solo(id) {
     if (innerWidth > 700) return;
-    ONE.forEach(o => { if (o === id || !shown(o)) return; if ((id === 'mn-info' || id === 'mn-read') && o === 'mn-sp') return;
+    ONE.forEach(o => { if (o === id || !shown(o)) return; if ((id === 'mn-info' || id === 'mn-read') && (o === 'mn-sp' || o === 'mn-ex')) return;
       const t = document.getElementById(X[o]); if (t) t.click(); else document.getElementById(o).hidden = true; });
   }
   function watch() {
