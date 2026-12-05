@@ -419,7 +419,7 @@ body:has(#mn-info:not([hidden])) .mn-spread-btns,body:has(#mn-read:not([hidden])
 @media (max-width:700px){html.mn-icons.mn-solo #mn-readg svg{display:block}}
 /* OPENING (Gemini, Dec 5) */
 .mn-splash{position:fixed;inset:0;z-index:200;background:#070a1c;cursor:pointer}
-.mn-splash svg{position:absolute;display:block;filter:drop-shadow(0 10px 40px rgba(0,0,0,.6))}
+.mn-splash svg{position:absolute;display:block;filter:drop-shadow(0 10px 40px rgba(0,0,0,.6));backface-visibility:hidden}
 html.mn-opening #mn-ring .mn-ctr{visibility:hidden}
 html.mn-opening #mn-ring{opacity:0}
 /* the decan line in Cinzel, Roman Renaissance capitals; words larger, glyphs smaller, near one height (Gemini, Dec 5) */
@@ -555,6 +555,9 @@ html.mn-f-clean .mn-head h1,html.mn-f-clean .mn-info h2,html.mn-f-clean .mn-read
 .mn-fontrow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}.mn-fontrow.on{border-color:#e8c46a;background:rgba(232,196,106,.14)}
 .mn-fontrow .ft{font-size:22px;color:#f0cf7a;line-height:1.15}.mn-fontrow .fb{font-size:15px;color:#e9e2cf}
 .mn-fontrow .ft{font-size-adjust:none}
+/* THE LABEL BEHIND THE WHEEL (Gemini, Dec 5): the cards' tips pass over the Present plate; the ring only catches taps on what it draws,
+   so the plate under its empty corners still opens Charts */
+.mn-solo #mn-ring{position:relative;z-index:3;pointer-events:none}.mn-solo #mn-ring>*{pointer-events:auto}
 </style>
 </head><body>
 <main class="mn-app">
@@ -4049,12 +4052,15 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     ov.innerHTML = '<svg viewBox="' + (-W / 2) + ' ' + (-H / 2) + ' ' + W + ' ' + H + '">' + ctr.innerHTML + '</svg>';
     const sv = ov.firstChild;
     const fh = Math.min(innerHeight * 0.94, innerWidth * 0.94 * H / W), fw = fh * W / H;   /* full screen, card shaped */
+    Object.assign(sv.style, { position: 'absolute', left: '0', top: '0', width: fw + 'px', height: fh + 'px', transformOrigin: '50% 50%', willChange: 'transform', overflow: 'visible' });
     t0 = performance.now();
     const step = now => { if (done) return; const el = now - t0, t = Math.max(0, Math.min(1, (el - HOLD) / DUR)), e = ease(t);
       /* aim at where the wheel's center is NOW, every frame (Gemini, Dec 5: "sometimes he misses" when the page shifts as Safari's bars move) */
       const rr = ring.getBoundingClientRect(), tx = rr.left + rr.width / 2, ty = rr.top + rr.height / 2, rw = RW(), tw = kw * rw, th = kh * rw;
       const w = fw + (tw - fw) * e, h = fh + (th - fh) * e, cx = innerWidth / 2 + (tx - innerWidth / 2) * e, cy = innerHeight / 2 + (ty - innerHeight / 2) * e;
-      Object.assign(sv.style, { position: 'absolute', left: (cx - w / 2) + 'px', top: (cy - h / 2) + 'px', width: w + 'px', height: h + 'px' });
+      /* NO FLICKER (Gemini, Dec 5: the card's right edge flickered as it glided): the card is drawn once at full size and only MOVED and
+         SCALED (one transform on the graphics card), not resized and redrawn with its shadow every frame */
+      sv.style.transform = 'translate(' + (cx - fw / 2).toFixed(2) + 'px,' + (cy - fh / 2).toFixed(2) + 'px) scale(' + (w / fw).toFixed(5) + ')';
       ov.style.background = 'rgba(7,10,28,' + Math.max(0, 1 - t * 2.2).toFixed(3) + ')';
       ring.style.opacity = Math.min(1, t * 1.6).toFixed(3); ring.style.transform = 'rotate(' + (-300 * (1 - e)).toFixed(2) + 'deg) scale(' + (0.7 + 0.3 * e).toFixed(3) + ')';
       if (t < 1) requestAnimationFrame(step); else finish(); };
