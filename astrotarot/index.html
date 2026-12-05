@@ -3026,7 +3026,7 @@ function nowChart() {
   if (!window.EA_JPL) return null;
   const jd = jdOf(Date.now()), p = EA_JPL.positions(jd), q = p && EA_JPL.positions(jd + 0.5); if (!p) return null;
   const ret = {}; for (const n in p) if (n !== 'Sun' && n !== 'Moon' && q && ((q[n] - p[n] + 540) % 360) - 180 < 0) ret[n] = true;
-  return { name: 'Now', pos: p, ret, now: true };
+  return { name: 'Present', pos: p, ret, now: true };
 }
 function spreadLons(list, gap) {   /* push neighbors apart until each pair is at least gap degrees apart; a conjunction stays a tight group */
   list.sort((a, b) => a.lon - b.lon); for (const p of list) p.at = p.lon;
@@ -3681,7 +3681,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     if (!rec || rec.now) {
       const ms = Date.now(), jd = jdOf(ms); await needAll([jd, jd - 30]);
       const p = EA_JPL.positions(jd); if (!p) return;
-      m = { type: 'ea-chart', name: 'Now', pos: p, ret: rets(jd, p), ms, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, place: '', asc: null, node: trueNode(jd), timed: false, dateText: '', full: pick(p), lun: lunation(jd), lunNow: lunation(jd) };
+      m = { type: 'ea-chart', name: 'Present', pos: p, ret: rets(jd, p), ms, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, place: '', asc: null, node: trueNode(jd), timed: false, dateText: '', full: pick(p), lun: lunation(jd), lunNow: lunation(jd) };
     } else {
       const [y, mo, d] = rec.date.split('-').map(Number), [h, mi] = rec.unknown ? [12, 0] : (rec.time || '12:00').split(':').map(Number);
       const ms = localToMs(y, mo, d, h, mi, rec.place.tz), jd = jdOf(ms), now = jdOf(Date.now());
@@ -3742,7 +3742,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
       + '<button type="button" class="mn-chmini" data-edit="' + esc(c.id) + '" aria-label="Edit ' + esc(c.name) + '">Edit</button></div>';
     if (view !== 'form') {
       sheet.innerHTML = '<div class="mn-chin"><button type="button" class="mn-x" id="mn-chx" aria-label="Close Charts">&times;</button><h2 id="mn-ch-h">Charts</h2>'
-        + '<button type="button" class="mn-chrow' + (last === 'now' || !last ? ' on' : '') + '" data-ch="now"><b>Now</b><small>The sky right now</small></button>'
+        + '<button type="button" class="mn-chrow' + (last === 'now' || !last ? ' on' : '') + '" data-ch="now"><b>Present</b><small>The sky right now</small></button>'
         + (F.length ? '<h3 class="mn-chcap">Favorites</h3>' : '') + L.filter(c => F.includes(c.id)).map(line).join('')
         + (F.length && L.length > F.length ? '<h3 class="mn-chcap">Saved Charts</h3>' : '') + L.filter(c => !F.includes(c.id)).map(line).join('')
         + (Rx.length ? '<h3 class="mn-chcap">Recents</h3>' + Rx.map((c, i) => '<button type="button" class="mn-chrow" data-rec="' + i + '"><b>' + esc(c.name) + '</b><small>' + esc(when(c)) + ' · ' + esc(c.place.label) + '</small></button>').join('') : '')
