@@ -347,6 +347,13 @@ a{color:var(--gold)}
 .mn-x2{pointer-events:auto;width:36px;height:36px;padding:0;font-size:22px;line-height:1;border-radius:50%;cursor:pointer;background:rgba(13,19,40,.92);color:#e8c46a;border:1px solid rgba(232,196,106,.5);box-shadow:0 2px 10px rgba(0,0,0,.5)}
 .mn-x2:hover{background:#1a2246}.mn-x2:focus-visible{outline:2px solid #e8c46a;outline-offset:2px}
 .mn-const>.mn-xb{width:100%;max-width:1500px}
+
+/* the two card buttons above the bottom row on a phone (Dec 5) */
+.mn-cpick{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 48px);z-index:5;display:flex;gap:8px}
+.mn-cpick[hidden]{display:none}
+.mn-cpick button{min-height:40px;padding:6px 14px;font:600 14px/1 inherit;font-family:inherit;border-radius:10px;border:1px solid rgba(232,196,106,.7);background:rgba(13,19,40,.92);color:#f1dc9e;box-shadow:0 4px 16px rgba(0,0,0,.5);white-space:nowrap;cursor:pointer}
+.mn-cpick button:focus-visible{outline:2px solid #e8c46a;outline-offset:2px}
+@media (min-width:701px){.mn-cpick{display:none}}
 /* AstroTarot SOLO and phone (Gemini, Dec 4): stand-alone, no boots, no Device menus */
 .mn-chs[hidden]{display:none}
 .mn-chb{font-weight:700!important;color:#f0cf7a!important;border-color:rgba(232,196,106,.7)!important}
@@ -2191,7 +2198,7 @@ function layout() {
     if (o === big) { const w = Math.min(2 * R.out * k, innerHeight * 0.96) * 825 / 1429; place(o.n, cx, cy, w, 0); }
     else place(o.n, cx + S[i].x * k, cy + S[i].y * k, CTR.w * k, S[i].rot); });
 }
-function front(o) { open = o; if (o.n.parentNode === deck) deck.appendChild(o.n); }   /* the card touched last comes forward */
+function front(o) { open = o; if (o.n.parentNode === deck) deck.appendChild(o.n); if (PHONE() && o.landed) pickRow(o.c); }   /* the card touched last comes forward */
 function makeCard(c) {
   const n = document.createElement('div'); n.className = 'mn-card'; n.tabIndex = 0; n.setAttribute('role', 'button');
   n.setAttribute('aria-label', c.name + '. Tap to enlarge. Drag it onto the ring, or open its menu, to return it to the deck');
@@ -2211,13 +2218,13 @@ function pull(c, g) {
   const pullD = b.w * 1429 / 825 * 0.9;
   requestAnimationFrame(() => {
     place(n, b.x + ux * pullD, b.y + uy * pullD, b.w * 1.15, b.ang);
-    o.t = setTimeout(() => { if (!OPEN.includes(o)) return; o.landed = true; n.classList.add('lift'); layout(); showInfo(c); }, 820);
+    o.t = setTimeout(() => { if (!OPEN.includes(o)) return; o.landed = true; n.classList.add('lift'); layout(); if (PHONE()) pickRow(c); else showInfo(c); }, 820);
   });
 }
 function putBack(o, instant) {
   if (o === undefined || o === true) { instant = o === true; o = open; }
   if (!o) return; const i = OPEN.indexOf(o); if (i < 0) return;
-  if (o === big) setBig(null); OPEN.splice(i, 1); clearTimeout(o.t); open = OPEN[OPEN.length - 1] || null;
+  if (o === big) setBig(null); OPEN.splice(i, 1); clearTimeout(o.t); open = OPEN[OPEN.length - 1] || null; pickRow(open && open.landed ? open.c : null);
   if (infoFor === o.c) { info.hidden = true; infoFor = null; }
   if (readFor === o.c) { rd.hidden = true; readFor = null; }
   const { g, n } = o, done = () => { n.remove(); g.classList.remove('out'); };
@@ -2289,6 +2296,15 @@ function gdWorld(c, row) { if (!GL() || !c.suit) return ''; const W = GL().WORLD
 function gdSphere(c, row) { const S = GL() && GL().SEPH[c.n]; return S ? row('Sphere', S[0] + ' (' + S[1] + ')<br><small>' + S[2] + '</small>') : ''; }
 function gdAngels(c, row) { if (!GL() || c.decan == null) return ''; const [a, b] = GL().angels(c.decan); return row('Angels', a + ' and ' + b + '<br><small>Shem ha-Mephorash, one for each half of the decan</small>'); }
 document.addEventListener('click', e => { const b = e.target.closest('.mn-tone'); if (b && GL()) GL().play(+b.dataset.step); });
+/* CARD BUTTONS (Gemini, Dec 5): on a phone a chosen card no longer opens its details over the whole screen. Two buttons
+   rise above the bottom row instead, for the card chosen last: its Correspondences and its Interpretation. */
+const PHONE = () => innerWidth <= 700, PICK_INFO = 'Correspondences';
+const pk = document.createElement('div'); pk.id = 'mn-cpick'; pk.className = 'mn-cpick'; pk.hidden = true; pk.setAttribute('role', 'group');
+pk.innerHTML = '<button type="button" id="mn-cpi">' + PICK_INFO + '</button><button type="button" id="mn-cpr">Interpretation</button>';
+document.body.appendChild(pk); let pickC = null;
+function pickRow(c) { pickC = c || null; pk.hidden = !pickC; if (pickC) pk.setAttribute('aria-label', pickC.name); }
+pk.querySelector('#mn-cpi').onclick = () => { if (pickC) showInfo(pickC); };
+pk.querySelector('#mn-cpr').onclick = () => { if (pickC) showRead(pickC); };
 function showInfo(c) {
   $('mn-constb').hidden = c.decan == null;
   if (c.decan == null) {   /* Majors, Aces, and court cards (Get A Reading draws from all 78) */
