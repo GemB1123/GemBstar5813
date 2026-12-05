@@ -476,6 +476,7 @@ html.mn-pre,html.mn-pre body{background:#070a1c}html.mn-pre body>*:not(.mn-splas
 /* PRESENT LABEL (Gemini, Dec 5: "Present is too large", and the label shows the location) */
 @media (max-width:700px){.mn-head h1{font-size:22px}.mn-head p{font-size:14px}.mn-place{display:block}.mn-psep{display:none}}
 @media (max-width:700px){.mn-xb{top:4px;bottom:auto;height:0;margin:0;align-items:flex-start;overflow:visible}}   /* phones: the X rides the top right corner as the text scrolls (Gemini, Dec 5) */
+.mn-exnote{margin:-2px 0 8px;color:#bfb6a2}   /* Explore > AstroTarot section notes (Dec 5) */
 /* AstroTarot SOLO and phone (Gemini, Dec 4): stand-alone, no boots, no Device menus */
 .mn-chs[hidden]{display:none}
 .mn-chb{font-weight:700!important;color:#f0cf7a!important;border-color:rgba(232,196,106,.7)!important}
@@ -3388,7 +3389,8 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   window.EA_AT_LEARN = { open, close };
 })();
 </script>
-<script>/* EXPLORE (Gemini, Dec 5): tour the whole deck by family (Majors, Wands, Cups, Swords, Pentacles), and one page with the full
+<script>/* EXPLORE (Gemini, Dec 5): tour the whole deck by family (Majors, Wands, Cups, Swords, Pentacles), AstroTarot (the cards laid out
+   astrologically: Sign, Planet, Season, Decan, and Court Cards), and one page with the full
    correspondences of all 78 cards (Majors, Aces, courts, and the decan cards). A card opens its Essence over the page;
    closing it comes back to the tour. Opened from the Explore button and from the Correspondences tile in Settings. */
 (function () {
@@ -3398,7 +3400,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const roman = n => { if (!n) return '0'; const R = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; for (const [v, r] of R) while (n >= v) { s += r; n -= v; } return s; };
   const degIn = L => { L = ((L % 360) + 360) % 360; return Math.round(L % 30) + '° ' + SIGNS[Math.floor(L / 30)]; };
-  const FAM = [['majors', 'Majors'], ['Wands', 'Wands'], ['Cups', 'Cups'], ['Swords', 'Swords'], ['Pentacles', 'Pentacles'], ['corr', 'Correspondences']];
+  const FAM = [['majors', 'Majors'], ['Wands', 'Wands'], ['Cups', 'Cups'], ['Swords', 'Swords'], ['Pentacles', 'Pentacles'], ['astro', 'AstroTarot'], ['corr', 'Correspondences']];
   /* the card's astrology in one short line, and its Kabbalah in another */
   function astro(c) {
     if (c.decan != null) return SIGNS[c.signs[0]] + ' ' + (c.decan % 3 + 1) + ' · ' + c.guide;
@@ -3422,6 +3424,30 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     return FAM.slice(0, 5).map(([f, n]) => '<h4>' + n + '</h4><table class="mn-ltab mn-extab"><tbody>' + famOf(f).map(row).join('') + '</tbody></table>').join('')
       + '<p><small>Golden Dawn (Book T and 777), Waite-Smith numbering: 8 Strength, 11 Justice.</small></p>';
   }
+  /* ASTROTAROT (Gemini, Dec 5): the correspondences laid out astrologically: Sign Cards, Planet Cards, Season Cards, Decan Cards,
+     and Court Cards, each in the order of the sky */
+  const GATE = ['Eastquinox', 'Northstice', 'Westquinox', 'Southstice'];
+  const CHALDEAN = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon'];
+  function cell(c, line) {
+    return '<button type="button" class="mn-exc" data-card="' + c.id + '" aria-label="' + esc(c.name) + '">' + (IM[c.id] ? '<img src="' + IM[c.id] + '" alt="" loading="lazy">' : '')
+      + '<b>' + esc(c.name) + '</b><small>' + esc(line) + '</small></button>';
+  }
+  function astroPage() {
+    const M = D.cards.filter(c => c.arcana === 'Major');
+    const sign = M.filter(c => c.kind === 'sign').sort((a, b) => a.signs[0] - b.signs[0]);
+    const planet = M.filter(c => c.kind === 'planet').sort((a, b) => CHALDEAN.indexOf(a.body) - CHALDEAN.indexOf(b.body));
+    const aces = D.cards.filter(c => c.arcana !== 'Major' && c.n === 1).sort((a, b) => (a.signs ? a.signs[0] : 0) - (b.signs ? b.signs[0] : 0));
+    const dec = D.cards.filter(c => c.decan != null).sort((a, b) => a.decan - b.decan);
+    const court = D.cards.filter(c => c.rank && c.rank !== 'Page' && c.span).sort((a, b) => ((a.span.from + 360 - 20) % 360) - ((b.span.from + 360 - 20) % 360));
+    const pages = D.cards.filter(c => c.rank === 'Page');
+    const seasonLine = c => { const s = c.signs ? c.signs[0] : 0, q = Math.floor(s / 3); return GATE[q] + ' · ' + SIGNS[s] + ' to ' + SIGNS[(s + 2) % 12]; };
+    const part = (h, note, cards, line) => '<h4>' + h + '</h4>' + (note ? '<p class="mn-exnote"><small>' + note + '</small></p>' : '') + '<div class="mn-exg">' + cards.map(c => cell(c, line(c))).join('') + '</div>';
+    return part('Sign Cards', 'The twelve Major Arcana of the zodiac, Aries to Pisces.', sign, c => SIGNS[c.signs[0]])
+      + part('Planet Cards', 'The seven Major Arcana of the planets, in Chaldean order, Saturn to the Moon.', planet, c => c.body)
+      + part('Season Cards', 'The four Aces, each holding a quarter of the year from its gate.', aces, seasonLine)
+      + part('Decan Cards', 'The 36 small cards, ten degrees each, around the zodiac from 0° Aries.', dec, c => SIGNS[c.signs[0]] + ' ' + roman(c.decan % 3 + 1) + ' · ' + c.guide)
+      + part('Court Cards', 'Twelve courts, each ruling 30 degrees from 20° of one sign to 20° of the next' + (pages.length ? ', and the four Pages, who rule the four quarters of the heavens around the North Pole.' : '.'), court.concat(pages), c => c.span ? degIn(c.span.from) + ' to ' + degIn(c.span.to) : (c.element || ''));
+  }
   /* ICON TABS (Gemini, Dec 5): the Magician for the Majors and each suit's own icon, with Correspondences beneath them */
   function icon(k) {
     const gold = '#e8c46a';
@@ -3433,11 +3459,11 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   }
   const box = document.createElement('div'); box.id = 'mn-ex'; box.className = 'mn-const mn-learnv mn-exv'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'mn-ex-h');
   box.innerHTML = '<button type="button" class="mn-x mn-cx" id="mn-exx" aria-label="Close Explore">&times;</button><h2 id="mn-ex-h">Explore</h2><div class="mn-ltabs mn-extabs" role="tablist">'
-    + FAM.map(([k, n]) => '<button type="button" role="tab" data-ex="' + k + '"' + (k === 'corr' ? ' class="mn-excorr">' + n : ' class="mn-exic" aria-label="' + n + '" title="' + n + '">' + icon(k)) + '</button>').join('') + '</div><div id="mn-exbody" class="mn-lbody"></div>';
+    + FAM.map(([k, n]) => '<button type="button" role="tab" data-ex="' + k + '"' + (k === 'corr' || k === 'astro' ? ' class="mn-excorr">' + n : ' class="mn-exic" aria-label="' + n + '" title="' + n + '">' + icon(k)) + '</button>').join('') + '</div><div id="mn-exbody" class="mn-lbody"></div>';
   document.body.appendChild(box);
   function show(f) {
     box.querySelectorAll('[data-ex]').forEach(b => b.setAttribute('aria-selected', b.dataset.ex === f ? 'true' : 'false'));
-    $('mn-exbody').innerHTML = f === 'corr' ? corr() : grid(f); box.scrollTop = 0;
+    $('mn-exbody').innerHTML = f === 'corr' ? corr() : f === 'astro' ? astroPage() : grid(f); box.scrollTop = 0;
     try { localStorage.setItem('at-explore', f); } catch (e) { }
   }
   function open(f) { if (!f) { try { f = localStorage.getItem('at-explore'); } catch (e) { } } show(FAM.some(x => x[0] === f) ? f : 'majors');
