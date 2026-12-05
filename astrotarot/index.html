@@ -527,7 +527,7 @@ html.mn-pre,html.mn-pre body{background:#070a1c}html.mn-pre body>*:not(.mn-splas
 
 .mn-chs{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 /* THE FULL ASTROTAROT EASTER EGG (Gemini, Dec 5; egg.js): the Magician irises out to the full Decan Wheel, the plate becomes AstroTarot with the gb and spark logos the moment the iris starts (no fade, Gemini Dec 5) */
-.mn-full{position:absolute;z-index:1;touch-action:manipulation;cursor:pointer}
+.mn-full{position:absolute;z-index:4;touch-action:manipulation;cursor:pointer}
 .mn-full[hidden]{display:none}
 .mn-full canvas{display:block}
 #mn-ring .mn-ctr{cursor:pointer}
@@ -4261,7 +4261,7 @@ function closeFull() {
   fit(); const N = [plate, ...logos], ring = $('mn-ring');
   /* Safari would not open a masked hole in the full wheel (Gemini, Dec 5: the chart just popped in), so the chart's own ring
      rises OVER the full wheel inside a growing circle, the same clip that opens the full wheel */
-  ring.style.position = 'relative'; ring.style.zIndex = '2'; inside(ring, 0); ring.style.visibility = '';
+  ring.style.position = 'relative'; ring.style.zIndex = '5';   /* over the full wheel (z 4) */ inside(ring, 0); ring.style.visibility = '';
   iris(DUR, t => { const r = t * R; inside(ring, r); N.forEach(n => outside(n, r)); inside(old, r); },
     () => { document.documentElement.classList.remove('mn-fullat'); box.hidden = true; clear(box, old, ring, ...N); ring.style.position = ring.style.zIndex = ''; on = false; busy = false; });
 }
