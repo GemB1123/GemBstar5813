@@ -379,6 +379,10 @@ html{touch-action:manipulation}
 .mn-card.big{will-change:auto}.mn-card.zoomed{z-index:22;box-shadow:none}
 .mn-cpick{z-index:9}   /* above a dealt spread and its veil (Gemini, Dec 5) */
 html.mn-dealt .mn-cpick{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 104px)}
+/* the Essence and Oracle buttons step behind any open window (Gemini, Dec 5) */
+body:has(#mn-info:not([hidden])) .mn-cpick,body:has(#mn-read:not([hidden])) .mn-cpick,body:has(#mn-const:not([hidden])) .mn-cpick,body:has(#mn-sp:not([hidden])) .mn-cpick,body:has(#mn-tree:not([hidden])) .mn-cpick,body:has(#mn-learn:not([hidden])) .mn-cpick,body:has(#mn-ch:not([hidden])) .mn-cpick,body:has(.mn-pop:not([hidden])) .mn-cpick{display:none}
+/* on a phone the Constellation is the cards alone; the Tree opens from its own Tree Of Life button (Gemini, Dec 5) */
+@media (max-width:700px){#mn-const .mn-ctree{display:none}}
 /* AstroTarot SOLO and phone (Gemini, Dec 4): stand-alone, no boots, no Device menus */
 .mn-chs[hidden]{display:none}
 .mn-chb{font-weight:700!important;color:#f0cf7a!important;border-color:rgba(232,196,106,.7)!important}
