@@ -564,6 +564,12 @@ html.mn-f-clean .mn-head h1,html.mn-f-clean .mn-info h2,html.mn-f-clean .mn-read
 /* LINING FIGURES (Gemini, Dec 5: 'some fonts are just bad with number sizing'): Alegreya's old-style numbers rise and drop like
    lowercase; lining numbers all stand at capital height */
 html,body{font-variant-numeric:lining-nums}
+/* the Magician beckons after the opening (Gemini, Dec 5) */
+.mn-beckon{position:fixed;z-index:6;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(255,226,140,.75),rgba(232,196,106,.35) 55%,rgba(232,196,106,0));mix-blend-mode:screen;animation:mn-beck 1.5s ease-in-out 3}
+@keyframes mn-beck{0%,100%{opacity:0}50%{opacity:1}}
+.mn-eggtip{position:fixed;left:0;right:0;z-index:6;text-align:center;font-family:'Fondamento',Georgia,serif;font-size:19px;color:#f1dc9e;letter-spacing:.02em;pointer-events:none;animation:mn-tipin .8s ease-out both;transition:opacity .6s}
+.mn-eggtip.off{opacity:0}@keyframes mn-tipin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.mn-beckon{animation:none;opacity:.6}.mn-eggtip{animation:none}}
 </style>
 </head><body>
 <main class="mn-app">
@@ -4050,7 +4056,22 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   /* THE PAUSE (Gemini, Dec 5): the Magician holds full screen for a second (no aura, no shimmer), then flies slowly into the wheel */
   const HOLD = 1000, DUR = 6500; let done = false, t0 = 0;
   function finish() { if (done) return; done = true; document.documentElement.classList.remove('mn-opening'); const r = document.getElementById('mn-ring'); if (r) r.style.transform = r.style.opacity = '';
-    ov.style.transition = 'opacity .5s'; ov.style.opacity = '0'; setTimeout(() => ov.remove(), 550); }
+    ov.style.transition = 'opacity .5s'; ov.style.opacity = '0'; setTimeout(() => ov.remove(), 550); setTimeout(beckon, 600); }
+  /* THE KEY TO THE EGG (Gemini, Dec 5: "Easter is over"): once he lands, the Magician glows three times; until someone has opened the
+     full wheel once, a line under the wheel says to tap him */
+  function beckon() {
+    const ctr = document.querySelector('#mn-ring .mn-ctr'); if (!ctr || (window.EA_TAROT_RING && EA_TAROT_RING.outN && EA_TAROT_RING.outN())) return;
+    const r = ctr.getBoundingClientRect(); if (!r.width) return;
+    const g = document.createElement('div'); g.className = 'mn-beckon'; g.setAttribute('aria-hidden', 'true');
+    Object.assign(g.style, { left: (r.left + r.width / 2) + 'px', top: (r.top + r.height / 2) + 'px', width: (r.width * 2.2) + 'px', height: (r.height * 1.6) + 'px' });
+    document.body.appendChild(g); setTimeout(() => g.remove(), 4800);
+    let seen = false; try { seen = !!localStorage.getItem('at-egg-seen'); } catch (e) { }
+    if (seen) return;
+    const ring = document.getElementById('mn-ring').getBoundingClientRect(), h = document.createElement('div'); h.className = 'mn-eggtip'; h.textContent = 'Tap the Magician';
+    h.style.top = Math.min(innerHeight - 120, ring.bottom + 6) + 'px'; document.body.appendChild(h);
+    const bye = () => { h.classList.add('off'); setTimeout(() => h.remove(), 700); removeEventListener('pointerdown', bye, true); };
+    setTimeout(bye, 7000); addEventListener('pointerdown', bye, true);
+  }
   ov.addEventListener('pointerdown', finish);
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   /* slow in, slow out */
   function go() {
@@ -4250,7 +4271,7 @@ const inside = (el, r) => { if (el) el.style.clipPath = 'circle(' + r.toFixed(1)
 const outside = (el, r) => { if (el) setMask(el, 'radial-gradient(circle at ' + at(el) + ', transparent ' + r.toFixed(1) + 'px, #000 ' + (r + 1).toFixed(1) + 'px)'); };
 const clear = (...els) => els.forEach(el => { if (el) { el.style.clipPath = ''; setMask(el, ''); el.style.opacity = ''; } });
 function openFull() {
-  if (on || busy) return; busy = true; on = true; dressPlate(); box.hidden = false; draw();
+  if (on || busy) return; busy = true; try { localStorage.setItem('at-egg-seen', '1'); } catch (e) { }   /* the tip under the wheel stops showing */ on = true; dressPlate(); box.hidden = false; draw();
   placeEgg(); const R = irisR(), old = oldTxt(), N = [plate, ...logos]; N.forEach(n => { n.style.opacity = '1'; });
   iris(DUR, t => { const r = t * R; box.style.clipPath = 'circle(' + r.toFixed(1) + 'px at 50% 50%)'; N.forEach(n => inside(n, r)); outside(old, r); },
     () => { document.documentElement.classList.add('mn-fullat'); clear(box, old, ...N); $('mn-ring').style.visibility = 'hidden'; busy = false; });
