@@ -2525,7 +2525,7 @@ function showInfo(c) {
   const row = (k, v) => '<dt>' + k + '</dt><dd>' + v + '</dd>';
   $('mn-name').textContent = c.name; $('mn-title').textContent = c.title + ' (Book T)';
   $('mn-dl').innerHTML = row('Decan', c.guide + ' in ' + D.SIGNS[s] + ', ' + (c.decanNo * 10 - 10) + '° to ' + c.decanNo * 10 + '°') +
-    row('Sun Here', fmtDay(a) + ' to ' + fmtDay(b) + ', ' + y) + row('Sign', D.SIGNS[s]) + row('Element', c.element + ' (' + c.suit + ')') + row('Modality', c.mode) + row('Polarity', diurnal(s) ? 'Diurnal' : 'Nocturnal') + (agrees(c) ? row('Special Zone', 'Guide and number agree: ' + c.guide + ' and ' + SPH_NAME[c.n] + ' (one of seven, 10° Libra to 20° Sagittarius)') : '') + gdSphere(c, row) + gdWorld(c, row) + gdAngels(c, row);
+    row('Sun Here', fmtDay(a) + ' to ' + fmtDay(b) + ', ' + y) + row('Sign', D.SIGNS[s]) + row('Polarity', diurnal(s) ? 'Diurnal' : 'Nocturnal') + row('Modality', c.mode) + row('Element', c.element + ' (' + c.suit + ')') + gdWorld(c, row) + gdSphere(c, row) + (agrees(c) ? row('Special Zone', 'Guide and number agree: ' + c.guide + ' and ' + SPH_NAME[c.n] + ' (one of seven, 10° Libra to 20° Sagittarius)') : '') + gdAngels(c, row);   /* Polarity, Modality, Element, World, Sphere (Gemini, Dec 5) */
   $('mn-src').href = c.source; info.hidden = false; infoFor = c; infoPlace();
 }
 /* CARD DETAILS POP-UP (Gemini, Dec 1): opens thin, between the ring's right side and the screen's right side; drag it anywhere, resize it
