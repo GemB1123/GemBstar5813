@@ -558,6 +558,11 @@ html.mn-f-clean .mn-head h1,html.mn-f-clean .mn-info h2,html.mn-f-clean .mn-read
 /* THE LABEL BEHIND THE WHEEL (Gemini, Dec 5): the cards' tips pass over the Present plate; the ring only catches taps on what it draws,
    so the plate under its empty corners still opens Charts */
 .mn-solo #mn-ring{position:relative;z-index:3;pointer-events:none}.mn-solo #mn-ring>*{pointer-events:auto}
+/* the date line tucked up under the title; a smaller AM and PM (Gemini, Dec 5) */
+.mn-solo .mn-head h1{line-height:1.05}.mn-solo .mn-head p{margin-top:0}.mn-ampm{font-size:.7em;letter-spacing:.05em}
+/* LINING FIGURES (Gemini, Dec 5: 'some fonts are just bad with number sizing'): Alegreya's old-style numbers rise and drop like
+   lowercase; lining numbers all stand at capital height */
+html,body{font-variant-numeric:lining-nums}
 </style>
 </head><body>
 <main class="mn-app">
@@ -3141,7 +3146,7 @@ function chartLabel(d) {
   if (h && nm) h.textContent = nm;
   if (d.ms != null) { const o = d.tz ? { timeZone: d.tz } : {}; let t = '';
     try { t = new Date(d.ms).toLocaleDateString(undefined, Object.assign({ month: '2-digit', day: '2-digit', year: 'numeric' }, o)) + ', ' + new Date(d.ms).toLocaleTimeString(undefined, Object.assign({ hour: 'numeric', minute: '2-digit' }, o)); } catch (e) { t = new Date(d.ms).toLocaleString(); }
-    $('mn-date').textContent = t; if (d.place) { const sep = document.createElement('span'), sp = document.createElement('span'); sep.className = 'mn-psep'; sep.textContent = ' \u00b7 '; sp.className = 'mn-place'; sp.textContent = d.place; $('mn-date').append(sep, sp); } }   /* the place on its own line on phones (Gemini, Dec 5) */
+    $('mn-date').textContent = t; { const m = /^(.*?\d)\s?(AM|PM)(.*)$/.exec(t); if (m) { const ap = document.createElement('span'); ap.className = 'mn-ampm'; ap.textContent = m[2]; $('mn-date').textContent = m[1] + '\u2009'; $('mn-date').append(ap, m[3]); } }   /* a smaller AM and PM (Gemini, Dec 5) */ if (d.place) { const sep = document.createElement('span'), sp = document.createElement('span'); sep.className = 'mn-psep'; sep.textContent = ' \u00b7 '; sp.className = 'mn-place'; sp.textContent = d.place; $('mn-date').append(sep, sp); } }   /* the place on its own line on phones (Gemini, Dec 5) */
   document.body.classList.add('mn-chartlabel'); requestAnimationFrame(fitPlate);   /* the new label may be wider: keep the plate off the card tips */
 }
 if (window.EA_JPL && EA_JPL.onLoad) EA_JPL.onLoad(() => { if (!PL.chart) { PL.auto = null; replot(); } });
