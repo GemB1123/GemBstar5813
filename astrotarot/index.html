@@ -554,7 +554,7 @@ html.mn-w2 .mn-head h1{font-size:22px}html.mn-w2 .mn-head p{font-size:12.5px}
 .mn-egglogo{position:fixed;z-index:2;height:46px;opacity:0;pointer-events:none}.mn-egglogo.l{left:18px}.mn-egglogo.r{right:18px}
 .mn-egglogo img{height:46px;width:auto;display:block}.mn-egglogo.l,.mn-egglogo.l img{height:35px}.mn-egglogo.l{margin-top:1px}
 html.mn-atonly .mn-eggt,html.mn-atonly .mn-egglogo{opacity:1}
-html.mn-atonly .mn-head{opacity:0}html.mn-atonly .mn-eggt{pointer-events:auto;cursor:pointer}html.mn-atonly.mn-opening .mn-eggt,html.mn-atonly.mn-opening .mn-egglogo{opacity:0}html.mn-atonly.mn-opening.mn-op-end .mn-eggt,html.mn-atonly.mn-opening.mn-op-end .mn-egglogo{opacity:1;transition:opacity .6s ease .4s}
+html.mn-atonly .mn-head{opacity:0}html.mn-atonly .mn-eggt{pointer-events:auto;cursor:pointer}html.mn-atonly.mn-opening .mn-eggt,html.mn-atonly.mn-opening .mn-egglogo{opacity:0}html.mn-atonly.mn-opening.mn-op-end .mn-eggt,html.mn-atonly.mn-opening.mn-op-end .mn-egglogo{opacity:1;transition:opacity 1.3s ease-out}
 .mn-locnow{margin:0;font-size:15px;color:#e9e2cf}.mn-locnow b{color:#f0cf7a}   /* Location sheet (Dec 5) */
 #mn-loc .mn-chrow{margin:0}
 
@@ -591,15 +591,15 @@ html,body{font-variant-numeric:lining-nums}
 /* the opening's title page (Gemini, Dec 5) */
 .mn-splt{position:absolute;inset:0;pointer-events:none}
 .mn-splt b{position:absolute;left:0;right:0;top:calc(var(--cw) * .14);text-align:center;font:400 calc(var(--cw) * .1215)/1.1 'Fondamento',Georgia,serif;color:#f3d77e;letter-spacing:.03em}
-.mn-splt img{position:absolute;bottom:calc(var(--cw) * .485);width:auto;transform:translateX(-50%)}.mn-splt img.l{left:calc(var(--cw) * .53);height:calc(var(--cw) * .075)}.mn-splt img.r{left:calc(var(--cw) * .355);height:calc(var(--cw) * .085)}   /* Gemini, Dec 5 PM: a third of the size, the spark under the cup, the b under the tassels (swapped), full opacity */
+.mn-splt img{position:absolute;bottom:calc(var(--cw) * .5);width:auto;transform:translateX(-50%)}.mn-splt img.l{display:none}.mn-splt img.r{left:calc(var(--cw) * .8);height:calc(var(--cw) * .085)}   /* Gemini, Dec 5 PM: only the spark, on the right where the Magician points (the b logo is off the opening card) */
 html.mn-f-pamela .mn-splt b{font-family:'Almendra SC',Georgia,serif}html.mn-f-roman .mn-splt b{font-family:'Cinzel',Georgia,serif;font-weight:600}html.mn-f-clean .mn-splt b{font-family:Inter,-apple-system,sans-serif;font-weight:700}
 
 /* OPENING, THE LAST SECOND (Gemini, Dec 5): no chart label or icon row during the glide; with one second left the icons wipe in
    from the left, then the label fades in */
 html.mn-opening .mn-head{opacity:0}
 html.mn-opening .mn-img{-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0)}
-html.mn-opening.mn-op-end .mn-img{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);transition:clip-path .65s ease-out,-webkit-clip-path .65s ease-out}
-html.mn-opening.mn-op-end .mn-head{opacity:1;transition:opacity .6s ease .4s}
+html.mn-opening.mn-op-end .mn-img{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);transition:clip-path 1.3s ease-out,-webkit-clip-path 1.3s ease-out}   /* Gemini, Dec 5 PM: half speed */
+html.mn-opening.mn-op-end .mn-head{opacity:1;transition:opacity 1.3s ease-out}
 .mn-tile#set-start[aria-pressed=false] svg{opacity:1}
 .mn-chstart button[aria-checked=true]{background:rgba(232,196,106,.28);border-color:#e8c46a;color:#fff6dc}
 .mn-hdp{margin:8px 0;color:#e7dcc2;line-height:1.4}.mn-hdp b{color:#e8c46a}
@@ -4299,7 +4299,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
       /* SLOWER FADE (Gemini, Dec 5): the title and logos are gone only when one second of the glide remains */
       const gl = Math.max(0, el - HOLD), left = DUR - gl; deco.style.opacity = Math.max(0, 1 - gl / (DUR - 1000)).toFixed(3);
       /* THE LAST SECOND: the icons wipe in from the left, then the chart's label fades in; the Magician glows after he lands */
-      if (left <= 1000) document.documentElement.classList.add('mn-op-end');
+      if (left <= 1300) document.documentElement.classList.add('mn-op-end');
       ring.style.opacity = Math.min(1, t * 1.6).toFixed(3); ring.style.transform = 'rotate(' + (-300 * (1 - e)).toFixed(2) + 'deg) scale(' + (0.7 + 0.3 * e).toFixed(3) + ')';
       if (t < 1) requestAnimationFrame(step); else finish(); };
     requestAnimationFrame(step);
