@@ -2126,8 +2126,10 @@ const svg = $('mn-ring'), R = CFG.r, tabs = {};
 let ROT = 0, rotG = null, UPS = [];   /* UPS: glyphs and tab faces kept upright while the wheel turns */
 const up = (n, pre, post) => { UPS.push({ n, pre, post }); n.setAttribute('transform', pre + ' rotate(' + (-ROT) + ')' + post); return n; };
 const turn = () => { rotG.setAttribute('transform', 'rotate(' + ROT + ')'); for (const u of UPS) u.n.setAttribute('transform', u.pre + ' rotate(' + (-ROT) + ')' + u.post); };   /* the wheel's turn in degrees (Spin game), clockwise on screen */
+let VBW = 1040;   /* the ring's viewBox width; on a phone it widens so Pamela's cards fit round the outside (Gemini, Dec 5) */
+const PCARD = { w: 66, top: 548 };   /* phone ring cards: width and outer radius, in ring units */
 function draw() {
-  svg.innerHTML = '';
+  svg.innerHTML = ''; VBW = innerWidth <= 700 ? 1220 : 1040; svg.setAttribute('viewBox', -VBW / 2 + ' ' + -VBW / 2 + ' ' + VBW + ' ' + VBW);
   const sunD = Math.floor(sunLon(jdOf(Date.now())) / 10);
   el('circle', { r: R.in, fill: '#0b0f26', class: 'mn-hub' }, svg);   /* GLASS RULE (Gemini, Dec 1): the ring's center keeps the wheel's navy, so Main's Look never shows through the hole */
   const defs = el('defs', {}, svg), M = CFG.metal, cM = LOOK.cards === 'metal', sM = LOOK.signs === 'metal', dM = LOOK.decans === 'metal';
@@ -2155,6 +2157,15 @@ function draw() {
     const s = c.signs[0], mid = c.decan * 10 + 5, day = diurnal(s), h = R.tabOut - R.tabIn, w = CFG.tabW;
     const [px, py] = XY((R.tabIn + R.tabOut) / 2, mid), rot = Math.atan2(py, px) * 180 / Math.PI + 90;   /* card top points outward */
     const g = el('g', { class: 'mn-tab', transform: 'translate(' + px + ' ' + py + ') rotate(' + rot + ')', tabindex: 0, role: 'button', 'aria-label': c.name + ', ' + c.guide + ' in ' + D.SIGNS[s] + '. Pull out the card, or return it' }, tg);
+    if (VBW > 1040) {   /* PHONE RING (Gemini, Dec 5): Pamela's whole card, larger, instead of the gold tab, so it can be read */
+      const W = PCARD.w, H = W * 748 / 432, y0 = -(PCARD.top - (R.tabIn + R.tabOut) / 2), cid = 'mn-pc' + c.id;
+      const cp = el('clipPath', { id: cid }, g); el('rect', { x: -W / 2, y: y0, width: W, height: H, rx: 5 }, cp);
+      el('image', { href: IMG[c.id] || '', x: -W / 2, y: y0, width: W, height: H, 'clip-path': 'url(#' + cid + ')', preserveAspectRatio: 'xMidYMid slice' }, g);
+      el('rect', { class: 'mn-tabface', x: -W / 2, y: y0, width: W, height: H, rx: 5, fill: 'none', stroke: c.decan === sunD ? CFG.gold : 'rgba(0,0,0,.5)', 'stroke-width': c.decan === sunD ? 4 : 1 }, g);
+      g.addEventListener('click', () => pull(c, g));
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pull(c, g); } });
+      tabs[c.id] = g; continue;
+    }
     el('rect', { class: 'mn-tabface', x: -w / 2, y: -h / 2, width: w, height: h, rx: 5, fill: GR ? 'url(#mn-tg-' + s + ')' : cM ? 'url(#mn-gold-' + c.suit + ')' : CFG.element[D.ELEMENT_OF_SIGN[s % 4]], stroke: c.decan === sunD ? (cM ? M.gold : CFG.gold) : 'rgba(0,0,0,.45)', 'stroke-width': c.decan === sunD ? 3 : 1 }, g);
     /* number and suit on the part that shows, kept upright for reading */
     const tink = GR ? (darkInk(gAt(s, (R.out + R.tabOut) / 2)) ? M.ink : CFG.ink) : cM ? M.ink : CFG.ink,   /* dark ink on the golden cards, white on element colors */ face = up(el('g', {}, g), 'translate(0 ' + (-h / 2 + (h - (R.out + R.bezel - R.tabIn)) / 2) + ') rotate(' + (-rot) + ')', '');   /* upright on screen */
@@ -2211,11 +2222,11 @@ function tabColor(c) { const s = c.signs[0], M = CFG.metal; if (LOOK.gradient) r
   const m = M.suitGold[c.suit] || M.goldDay; return 'linear-gradient(135deg,' + m.join(',') + ')'; }
 function tabBox(g) {   /* the tab's screen center, width, and angle */
   const r = g.getBoundingClientRect(), m = g.getCTM(), sc = Math.hypot(m.a, m.b), ang = Math.atan2(m.b, m.a) * 180 / Math.PI;
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: CFG.tabW * sc, ang };
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: (VBW > 1040 ? PCARD.w : CFG.tabW) * sc, ang };
 }
 function place(n, x, y, w, ang) { n.style.transform = 'translate(' + (x - n.offsetWidth / 2) + 'px,' + (y - n.offsetHeight / 2) + 'px) rotate(' + ang + 'deg) scale(' + (w / n.offsetWidth) + ')'; }
 function size(n) { const H = Math.min(innerHeight * 0.96, innerWidth * 0.62 * 1429 / 825, 900); n.style.height = H + 'px'; n.style.width = H * 825 / 1429 + 'px'; return H; }
-const ringBox = () => { const r = svg.getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, k: r.width / 1040 }; };
+const ringBox = () => { const r = svg.getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, k: r.width / VBW }; };
 /* where each card sits, in ring units (the ring is 1040 across, its center 0,0) */
 function rowSlots(n) {
   const W = CTR.w, room = 2 * R.in, step = n > 1 ? Math.min(W * 1.1, (room - W) / (n - 1)) : 0, fan = step < W * 1.1;
@@ -2387,7 +2398,7 @@ function infoPlace() {
   let g = window.EAPopMem ? EAPopMem.get(CK('at:mn-info')) : null; if (!g && inCst() && innerWidth > 700) return cstSlot(info); if (!g) try { g = JSON.parse(localStorage.getItem(INFO_KEY) || 'null'); } catch (e) { }
   if (g && innerWidth > 700) { const w = Math.min(g.w, innerWidth - 16), h = Math.min(g.h, innerHeight - 16); info.classList.add('float');
     Object.assign(info.style, { width: w + 'px', height: h + 'px', left: Math.min(Math.max(0, g.l), innerWidth - w) + 'px', top: Math.min(Math.max(0, g.t), innerHeight - h) + 'px' }); return; }
-  const r = svg.getBoundingClientRect(), bez = r.width * (R.out + R.bezel) / 1040, right = r.left + r.width / 2 + bez, room = innerWidth - right - 28;
+  const r = svg.getBoundingClientRect(), bez = r.width * (R.out + R.bezel) / VBW, right = r.left + r.width / 2 + bez, room = innerWidth - right - 28;
   if (innerWidth <= 700) { info.classList.remove('float'); info.removeAttribute('style'); return; }
   const w = Math.max(180, Math.min(280, room)); info.classList.add('float'); info.style.width = w + 'px'; info.style.height = '';   /* where the room is short it sits at the screen's right edge over the card tips */
   info.style.left = Math.min(innerWidth - w - 12, right + 14) + 'px'; info.style.top = Math.max(16, r.top + r.height / 2 - info.offsetHeight / 2) + 'px';
@@ -2422,7 +2433,7 @@ function rdPlace() {
   rd.classList.add('float');
   if (!g && inCst()) return cstSlot(rd);
   if (g) { const w = Math.min(g.w, innerWidth - 16), h = Math.min(g.h, innerHeight - 16); Object.assign(rd.style, { width: w + 'px', height: h + 'px', left: Math.min(Math.max(0, g.l), innerWidth - w) + 'px', top: Math.min(Math.max(0, g.t), innerHeight - h) + 'px' }); return; }
-  const r = svg.getBoundingClientRect(), bez = r.width * (R.out + R.bezel) / 1040, left = r.left + r.width / 2 - bez, w = Math.max(220, Math.min(320, left - 28));   /* left of the ring, below the chart label (the upper right stays the teacher's) */
+  const r = svg.getBoundingClientRect(), bez = r.width * (R.out + R.bezel) / VBW, left = r.left + r.width / 2 - bez, w = Math.max(220, Math.min(320, left - 28));   /* left of the ring, below the chart label (the upper right stays the teacher's) */
   Object.assign(rd.style, { width: w + 'px', height: Math.min(innerHeight * .62, 520) + 'px', left: Math.max(12, left - w - 14) + 'px', top: Math.max(16, innerHeight * .3) + 'px' });
 }
 { let d = null, rz = false; const save = () => { const b = rd.getBoundingClientRect(); if (window.EAPopMem) EAPopMem.put(CK('at:mn-read'), { l: b.left, t: b.top, w: b.width, h: b.height }); };
@@ -2973,7 +2984,7 @@ if (window.EA_JPL && EA_JPL.onLoad) EA_JPL.onLoad(() => { if (!PL.chart) { PL.au
 window.addEventListener('message', e => {
   const d = e.data; if (!d || d.type !== 'ea-wheel-geo') return;
   if (!(d.r > 0.3 * Math.min(innerWidth, innerHeight) / 2) || d.cx < 0 || d.cy < 0 || d.cx > innerWidth || d.cy > innerHeight) { svg.removeAttribute('style'); document.body.classList.remove('mn-hosted'); return; }   /* a wheel too small or off this page: keep the page's own centered size */
-  const W = d.r * 1040 / (R.out + R.bezel);   /* the viewBox is 1040 wide; the bezel's outer edge is R.out + R.bezel */
+  const W = d.r * VBW / (R.out + R.bezel);   /* the viewBox is 1040 wide; the bezel's outer edge is R.out + R.bezel */
   Object.assign(svg.style, { position: 'fixed', left: 'calc(50% + ' + (d.cx - innerWidth / 2 - W / 2).toFixed(2) + 'px)', top: (d.cy - W / 2) + 'px', width: W + 'px', height: W + 'px', maxHeight: 'none', maxWidth: 'none' });
   document.body.classList.add('mn-hosted'); fitPlate();
 });   /* left is kept from this page's center: Hide Menus widens the page evenly on both sides, so the ring never twitches toward the left while the host's next message is on its way (Gemini, Dec 1) */
