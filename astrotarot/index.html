@@ -377,6 +377,8 @@ html.mn-dimmed .mn-cpick{display:none}
 html{touch-action:manipulation}
 .mn-info{touch-action:pan-y pinch-zoom}.mn-const{touch-action:pan-x pan-y pinch-zoom}.mn-chs{touch-action:pan-y pinch-zoom}
 .mn-card.big{will-change:auto}.mn-card.zoomed{z-index:22;box-shadow:none}
+.mn-cpick{z-index:9}   /* above a dealt spread and its veil (Gemini, Dec 5) */
+html.mn-dealt .mn-cpick{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 104px)}
 /* AstroTarot SOLO and phone (Gemini, Dec 4): stand-alone, no boots, no Device menus */
 .mn-chs[hidden]{display:none}
 .mn-chb{font-weight:700!important;color:#f0cf7a!important;border-color:rgba(232,196,106,.7)!important}
@@ -2345,7 +2347,8 @@ pk.innerHTML = '<button type="button" id="mn-cpi">' + PICK_INFO + '</button><but
 document.body.appendChild(pk); let pickC = null;
 function pickRow(c) { pickC = c || null; pk.hidden = !pickC; if (pickC) pk.setAttribute('aria-label', pickC.name); }
 pk.querySelector('#mn-cpi').onclick = () => { if (pickC) showInfo(pickC); };
-pk.querySelector('#mn-cpr').onclick = () => { if (pickC) showRead(pickC); };
+let spPick = null;   /* a dealt spread's card keeps its place in the spread (Sun, Moon, Earth) for the Oracle */
+pk.querySelector('#mn-cpr').onclick = () => { if (pickC) showRead(pickC, PLAY.spread ? spPick : undefined); };
 function showInfo(c) {
   $('mn-constb').hidden = c.decan == null;
   if (c.decan == null) {   /* Majors, Aces, and court cards (Get A Reading draws from all 78) */
@@ -2869,13 +2872,15 @@ function deal() {
     if (t) t.classList.add('out');
     setTimeout(() => { const s2 = L.at(i); go(s2.x, s2.y, L.W, 0); el2.classList.add('lift'); tn.classList.add('fade'); im.classList.add('fade');
       cap.style.left = s2.x - (L.W + 20) / 2 + 'px'; cap.style.top = s2.y + L.H / 2 + 10 + 'px'; setTimeout(() => cap.classList.add('on'), 700); }, 250 + i * 650);
-    const show = () => { showInfo(c); showRead(c, pk.b.key); }; el2.addEventListener('click', show); el2.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
+    const show = () => { if (PHONE()) { spPick = pk.b.key; pickRow(c); return; } showInfo(c); showRead(c, pk.b.key); }; el2.addEventListener('click', show); el2.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
   });
-  $('mn-spread-close').hidden = false; $('mn-spread-read').hidden = false; PLAY.spread = true;
-  setTimeout(() => { if (PLAY.spread) showSpreadRead(); }, 250 + PLAY.picks.length * 650 + 900);   /* the reading opens once the cards are down (Gemini, Dec 2) */
+  $('mn-spread-close').hidden = false; $('mn-spread-read').hidden = false; PLAY.spread = true; document.documentElement.classList.add('mn-dealt');
+  /* the reading opens once the cards are down (Gemini, Dec 2); on a phone it waits for Read The Spread, so the cards are seen first,
+     and a tap on a card brings up its Essence and Oracle buttons (Gemini, Dec 5) */
+  if (!PHONE()) setTimeout(() => { if (PLAY.spread) showSpreadRead(); }, 250 + PLAY.picks.length * 650 + 900);
 }
 function closeSpread(instant) {
-  if (!PLAY.spread) return; PLAY.spread = false; info.hidden = true; rd.hidden = true; $('mn-spread-close').hidden = true; $('mn-spread-read').hidden = true;
+  if (!PLAY.spread) return; PLAY.spread = false; document.documentElement.classList.remove('mn-dealt'); spPick = null; pickRow(open && open.landed ? open.c : null); info.hidden = true; rd.hidden = true; $('mn-spread-close').hidden = true; $('mn-spread-read').hidden = true;
   const picks = PLAY.picks.slice(), cards = [...spread.querySelectorAll('.mn-sc')];
   spread.querySelectorAll('.mn-cap').forEach(n => n.classList.remove('on')); veil.classList.remove('on');
   const done = () => { spread.hidden = true; spread.innerHTML = ''; veil.hidden = true; picks.forEach(pk => { const t = tabs[(pk.card || decanCard(pk.d)).id]; if (t) t.classList.remove('out'); }); };
@@ -3121,6 +3126,8 @@ function showSpread(kind, redeal) {
   if (S.twist) h += S.twist;
   if (S.items.length >= 2) { let w = allMean(S.items.map(x => x.c), S.items.map(x => x.role.split(' · ')[0])); const br = breathOf(S); if (br != null) w = w.replace(/<p><b>In one breath:<\/b>[^]*?<\/p>$/, '<p>' + br + '</p>'); h += w; }
   $('mn-spbody').innerHTML = h;
+  /* on a phone the cards come first; the reading waits under Read The Spread (Gemini, Dec 5) */
+  $('mn-spbody').hidden = PHONE() && S.items.length > 0; $('mn-spreadb').hidden = !$('mn-spbody').hidden;
   $('mn-spdeal').hidden = !['flash', 'seven', 'houses'].includes(kind);
   if (SPV.hidden) { SPV.hidden = false; document.body.classList.add('mn-cst'); try { if (window.parent !== window) window.parent.postMessage({ type: 'ea-at-dim', on: true }, '*'); } catch (e) { } requestAnimationFrame(() => SPV.classList.add('on')); }
   SPV.scrollTop = 0;
@@ -3130,6 +3137,8 @@ function closeSpreadView() { if (spTree) spTree.stop(); SPV.classList.remove('on
 $('mn-spx').onclick = closeSpreadView;
 SPV.addEventListener('click', e => { if (e.target === SPV) closeSpreadView(); });
 $('mn-spdeal').onclick = () => showSpread(spState.kind, true);
+{ const rb = document.createElement('button'); rb.type = 'button'; rb.id = 'mn-spreadb'; rb.className = 'mn-readb mn-spdeal'; rb.textContent = 'Read The Spread'; rb.hidden = true;
+  $('mn-spbody').before(rb); rb.onclick = () => { $('mn-spbody').hidden = false; rb.hidden = true; $('mn-spbody').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; }
 SPV.addEventListener('change', e => { if (e.target.name === 'mn-moonpick') { spState.moonPick = +e.target.value; showSpread(spState.kind); } });
 SPV.addEventListener('submit', e => { if (e.target.id === 'mn-spname') { e.preventDefault(); spState.name = $('mn-spname-in').value.trim(); showSpread('name'); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !SPV.hidden && info.hidden && rd.hidden) { e.preventDefault(); e.stopImmediatePropagation(); closeSpreadView(); } }, true);
