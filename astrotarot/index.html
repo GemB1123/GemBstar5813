@@ -533,7 +533,7 @@ html.mn-pre,html.mn-pre body{background:#070a1c}html.mn-pre body>*:not(.mn-splas
 .mn-eggt{position:fixed;left:0;right:0;z-index:2;text-align:center;opacity:0;pointer-events:none}
 .mn-eggt b{font-family:Cinzel,Georgia,serif;font-weight:600;font-size:32px;letter-spacing:.06em;color:#e8c46a;line-height:1.1}
 .mn-egglogo{position:fixed;z-index:2;height:46px;opacity:0;pointer-events:none}.mn-egglogo.l{left:18px}.mn-egglogo.r{right:18px}
-.mn-egglogo img{height:46px;width:auto;display:block}
+.mn-egglogo img{height:46px;width:auto;display:block}.mn-egglogo.l,.mn-egglogo.l img{height:35px}.mn-egglogo.l{margin-top:1px}
 html.mn-fullat .mn-eggt,html.mn-fullat .mn-egglogo{opacity:1}
 html.mn-fullat .mn-head{opacity:0;pointer-events:none}
 .mn-locnow{margin:0;font-size:15px;color:#e9e2cf}.mn-locnow b{color:#f0cf7a}   /* Location sheet (Dec 5) */
@@ -4056,7 +4056,7 @@ function placeEgg() {   /* the title level with the chart label; the logos just 
   const h = document.querySelector('.mn-head'), row = document.querySelector('.mn-img'), hr = h && h.getBoundingClientRect();
   if (plate) plate.style.top = (hr ? hr.top + 10 : 20) + 'px';
   const rr = row && row.getBoundingClientRect(), bot = rr && rr.height ? rr.top - 14 : innerHeight - 20;
-  logos.forEach(l => { l.style.top = (bot - 46) + 'px'; });
+  logos.forEach(l => { l.style.top = (bot - l.offsetHeight) + 'px'; });   /* bottoms level; gb's top bar meets the spark's neck (Gemini, Dec 5) */
 }
 
 /* ---- the wheel (drawn as in tarot-core.js drawWheel) ---- */
