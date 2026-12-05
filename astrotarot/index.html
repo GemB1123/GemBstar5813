@@ -578,8 +578,17 @@ html,body{font-variant-numeric:lining-nums}
 /* the opening's title page (Gemini, Dec 5) */
 .mn-splt{position:absolute;inset:0;pointer-events:none}
 .mn-splt b{position:absolute;left:0;right:0;top:calc(var(--cw) * .135);text-align:center;font:400 calc(var(--cw) * .135)/1.1 'Fondamento',Georgia,serif;color:#f3d77e;letter-spacing:.03em}
-.mn-splt img{position:absolute;bottom:calc(var(--cw) * .2);height:calc(var(--cw) * .15);width:auto}.mn-splt img.l{left:calc(var(--cw) * .12);height:calc(var(--cw) * .115)}.mn-splt img.r{right:calc(var(--cw) * .12)}
+.mn-splt img{position:absolute;top:calc(var(--cw) * 1.235);width:auto;transform:translateX(-50%)}.mn-splt img.l{left:calc(var(--cw) * .25);height:calc(var(--cw) * .24)}.mn-splt img.r{left:calc(var(--cw) * .685);height:calc(var(--cw) * .32)}
 html.mn-f-pamela .mn-splt b{font-family:'Almendra SC',Georgia,serif}html.mn-f-roman .mn-splt b{font-family:'Cinzel',Georgia,serif;font-weight:600}html.mn-f-clean .mn-splt b{font-family:Inter,-apple-system,sans-serif;font-weight:700}
+
+/* OPENING, THE LAST SECOND (Gemini, Dec 5): no chart label or icon row during the glide; with one second left the icons wipe in
+   from the left, then the label fades in */
+html.mn-opening .mn-head{opacity:0}
+html.mn-opening .mn-img{-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0)}
+html.mn-opening.mn-op-end .mn-img{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);transition:clip-path .65s ease-out,-webkit-clip-path .65s ease-out}
+html.mn-opening.mn-op-end .mn-head{opacity:1;transition:opacity .6s ease .4s}
+.mn-tile#set-start[aria-pressed=false] svg{opacity:1}
+.mn-chstart button[aria-checked=true]{background:rgba(232,196,106,.28);border-color:#e8c46a;color:#fff6dc}
 </style>
 </head><body>
 <main class="mn-app">
@@ -3915,6 +3924,11 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     ok = setJ(KEY, o); if (ok) try { localStorage.removeItem(OLD); } catch (e) { }
   })();
   const setLast = id => { try { localStorage.setItem(LAST, id || ''); } catch (e) { } };
+  /* START ON PRESENT (Gemini, Dec 5): the app opens on the sky right now every time, unless "Start With Most Recent Chart" is chosen
+     (Settings tile, and the same switch in Charts); localStorage at-start: 'now' (default) | 'last' */
+  const startLast = () => { try { return localStorage.getItem('at-start') === 'last'; } catch (e) { return false; } };
+  const setStart = last => { try { localStorage.setItem('at-start', last ? 'last' : 'now'); } catch (e) { } const t = $('set-start'); if (t) dressStart(t); };
+  function dressStart(b) { const on = startLast(); b.setAttribute('aria-pressed', String(on)); b.querySelector('small').textContent = on ? 'Start: Last Chart' : 'Start: Present'; b.title = on ? 'The app opens on your most recent chart (tap to open on Present)' : 'The app opens on Present, the sky right now (tap to open on your most recent chart)'; }
   const getLast = () => { try { return localStorage.getItem(LAST) || ''; } catch (e) { return ''; } };
 
   /* ---- places: every GeoNames place from places.txt beside the app, else the built-in largest places ---- */
@@ -3943,6 +3957,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
         + (F.length && L.length > F.length ? '<h3 class="mn-chcap">Saved Charts</h3>' : '') + L.filter(c => !F.includes(c.id)).map(line).join('')
         + (Rx.length ? '<h3 class="mn-chcap">Recents</h3>' + Rx.map((c, i) => '<button type="button" class="mn-chrow" data-rec="' + i + '"><b>' + esc(c.name) + '</b><small>' + esc(when(c)) + ' · ' + esc(c.place.label) + '</small></button>').join('') : '')
         + '<button type="button" class="mn-chnew" id="mn-chnew">New Chart</button>'
+        + '<h3 class="mn-chcap">When The App Opens</h3><div class="mn-chio mn-chstart" role="radiogroup" aria-label="When the app opens"><button type="button" role="radio" data-start="now" aria-checked="' + !startLast() + '">Present</button><button type="button" role="radio" data-start="last" aria-checked="' + startLast() + '">Most Recent Chart</button></div>'
         + (window.EACharts ? '<div class="mn-chio"><button type="button" id="mn-chexp">Export Charts</button><button type="button" id="mn-chimp">Import Charts</button></div><p id="mn-chmsg" class="mn-chmsg" role="status">' + esc(ioMsg) + '</p>' : '') + '</div>';
       ioMsg = '';
       return;
@@ -3980,6 +3995,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     if (t.closest('#mn-chimp')) { EACharts.pickFile().then(txt => { if (txt == null) return; const r = EACharts.importText(txt);
       ioMsg = r.error ? r.error : 'Added ' + r.added + ' chart' + (r.added === 1 ? '' : 's') + (r.skipped ? ', skipped ' + r.skipped + ' already here' : '') + (r.bad ? ', ' + r.bad + ' could not be read' : '') + '.'; render('list'); }); return; }
     const ed = t.closest('[data-edit]'); if (ed) { editing = load().find(x => x.id === ed.dataset.edit) || null; render('form'); return; }
+    const sm = t.closest('[data-start]'); if (sm) { setStart(sm.dataset.start === 'last'); render('list'); const f = sheet.querySelector('[data-start="' + sm.dataset.start + '"]'); if (f) f.focus(); return; }
     if (t.closest('#mn-chnew')) { editing = null; render('form'); $('mn-chn').focus(); return; }
     if (t.closest('#mn-chback')) { render('list'); return; }
     if (t.closest('#mn-chdel') && editing) { const gone = editing.id; save(store().charts.filter(x => x.id !== gone)); setJ(RKEY, recents().filter(x => x.id !== gone)); if (getLast() === editing.id) { setLast('now'); cast(null); } editing = null; render('list'); return; }
@@ -4019,7 +4035,12 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   }
   function start() {
     addButton();
-    const id = getLast(), c = id && id !== 'now' && load().find(x => x.id === id);
+    { const tiles = document.querySelector('#pop-set .mn-pop-b');
+      if (tiles && !$('set-start')) { const b = document.createElement('button'); b.type = 'button'; b.id = 'set-start'; b.className = 'mn-tile';
+        b.innerHTML = '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true" fill="none" stroke="#e8c46a" stroke-width="5" stroke-linecap="round"><circle cx="50" cy="50" r="34"/><path d="M50 26v24l16 10"/></svg><small></small>';
+        dressStart(b); b.onclick = () => setStart(!startLast()); tiles.appendChild(b); } }
+    const id = startLast() ? getLast() : '', c = id && id !== 'now' && load().find(x => x.id === id);
+    if (!c) setLast('now');
     const go = () => cast(c || null);
     if (window.EA_JPL) go();
   }
@@ -4067,7 +4088,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   document.documentElement.classList.add('mn-opening'); pre();
   /* THE PAUSE (Gemini, Dec 5): the Magician holds full screen for a second (no aura, no shimmer), then flies slowly into the wheel */
   const HOLD = 1000, DUR = 6500; let done = false, t0 = 0;
-  function finish() { if (done) return; done = true; document.documentElement.classList.remove('mn-opening'); const r = document.getElementById('mn-ring'); if (r) r.style.transform = r.style.opacity = '';
+  function finish() { if (done) return; done = true; document.documentElement.classList.remove('mn-opening', 'mn-op-end'); const r = document.getElementById('mn-ring'); if (r) r.style.transform = r.style.opacity = '';
     ov.style.transition = 'opacity .5s'; ov.style.opacity = '0'; setTimeout(() => ov.remove(), 550); setTimeout(beckon, 600); }
   /* THE KEY TO THE EGG (Gemini, Dec 5: "Easter is over"): once he lands, the Magician glows three times; until someone has opened the
      full wheel once, a line under the wheel says to tap him */
@@ -4110,7 +4131,10 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
       sv.style.transform = 'translate(' + (cx - fw / 2).toFixed(2) + 'px,' + (cy - fh / 2).toFixed(2) + 'px) scale(' + (w / fw).toFixed(5) + ')';
       deco.style.transform = sv.style.transform;
       ov.style.background = 'rgba(7,10,28,' + Math.max(0, 1 - t * 2.2).toFixed(3) + ')';
-      deco.style.opacity = Math.max(0, 1 - t * 3).toFixed(3);
+      /* SLOWER FADE (Gemini, Dec 5): the title and logos are gone only when one second of the glide remains */
+      const gl = Math.max(0, el - HOLD), left = DUR - gl; deco.style.opacity = Math.max(0, 1 - gl / (DUR - 1000)).toFixed(3);
+      /* THE LAST SECOND: the icons wipe in from the left, then the chart's label fades in; the Magician glows after he lands */
+      if (left <= 1000) document.documentElement.classList.add('mn-op-end');
       ring.style.opacity = Math.min(1, t * 1.6).toFixed(3); ring.style.transform = 'rotate(' + (-300 * (1 - e)).toFixed(2) + 'deg) scale(' + (0.7 + 0.3 * e).toFixed(3) + ')';
       if (t < 1) requestAnimationFrame(step); else finish(); };
     requestAnimationFrame(step);
