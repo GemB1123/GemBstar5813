@@ -220,7 +220,7 @@ a{color:var(--gold)}
 
 .mn-tiles .mn-foot,.mn-tiles #mn-gameb,.mn-tiles #mn-imgb{display:none}   /* inside the Device the boot-style tiles take their place (Gemini, Dec 1) */
 .mn-veil.clear{pointer-events:none}   /* menus stay usable while a card is out */
-.mn-info{resize:both;overflow:auto;min-width:190px;min-height:120px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);cursor:move;touch-action:none}
+.mn-info{resize:both;overflow:auto;min-width:190px;min-height:120px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);cursor:move;touch-action:pan-y}.mn-info h2{touch-action:none}
 .mn-info a,.mn-info button{cursor:pointer}.mn-info.float{bottom:auto;right:auto}.mn-info.drag{user-select:none;opacity:.94}
 .mn-info.float h2{font-size:20px}.mn-info.float dl{grid-template-columns:1fr;gap:0 8px;font-size:13.5px}.mn-info.float dt{margin-top:6px}
 .mn-ticks2{display:flex;gap:14px;padding:4px 8px 6px;font-size:12.5px;color:#d6cdb8;border-bottom:1px solid rgba(214,205,184,.25);margin-bottom:2px}.mn-ticks2 label{display:flex;align-items:center;gap:5px;cursor:pointer}.mn-ticks2 input{accent-color:#e8c46a;width:15px;height:15px}.mn-ticks2 label.off{opacity:.45}   /* Image choices (Gemini, Dec 1) */
@@ -336,6 +336,11 @@ a{color:var(--gold)}
 .mn-l7f .mn-l7c{width:58px}
 .mn-l7c small{font-size:11px;margin-top:2px}
 .mn-l7c:focus-visible{outline:2px solid #e8c46a;outline-offset:2px}
+
+/* touch scrolling in every pop-up (Dec 5): text scrolls under a finger, the page behind stays still, and tall pages start at the top */
+.mn-info,.mn-read,.mn-const,.mn-lbody,.mn-lscroll{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.mn-const{touch-action:pan-x pan-y;justify-content:flex-start}.mn-const::before,.mn-const::after{content:'';flex:1 0 0}
+@media (max-width:700px){.mn-info{max-height:min(62vh,calc(100dvh - 90px))}}
 /* AstroTarot SOLO and phone (Gemini, Dec 4): stand-alone, no boots, no Device menus */
 .mn-chs[hidden]{display:none}
 .mn-chb{font-weight:700!important;color:#f0cf7a!important;border-color:rgba(232,196,106,.7)!important}
@@ -381,6 +386,8 @@ a{color:var(--gold)}
 .mn-chstar:focus-visible,.mn-chio button:focus-visible{outline:2px solid #e8c46a;outline-offset:2px}
 .mn-chio{display:flex;gap:8px;margin-top:10px}
 .mn-chio button{flex:1;min-height:44px;background:rgba(232,196,106,.08);border:1px solid rgba(232,196,106,.45);color:#f3e6c4;border-radius:8px;font:inherit;cursor:pointer}
+
+.mn-chs{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 </style>
 </head><body>
 <main class="mn-app">
@@ -2315,8 +2322,11 @@ function infoPlace() {
   const w = Math.max(180, Math.min(280, room)); info.classList.add('float'); info.style.width = w + 'px'; info.style.height = '';   /* where the room is short it sits at the screen's right edge over the card tips */
   info.style.left = Math.min(innerWidth - w - 12, right + 14) + 'px'; info.style.top = Math.max(16, r.top + r.height / 2 - info.offsetHeight / 2) + 'px';
 }
+/* a finger scrolls the pop-up text (Gemini, Dec 5: "I can't scroll within the pop-up text windows"); on a phone the pop-ups stay
+   docked, and on a tablet a finger moves them only by the title. A mouse still drags them from anywhere. */
+function touchScroll(e) { return e.pointerType !== 'mouse' && (innerWidth <= 700 || !e.target.closest('h2')); }
 { let d = null, rz = false;
-  info.addEventListener('pointerdown', e => { if (e.target.closest('button,a')) return; const b = info.getBoundingClientRect();
+  info.addEventListener('pointerdown', e => { if (e.target.closest('button,a') || touchScroll(e)) return; const b = info.getBoundingClientRect();
     if (e.clientX > b.right - 18 && e.clientY > b.bottom - 18) { rz = true; return; }   /* the resize corner (saved when let go) */
     d = { x: e.clientX - b.left, y: e.clientY - b.top }; info.classList.add('float', 'drag'); info.style.left = b.left + 'px'; info.style.top = b.top + 'px'; info.style.width = b.width + 'px'; info.setPointerCapture(e.pointerId); });
   info.addEventListener('pointermove', e => { if (!d) return; 
@@ -2346,7 +2356,7 @@ function rdPlace() {
   Object.assign(rd.style, { width: w + 'px', height: Math.min(innerHeight * .62, 520) + 'px', left: Math.max(12, left - w - 14) + 'px', top: Math.max(16, innerHeight * .3) + 'px' });
 }
 { let d = null, rz = false; const save = () => { const b = rd.getBoundingClientRect(); if (window.EAPopMem) EAPopMem.put(CK('at:mn-read'), { l: b.left, t: b.top, w: b.width, h: b.height }); };
-  rd.addEventListener('pointerdown', e => { if (e.target.closest('button,a,.mn-rbody p')) return; const b = rd.getBoundingClientRect();
+  rd.addEventListener('pointerdown', e => { if (e.target.closest('button,a,.mn-rbody p') || touchScroll(e)) return; const b = rd.getBoundingClientRect();
     if (e.clientX > b.right - 18 && e.clientY > b.bottom - 18) { rz = true; return; }
     if (e.clientX > b.right - 16) return;   /* the scroll bar */
     d = { x: e.clientX - b.left, y: e.clientY - b.top }; rd.classList.add('float', 'drag'); rd.setPointerCapture(e.pointerId); });
