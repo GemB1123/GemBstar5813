@@ -472,6 +472,10 @@ html.mn-pre,html.mn-pre body{background:#070a1c}html.mn-pre body>*:not(.mn-splas
 .mn-extabs .mn-excorr{grid-column:1/-1;border-radius:999px}
 /* phones: every text box at 16px, so iPhone Safari never zooms the page when one is tapped */
 @media (max-width:700px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
+
+/* PRESENT LABEL (Gemini, Dec 5: "Present is too large", and the label shows the location) */
+@media (max-width:700px){.mn-head h1{font-size:22px}.mn-head p{font-size:14px}.mn-place{display:block}.mn-psep{display:none}}
+@media (max-width:700px){.mn-xb{top:4px;bottom:auto;height:0;margin:0;align-items:flex-start;overflow:visible}}   /* phones: the X rides the top right corner as the text scrolls (Gemini, Dec 5) */
 /* AstroTarot SOLO and phone (Gemini, Dec 4): stand-alone, no boots, no Device menus */
 .mn-chs[hidden]{display:none}
 .mn-chb{font-weight:700!important;color:#f0cf7a!important;border-color:rgba(232,196,106,.7)!important}
@@ -3113,7 +3117,7 @@ function chartLabel(d) {
   if (h && nm) h.textContent = nm;
   if (d.ms != null) { const o = d.tz ? { timeZone: d.tz } : {}; let t = '';
     try { t = new Date(d.ms).toLocaleDateString(undefined, Object.assign({ month: '2-digit', day: '2-digit', year: 'numeric' }, o)) + ', ' + new Date(d.ms).toLocaleTimeString(undefined, Object.assign({ hour: 'numeric', minute: '2-digit' }, o)); } catch (e) { t = new Date(d.ms).toLocaleString(); }
-    $('mn-date').textContent = t + (d.place ? ' \u00b7 ' + d.place : ''); }
+    $('mn-date').textContent = t; if (d.place) { const sep = document.createElement('span'), sp = document.createElement('span'); sep.className = 'mn-psep'; sep.textContent = ' \u00b7 '; sp.className = 'mn-place'; sp.textContent = d.place; $('mn-date').append(sep, sp); } }   /* the place on its own line on phones (Gemini, Dec 5) */
   document.body.classList.add('mn-chartlabel'); requestAnimationFrame(fitPlate);   /* the new label may be wider: keep the plate off the card tips */
 }
 if (window.EA_JPL && EA_JPL.onLoad) EA_JPL.onLoad(() => { if (!PL.chart) { PL.auto = null; replot(); } });
@@ -3459,17 +3463,19 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   window.EA_AT_EXPLORE = { open, close };
 })();
 </script>
-<script>/* CLOSERS (Gemini, Dec 5): every text window also has an X at its bottom right corner (it stays in view as the text scrolls),
+<script>/* CLOSERS (Gemini, Dec 5): every text window also has an X at its bottom right corner (on phones the TOP right corner; it stays in view as the text scrolls),
    and a double click or double tap on the window's own text closes it, as the X at the top does. */
 (function () {
   const WIN = [['mn-info', 'mn-x'], ['mn-read', 'mn-rx'], ['mn-const', 'mn-cx'], ['mn-sp', 'mn-spx'], ['mn-tree', 'mn-tx'], ['mn-learn', 'mn-lx'], ['mn-ch', 'mn-chx'], ['mn-ex', 'mn-exx']];
   const SKIP = 'button,a,input,select,textarea,label,img,svg,canvas,[data-card],[data-ch],[data-pl],[role=option]';
   function ensure(w, x) {
-    const host = w.id === 'mn-ch' ? w.querySelector('.mn-chin') : w; if (!host || host.querySelector(':scope > .mn-xb')) return;
+    const host = w.id === 'mn-ch' ? w.querySelector('.mn-chin') : w; if (!host) return;
+    const had = host.querySelector(':scope > .mn-xb'), top = innerWidth <= 700;   /* PHONES: the X rides the TOP right corner (Gemini, Dec 5) */
+    if (had) { if (top ? host.firstElementChild !== had : host.lastElementChild !== had) top ? host.prepend(had) : host.appendChild(had); return; }
     const f = document.createElement('div'); f.className = 'mn-xb';
     f.innerHTML = '<button type="button" class="mn-x2" aria-label="Close">&times;</button>';
     f.firstChild.addEventListener('click', e => { e.stopPropagation(); const t = document.getElementById(x); if (t) t.click(); });
-    host.appendChild(f);
+    if (top) host.prepend(f); else host.appendChild(f);
   }
   function wire() {
     WIN.forEach(([id, x]) => {
@@ -3704,13 +3710,35 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   }
   const needAll = jds => Promise.all(jds.map(j => EA_JPL.need(j).catch(() => null)));
 
+  /* ---- WHERE "PRESENT" IS (Gemini, Dec 5: the label should show the location) ----
+     The phone's location when it allows it (asked once, after the opening), else the city its time zone is named for.
+     Written long form ("Oakland, California") per the global place-name rule. */
+  const US_ST = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming', PR: 'Puerto Rico' };
+  const longName = o => o ? (o.country === 'US' ? o.name + ', ' + (US_ST[o.regionCode] || o.regionCode) : o.label) : '';
+  const HERE = 'at-here', devTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } };
+  let hereTxt = (() => { try { const h = JSON.parse(localStorage.getItem(HERE) || 'null'); return h && h.tz === devTz() ? h.label : ''; } catch (e) { return ''; } })();
+  let lastName = '';
+  function setHere(label, how) { if (!label || label === hereTxt) return; hereTxt = label; try { localStorage.setItem(HERE, JSON.stringify({ label, tz: devTz(), how })); } catch (e) { } if (lastName === 'Present') cast(null); }
+  function findHere() {
+    places().then(() => {
+      if (!hereTxt) { const tz = devTz(), city = tz.split('/').pop().replace(/_/g, ' '); const r = city && GemBPlaces.search(city, 8).find(x => x.timezone === tz); if (r) setHere(longName(r), 'tz'); }
+      if (!navigator.geolocation) return;
+      let asked = false; try { asked = localStorage.getItem(HERE + '-asked') === '1'; } catch (e) { }
+      const ask = () => { try { localStorage.setItem(HERE + '-asked', '1'); } catch (e) { }
+        navigator.geolocation.getCurrentPosition(pos => { const r = GemBPlaces.nearest(pos.coords.latitude, pos.coords.longitude); if (r) setHere(longName(r), 'gps'); }, () => { }, { maximumAge: 36e5, timeout: 15000 }); };
+      const q = navigator.permissions && navigator.permissions.query ? navigator.permissions.query({ name: 'geolocation' }).then(x => x.state, () => 'prompt') : Promise.resolve('prompt');
+      q.then(st => { if (st === 'granted' || (st === 'prompt' && !asked)) setTimeout(ask, st === 'granted' ? 0 : 9000); });   /* first ask waits for the opening to finish */
+    });
+  }
+  setTimeout(findHere, 0);   /* after places() below is set up */
+
   /* ---- cast a chart record and hand it to the ring ---- */
   async function cast(rec) {
-    let m;
+    let m; lastName = !rec || rec.now ? 'Present' : rec.name;
     if (!rec || rec.now) {
       const ms = Date.now(), jd = jdOf(ms); await needAll([jd, jd - 30]);
       const p = EA_JPL.positions(jd); if (!p) return;
-      m = { type: 'ea-chart', name: 'Present', pos: p, ret: rets(jd, p), ms, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, place: '', asc: null, node: trueNode(jd), timed: false, dateText: '', full: pick(p), lun: lunation(jd), lunNow: lunation(jd) };
+      m = { type: 'ea-chart', name: 'Present', pos: p, ret: rets(jd, p), ms, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, place: hereTxt, asc: null, node: trueNode(jd), timed: false, dateText: '', full: pick(p), lun: lunation(jd), lunNow: lunation(jd) };
     } else {
       const [y, mo, d] = rec.date.split('-').map(Number), [h, mi] = rec.unknown ? [12, 0] : (rec.time || '12:00').split(':').map(Number);
       const ms = localToMs(y, mo, d, h, mi, rec.place.tz), jd = jdOf(ms), now = jdOf(Date.now());
@@ -3982,11 +4010,19 @@ function ring(x, cx, cy, r0, r1, a0, a1, fill) {
   x.beginPath(); const s = Math.PI - a0 * Math.PI / 180, e = Math.PI - a1 * Math.PI / 180;
   x.arc(cx, cy, r1, s, e, true); x.arc(cx, cy, r0, e, s, false); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); }
 }
+const HALF = new Map();
+function halves(im, px) {   /* shrink a 1909 scan in halving steps toward its drawn width, so small cards are smooth, not speckled */
+  let lv = 0, w = im.naturalWidth; while (w / 2 >= px * 1.1 && lv < 4) { w /= 2; lv++; } if (!lv) return im;
+  let L = HALF.get(im); if (!L) HALF.set(im, L = [im]);
+  for (let i = 1; i <= lv; i++) if (!L[i]) { const p = L[i - 1], c = document.createElement('canvas'); c.width = Math.max(1, Math.round((p.naturalWidth || p.width) / 2)); c.height = Math.max(1, Math.round((p.naturalHeight || p.height) / 2));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(p, 0, 0, c.width, c.height); L[i] = c; }
+  return L[lv];
+}
 function cardImg(x, c, cx, cy, r, lon, h, glow) {
   const w = h * 825 / 1429, [px, py] = P(cx, cy, r, lon), rot = Math.atan2(py - cy, px - cx) + Math.PI / 2;
   x.save(); x.translate(px, py); x.rotate(rot);
   if (glow) { x.shadowColor = CFG.gold; x.shadowBlur = h * 0.18; x.fillStyle = CFG.gold; x.fillRect(-w / 2 - 2, -h / 2 - 2, w + 4, h + 4); x.shadowBlur = 0; }
-  const im = img(IMG[c.id]); if (im) x.drawImage(im, -w / 2, -h / 2, w, h); else { x.fillStyle = '#1b2350'; x.fillRect(-w / 2, -h / 2, w, h); }
+  const im = img(IMG[c.id]); if (im) x.drawImage(halves(im, w * x.getTransform().a), -w / 2, -h / 2, w, h); else { x.fillStyle = '#1b2350'; x.fillRect(-w / 2, -h / 2, w, h); }
   x.restore(); hits.push({ id: c.id, px, py, rot, w, h });
 }
 function bodies() {   /* the chart's planets, as the ring shows them (Planets On or Off in Settings) */
@@ -4002,9 +4038,10 @@ function fit() {   /* lay the canvas over the ring */
   Object.assign(box.style, { left: geo.x + 'px', top: geo.y + 'px', width: s + 'px', height: s + 'px' });
 }
 function draw() {
-  fit(); const size = geo.s, dpr = Math.min(3, window.devicePixelRatio || 1);
+  /* SHARP WHEN PINCHED (Gemini, Dec 5: "my eyes aren't this bad yet"): drawn at the pinch zoom too, up to 4096 pixels across (Safari's canvas limit) */
+  fit(); const size = geo.s, zoom = window.visualViewport ? Math.max(1, visualViewport.scale || 1) : 1, dpr = Math.max(1, Math.min(4096 / size, (window.devicePixelRatio || 1) * zoom));
   cv.width = Math.round(size * dpr); cv.height = Math.round(size * dpr); cv.style.width = size + 'px'; cv.style.height = size + 'px';
-  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, size, size);
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, size, size); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';   /* no speckle when the 1909 scans shrink */
   hits.length = 0;
   const PL = bodies(), held = new Set(PL.map(p => Math.floor(p.lon / 10)));
   const cx = size / 2, cy = size / 2, R = size / 2 - 2, K = CFG.ring, lonNow = chart && chart.pos.Sun != null ? chart.pos.Sun : null, dNow = lonNow == null ? -1 : Math.floor(lonNow / 10);
@@ -4073,19 +4110,31 @@ function iris(dur, frame, done) {
   if (calm()) { frame(1); done(); return; }
   const t0 = performance.now(); const go = n => { const t = Math.min(1, (n - t0) / dur); frame(ease(t)); if (t < 1) requestAnimationFrame(go); else done(); }; requestAnimationFrame(go);
 }
-const DUR = 1100;
-function setMask(v) { box.style.webkitMaskImage = box.style.maskImage = v; }
+const DUR = 3330;   /* Gemini, Dec 5: a slower iris, 3.33 seconds */
+/* THE IRIS WAVE reveals the title too (Gemini, Dec 5): one circle grows from the wheel's center; inside it the new view shows (the
+   full wheel and "AstroTarot" with the logos going in, the chart and its label coming back), outside it the old one stays */
+function setMask(el, v) { el.style.webkitMaskImage = el.style.maskImage = v; }
+const oldTxt = () => document.querySelector('.mn-head > div:not(.mn-eggt)');
+function irisR() {   /* far enough to pass the farthest corner of the wheel and the plate */
+  const cx = geo.x + geo.s / 2, cy = geo.y + geo.s / 2, h = document.querySelector('.mn-head'); let m = geo.s * 0.72;
+  if (h) { const b = h.getBoundingClientRect(); for (const [x, y] of [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]]) m = Math.max(m, Math.hypot(x - cx, y - cy) + 4); }
+  return m;
+}
+function at(el) { const b = el.getBoundingClientRect(); return (geo.x + geo.s / 2 - b.left).toFixed(1) + 'px ' + (geo.y + geo.s / 2 - b.top).toFixed(1) + 'px'; }
+const inside = (el, r) => { if (el) el.style.clipPath = 'circle(' + r.toFixed(1) + 'px at ' + at(el) + ')'; };
+const outside = (el, r) => { if (el) setMask(el, 'radial-gradient(circle at ' + at(el) + ', transparent ' + r.toFixed(1) + 'px, #000 ' + (r + 1).toFixed(1) + 'px)'); };
+const clear = (...els) => els.forEach(el => { if (el) { el.style.clipPath = ''; setMask(el, ''); el.style.opacity = ''; } });
 function openFull() {
   if (on || busy) return; busy = true; on = true; dressPlate(); box.hidden = false; draw();
-  document.documentElement.classList.add('mn-fullat');
-  const r = geo.s * 0.72;
-  iris(DUR, t => { box.style.clipPath = 'circle(' + (t * r).toFixed(1) + 'px at 50% 50%)'; }, () => { box.style.clipPath = ''; busy = false; });
+  const R = irisR(), old = oldTxt(); if (plate) plate.style.opacity = '1';
+  iris(DUR, t => { const r = t * R; box.style.clipPath = 'circle(' + r.toFixed(1) + 'px at 50% 50%)'; inside(plate, r); outside(old, r); },
+    () => { document.documentElement.classList.add('mn-fullat'); clear(box, plate, old); busy = false; });
 }
 function closeFull() {
   if (!on || busy) return; busy = true;
-  document.documentElement.classList.remove('mn-fullat');
-  const r = geo.s * 0.72;   /* the chart opens from the center through a growing hole in the full wheel */
-  iris(DUR, t => { const h = (t * r).toFixed(1); setMask('radial-gradient(circle at 50% 50%, transparent ' + h + 'px, #000 ' + (+h + 1) + 'px)'); }, () => { box.hidden = true; setMask(''); on = false; busy = false; });
+  const R = irisR(), old = oldTxt(); if (old) old.style.opacity = '1';   /* the chart opens from the center through a growing hole in the full wheel */
+  iris(DUR, t => { const r = t * R; outside(box, r); outside(plate, r); inside(old, r); },
+    () => { document.documentElement.classList.remove('mn-fullat'); box.hidden = true; clear(box, plate, old); on = false; busy = false; });
 }
 box.addEventListener('click', e => {
   if (busy) return; const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, s = r.width / 2;
@@ -4101,6 +4150,7 @@ document.addEventListener('click', e => {
 }, true);
 addEventListener('keydown', e => { if (on && e.key === 'Escape' && !document.querySelector('.mn-info:not([hidden]), #mn-info:not([hidden])')) closeFull(); });
 let rt; addEventListener('resize', () => { if (!on) return; clearTimeout(rt); rt = setTimeout(draw, 80); });
+if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!on) return; clearTimeout(rt); rt = setTimeout(draw, 160); });   /* redraw sharp after a pinch */
 window.EA_AT_FULL = { open: openFull, close: closeFull, isOn: () => on };
 })();
 </script>
