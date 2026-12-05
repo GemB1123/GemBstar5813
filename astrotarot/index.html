@@ -405,6 +405,22 @@ body:has(#mn-ex:not([hidden])) .mn-cpick{display:none}
   html.mn-dealt .mn-cpick{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 104px)}
 }
 @media (max-width:700px){html.mn-dealt .mn-img,html.mn-dealt .mn-foot{visibility:hidden}.mn-exv{background:rgba(3,5,14,.985)}}   /* a dealt spread has the bottom to itself */
+/* ICON BAR (Gemini, Dec 5): icons on phones, words on wider screens */
+.mn-bi{display:none}
+@media (max-width:700px){
+  html.mn-icons .mn-img .mn-bi{display:block}
+  html.mn-icons #mn-chb .mn-bt,html.mn-icons #mn-spb .mn-bt,html.mn-icons #mn-gameb .mn-bt,html.mn-icons #mn-imgb .mn-bt,html.mn-icons #mn-readg .mn-bt{display:none}
+  html.mn-icons #mn-chb,html.mn-icons #mn-spb,html.mn-icons #mn-gameb,html.mn-icons #mn-imgb,html.mn-icons #mn-readg{width:44px;height:40px;padding:0;display:flex;align-items:center;justify-content:center}
+  html.mn-icons #mn-readg svg{width:24px;height:24px}
+  html.mn-icons .mn-cpick{bottom:calc(max(10px,env(safe-area-inset-bottom)) + var(--barh,40px) + 26px)}
+  html.mn-icons.mn-dealt .mn-cpick{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 104px)}
+}
+@media (max-width:700px){html.mn-icons.mn-solo #mn-readg svg{display:block}}
+/* OPENING (Gemini, Dec 5) */
+.mn-splash{position:fixed;inset:0;z-index:200;background:#070a1c;cursor:pointer}
+.mn-splash svg{position:absolute;display:block;filter:drop-shadow(0 10px 40px rgba(0,0,0,.6))}
+html.mn-opening #mn-ring .mn-ctr{visibility:hidden}
+html.mn-opening #mn-ring{opacity:0}
 /* AstroTarot SOLO and phone (Gemini, Dec 4): stand-alone, no boots, no Device menus */
 .mn-chs[hidden]{display:none}
 .mn-chb{font-weight:700!important;color:#f0cf7a!important;border-color:rgba(232,196,106,.7)!important}
@@ -3743,6 +3759,58 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   }
   window.EA_AT_SOLO = { cast, openSheet, ascOf, load };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+/* ICON BAR ON PHONES (Gemini, Dec 5): the bottom row's buttons become icons (Charts a wheel, Reading the crystal ball, Spreads
+   three cards, Games two dice, Image a picture); Explore keeps its word. The words stay as the buttons' names for screen readers. */
+(function () {
+  const S = (d, extra) => '<svg class="mn-bi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  const ICON = {
+    'mn-chb': S('<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4"/><path d="M12 2.5v5.5M12 16v5.5M2.5 12H8M16 12h5.5M5.3 5.3l3.9 3.9M14.8 14.8l3.9 3.9M18.7 5.3l-3.9 3.9M9.2 14.8l-3.9 3.9"/>'),
+    'mn-spb': S('<rect x="2.5" y="6" width="7" height="12" rx="1.2" transform="rotate(-12 6 12)"/><rect x="8.5" y="4.5" width="7" height="12" rx="1.2"/><rect x="14.5" y="6" width="7" height="12" rx="1.2" transform="rotate(12 18 12)"/>'),
+    'mn-gameb': S('<rect x="2" y="7" width="10" height="10" rx="2"/><rect x="12.5" y="4" width="9.5" height="9.5" rx="2" transform="rotate(14 17.2 8.7)"/><g fill="currentColor" stroke="none"><circle cx="4.6" cy="9.6" r="1"/><circle cx="9.4" cy="9.6" r="1"/><circle cx="7" cy="12" r="1"/><circle cx="4.6" cy="14.4" r="1"/><circle cx="9.4" cy="14.4" r="1"/><circle cx="15.4" cy="6.4" r="1"/><circle cx="19" cy="11" r="1"/></g>'),
+    'mn-imgb': S('<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M3.5 17.5l5-5 4 4 3-3 5 5"/>')
+  };
+  function dress() {
+    for (const [id, svg] of Object.entries(ICON)) { const b = document.getElementById(id); if (!b || b.querySelector('.mn-bi')) continue;
+      const word = b.textContent.replace(/\s*▾\s*$/, '').trim(); if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', word); if (!b.title) b.title = word;
+      const t = document.createElement('span'); t.className = 'mn-bt'; while (b.firstChild) t.appendChild(b.firstChild); b.insertAdjacentHTML('afterbegin', svg); b.appendChild(t); }
+    const r = document.getElementById('mn-readg'); if (r && !r.querySelector('.mn-bt')) { const t = document.createElement('span'); t.className = 'mn-bt'; [...r.childNodes].filter(n => n.nodeType === 3).forEach(n => t.appendChild(n)); r.appendChild(t); r.classList.add('mn-hasbi'); }
+    document.documentElement.classList.add('mn-icons'); fit();
+  }
+  /* the Essence and Oracle buttons sit just above the bar, however many lines it takes */
+  function fit() { const bar = document.querySelector('.mn-img'); if (bar) document.documentElement.style.setProperty('--barh', bar.offsetHeight + 'px'); }
+  addEventListener('resize', fit);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(dress, 0)); else setTimeout(dress, 0);
+  setTimeout(dress, 1500);
+})();
+/* OPENING (Gemini, Dec 5): the app opens on the Magician card icon filling the screen; it slowly shrinks into the center of the
+   chart while the wheel spins into place beneath it. About 5 seconds; a tap skips it. */
+(function () {
+  if (window.parent !== window) return;
+  let reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+  if (reduce) return;
+  const ov = document.createElement('div'); ov.className = 'mn-splash'; ov.setAttribute('aria-hidden', 'true'); document.body.appendChild(ov);
+  document.documentElement.classList.add('mn-opening');
+  const DUR = 5200; let done = false, t0 = 0;
+  function finish() { if (done) return; done = true; document.documentElement.classList.remove('mn-opening'); const r = document.getElementById('mn-ring'); if (r) r.style.transform = r.style.opacity = '';
+    ov.style.transition = 'opacity .5s'; ov.style.opacity = '0'; setTimeout(() => ov.remove(), 550); }
+  ov.addEventListener('pointerdown', finish);
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   /* slow in, slow out */
+  function go() {
+    const ctr = document.querySelector('#mn-ring .mn-ctr'), ring = document.getElementById('mn-ring'); if (!ctr || !ring) return void setTimeout(go, 60);
+    const to = ctr.getBoundingClientRect(), W = 230 * 825 / 1429, H = 230;
+    ov.innerHTML = '<svg viewBox="' + (-W / 2) + ' ' + (-H / 2) + ' ' + W + ' ' + H + '">' + ctr.innerHTML + '</svg>'; const sv = ov.firstChild;
+    const fh = Math.min(innerHeight * 0.94, innerWidth * 0.94 * H / W), fw = fh * W / H;   /* full screen, card shaped */
+    t0 = performance.now();
+    const step = now => { if (done) return; const t = Math.min(1, (now - t0) / DUR), e = ease(t);
+      const w = fw + (to.width - fw) * e, h = fh + (to.height - fh) * e, cx = innerWidth / 2 + (to.left + to.width / 2 - innerWidth / 2) * e, cy = innerHeight / 2 + (to.top + to.height / 2 - innerHeight / 2) * e;
+      sv.style.cssText = 'position:absolute;left:' + (cx - w / 2) + 'px;top:' + (cy - h / 2) + 'px;width:' + w + 'px;height:' + h + 'px';
+      ov.style.background = 'rgba(7,10,28,' + Math.max(0, 1 - t * 2.2).toFixed(3) + ')';
+      ring.style.opacity = Math.min(1, t * 1.6).toFixed(3); ring.style.transform = 'rotate(' + (-300 * (1 - e)).toFixed(2) + 'deg) scale(' + (0.7 + 0.3 * e).toFixed(3) + ')';
+      if (t < 1) requestAnimationFrame(step); else finish(); };
+    requestAnimationFrame(step);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(go, 30)); else setTimeout(go, 30);
 })();
 </script>
 </body></html>
