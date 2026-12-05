@@ -519,6 +519,18 @@ html.mn-pre,html.mn-pre body{background:#070a1c}html.mn-pre body>*:not(.mn-splas
 .mn-chio button{flex:1;min-height:44px;background:rgba(232,196,106,.08);border:1px solid rgba(232,196,106,.45);color:#f3e6c4;border-radius:8px;font:inherit;cursor:pointer}
 
 .mn-chs{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+/* THE FULL ASTROTAROT EASTER EGG (Gemini, Dec 5; egg.js): the Magician irises out to the full Decan Wheel, the plate fades to AstroTarot with the gb and spark logos */
+.mn-full{position:fixed;z-index:1;touch-action:manipulation;cursor:pointer}
+.mn-full[hidden]{display:none}
+.mn-full canvas{display:block}
+#mn-ring .mn-ctr{cursor:pointer}
+.mn-head>div{transition:opacity .9s ease}
+.mn-eggt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;opacity:0;pointer-events:none;transition:opacity .9s ease}
+.mn-eggt b{font-family:Cinzel,Georgia,serif;font-weight:600;font-size:26px;letter-spacing:.06em;color:#e8c46a;line-height:1}
+.mn-eggt span{display:flex;gap:16px;align-items:flex-end}
+.mn-eggt img{height:24px;width:auto;display:block}
+html.mn-fullat .mn-eggt{opacity:1}
+html.mn-fullat .mn-head>div:not(.mn-eggt){opacity:0}
 </style>
 </head><body>
 <main class="mn-app">
@@ -3286,7 +3298,7 @@ SPV.addEventListener('change', e => { if (e.target.name === 'mn-moonpick') { spS
 SPV.addEventListener('submit', e => { if (e.target.id === 'mn-spname') { e.preventDefault(); spState.name = $('mn-spname-in').value.trim(); showSpread('name'); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !SPV.hidden && info.hidden && rd.hidden) { e.preventDefault(); e.stopImmediatePropagation(); closeSpreadView(); } }, true);
 document.querySelectorAll('#mn-spm [data-sp]').forEach(b => b.onclick = () => { ddOpen(null, false); spState.moonPick = null; showSpread(b.dataset.sp, true); });
-window.EA_TAROT_RING = { allMean, showSpread, info: id => { const c = D.cards.find(k => k.id === id); if (c) showInfo(c); }, buildSpread, roulette, spin, closeSpread, pull: id => { const c = D.cards.find(k => k.id === id); if (c && tabs[id]) pull(c, tabs[id]); }, putBack, putAll, enlarge: id => { const o = OPEN.find(k => k.c.id === id); if (o) setBig(o); } };
+window.EA_TAROT_RING = { outN: () => OPEN.length, allMean, showSpread, info: id => { const c = D.cards.find(k => k.id === id); if (c) showInfo(c); }, buildSpread, roulette, spin, closeSpread, pull: id => { const c = D.cards.find(k => k.id === id); if (c && tabs[id]) pull(c, tabs[id]); }, putBack, putAll, enlarge: id => { const o = OPEN.find(k => k.c.id === id); if (o) setBig(o); } };
 })();
 
 
@@ -3887,7 +3899,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   if (reduce) return pre();
   const ov = document.createElement('div'); ov.className = 'mn-splash'; ov.setAttribute('aria-hidden', 'true'); document.body.appendChild(ov);
   document.documentElement.classList.add('mn-opening'); pre();
-  /* GOLDEN AURA (Gemini, Dec 5): the Magician glows gold for a second, full screen, then flies more slowly into the wheel */
+  /* SHIMMER (Gemini, Dec 5; was a golden aura): a wave of gold light crosses the Magician from upper left to lower right for a second, full screen, then he flies slowly into the wheel */
   const HOLD = 1000, DUR = 6500; let done = false, t0 = 0;
   function finish() { if (done) return; done = true; document.documentElement.classList.remove('mn-opening'); const r = document.getElementById('mn-ring'); if (r) r.style.transform = r.style.opacity = '';
     ov.style.transition = 'opacity .5s'; ov.style.opacity = '0'; setTimeout(() => ov.remove(), 550); }
@@ -3896,12 +3908,18 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   function go() {
     const ctr = document.querySelector('#mn-ring .mn-ctr'), ring = document.getElementById('mn-ring'); if (!ctr || !ring) return void setTimeout(go, 60);
     const to = ctr.getBoundingClientRect(), W = 230 * 825 / 1429, H = 230, RW = () => parseFloat(getComputedStyle(ring).width) || ring.getBoundingClientRect().width, kw = to.width / RW(), kh = to.height / RW();   /* the card's size as a share of the ring */
-    ov.innerHTML = '<svg viewBox="' + (-W / 2) + ' ' + (-H / 2) + ' ' + W + ' ' + H + '">' + ctr.innerHTML + '</svg>'; const sv = ov.firstChild;
+    ov.innerHTML = '<svg viewBox="' + (-W / 2) + ' ' + (-H / 2) + ' ' + W + ' ' + H + '">' + ctr.innerHTML
+      + '<defs><linearGradient id="mn-shim" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff3c8" stop-opacity="0"/><stop offset=".38" stop-color="#ffd66e" stop-opacity=".18"/><stop offset=".5" stop-color="#fffbe8" stop-opacity=".85"/><stop offset=".62" stop-color="#ffd66e" stop-opacity=".18"/><stop offset="1" stop-color="#fff3c8" stop-opacity="0"/></linearGradient>'
+      + '<clipPath id="mn-shimc"><rect x="' + (-W / 2) + '" y="' + (-H / 2) + '" width="' + W + '" height="' + H + '" rx="9"/></clipPath></defs>'
+      + '<rect x="' + (-W / 2) + '" y="' + (-H / 2) + '" width="' + W + '" height="' + H + '" fill="url(#mn-shim)" clip-path="url(#mn-shimc)" style="mix-blend-mode:screen"/></svg>';
+    const sv = ov.firstChild, shim = sv.querySelector('#mn-shim'), dl = Math.hypot(W, H), ux = W / dl, uy = H / dl, bw = dl * 0.32;
+    const wave = k => { const c = -dl / 2 - bw + k * (dl + 2 * bw);   /* the band's center along the diagonal */
+      shim.setAttribute('x1', (ux * (c - bw)).toFixed(2)); shim.setAttribute('y1', (uy * (c - bw)).toFixed(2)); shim.setAttribute('x2', (ux * (c + bw)).toFixed(2)); shim.setAttribute('y2', (uy * (c + bw)).toFixed(2)); };
+    wave(0);
     const fh = Math.min(innerHeight * 0.94, innerWidth * 0.94 * H / W), fw = fh * W / H;   /* full screen, card shaped */
     t0 = performance.now();
     const step = now => { if (done) return; const el = now - t0, t = Math.max(0, Math.min(1, (el - HOLD) / DUR)), e = ease(t);
-      const a = el < HOLD ? Math.min(1, el / 400) : Math.max(0, 1 - t / 0.35);   /* the aura rises, holds, then fades as he flies */
-      sv.style.filter = a > 0 ? 'drop-shadow(0 0 ' + (8 + 26 * a).toFixed(1) + 'px rgba(255,214,110,' + (0.95 * a).toFixed(3) + ')) drop-shadow(0 0 ' + (30 + 60 * a).toFixed(1) + 'px rgba(232,180,70,' + (0.7 * a).toFixed(3) + '))' : '';
+      wave(Math.min(1, el / (HOLD * 0.95)));   /* the shimmer crosses him once, then he flies */
       /* aim at where the wheel's center is NOW, every frame (Gemini, Dec 5: "sometimes he misses" when the page shifts as Safari's bars move) */
       const rr = ring.getBoundingClientRect(), tx = rr.left + rr.width / 2, ty = rr.top + rr.height / 2, rw = RW(), tw = kw * rw, th = kh * rw;
       const w = fw + (tw - fw) * e, h = fh + (th - fh) * e, cx = innerWidth / 2 + (tx - innerWidth / 2) * e, cy = innerHeight / 2 + (ty - innerHeight / 2) * e;
@@ -3914,5 +3932,177 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(go, 30)); else setTimeout(go, 30);
 })();
 </script>
-</body></html>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script>/* ---------- THE FULL ASTROTAROT EASTER EGG (Gemini, Dec 5; the stand-alone app only) ----------
+   With no card out, a tap on the Magician in the middle of the ring irises out to the full AstroTarot Decan Wheel (all 78:
+   the 36 decan cards, 12 courts, 12 sign cards of the Major Arcana, and the four Aces in the center, the same wheel as the
+   full AstroTarot World), and the chart plate fades to "AstroTarot" with the small gb and Earthstrology spark logos beneath
+   ("only way to get our logos on the screen, an Easter egg for us"). A tap on any card opens its Essence; a tap in the
+   center (the Aces) irises back out to the chart's Decans view. Esc goes back too.
+   Reads: EA_TAROT_DATA, TAROT_IMG, APP_GLYK, AT_PLG, EA_TAROT_RING.outN, and the 'ea-chart' message solo.js posts. */
+(function () {
+'use strict';
+const D = window.EA_TAROT_DATA, IMG = window.TAROT_IMG || {}, $ = id => document.getElementById(id);
+if (!D || !window.AT_SOLO) return;
+const CFG = {   /* the full World's wheel (tarot-core.js), the same colors and rings */
+  element: { Fire: '#77322d', Earth: '#3e5f56', Air: '#a8875a', Water: '#363a7d' },
+  gold: '#e8c46a', ink: '#eef0f6', bg: '#0b0f26', rule: '#2a3260', rx: '#e0675c',
+  ring: { planetOut: 1, pipOut: 0.9, pipIn: 0.71, decanIn: 0.655, signIn: 0.555, courtIn: 0.4, majorIn: 0.255 }
+};
+const GATE = ['Eastquinox', 'Northstice', 'Westquinox', 'Southstice'];
+const BODY = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+const LOGO_GB = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 194 240"><defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="240" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f6dc8a"/><stop offset="1" stop-color="#c8962e"/></linearGradient><linearGradient id="d" x1="0" y1="0" x2="0" y2="240" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a77b2a"/><stop offset="1" stop-color="#7f5a1c"/></linearGradient><clipPath id="ob"><circle cx="115" cy="159.5" r="58.5"/></clipPath><mask id="cr"><rect width="194" height="240" fill="#fff"/><circle cx="98.8" cy="159.5" r="58.2" fill="#000"/></mask></defs><rect x="0" y="90" width="194" height="140" fill="url(#d)" clip-path="url(#ob)" mask="url(#cr)"/><g fill="none" stroke="url(#m)" stroke-width="3.8"><circle cx="115" cy="159.5" r="58.6"/><g clip-path="url(#ob)"><circle cx="98.8" cy="159.5" r="58.2"/></g></g><g fill="url(#m)"><rect x="7" y="4.6" width="179.5" height="3.4"/><rect x="7.5" y="227.3" width="179" height="4.4"/><rect x="25" y="20" width="3.6" height="194.5"/><rect x="54" y="20" width="3.6" height="140"/></g></svg>';
+const LOGO_SPARK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 140 274"><defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="270" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f6dc8a"/><stop offset="1" stop-color="#c8962e"/></linearGradient><linearGradient id="d" x1="0" y1="0" x2="0" y2="270" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a77b2a"/><stop offset="1" stop-color="#7f5a1c"/></linearGradient><clipPath id="o"><circle cx="65" cy="10.4" r="58.6"/></clipPath><mask id="in"><rect width="130" height="270" fill="#fff"/><circle cx="65" cy="-8.7" r="60.7" fill="#000"/></mask></defs><g mask="url(#in)"><rect x="0" y="0" width="130" height="80" fill="url(#m)" clip-path="url(#o)"/><circle cx="65" cy="11.9" r="52.1" fill="url(#d)" clip-path="url(#o)"/></g><g fill="none" stroke="url(#m)"><circle cx="65" cy="126.5" r="56.3" stroke-width="5"/></g><g fill="url(#m)"><rect x="62.8" y="70" width="4.4" height="196.5" rx="1"/><rect x="9" y="125.3" width="112" height="4.4"/><path d="M20.2 222.5 H110 Q118.2 222.5 121 212" fill="none" stroke="url(#m)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g><polygon points="123.52,199.04 124.00,193.52 124.48,199.04 125.20,199.25 128.91,194.35 126.00,199.77 126.50,200.33 131.95,198.37 126.89,201.20 127.00,201.95 133.11,203.31 126.86,202.89 126.55,203.58 130.99,208.06 125.93,204.30 125.29,204.71 126.29,209.80 124.38,204.98 123.62,204.98 121.74,209.70 122.71,204.71 122.07,204.30 116.69,208.34 121.45,203.58 121.14,202.89 115.57,203.21 121.00,201.95 121.11,201.20 116.30,198.48 121.50,200.33 122.00,199.77 118.60,193.59 122.80,199.25" fill="url(#m)"/></svg>';
+const uri = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+
+let chart = null, on = false, busy = false;
+addEventListener('message', e => { const d = e.data; if (d && d.type === 'ea-chart' && d.pos) { chart = d; if (on) draw(); } });
+
+/* ---- the overlay: a canvas laid exactly over the ring ---- */
+const box = document.createElement('div'); box.id = 'mn-full'; box.className = 'mn-full'; box.hidden = true;
+box.setAttribute('role', 'img'); box.setAttribute('aria-label', 'The full AstroTarot Decan Wheel: all 78 cards. Tap a card for its Essence, tap the center to return to the chart.');
+const cv = document.createElement('canvas'); box.append(cv); document.body.append(box);
+
+/* ---- the plate: AstroTarot with the gb and Earthstrology spark logos beneath ---- */
+let plate = null;
+function dressPlate() {
+  const head = document.querySelector('.mn-head'); if (!head || plate) return;
+  plate = document.createElement('div'); plate.className = 'mn-eggt'; plate.setAttribute('aria-hidden', 'true');
+  plate.innerHTML = '<b>AstroTarot</b><span><img src="' + uri(LOGO_GB) + '" alt="Gemini Brett"><img src="' + uri(LOGO_SPARK) + '" alt="Earthstrology"></span>';
+  head.append(plate);
+}
+
+/* ---- the wheel (drawn as in tarot-core.js drawWheel) ---- */
+const imgCache = {}, hits = [];
+function img(src) { if (!src) return null; if (!imgCache[src]) { const i = new Image(); i.onload = () => on && draw(); i.src = src; imgCache[src] = i; } return imgCache[src].complete && imgCache[src].naturalWidth ? imgCache[src] : null; }
+function planetImg(name, color) {
+  const g = window.AT_PLG && AT_PLG[name]; if (!g) return null;
+  return img(uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 32 32" width="64" height="64"><g fill="none" stroke="' + color + '" color="' + color + '" stroke-linecap="round" stroke-linejoin="round">' + g + '</g></svg>'));
+}
+const P = (cx, cy, r, lon) => [cx - r * Math.cos(lon * Math.PI / 180), cy + r * Math.sin(lon * Math.PI / 180)];   /* Aries on the left */
+function ring(x, cx, cy, r0, r1, a0, a1, fill) {
+  x.beginPath(); const s = Math.PI - a0 * Math.PI / 180, e = Math.PI - a1 * Math.PI / 180;
+  x.arc(cx, cy, r1, s, e, true); x.arc(cx, cy, r0, e, s, false); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); }
+}
+function cardImg(x, c, cx, cy, r, lon, h, glow) {
+  const w = h * 825 / 1429, [px, py] = P(cx, cy, r, lon), rot = Math.atan2(py - cy, px - cx) + Math.PI / 2;
+  x.save(); x.translate(px, py); x.rotate(rot);
+  if (glow) { x.shadowColor = CFG.gold; x.shadowBlur = h * 0.18; x.fillStyle = CFG.gold; x.fillRect(-w / 2 - 2, -h / 2 - 2, w + 4, h + 4); x.shadowBlur = 0; }
+  const im = img(IMG[c.id]); if (im) x.drawImage(im, -w / 2, -h / 2, w, h); else { x.fillStyle = '#1b2350'; x.fillRect(-w / 2, -h / 2, w, h); }
+  x.restore(); hits.push({ id: c.id, px, py, rot, w, h });
+}
+function bodies() {   /* the chart's planets, as the ring shows them (Planets On or Off in Settings) */
+  const b = $('set-planets'); if (!chart || (b && b.getAttribute('aria-pressed') === 'false')) return [];
+  const out = BODY.filter(k => chart.pos[k] != null).map(k => ({ key: k, lon: chart.pos[k], rx: !!(chart.ret && chart.ret[k]) }));
+  if (chart.node != null) out.push({ key: 'NNode', lon: chart.node, rx: false }, { key: 'SNode', lon: (chart.node + 180) % 360, rx: false });
+  return out;
+}
+let geo = null;
+function fit() {   /* lay the canvas over the ring */
+  const r = $('mn-ring').getBoundingClientRect(), s = Math.min(r.width, r.height) * 1.02;
+  geo = { x: r.left + r.width / 2 - s / 2, y: r.top + r.height / 2 - s / 2, s };
+  Object.assign(box.style, { left: geo.x + 'px', top: geo.y + 'px', width: s + 'px', height: s + 'px' });
+}
+function draw() {
+  fit(); const size = geo.s, dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.width = Math.round(size * dpr); cv.height = Math.round(size * dpr); cv.style.width = size + 'px'; cv.style.height = size + 'px';
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, size, size);
+  hits.length = 0;
+  const PL = bodies(), held = new Set(PL.map(p => Math.floor(p.lon / 10)));
+  const cx = size / 2, cy = size / 2, R = size / 2 - 2, K = CFG.ring, lonNow = chart && chart.pos.Sun != null ? chart.pos.Sun : null, dNow = lonNow == null ? -1 : Math.floor(lonNow / 10);
+  x.fillStyle = CFG.bg; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill();
+  for (let s = 0; s < 12; s++) ring(x, cx, cy, R * K.signIn, R * K.decanIn, s * 30, s * 30 + 30, CFG.element[D.ELEMENT_OF_SIGN[s % 4]]);
+  for (let d = 0; d < 36; d++) ring(x, cx, cy, R * K.decanIn, R * K.pipIn, d * 10, d * 10 + 10, d % 2 ? '#141a3e' : '#1a2148');
+  x.strokeStyle = CFG.rule; x.lineWidth = 1;
+  for (const r of [K.pipIn, K.decanIn, K.signIn, K.courtIn, K.majorIn, 1]) { x.beginPath(); x.arc(cx, cy, R * r, 0, 7); x.stroke(); }
+  for (let d = 0; d < 36; d++) {
+    const a = P(cx, cy, R * (d % 3 ? K.signIn : K.majorIn), d * 10), b = P(cx, cy, R * (d % 3 ? K.pipIn : 1), d * 10);
+    x.strokeStyle = d % 3 ? 'rgba(232,196,106,.25)' : 'rgba(232,196,106,.6)'; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke();
+  }
+  for (let s = 0; s < 12; s++) {
+    const g = img(window.APP_GLYK && APP_GLYK[s]), [px, py] = P(cx, cy, R * (K.signIn + K.decanIn) / 2, s * 30 + 15), gs = R * (K.decanIn - K.signIn) * 0.72;
+    if (g) x.drawImage(g, px - gs / 2, py - gs / 2, gs, gs);
+  }
+  for (let d = 0; d < 36; d++) {
+    const g = planetImg(D.decanGuide(d), d === dNow ? CFG.gold : CFG.ink), [px, py] = P(cx, cy, R * (K.decanIn + K.pipIn) / 2, d * 10 + 5), gs = R * (K.pipIn - K.decanIn) * 0.8;
+    if (g) x.drawImage(g, px - gs / 2, py - gs / 2, gs, gs);
+  }
+  const pipH = R * (K.pipOut - K.pipIn) * 0.94;
+  for (const c of D.cards) if (c.decan != null) cardImg(x, c, cx, cy, R * (K.pipOut + K.pipIn) / 2, c.decan * 10 + 5, pipH, held.has(c.decan) || (!PL.length && c.decan === dNow));
+  const inSpan = (lon, sp) => { if (lon == null) return false; const a = ((lon - sp.from) % 360 + 360) % 360, w = ((sp.to - sp.from) % 360 + 360) % 360 || 360; return a < w; };
+  for (const c of D.cards) if (c.rank && c.rank !== 'Page' && c.span) {
+    const mid = (c.span.from + 15) % 360; ring(x, cx, cy, R * K.courtIn + 1.5, R * K.courtIn + 4.5, c.span.from, c.span.from + 30, CFG.element[c.element]);
+    cardImg(x, c, cx, cy, R * (K.signIn + K.courtIn) / 2 + 1.5, mid, R * (K.signIn - K.courtIn) * 0.84, inSpan(lonNow, c.span));
+  }
+  for (const c of D.cards) if (c.kind === 'sign') cardImg(x, c, cx, cy, R * (K.courtIn + K.majorIn) / 2, c.signs[0] * 30 + 15, R * (K.courtIn - K.majorIn) * 0.9, lonNow != null && Math.floor(lonNow / 30) === c.signs[0]);
+  x.save(); x.beginPath(); x.arc(cx, cy, R * K.majorIn - 1, 0, 7); x.clip();
+  for (let q = 0; q < 4; q++) {
+    const s = q * 3, ace = D.cards.find(c => c.n === 1 && c.signs[0] === s);
+    ring(x, cx, cy, 0, R * K.majorIn, s * 30, s * 30 + 90, q % 2 ? '#10163a' : '#141b44');
+    if (ace) cardImg(x, ace, cx, cy, R * K.majorIn * 0.52, s * 30 + 45, R * K.majorIn * 0.5, lonNow != null && Math.floor(lonNow / 90) === q);
+  }
+  x.restore();
+  x.font = '600 ' + Math.max(7, R * 0.026) + 'px Inter, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  for (let q = 0; q < 4; q++) { const [px, py] = P(cx, cy, R * K.majorIn * 0.86, q * 90); x.save(); x.translate(px, py); x.rotate(q % 2 ? 0 : -Math.PI / 2); x.fillStyle = CFG.gold; x.fillText(GATE[q], 0, 0); x.restore(); }
+  const gs = R * (K.planetOut - K.pipOut) * 0.78, minSep = gs / (R * 0.95) * 180 / Math.PI * 1.05;
+  const pos = PL.map(p => ({ p, a: p.lon })).sort((u, v) => u.a - v.a);
+  for (let it = 0; it < 40 && pos.length > 1; it++) { let moved = false;
+    for (let i = 0; i < pos.length; i++) { const u = pos[i], v = pos[(i + 1) % pos.length], gap = ((v.a - u.a) % 360 + 360) % 360;
+      if (gap < minSep && !(pos.length === 2 && i === 1)) { const push = (minSep - gap) / 2; u.a -= push; v.a += push; moved = true; } }
+    if (!moved) break; }
+  for (const { p, a } of pos) {
+    const t0 = P(cx, cy, R * K.pipOut, p.lon), t1 = P(cx, cy, R * (K.pipOut + 0.015), p.lon), [gx, gy] = P(cx, cy, R * (K.pipOut + K.planetOut) / 2, a);
+    x.strokeStyle = p.rx ? CFG.rx : CFG.gold; x.lineWidth = 1.5; x.beginPath(); x.moveTo(t0[0], t0[1]); x.lineTo(t1[0], t1[1]); x.stroke();
+    const g = planetImg(p.key, p.rx ? CFG.rx : CFG.gold); if (g) x.drawImage(g, gx - gs / 2, gy - gs / 2, gs, gs);
+  }
+  if (lonNow != null && PL.some(p => p.key === 'Sun')) {
+    const a = P(cx, cy, R * K.majorIn, lonNow), b = P(cx, cy, R * K.decanIn, lonNow);
+    x.strokeStyle = CFG.gold; x.lineWidth = 1.5; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); x.setLineDash([]);
+  }
+}
+function hitTest(px, py) {
+  for (let i = hits.length - 1; i >= 0; i--) {
+    const h = hits[i], dx = px - h.px, dy = py - h.py, c = Math.cos(-h.rot), s = Math.sin(-h.rot), u = dx * c - dy * s, v = dx * s + dy * c;
+    if (Math.abs(u) <= h.w / 2 && Math.abs(v) <= h.h / 2) return h.id;
+  }
+  return null;
+}
+
+/* ---- the iris: out to the full wheel, and out again to the chart ---- */
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function iris(dur, frame, done) {
+  if (calm()) { frame(1); done(); return; }
+  const t0 = performance.now(); const go = n => { const t = Math.min(1, (n - t0) / dur); frame(ease(t)); if (t < 1) requestAnimationFrame(go); else done(); }; requestAnimationFrame(go);
+}
+const DUR = 1100;
+function setMask(v) { box.style.webkitMaskImage = box.style.maskImage = v; }
+function openFull() {
+  if (on || busy) return; busy = true; on = true; dressPlate(); box.hidden = false; draw();
+  document.documentElement.classList.add('mn-fullat');
+  const r = geo.s * 0.72;
+  iris(DUR, t => { box.style.clipPath = 'circle(' + (t * r).toFixed(1) + 'px at 50% 50%)'; }, () => { box.style.clipPath = ''; busy = false; });
+}
+function closeFull() {
+  if (!on || busy) return; busy = true;
+  document.documentElement.classList.remove('mn-fullat');
+  const r = geo.s * 0.72;   /* the chart opens from the center through a growing hole in the full wheel */
+  iris(DUR, t => { const h = (t * r).toFixed(1); setMask('radial-gradient(circle at 50% 50%, transparent ' + h + 'px, #000 ' + (+h + 1) + 'px)'); }, () => { box.hidden = true; setMask(''); on = false; busy = false; });
+}
+box.addEventListener('click', e => {
+  if (busy) return; const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, s = r.width / 2;
+  if (Math.hypot(px - s, py - s) <= (s - 2) * CFG.ring.majorIn) { closeFull(); return; }   /* the center: back to the chart */
+  const id = hitTest(px, py); if (id && window.EA_TAROT_RING) EA_TAROT_RING.info(id);
+});
+/* the Magician in the middle of the ring, when no card is out */
+document.addEventListener('click', e => {
+  if (on || busy || !e.target.closest || !e.target.closest('#mn-ring .mn-ctr')) return;
+  const H = document.documentElement; if (H.classList.contains('mn-opening') || H.classList.contains('mn-dealt') || H.classList.contains('mn-pre')) return;
+  if (window.EA_TAROT_RING && EA_TAROT_RING.outN && EA_TAROT_RING.outN()) return;
+  e.stopPropagation(); openFull();
+}, true);
+addEventListener('keydown', e => { if (on && e.key === 'Escape' && !document.querySelector('.mn-info:not([hidden]), #mn-info:not([hidden])')) closeFull(); });
+let rt; addEventListener('resize', () => { if (!on) return; clearTimeout(rt); rt = setTimeout(draw, 80); });
+window.EA_AT_FULL = { open: openFull, close: closeFull, isOn: () => on };
+})();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script></body></html>
