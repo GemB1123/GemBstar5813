@@ -4312,7 +4312,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
    the app shows comes from that cache; the small cards stay built in, so the app still opens fast and works offline. localStorage at-hd. */
 (function () {
   if (window.parent !== window || !('caches' in window) || !window.TAROT_IMG) return;
-  const KEY = 'at-hd', CACHE = 'astrotarot-hd', MB = 0 /*MB*/, IDS = Object.keys(TAROT_IMG), SMALL = Object.assign({}, TAROT_IMG), $ = id => document.getElementById(id);
+  const KEY = 'at-hd', CACHE = 'astrotarot-hd', MB = 24 /*MB*/, IDS = Object.keys(TAROT_IMG), SMALL = Object.assign({}, TAROT_IMG), $ = id => document.getElementById(id);
   const isOn = () => { try { return localStorage.getItem(KEY) === 'on'; } catch (e) { return false; } };
   const setOn = v => { try { localStorage.setItem(KEY, v ? 'on' : 'off'); } catch (e) { } };
   const url = id => 'hd/' + id + '.jpg';
