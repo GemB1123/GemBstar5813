@@ -554,7 +554,7 @@ html.mn-w2 .mn-head h1{font-size:22px}html.mn-w2 .mn-head p{font-size:12.5px}
 .mn-egglogo{position:fixed;z-index:2;height:46px;opacity:0;pointer-events:none}.mn-egglogo.l{left:18px}.mn-egglogo.r{right:18px}
 .mn-egglogo img{height:46px;width:auto;display:block}.mn-egglogo.l,.mn-egglogo.l img{height:35px}.mn-egglogo.l{margin-top:1px}
 html.mn-atonly .mn-eggt,html.mn-atonly .mn-egglogo{opacity:1}
-html.mn-atonly .mn-head{opacity:0}html.mn-atonly .mn-eggt{pointer-events:auto;cursor:pointer}html.mn-atonly.mn-opening .mn-eggt,html.mn-atonly.mn-opening .mn-egglogo{opacity:0}html.mn-atonly.mn-opening.mn-op-end .mn-eggt,html.mn-atonly.mn-opening.mn-op-end .mn-egglogo{opacity:1;transition:opacity 1.3s ease-out}
+html.mn-atonly .mn-head{opacity:0}html.mn-atonly .mn-eggt{pointer-events:auto;cursor:pointer}html.mn-atonly.mn-opening .mn-eggt,html.mn-atonly.mn-opening .mn-egglogo{opacity:0}html.mn-atonly.mn-opening.mn-op-end .mn-eggt,html.mn-atonly.mn-opening.mn-op-end .mn-egglogo{opacity:1;transition:opacity .6s ease .4s}
 .mn-locnow{margin:0;font-size:15px;color:#e9e2cf}.mn-locnow b{color:#f0cf7a}   /* Location sheet (Dec 5) */
 #mn-loc .mn-chrow{margin:0}
 
@@ -598,8 +598,8 @@ html.mn-f-pamela .mn-splt b{font-family:'Almendra SC',Georgia,serif}html.mn-f-ro
    from the left, then the label fades in */
 html.mn-opening .mn-head{opacity:0}
 html.mn-opening .mn-img{-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0)}
-html.mn-opening.mn-op-end .mn-img{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);transition:clip-path 1.3s ease-out,-webkit-clip-path 1.3s ease-out}   /* Gemini, Dec 5 PM: half speed */
-html.mn-opening.mn-op-end .mn-head{opacity:1;transition:opacity 1.3s ease-out}
+html.mn-opening.mn-op-end .mn-img{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);transition:clip-path .65s ease-out,-webkit-clip-path .65s ease-out}
+html.mn-opening.mn-op-end .mn-head{opacity:1;transition:opacity .6s ease .4s}
 .mn-tile#set-start[aria-pressed=false] svg{opacity:1}
 .mn-chstart button[aria-checked=true]{background:rgba(232,196,106,.28);border-color:#e8c46a;color:#fff6dc}
 .mn-hdp{margin:8px 0;color:#e7dcc2;line-height:1.4}.mn-hdp b{color:#e8c46a}
@@ -611,6 +611,18 @@ body:has(.mn-imgm:not([hidden])) .mn-eggtip{opacity:0!important}   /* the tip ne
 .mn-chw2 button small{opacity:.7;font-size:.78em;margin-top:2px}
 .mn-chw2 button[aria-checked=true]{border-color:#e8c46a;background:rgba(232,196,106,.14)}
 .mn-chw2 button[data-w2=""]{grid-column:1 / -1}
+/* TEACHER MODE (Gemini, Dec 5): the selfie camera in a gold card frame, upper right (the teacher space) */
+.mn-tcam{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:30;width:min(27vw,150px);aspect-ratio:825/1429;padding:5px;border-radius:9px;background:linear-gradient(#fff3c8,#e6bf5c 45%,#7d6a45);box-shadow:0 6px 22px rgba(0,0,0,.55)}
+.mn-tcam[hidden]{display:none}
+.mn-tcam video{display:block;width:100%;height:100%;object-fit:cover;border-radius:5px;transform:scaleX(-1);background:#0b0f26;outline:1px solid rgba(70,56,30,.9)}
+.mn-tcam button{position:absolute;border:0;cursor:pointer;font:600 11px/1 Inter,-apple-system,sans-serif}
+.mn-trec{left:50%;bottom:-14px;transform:translateX(-50%);padding:6px 10px;border-radius:999px;background:#0b0f26;color:#f1dc9e;box-shadow:0 0 0 1px #e6bf5c}
+.mn-trec::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0524a;margin-right:5px;vertical-align:-1px}
+.mn-trec.on{background:#7a1e1a;color:#fff}
+.mn-tcx{top:-8px;left:-8px;width:22px;height:22px;border-radius:50%;background:#0b0f26;color:#e6bf5c;box-shadow:0 0 0 1px #e6bf5c;font-size:15px}
+html.mn-teach .mn-head2{right:auto;left:16px;text-align:left;top:calc(max(10px,env(safe-area-inset-top)) + 96px)}   /* with the camera up, the added wheel's label stacks under the first */
+.mn-tcam button{min-width:0!important;min-height:0!important;margin:0}.mn-tcx{padding:0!important;display:grid;place-items:center}
+.mn-trec{height:24px!important;padding:0 10px!important;font-size:11px!important;display:flex;align-items:center;white-space:nowrap}
 </style>
 </head><body>
 <main class="mn-app">
@@ -4123,7 +4135,13 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   function closeSheet() { sheet.classList.remove('on'); sheet.hidden = true; const b = $('mn-chb'); if (b) b.focus(); }
   /* ASTROTAROT, THE CARDS ALONE (Gemini, Dec 5): a choice in Charts beside Present; the sky of now still lights the cards, but no
      planets show, and "AstroTarot" with the two logos takes the chart label's place */
-  function setAT(on) { document.documentElement.classList.toggle('mn-atonly', on); if (window.EA_AT_FULL && EA_AT_FULL.plate) EA_AT_FULL.plate(on); if (window.EA_TAROT_RING && EA_TAROT_RING.replot) EA_TAROT_RING.replot(); }
+  function setAT(on) { document.documentElement.classList.toggle('mn-atonly', on); if (window.EA_AT_FULL && EA_AT_FULL.plate) EA_AT_FULL.plate(on); if (window.EA_TAROT_RING && EA_TAROT_RING.replot) EA_TAROT_RING.replot();
+    /* Gemini, Dec 5 PM: the AstroTarot choice opens the FULL AstroTarot wheel (all 78 cards) with the title and the logos in the corners;
+       another chart closes it again */
+    const F = window.EA_AT_FULL; if (!F || !F.open) return;
+    const go = (n = 0) => { const H = document.documentElement; if (H.classList.contains('mn-opening') || H.classList.contains('mn-pre')) { if (n < 60) setTimeout(() => go(n + 1), 250); return; }
+      if (on && !F.isOn()) F.open(); else if (!on && F.isOn()) F.close(); };
+    setTimeout(go, 350); }
   document.addEventListener('click', e => { if (document.documentElement.classList.contains('mn-atonly') && e.target.closest && e.target.closest('.mn-eggt')) openSheet('list'); });   /* the AstroTarot title opens Charts, as the label does */
   function choose(id) {
     setLast(id); closeSheet(); setAT(id === 'at');
@@ -4281,7 +4299,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
       /* SLOWER FADE (Gemini, Dec 5): the title and logos are gone only when one second of the glide remains */
       const gl = Math.max(0, el - HOLD), left = DUR - gl; deco.style.opacity = Math.max(0, 1 - gl / (DUR - 1000)).toFixed(3);
       /* THE LAST SECOND: the icons wipe in from the left, then the chart's label fades in; the Magician glows after he lands */
-      if (left <= 1300) document.documentElement.classList.add('mn-op-end');
+      if (left <= 1000) document.documentElement.classList.add('mn-op-end');
       ring.style.opacity = Math.min(1, t * 1.6).toFixed(3); ring.style.transform = 'rotate(' + (-300 * (1 - e)).toFixed(2) + 'deg) scale(' + (0.7 + 0.3 * e).toFixed(3) + ')';
       if (t < 1) requestAnimationFrame(step); else finish(); };
     requestAnimationFrame(step);
@@ -4342,6 +4360,60 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   if (tiles && MB) { const b = document.createElement('button'); b.type = 'button'; b.id = 'set-hd'; b.className = 'mn-tile'; b.title = 'Sharper cards: a one-time download';
     b.innerHTML = '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><rect x="22" y="12" width="56" height="76" rx="7" fill="none" stroke="#e8c46a" stroke-width="5"/><text x="50" y="60" text-anchor="middle" font-family="Fondamento,Georgia,serif" font-size="30" fill="#e8c46a">HD</text></svg><small>HD Cards</small>';
     b.onclick = open; tiles.appendChild(b); tile(); }
+})();
+/* TEACHER MODE (Gemini, Dec 5: "the phone selfie camera ... teacher cam placed in upper right ... we should put the camera inside a card
+   border"; to become part of a Teacher / Livestream pack, sold in each app): Settings > Teacher puts the front camera, mirrored, in a
+   gold card frame in the upper right, the teacher space of every Earthstrology app; the added wheel's label moves under the first chart's. Record:
+   where the browser can record its own tab (desktop Chrome, Edge), it records the page with the microphone and saves a video; on
+   iPhone and Android, a web page cannot record the screen, so it shows how to start the phone's own Screen Recording (which keeps the
+   camera card and the voice) or a live broadcast. Nothing is sent anywhere. localStorage at-teach (on | off; the camera asks each time). */
+(function () {
+  if (window.parent !== window) return;
+  const $ = id => document.getElementById(id), md = navigator.mediaDevices;
+  let stream = null, rec = null, chunks = [];
+  const card = document.createElement('div'); card.className = 'mn-tcam'; card.hidden = true;
+  card.innerHTML = '<video playsinline muted autoplay></video><button type="button" class="mn-trec" aria-label="Record">Rec</button><button type="button" class="mn-tcx" aria-label="Turn off Teacher Mode">&times;</button>';
+  document.body.appendChild(card);
+  const vid = card.querySelector('video'), recB = card.querySelector('.mn-trec');
+  const help = document.createElement('div'); help.id = 'mn-thelp'; help.className = 'mn-chs'; help.hidden = true; help.setAttribute('role', 'dialog'); help.setAttribute('aria-labelledby', 'mn-thelp-h');
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  help.innerHTML = '<div class="mn-chin"><button type="button" class="mn-x" id="mn-thx" aria-label="Close">&times;</button><h2 id="mn-thelp-h">Record Or Go Live</h2>'
+    + (ios ? '<p class="mn-hdp"><b>Record:</b> open Control Center (swipe down from the top right), hold the Screen Recording button, turn the Microphone on, and tap Start Recording. The video goes to Photos, with your camera card and your voice.</p><p class="mn-hdp"><b>Go live:</b> hold the same button and choose a streaming app (YouTube, Twitch, and others that offer screen broadcast), then Start Broadcast.</p>'
+      : '<p class="mn-hdp"><b>Record:</b> pull down Quick Settings and tap Screen Record (Android 11 and later), with the microphone on. The video goes to your gallery.</p><p class="mn-hdp"><b>Go live:</b> in a streaming app (YouTube Go Live, Twitch, Streamlabs), choose to share your screen, then come back here.</p>')
+    + '<p class="mn-hdp">A Go Live button inside AstroTarot itself comes with the App Store and Play Store versions.</p></div>';
+  document.body.appendChild(help);
+  const isOn = () => { try { return localStorage.getItem('at-teach') === 'on'; } catch (e) { return false; } };
+  const setOn = v => { try { localStorage.setItem('at-teach', v ? 'on' : 'off'); } catch (e) { } };
+  function tile() { const t = $('set-teach'); if (!t) return; t.setAttribute('aria-pressed', String(!!stream)); t.querySelector('small').textContent = stream ? 'Teacher On' : 'Teacher'; }
+  async function on() {
+    if (!md || !md.getUserMedia) { alert('This browser cannot open the camera.'); return; }
+    try { stream = await md.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 1280 } }, audio: false }); }
+    catch (e) { stream = null; setOn(false); tile(); return; }
+    vid.srcObject = stream; card.hidden = false; document.documentElement.classList.add('mn-teach'); setOn(true); tile();
+  }
+  function off() { if (rec && rec.state !== 'inactive') rec.stop(); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; vid.srcObject = null; card.hidden = true; document.documentElement.classList.remove('mn-teach'); setOn(false); tile(); }
+  card.querySelector('.mn-tcx').onclick = off;
+  recB.onclick = async () => {
+    if (rec && rec.state === 'recording') { rec.stop(); return; }
+    if (!md || !md.getDisplayMedia || !window.MediaRecorder || ios || /Android/.test(navigator.userAgent)) { help.hidden = false; requestAnimationFrame(() => help.classList.add('on')); return; }
+    let scr; try { scr = await md.getDisplayMedia({ video: { frameRate: 30 }, audio: false, preferCurrentTab: true }); } catch (e) { return; }
+    let mic = null; try { mic = await md.getUserMedia({ audio: true }); } catch (e) { }
+    const all = new MediaStream([...scr.getVideoTracks(), ...(mic ? mic.getAudioTracks() : [])]);
+    const type = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+    chunks = []; rec = new MediaRecorder(all, type ? { mimeType: type } : {});
+    rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    rec.onstop = () => { all.getTracks().forEach(t => t.stop()); recB.classList.remove('on'); recB.textContent = 'Rec';
+      const blob = new Blob(chunks, { type: rec.mimeType || 'video/webm' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'AstroTarot ' + new Date().toISOString().slice(0, 16).replace('T', ' ').replace(':', '.') + (/mp4/.test(blob.type) ? '.mp4' : '.webm'); document.body.appendChild(a); a.click(); a.remove(); };
+    scr.getVideoTracks()[0].addEventListener('ended', () => { if (rec.state === 'recording') rec.stop(); });
+    rec.start(1000); recB.classList.add('on'); recB.textContent = 'Stop';
+  };
+  help.addEventListener('click', e => { if (e.target === help || e.target.closest('#mn-thx')) { help.classList.remove('on'); help.hidden = true; } });
+  const tiles = document.querySelector('#pop-set .mn-pop-b');
+  if (tiles) { const b = document.createElement('button'); b.type = 'button'; b.id = 'set-teach'; b.className = 'mn-tile'; b.title = 'Your camera in a card, upper right, for teaching and recording';
+    b.innerHTML = '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true" fill="none" stroke="#e8c46a" stroke-width="5" stroke-linejoin="round"><rect x="26" y="12" width="48" height="76" rx="7"/><circle cx="50" cy="42" r="11"/><path d="M33 74c3-10 10-15 17-15s14 5 17 15"/></svg><small>Teacher</small>';
+    b.onclick = () => { const ps = $('pop-set'); if (ps) ps.hidden = true; stream ? off() : on(); }; tiles.appendChild(b); tile(); }
+  if (isOn()) setTimeout(on, 7000);   /* after the opening */
 })();
 </script>
 <script>/* ---------- THE FULL ASTROTAROT EASTER EGG (Gemini, Dec 5; the stand-alone app only) ----------
