@@ -540,8 +540,8 @@ html.mn-icons .mn-img .mn-imgm button{white-space:nowrap}
 .mn-eggt b{font-family:Cinzel,Georgia,serif;font-weight:600;font-size:32px;letter-spacing:.06em;color:#e8c46a;line-height:1.1}
 .mn-egglogo{position:fixed;z-index:2;height:46px;opacity:0;pointer-events:none}.mn-egglogo.l{left:18px}.mn-egglogo.r{right:18px}
 .mn-egglogo img{height:46px;width:auto;display:block}.mn-egglogo.l,.mn-egglogo.l img{height:35px}.mn-egglogo.l{margin-top:1px}
-html.mn-fullat .mn-eggt,html.mn-fullat .mn-egglogo{opacity:1}
-html.mn-fullat .mn-head{opacity:0;pointer-events:none}
+html.mn-atonly .mn-eggt,html.mn-atonly .mn-egglogo{opacity:1}
+html.mn-atonly .mn-head{opacity:0}html.mn-atonly .mn-eggt{pointer-events:auto;cursor:pointer}html.mn-atonly.mn-opening .mn-eggt,html.mn-atonly.mn-opening .mn-egglogo{opacity:0}html.mn-atonly.mn-opening.mn-op-end .mn-eggt,html.mn-atonly.mn-opening.mn-op-end .mn-egglogo{opacity:1;transition:opacity .6s ease .4s}
 .mn-locnow{margin:0;font-size:15px;color:#e9e2cf}.mn-locnow b{color:#f0cf7a}   /* Location sheet (Dec 5) */
 #mn-loc .mn-chrow{margin:0}
 
@@ -578,7 +578,7 @@ html,body{font-variant-numeric:lining-nums}
 /* the opening's title page (Gemini, Dec 5) */
 .mn-splt{position:absolute;inset:0;pointer-events:none}
 .mn-splt b{position:absolute;left:0;right:0;top:calc(var(--cw) * .135);text-align:center;font:400 calc(var(--cw) * .135)/1.1 'Fondamento',Georgia,serif;color:#f3d77e;letter-spacing:.03em}
-.mn-splt img{position:absolute;top:calc(var(--cw) * 1.235);width:auto;transform:translateX(-50%)}.mn-splt img.l{left:calc(var(--cw) * .25);height:calc(var(--cw) * .24)}.mn-splt img.r{left:calc(var(--cw) * .685);height:calc(var(--cw) * .32)}
+.mn-splt img{position:absolute;bottom:calc(var(--cw) * .12);width:auto;transform:translateX(-50%)}.mn-splt img.l{left:calc(var(--cw) * .25);height:calc(var(--cw) * .24)}.mn-splt img.r{left:calc(var(--cw) * .685);height:calc(var(--cw) * .32)}
 html.mn-f-pamela .mn-splt b{font-family:'Almendra SC',Georgia,serif}html.mn-f-roman .mn-splt b{font-family:'Cinzel',Georgia,serif;font-weight:600}html.mn-f-clean .mn-splt b{font-family:Inter,-apple-system,sans-serif;font-weight:700}
 
 /* OPENING, THE LAST SECOND (Gemini, Dec 5): no chart label or icon row during the glide; with one second left the icons wipe in
@@ -2223,9 +2223,9 @@ const CFG = {   /* layout and colors as data */
     suitGold: { Wands: ['#fff3c8', '#e3c983'], Swords: ['#f7e5ad', '#d4b768'], Cups: ['#ead08a', '#bf9f55'], Pentacles: ['#d8b96c', '#a08446'] },   /* Gemini, Dec 1: each suit its own bezel-gold gradient (tip to bezel), Wands brightest, then Swords, Cups, Pentacles darkest */   /* Gemini, Dec 1: golden cards run from the main wheel bezel's brightest gold (#fff3c8) at the tip to its middle brightness (near the equinox points, #d4b768) at the bezel */
     line: 'rgba(29,33,48,.5)', lineSoft: 'rgba(29,33,48,.25)' },
   zones: [['cards', 'Cards'], ['signs', 'Signs'], ['decans', 'Decans']],
-  lookDefault: { cards: 'metal', signs: 'element', decans: 'element', gradient: false }
+  lookDefault: { cards: 'metal', signs: 'element', decans: 'element', gradient: false, pcards: 'orig' }
 };
-const LOOK = Object.assign({}, CFG.lookDefault); try { const v = JSON.parse(localStorage.getItem('at-ring-look2') || '{}'); for (const k in LOOK) if (v[k] === 'metal' || v[k] === 'element') LOOK[k] = v[k]; LOOK.gradient = v.gradient === true; if (v.gradMid >= 292 && v.gradMid <= 400) LOOK.gradMid = +v.gradMid; } catch (e) { }
+const LOOK = Object.assign({}, CFG.lookDefault); try { const v = JSON.parse(localStorage.getItem('at-ring-look2') || '{}'); for (const k in LOOK) if (v[k] === 'metal' || v[k] === 'element') LOOK[k] = v[k]; LOOK.gradient = v.gradient === true; if (v.pcards === 'metal') LOOK.pcards = 'metal'; if (v.gradMid >= 292 && v.gradMid <= 400) LOOK.gradMid = +v.gradMid; } catch (e) { }
 /* PLANETS (Gemini, Dec 1): a chart's planets on a simple glyph ring inside the decans, like Main with Stars, Constellations, and the
    Sun and Moon paths off. Inside the Device the chart is the one every World opens on (the host sends it); on its own the page shows Now. */
 try { if (!window.AT_SOLO && localStorage.getItem('at-view') === 'full') location.replace('astrotarot.html'); } catch (e) { }   /* the stand-alone app has no full World to go to (Gemini, Dec 5: the app showed a 404) */
@@ -2296,6 +2296,11 @@ function draw() {
     c.forEach((col, i) => el('stop', { offset: i / (c.length - 1), 'stop-color': col }, g)); };
   grad('silver', M.silver); grad('tin', M.tin); for (const [id, c] of [['goldday', M.goldDay], ['goldnight', M.goldNight]].concat(Object.keys(M.suitGold).map(k => ['gold-' + k, M.suitGold[k]]))) { const g = el('linearGradient', { id: 'mn-' + id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs); const vis = (R.tabOut - R.out - R.bezel) / (R.tabOut - R.tabIn); c.forEach((col, i) => el('stop', { offset: vis * i / (c.length - 1), 'stop-color': col }, g)); }   /* tip (outward) bright, middle where the card meets the bezel */ grad('silverband', M.silver, true); grad('tinband', M.tin, true);
   for (const e in CFG.element) grad('el-' + e, [shade(CFG.element[e], .28), CFG.element[e], shade(CFG.element[e], -.35)]);
+  /* PHONE CARDS IN METAL (Gemini, Dec 5): Pamela's cards in a silvery duotone, silver for a diurnal sign and tin for a nocturnal one */
+  for (const [id, lo, hi] of [['silver', [.13, .14, .17], [.97, .975, .99]], ['tin', [.1, .105, .12], [.72, .74, .77]]]) {
+    const f = el('filter', { id: 'mn-duo-' + id, 'color-interpolation-filters': 'sRGB' }, defs);
+    el('feColorMatrix', { type: 'matrix', values: '.3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0' }, f);
+    const ct = el('feComponentTransfer', {}, f); ['R', 'G', 'B'].forEach((k, i) => el('feFunc' + k, { type: 'table', tableValues: lo[i] + ' ' + hi[i] }, ct)); }
   const f = el('filter', { id: 'mn-dark' }, defs); el('feColorMatrix', { type: 'matrix', values: '0 0 0 0 .11  0 0 0 0 .13  0 0 0 0 .19  0 0 0 3 0' }, f);
   /* Gradient look (Gemini, Nov 19): each sign runs from its element at the card tips to its metal at the inner edge of the decans */
   const GR = LOOK.gradient, gm = s => diurnal(s) ? M.silver[1] : M.tin[1], gel = s => CFG.element[D.ELEMENT_OF_SIGN[s % 4]];
@@ -2323,7 +2328,8 @@ function draw() {
     if (VBW > 1040) {   /* PHONE RING (Gemini, Dec 5): Pamela's whole card, larger, instead of the gold tab, so it can be read */
       const W = PCARD.w, H = W * 748 / 432, y0 = -(PCARD.top - (R.tabIn + R.tabOut) / 2), cid = 'mn-pc' + c.id;
       const cp = el('clipPath', { id: cid }, g); el('rect', { x: -W / 2, y: y0, width: W, height: H, rx: 5 }, cp);
-      el('image', { href: IMG[c.id] || '', x: -W / 2, y: y0, width: W, height: H, 'clip-path': 'url(#' + cid + ')', preserveAspectRatio: 'xMidYMid slice' }, g);
+      const pim = el('image', { href: IMG[c.id] || '', x: -W / 2, y: y0, width: W, height: H, 'clip-path': 'url(#' + cid + ')', preserveAspectRatio: 'xMidYMid slice' }, g);
+      if (LOOK.pcards === 'metal') pim.setAttribute('filter', 'url(#mn-duo-' + (day ? 'silver' : 'tin') + ')');
       el('rect', { class: 'mn-tabface', x: -W / 2, y: y0, width: W, height: H, rx: 5, fill: 'none', stroke: c.decan === sunD ? CFG.gold : 'rgba(0,0,0,.5)', 'stroke-width': c.decan === sunD ? 4 : 1 }, g);
       g.addEventListener('click', () => pull(c, g));
       g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pull(c, g); } });
@@ -2928,14 +2934,16 @@ $('ex-copy').onclick = async () => { try { await navigator.clipboard.write([new 
 
 /* ---- Look toggles: Cards, Signs, Decans, each Elements or Metal; Gradient runs one blend through all three ---- */
 const lk = $('mn-look'), saveLook = () => { try { localStorage.setItem('at-ring-look2', JSON.stringify(LOOK)); } catch (e) { } };
-const sync = () => { lk.querySelectorAll('[data-z]').forEach(x => x.setAttribute('aria-pressed', !LOOK.gradient && LOOK[x.dataset.z] === x.dataset.v)); gb.setAttribute('aria-pressed', LOOK.gradient); lk.classList.toggle('grad', LOOK.gradient); };
+const sync = () => { lk.querySelectorAll('[data-z]').forEach(x => x.setAttribute('aria-pressed', (x.dataset.z === 'pcards' || !LOOK.gradient) && LOOK[x.dataset.z] === x.dataset.v)); gb.setAttribute('aria-pressed', LOOK.gradient); lk.classList.toggle('grad', LOOK.gradient); };
 const redraw = () => { saveLook(); sync(); putAll(true); draw(); };
-for (const [z, label] of CFG.zones) {
+for (const [z0, label] of CFG.zones) {
+  /* on a phone the ring shows Pamela's cards, so Cards offers Original or Metal (a silvery duotone) instead (Gemini, Dec 5) */
+  const ph = z0 === 'cards' && innerWidth <= 700, z = ph ? 'pcards' : z0;
   const row = document.createElement('div'); row.className = 'mn-tog'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', label);
   const nm = document.createElement('span'); nm.textContent = label; row.appendChild(nm);
-  for (const [v, t] of [['element', 'Elements'], ['metal', 'Metal']]) {
+  for (const [v, t] of ph ? [['orig', 'Original'], ['metal', 'Metal']] : [['element', 'Elements'], ['metal', 'Metal']]) {
     const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = t; bt.dataset.z = z; bt.dataset.v = v;
-    bt.onclick = () => { LOOK[z] = v; LOOK.gradient = false; redraw(); }; row.appendChild(bt);
+    bt.onclick = () => { LOOK[z] = v; if (!ph) LOOK.gradient = false; redraw(); }; row.appendChild(bt);
   }
   lk.appendChild(row);
 }
@@ -3116,7 +3124,7 @@ function spreadLons(list, gap) {   /* push neighbors apart until each pair is at
     if (!moved) break; }
 }
 function drawPlanets(parent) {
-  if (!PL.on) return;
+  if (!PL.on || document.documentElement.classList.contains('mn-atonly')) return;   /* AstroTarot, the cards alone: no planets */
   const c = PL.chart || PL.auto || (PL.auto = nowChart()); if (!c || !c.pos) return;
   const L = el('g', { class: 'mn-pl', 'aria-label': (c.name ? c.name + ': ' : '') + 'planets', role: 'group' }, parent);
   const defs = el('defs', {}, L);
@@ -3358,7 +3366,7 @@ SPV.addEventListener('change', e => { if (e.target.name === 'mn-moonpick') { spS
 SPV.addEventListener('submit', e => { if (e.target.id === 'mn-spname') { e.preventDefault(); spState.name = $('mn-spname-in').value.trim(); showSpread('name'); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !SPV.hidden && info.hidden && rd.hidden) { e.preventDefault(); e.stopImmediatePropagation(); closeSpreadView(); } }, true);
 document.querySelectorAll('#mn-spm [data-sp], #mn-rdm [data-sp]').forEach(b => b.onclick = () => { ddOpen(null, false); spState.moonPick = null; showSpread(b.dataset.sp, true); });
-window.EA_TAROT_RING = { outN: () => OPEN.length, allMean, showSpread, info: id => { const c = D.cards.find(k => k.id === id); if (c) showInfo(c); }, buildSpread, roulette, spin, closeSpread, pull: id => { const c = D.cards.find(k => k.id === id); if (c && tabs[id]) pull(c, tabs[id]); }, putBack, putAll, enlarge: id => { const o = OPEN.find(k => k.c.id === id); if (o) setBig(o); } };
+window.EA_TAROT_RING = { replot: () => replot(), outN: () => OPEN.length, allMean, showSpread, info: id => { const c = D.cards.find(k => k.id === id); if (c) showInfo(c); }, buildSpread, roulette, spin, closeSpread, pull: id => { const c = D.cards.find(k => k.id === id); if (c && tabs[id]) pull(c, tabs[id]); }, putBack, putAll, enlarge: id => { const o = OPEN.find(k => k.c.id === id); if (o) setBig(o); } };
 })();
 
 
@@ -3953,6 +3961,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     if (view !== 'form') {
       sheet.innerHTML = '<div class="mn-chin"><button type="button" class="mn-x" id="mn-chx" aria-label="Close Charts">&times;</button><h2 id="mn-ch-h">Charts</h2>'
         + '<button type="button" class="mn-chrow' + (last === 'now' || !last ? ' on' : '') + '" data-ch="now"><b>Present</b><small>The sky right now</small></button>'
+        + '<button type="button" class="mn-chrow' + (last === 'at' ? ' on' : '') + '" data-ch="at"><b>AstroTarot</b><small>The cards alone, no planets</small></button>'
         + (F.length ? '<h3 class="mn-chcap">Favorites</h3>' : '') + L.filter(c => F.includes(c.id)).map(line).join('')
         + (F.length && L.length > F.length ? '<h3 class="mn-chcap">Saved Charts</h3>' : '') + L.filter(c => !F.includes(c.id)).map(line).join('')
         + (Rx.length ? '<h3 class="mn-chcap">Recents</h3>' + Rx.map((c, i) => '<button type="button" class="mn-chrow" data-rec="' + i + '"><b>' + esc(c.name) + '</b><small>' + esc(when(c)) + ' · ' + esc(c.place.label) + '</small></button>').join('') : '')
@@ -3979,9 +3988,13 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   function alertBad(t) { const m = $('mn-chmsg'); if (m) m.textContent = t; }
   function openSheet(view) { editing = null; render(view); sheet.hidden = false; requestAnimationFrame(() => sheet.classList.add('on')); const f = sheet.querySelector('button.mn-chrow.on,#mn-chn'); if (f) f.focus(); }
   function closeSheet() { sheet.classList.remove('on'); sheet.hidden = true; const b = $('mn-chb'); if (b) b.focus(); }
+  /* ASTROTAROT, THE CARDS ALONE (Gemini, Dec 5): a choice in Charts beside Present; the sky of now still lights the cards, but no
+     planets show, and "AstroTarot" with the two logos takes the chart label's place */
+  function setAT(on) { document.documentElement.classList.toggle('mn-atonly', on); if (window.EA_AT_FULL && EA_AT_FULL.plate) EA_AT_FULL.plate(on); if (window.EA_TAROT_RING && EA_TAROT_RING.replot) EA_TAROT_RING.replot(); }
+  document.addEventListener('click', e => { if (document.documentElement.classList.contains('mn-atonly') && e.target.closest && e.target.closest('.mn-eggt')) openSheet('list'); });   /* the AstroTarot title opens Charts, as the label does */
   function choose(id) {
-    setLast(id); closeSheet();
-    if (id === 'now') { cast(null); return; }
+    setLast(id); closeSheet(); setAT(id === 'at');
+    if (id === 'now' || id === 'at') { cast(null); return; }
     const c = load().find(x => x.id === id); if (c) { addRecent(c); cast(c); }
   }
   sheet.addEventListener('click', e => {
@@ -4039,8 +4052,8 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
       if (tiles && !$('set-start')) { const b = document.createElement('button'); b.type = 'button'; b.id = 'set-start'; b.className = 'mn-tile';
         b.innerHTML = '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true" fill="none" stroke="#e8c46a" stroke-width="5" stroke-linecap="round"><circle cx="50" cy="50" r="34"/><path d="M50 26v24l16 10"/></svg><small></small>';
         dressStart(b); b.onclick = () => setStart(!startLast()); tiles.appendChild(b); } }
-    const id = startLast() ? getLast() : '', c = id && id !== 'now' && load().find(x => x.id === id);
-    if (!c) setLast('now');
+    const id = startLast() ? getLast() : '', c = id && id !== 'now' && id !== 'at' && load().find(x => x.id === id);
+    if (id === 'at') setAT(true); else if (!c) setLast('now');
     const go = () => cast(c || null);
     if (window.EA_JPL) go();
   }
@@ -4217,7 +4230,7 @@ function cardImg(x, c, cx, cy, r, lon, h, glow) {
   x.restore(); hits.push({ id: c.id, px, py, rot, w, h });
 }
 function bodies() {   /* the chart's planets, as the ring shows them (Planets On or Off in Settings) */
-  const b = $('set-planets'); if (!chart || (b && b.getAttribute('aria-pressed') === 'false')) return [];
+  const b = $('set-planets'); if (!chart || (b && b.getAttribute('aria-pressed') === 'false') || document.documentElement.classList.contains('mn-atonly')) return [];
   const out = BODY.filter(k => chart.pos[k] != null).map(k => ({ key: k, lon: chart.pos[k], rx: !!(chart.ret && chart.ret[k]) }));
   if (chart.node != null) out.push({ key: 'NNode', lon: chart.node, rx: false }, { key: 'SNode', lon: (chart.node + 180) % 360, rx: false });
   return out;
@@ -4321,19 +4334,20 @@ const hole = (el, r) => { if (!el) return; const b = el.getBoundingClientRect(),
 const clear = (...els) => els.forEach(el => { if (el) { el.style.clipPath = ''; setMask(el, ''); el.style.opacity = ''; } });
 function openFull() {
   if (on || busy) return; busy = true; try { localStorage.setItem('at-egg-seen', '1'); } catch (e) { }   /* the tip under the wheel stops showing */ on = true; dressPlate(); box.hidden = false; draw();
-  placeEgg(); const R = irisR(), old = oldTxt(), N = [plate, ...logos]; N.forEach(n => { n.style.opacity = '1'; });
-  iris(DUR, t => { const r = t * R; box.style.clipPath = 'circle(' + r.toFixed(1) + 'px at 50% 50%)'; N.forEach(n => inside(n, r)); outside(old, r); },
-    () => { document.documentElement.classList.add('mn-fullat'); clear(box, old, ...N); $('mn-ring').style.visibility = 'hidden'; busy = false; });
+  /* the chart's label STAYS over the full wheel (Gemini, Dec 5: "chart data needs to remain"); only the wheel opens in the iris */
+  placeEgg(); const R = irisR();
+  iris(DUR, t => { const r = t * R; box.style.clipPath = 'circle(' + r.toFixed(1) + 'px at 50% 50%)'; },
+    () => { document.documentElement.classList.add('mn-fullat'); clear(box); $('mn-ring').style.visibility = 'hidden'; busy = false; });
 }
 function closeFull() {
   if (!on || busy) return; busy = true;
-  const R = irisR(), old = oldTxt(); if (old) old.style.opacity = '1';   /* the chart opens from the center through a growing hole in the full wheel */
-  fit(); const N = [plate, ...logos], ring = $('mn-ring');
+  const R = irisR();   /* the chart opens from the center through a growing hole in the full wheel */
+  fit(); const ring = $('mn-ring');
   /* Safari would not open a masked hole in the full wheel (Gemini, Dec 5: the chart just popped in), so the chart's own ring
      rises OVER the full wheel inside a growing circle, the same clip that opens the full wheel */
   ring.style.position = 'relative'; ring.style.zIndex = '5';   /* over the full wheel (z 4) */ inside(ring, 0); ring.style.visibility = '';
-  iris(DUR, t => { const r = t * R; inside(ring, r); hole(cv, r); N.forEach(n => outside(n, r)); inside(old, r); },
-    () => { document.documentElement.classList.remove('mn-fullat'); box.hidden = true; clear(box, cv, old, ring, ...N); ring.style.position = ring.style.zIndex = ''; on = false; busy = false; });
+  iris(DUR, t => { const r = t * R; inside(ring, r); hole(cv, r); },
+    () => { document.documentElement.classList.remove('mn-fullat'); box.hidden = true; clear(box, cv, ring); ring.style.position = ring.style.zIndex = ''; on = false; busy = false; });
 }
 box.addEventListener('click', e => {
   if (busy) return; const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, s = r.width / 2;
@@ -4350,7 +4364,10 @@ document.addEventListener('click', e => {
 addEventListener('keydown', e => { if (on && e.key === 'Escape' && !document.querySelector('.mn-info:not([hidden]), #mn-info:not([hidden])')) closeFull(); });
 let rt; addEventListener('resize', () => { if (!on) return; clearTimeout(rt); rt = setTimeout(() => { draw(); placeEgg(); }, 80); });
 if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!on) return; clearTimeout(rt); rt = setTimeout(draw, 160); });   /* redraw sharp after a pinch */
-window.EA_AT_FULL = { open: openFull, close: closeFull, isOn: () => on, logos: () => [uri(LOGO_GB), uri(LOGO_SPARK)] };
+/* the AstroTarot choice shows the title and logos in place of the chart label, at all times (solo.js setAT) */
+function showPlate(v) { dressPlate(); placeEgg(); requestAnimationFrame(placeEgg); }
+addEventListener('resize', () => { if (plate) placeEgg(); });
+window.EA_AT_FULL = { plate: showPlate, open: openFull, close: closeFull, isOn: () => on, logos: () => [uri(LOGO_GB), uri(LOGO_SPARK)] };
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script></body></html>
