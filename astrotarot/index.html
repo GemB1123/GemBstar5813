@@ -525,7 +525,7 @@ html.mn-pre,html.mn-pre body{background:#070a1c}html.mn-pre body>*:not(.mn-splas
 
 .mn-chs{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 /* THE FULL ASTROTAROT EASTER EGG (Gemini, Dec 5; egg.js): the Magician irises out to the full Decan Wheel, the plate becomes AstroTarot with the gb and spark logos the moment the iris starts (no fade, Gemini Dec 5) */
-.mn-full{position:fixed;z-index:1;touch-action:manipulation;cursor:pointer}
+.mn-full{position:absolute;z-index:1;touch-action:manipulation;cursor:pointer}
 .mn-full[hidden]{display:none}
 .mn-full canvas{display:block}
 #mn-ring .mn-ctr{cursor:pointer}
@@ -4039,7 +4039,9 @@ addEventListener('message', e => { const d = e.data; if (d && d.type === 'ea-cha
 /* ---- the overlay: a canvas laid exactly over the ring ---- */
 const box = document.createElement('div'); box.id = 'mn-full'; box.className = 'mn-full'; box.hidden = true;
 box.setAttribute('role', 'img'); box.setAttribute('aria-label', 'The full AstroTarot Decan Wheel: all 78 cards. Tap a card for its Essence, tap the center to return to the chart.');
-const cv = document.createElement('canvas'); box.append(cv); document.body.append(box);
+const cv = document.createElement('canvas'); box.append(cv);
+/* the wheel lives IN the stage beside the ring (Gemini, Dec 5: after a pinch the fixed overlay slid off the ring, "I've entered the matrix") */
+const stage = $('mn-stage'); if (stage) { if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative'; stage.append(box); } else document.body.append(box);
 
 /* ---- the title and logos (Gemini, Dec 5): "AstroTarot" centered at the top, the gb and Earthstrology spark logos in the lower corners ---- */
 let plate = null, logos = [];
@@ -4090,10 +4092,10 @@ function bodies() {   /* the chart's planets, as the ring shows them (Planets On
   return out;
 }
 let geo = null;
-function fit() {   /* lay the canvas over the ring */
-  const r = $('mn-ring').getBoundingClientRect(), s = Math.min(r.width, r.height) * 1.02;
-  geo = { x: r.left + r.width / 2 - s / 2, y: r.top + r.height / 2 - s / 2, s };
-  Object.assign(box.style, { left: geo.x + 'px', top: geo.y + 'px', width: s + 'px', height: s + 'px' });
+function fit() {   /* lay the canvas over the ring, in the stage's own coordinates, so a pinch moves both together */
+  const ring = $('mn-ring'), r = ring.getBoundingClientRect(), sr = stage ? stage.getBoundingClientRect() : { left: 0, top: 0 }, sz = Math.min(r.width, r.height) * 1.02;
+  Object.assign(box.style, { left: (r.left - sr.left + (stage ? stage.scrollLeft : 0) + r.width / 2 - sz / 2) + 'px', top: (r.top - sr.top + (stage ? stage.scrollTop : 0) + r.height / 2 - sz / 2) + 'px', width: sz + 'px', height: sz + 'px' });
+  const b = box.getBoundingClientRect(); geo = { x: b.left, y: b.top, s: sz };
 }
 function draw() {
   /* SHARP WHEN PINCHED (Gemini, Dec 5: "my eyes aren't this bad yet"): drawn at the pinch zoom too, up to 4096 pixels across (Safari's canvas limit) */
@@ -4186,12 +4188,12 @@ function openFull() {
   if (on || busy) return; busy = true; on = true; dressPlate(); box.hidden = false; draw();
   placeEgg(); const R = irisR(), old = oldTxt(), N = [plate, ...logos]; N.forEach(n => { n.style.opacity = '1'; });
   iris(DUR, t => { const r = t * R; box.style.clipPath = 'circle(' + r.toFixed(1) + 'px at 50% 50%)'; N.forEach(n => inside(n, r)); outside(old, r); },
-    () => { document.documentElement.classList.add('mn-fullat'); clear(box, old, ...N); busy = false; });
+    () => { document.documentElement.classList.add('mn-fullat'); clear(box, old, ...N); $('mn-ring').style.visibility = 'hidden'; busy = false; });
 }
 function closeFull() {
   if (!on || busy) return; busy = true;
   const R = irisR(), old = oldTxt(); if (old) old.style.opacity = '1';   /* the chart opens from the center through a growing hole in the full wheel */
-  const N = [plate, ...logos];
+  fit(); const N = [plate, ...logos]; $('mn-ring').style.visibility = '';
   iris(DUR, t => { const r = t * R; outside(box, r); N.forEach(n => outside(n, r)); inside(old, r); },
     () => { document.documentElement.classList.remove('mn-fullat'); box.hidden = true; clear(box, old, ...N); on = false; busy = false; });
 }
