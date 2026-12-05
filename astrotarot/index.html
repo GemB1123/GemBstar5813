@@ -577,8 +577,8 @@ html,body{font-variant-numeric:lining-nums}
 @media (prefers-reduced-motion:reduce){.mn-beckon{animation:none;opacity:.6}.mn-eggtip{animation:none}}
 /* the opening's title page (Gemini, Dec 5) */
 .mn-splt{position:absolute;inset:0;pointer-events:none}
-.mn-splt b{position:absolute;left:0;right:0;top:max(18px,env(safe-area-inset-top));text-align:center;font:400 34px/1.1 'Fondamento',Georgia,serif;color:#e8c46a;letter-spacing:.03em}
-.mn-splt img{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));height:46px;width:auto}.mn-splt img.l{left:18px;height:35px}.mn-splt img.r{right:18px}
+.mn-splt b{position:absolute;left:0;right:0;top:calc(var(--cw) * .135);text-align:center;font:400 calc(var(--cw) * .135)/1.1 'Fondamento',Georgia,serif;color:#f3d77e;letter-spacing:.03em}
+.mn-splt img{position:absolute;bottom:calc(var(--cw) * .2);height:calc(var(--cw) * .15);width:auto}.mn-splt img.l{left:calc(var(--cw) * .12);height:calc(var(--cw) * .115)}.mn-splt img.r{right:calc(var(--cw) * .12)}
 html.mn-f-pamela .mn-splt b{font-family:'Almendra SC',Georgia,serif}html.mn-f-roman .mn-splt b{font-family:'Cinzel',Georgia,serif;font-weight:600}html.mn-f-clean .mn-splt b{font-family:Inter,-apple-system,sans-serif;font-weight:700}
 </style>
 </head><body>
@@ -4096,8 +4096,10 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     const lg = window.EA_AT_FULL && EA_AT_FULL.logos ? EA_AT_FULL.logos() : null;
     deco.innerHTML = '<b>AstroTarot</b>' + (lg ? '<img class="l" alt="" src="' + lg[0] + '"><img class="r" alt="" src="' + lg[1] + '">' : '');
     ov.appendChild(deco);
-    const fh = Math.min(innerHeight - 170, innerWidth * 0.94 * H / W), fw = fh * W / H;   /* card shaped, between the title and the logos */
+    const fh = Math.min(innerHeight - 40, innerWidth * 0.94 * H / W), fw = fh * W / H;   /* the title and logos now sit ON the card (Gemini, Dec 5), so he can fill the screen */
     Object.assign(sv.style, { position: 'absolute', left: '0', top: '0', width: fw + 'px', height: fh + 'px', transformOrigin: '50% 50%', willChange: 'transform', overflow: 'visible' });
+    /* ON THE CARD (Gemini, Dec 5): the title page rides on the Magician, same size box and same transform, so it glides and shrinks with him */
+    Object.assign(deco.style, { left: '0', top: '0', right: 'auto', bottom: 'auto', width: fw + 'px', height: fh + 'px', transformOrigin: '50% 50%', willChange: 'transform,opacity' }); deco.style.setProperty('--cw', fw + 'px');
     t0 = performance.now();
     const step = now => { if (done) return; const el = now - t0, t = Math.max(0, Math.min(1, (el - HOLD) / DUR)), e = ease(t);
       /* aim at where the wheel's center is NOW, every frame (Gemini, Dec 5: "sometimes he misses" when the page shifts as Safari's bars move) */
@@ -4106,6 +4108,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
       /* NO FLICKER (Gemini, Dec 5: the card's right edge flickered as it glided): the card is drawn once at full size and only MOVED and
          SCALED (one transform on the graphics card), not resized and redrawn with its shadow every frame */
       sv.style.transform = 'translate(' + (cx - fw / 2).toFixed(2) + 'px,' + (cy - fh / 2).toFixed(2) + 'px) scale(' + (w / fw).toFixed(5) + ')';
+      deco.style.transform = sv.style.transform;
       ov.style.background = 'rgba(7,10,28,' + Math.max(0, 1 - t * 2.2).toFixed(3) + ')';
       deco.style.opacity = Math.max(0, 1 - t * 3).toFixed(3);
       ring.style.opacity = Math.min(1, t * 1.6).toFixed(3); ring.style.transform = 'rotate(' + (-300 * (1 - e)).toFixed(2) + 'deg) scale(' + (0.7 + 0.3 * e).toFixed(3) + ')';
@@ -4287,6 +4290,10 @@ function irisR() {   /* far enough to pass the farthest corner of the wheel and 
 function at(el) { const b = el.getBoundingClientRect(); return (geo.x + geo.s / 2 - b.left).toFixed(1) + 'px ' + (geo.y + geo.s / 2 - b.top).toFixed(1) + 'px'; }
 const inside = (el, r) => { if (el) el.style.clipPath = 'circle(' + r.toFixed(1) + 'px at ' + at(el) + ')'; };
 const outside = (el, r) => { if (el) setMask(el, 'radial-gradient(circle at ' + at(el) + ', transparent ' + r.toFixed(1) + 'px, #000 ' + (r + 1).toFixed(1) + 'px)'); };
+/* a HOLE in the full wheel (Gemini, Dec 5: "iris from AT to cards off again": the full wheel reaches past the chart's ring, so its outer
+   cards stayed until the end): an even-odd path, the element's box minus the circle; clip-path paths work in Safari where masks did not */
+const hole = (el, r) => { if (!el) return; const b = el.getBoundingClientRect(), cx = geo.x + geo.s / 2 - b.left, cy = geo.y + geo.s / 2 - b.top, W = Math.ceil(b.width) + 2, H = Math.ceil(b.height) + 2, f = n => n.toFixed(1);
+  el.style.clipPath = r <= 0 ? '' : "path(evenodd, 'M-1 -1H" + W + "V" + H + "H-1Z M" + f(cx - r) + " " + f(cy) + "a" + f(r) + " " + f(r) + " 0 1 0 " + f(2 * r) + " 0a" + f(r) + " " + f(r) + " 0 1 0 " + f(-2 * r) + " 0Z')"; };
 const clear = (...els) => els.forEach(el => { if (el) { el.style.clipPath = ''; setMask(el, ''); el.style.opacity = ''; } });
 function openFull() {
   if (on || busy) return; busy = true; try { localStorage.setItem('at-egg-seen', '1'); } catch (e) { }   /* the tip under the wheel stops showing */ on = true; dressPlate(); box.hidden = false; draw();
@@ -4301,8 +4308,8 @@ function closeFull() {
   /* Safari would not open a masked hole in the full wheel (Gemini, Dec 5: the chart just popped in), so the chart's own ring
      rises OVER the full wheel inside a growing circle, the same clip that opens the full wheel */
   ring.style.position = 'relative'; ring.style.zIndex = '5';   /* over the full wheel (z 4) */ inside(ring, 0); ring.style.visibility = '';
-  iris(DUR, t => { const r = t * R; inside(ring, r); N.forEach(n => outside(n, r)); inside(old, r); },
-    () => { document.documentElement.classList.remove('mn-fullat'); box.hidden = true; clear(box, old, ring, ...N); ring.style.position = ring.style.zIndex = ''; on = false; busy = false; });
+  iris(DUR, t => { const r = t * R; inside(ring, r); hole(cv, r); N.forEach(n => outside(n, r)); inside(old, r); },
+    () => { document.documentElement.classList.remove('mn-fullat'); box.hidden = true; clear(box, cv, old, ring, ...N); ring.style.position = ring.style.zIndex = ''; on = false; busy = false; });
 }
 box.addEventListener('click', e => {
   if (busy) return; const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, s = r.width / 2;
