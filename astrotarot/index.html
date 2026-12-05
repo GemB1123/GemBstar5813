@@ -465,6 +465,13 @@ html.mn-opening #mn-ring{opacity:0}
 @media (prefers-reduced-motion:reduce){.mn-tab.out .mn-slot{animation:none;opacity:.85}}
 /* no flash before the opening (Gemini, Dec 5): the app page is hidden until the Magician covers it */
 html.mn-pre,html.mn-pre body{background:#070a1c}html.mn-pre body>*:not(.mn-splash){visibility:hidden}
+/* Explore tabs as icons (Gemini, Dec 5): Magician, Wands, Cups, Swords, Pentacles in one row, Correspondences beneath */
+.mn-extabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:auto;max-width:420px;margin-left:auto;margin-right:auto;box-sizing:border-box}.mn-extabs button{min-width:0;box-sizing:border-box}
+.mn-extabs .mn-exic{padding:6px;min-height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.mn-extabs .mn-exic svg{width:40px;height:40px;display:block}
+.mn-extabs .mn-excorr{grid-column:1/-1;border-radius:999px}
+/* phones: every text box at 16px, so iPhone Safari never zooms the page when one is tapped */
+@media (max-width:700px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
 /* AstroTarot SOLO and phone (Gemini, Dec 4): stand-alone, no boots, no Device menus */
 .mn-chs[hidden]{display:none}
 .mn-chb{font-weight:700!important;color:#f0cf7a!important;border-color:rgba(232,196,106,.7)!important}
@@ -3400,9 +3407,18 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     return FAM.slice(0, 5).map(([f, n]) => '<h4>' + n + '</h4><table class="mn-ltab mn-extab"><tbody>' + famOf(f).map(row).join('') + '</tbody></table>').join('')
       + '<p><small>Golden Dawn (Book T and 777), Waite-Smith numbering: 8 Strength, 11 Justice.</small></p>';
   }
+  /* ICON TABS (Gemini, Dec 5): the Magician for the Majors and each suit's own icon, with Correspondences beneath them */
+  function icon(k) {
+    const gold = '#e8c46a';
+    if (k === 'majors') return '<svg viewBox="0 0 100 100" aria-hidden="true">' + ((document.querySelector('.mn-head .mn-icon') || {}).innerHTML || '') + '</svg>';
+    /* the suit icons Gemini picked (Nov 20), as on the ring's tabs: Budding Staff, Grail, Long Blade, pentacle */
+    const PICK = { Wands: ['wands2', 0], Swords: ['swords2', 1], Cups: ['cups2', 6], Pentacles: ['pentacles2', 3] }, I = window.AT_ICONS, q = PICK[k];
+    if (I && q && I[q[0]] && I[q[0]][q[1]]) return '<svg viewBox="0 0 100 100" aria-hidden="true">' + I[q[0]][q[1]][1].replace(/@C@/g, gold).replace(/stroke-width="([\d.]+)"/g, (m, w) => 'stroke-width="' + (+w * 1.5).toFixed(1) + '"') + '</svg>';
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="62" text-anchor="middle" font-size="34" fill="' + gold + '">' + k[0] + '</text></svg>';
+  }
   const box = document.createElement('div'); box.id = 'mn-ex'; box.className = 'mn-const mn-learnv mn-exv'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'mn-ex-h');
   box.innerHTML = '<button type="button" class="mn-x mn-cx" id="mn-exx" aria-label="Close Explore">&times;</button><h2 id="mn-ex-h">Explore</h2><div class="mn-ltabs mn-extabs" role="tablist">'
-    + FAM.map(([k, n]) => '<button type="button" role="tab" data-ex="' + k + '">' + n + '</button>').join('') + '</div><div id="mn-exbody" class="mn-lbody"></div>';
+    + FAM.map(([k, n]) => '<button type="button" role="tab" data-ex="' + k + '"' + (k === 'corr' ? ' class="mn-excorr">' + n : ' class="mn-exic" aria-label="' + n + '" title="' + n + '">' + icon(k)) + '</button>').join('') + '</div><div id="mn-exbody" class="mn-lbody"></div>';
   document.body.appendChild(box);
   function show(f) {
     box.querySelectorAll('[data-ex]').forEach(b => b.setAttribute('aria-selected', b.dataset.ex === f ? 'true' : 'false'));
