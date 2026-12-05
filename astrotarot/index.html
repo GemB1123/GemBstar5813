@@ -354,6 +354,24 @@ a{color:var(--gold)}
 .mn-cpick button{min-height:40px;padding:6px 14px;font:600 14px/1 inherit;font-family:inherit;border-radius:10px;border:1px solid rgba(232,196,106,.7);background:rgba(13,19,40,.92);color:#f1dc9e;box-shadow:0 4px 16px rgba(0,0,0,.5);white-space:nowrap;cursor:pointer}
 .mn-cpick button:focus-visible{outline:2px solid #e8c46a;outline-offset:2px}
 @media (min-width:701px){.mn-cpick{display:none}}
+
+/* the Constellation on a phone (Dec 5): one card at a time, its reason beneath, the Tree of Life at the bottom */
+.mn-cnav{display:flex;align-items:center;justify-content:center;gap:18px;margin:0 0 10px}.mn-cnav[hidden]{display:none}
+.mn-cnav button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,196,106,.6);background:rgba(13,19,40,.9);color:#e8c46a;font-size:28px;line-height:1;padding:0 0 3px;cursor:pointer}
+.mn-cnav span{color:#d6cdb8;font-size:14px;min-width:60px;text-align:center}
+@media (max-width:700px){
+ #mn-const{background:rgba(3,5,14,.97);padding-top:max(20px,env(safe-area-inset-top));padding-bottom:40px}#mn-const h2{margin:0 44px 4px}
+ #mn-const .mn-cbody{flex-direction:column;align-items:center;gap:16px;width:100%}
+ #mn-const .mn-ctree{order:3;width:min(300px,82vw)}#mn-const .mn-ctree svg{max-height:none}
+ #mn-const .mn-cnav{order:1}#mn-const .mn-crow{order:2;flex:none;width:100%}
+ #mn-const .mn-cc{display:none;width:min(200px,52vw)}#mn-const .mn-cc.me{width:min(200px,52vw)}
+ #mn-const .mn-cc.cur{display:block}
+ #mn-const .mn-cc figcaption{font-size:15px}#mn-const .mn-cc figcaption b{font-size:13px}
+ #mn-const .mn-cc figcaption small{font-size:14.5px;line-height:1.5;color:#d9d3c2;margin-top:6px}
+}
+
+/* a card just picked on a phone fills the screen (Gemini, Dec 5); a tap sends it into the wheel, where Essence and Oracle wait */
+html.mn-dimmed .mn-cpick{display:none}
 /* AstroTarot SOLO and phone (Gemini, Dec 4): stand-alone, no boots, no Device menus */
 .mn-chs[hidden]{display:none}
 .mn-chb{font-weight:700!important;color:#f0cf7a!important;border-color:rgba(232,196,106,.7)!important}
@@ -2218,7 +2236,7 @@ function pull(c, g) {
   const pullD = b.w * 1429 / 825 * 0.9;
   requestAnimationFrame(() => {
     place(n, b.x + ux * pullD, b.y + uy * pullD, b.w * 1.15, b.ang);
-    o.t = setTimeout(() => { if (!OPEN.includes(o)) return; o.landed = true; n.classList.add('lift'); layout(); if (PHONE()) pickRow(c); else showInfo(c); }, 820);
+    o.t = setTimeout(() => { if (!OPEN.includes(o)) return; o.landed = true; n.classList.add('lift'); layout(); if (PHONE()) { pickRow(c); setBig(o); } else showInfo(c); }, 820);
   });
 }
 function putBack(o, instant) {
@@ -2553,11 +2571,31 @@ function showConst(c) {
   L.forEach((it, i) => { const f = document.createElement('figure'); f.className = 'mn-cc' + (i === 0 ? ' me' : '') + (it.agree || (i === 0 && agrees(c)) ? ' agree' : ''); f.tabIndex = 0; f.setAttribute('role', 'button'); f.setAttribute('aria-label', it.role + ': ' + it.c.name);
     const im = document.createElement('img'); im.src = IMG[it.c.id] || ''; im.alt = it.c.name + ', Pamela Colman Smith, 1909';
     const fc = document.createElement('figcaption'); const b = document.createElement('b'); b.textContent = it.role; const n = document.createElement('span'); n.textContent = it.c.name; const w = document.createElement('small'); w.textContent = it.why; fc.append(b, n, w);
-    f.append(im, fc); const go = () => { showInfo(it.c); showRead(it.c); }; f.addEventListener('click', go); f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    f.append(im, fc); const go = () => { if (PHONE()) { cstStep(cstI + 1); return; } showInfo(it.c); showRead(it.c); }; f.addEventListener('click', go); f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
     row.appendChild(f); });
-  constTree(c, L);
+  cstL = L; cstC = c; cstI = 0; $('mn-cnav').hidden = !PHONE();
+  if (PHONE()) { $('mn-cnote').textContent = (agrees(c) ? ZONE + '. ' : '') + 'The ' + L.length + ' cards that share this slice of the zodiac with ' + c.name + ', one at a time.'; cstStep(0); }
+  else constTree(c, L);
   cst.hidden = false; document.body.classList.add('mn-cst'); if (!info.hidden) infoPlace(); if (!rd.hidden) rdPlace(); try { if (window.parent !== window) window.parent.postMessage({ type: 'ea-at-dim', on: true }, '*'); } catch (e) { } requestAnimationFrame(() => cst.classList.add('on'));
 }
+/* CONSTELLATION ON A PHONE (Gemini, Dec 5): one card at a time, with why it belongs, and the Tree of Life below it.
+   The arrows (or a swipe, or a tap on the card) step through; the Tree lights the card shown with the card it belongs to. */
+let cstL = [], cstC = null, cstI = 0;
+const cnav = document.createElement('div'); cnav.id = 'mn-cnav'; cnav.className = 'mn-cnav'; cnav.hidden = true;
+cnav.innerHTML = '<button type="button" id="mn-cprev" aria-label="Previous card">&#8249;</button><span id="mn-ccount" aria-live="polite"></span><button type="button" id="mn-cnext" aria-label="Next card">&#8250;</button>';
+$('mn-crow').before(cnav);
+function cstStep(i) {
+  if (!cstL.length) return; cstI = (i + cstL.length) % cstL.length;
+  $('mn-crow').querySelectorAll('.mn-cc').forEach((f, k) => f.classList.toggle('cur', k === cstI));
+  $('mn-ccount').textContent = (cstI + 1) + ' of ' + cstL.length;
+  const it = cstL[cstI], cards = cstI === 0 ? [cstC] : [cstC, it.c], set = treeSet(cards);
+  if (ctTree) ctTree.stop();
+  ctTree = EA_TREE.draw($('mn-ctsvg'), { sphere: set.sphere, also: set.also, paths: set.paths, flashTo: agrees(cstC) ? cstC.n : 0, label: 'Tree of Life with ' + cards.map(k => k.name).join(' and ') + ' lit' });
+  $('mn-ctcap').innerHTML = treeCap(cards, cstC);
+}
+$('mn-cprev').onclick = () => cstStep(cstI - 1); $('mn-cnext').onclick = () => cstStep(cstI + 1);
+{ let x0 = null; $('mn-crow').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  $('mn-crow').addEventListener('touchend', e => { if (x0 == null || !PHONE()) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) cstStep(cstI + (dx < 0 ? 1 : -1)); }, { passive: true }); }
 function closeConst() { if (ctTree) ctTree.stop(); cst.classList.remove('on'); cst.hidden = true; document.body.classList.remove('mn-cst'); if (!info.hidden) infoPlace(); if (!rd.hidden) rdPlace(); try { if (window.parent !== window) window.parent.postMessage({ type: 'ea-at-dim', on: !!big }, '*'); } catch (e) { } }
 $('mn-cx').onclick = closeConst;
 cst.addEventListener('click', e => { if (e.target === cst) closeConst(); });
@@ -3180,6 +3218,21 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
         const t = document.getElementById(x); if (t) { e.preventDefault(); try { getSelection().removeAllRanges(); } catch (er) { } t.click(); } });
     });
   }
+  /* ONE WINDOW AT A TIME ON A PHONE (Gemini, Dec 5): opening a text window closes the one that was open. A spread's page stays
+     under the card windows opened from it, but opening a spread closes them. */
+  const ONE = ['mn-info', 'mn-read', 'mn-const', 'mn-tree', 'mn-learn', 'mn-ch', 'mn-sp'], X = Object.fromEntries(WIN);
+  const shown = id => { const w = document.getElementById(id); return w && !w.hidden; };
+  function solo(id) {
+    if (innerWidth > 700) return;
+    ONE.forEach(o => { if (o === id || !shown(o)) return; if ((id === 'mn-info' || id === 'mn-read') && o === 'mn-sp') return;
+      const t = document.getElementById(X[o]); if (t) t.click(); else document.getElementById(o).hidden = true; });
+  }
+  function watch() {
+    ONE.forEach(id => { const w = document.getElementById(id); if (!w || w.dataset.one) return; w.dataset.one = '1'; let was = !w.hidden;
+      new MutationObserver(() => { const now = !w.hidden; if (now && !was) solo(id); was = now; }).observe(w, { attributes: true, attributeFilter: ['hidden'] }); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  setTimeout(watch, 1500);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
   setTimeout(wire, 1500);   /* the Charts sheet and Learn are added by later scripts */
 })();
@@ -3519,5 +3572,4 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
 })();
 </script>
 </body></html>
-
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
