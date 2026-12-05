@@ -456,6 +456,13 @@ html.mn-opening #mn-ring{opacity:0}
   #pop-set .mn-tile{width:calc(25% - 8px);min-width:72px;padding:8px 4px}
   html.mn-dimmed .mn-head{visibility:hidden}   /* Behold: nothing shows through above the decan line */
 }
+/* the empty place of a card that is out glows, breathing slowly (Gemini, Dec 5): tap it to send the card home */
+.mn-slot{display:none}
+.mn-tab.out{opacity:1}
+.mn-tab.out>:not(.mn-slot){opacity:0}
+.mn-tab.out .mn-slot{display:inline;animation:mn-slotb 2.4s ease-in-out infinite}
+@keyframes mn-slotb{0%,100%{opacity:.7}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.mn-tab.out .mn-slot{animation:none;opacity:.85}}
 /* AstroTarot SOLO and phone (Gemini, Dec 4): stand-alone, no boots, no Device menus */
 .mn-chs[hidden]{display:none}
 .mn-chb{font-weight:700!important;color:#f0cf7a!important;border-color:rgba(232,196,106,.7)!important}
@@ -2226,6 +2233,10 @@ function draw() {
   UPS = [];
   rotG = el('g', { id: 'mn-rot', transform: 'rotate(' + ROT + ')' }, svg);
   const tg = el('g', { class: 'mn-tabs' }, rotG);
+  /* THE EMPTY PLACE GLOWS (Gemini, Dec 5): while a card is out, its place on the wheel glows softly, so a tap there sends it home */
+  { const f = el('filter', { id: 'mn-slotglow', x: '-60%', y: '-40%', width: '220%', height: '180%' }, defs); el('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 4, result: 'b' }, f);
+    const m = el('feMerge', {}, f); el('feMergeNode', { in: 'b' }, m); el('feMergeNode', { in: 'b' }, m); el('feMergeNode', { in: 'SourceGraphic' }, m); }
+  const slot = (g, x, y, w, h) => el('rect', { class: 'mn-slot', x, y, width: w, height: h, rx: 5, fill: 'rgba(255,217,120,.24)', stroke: '#ffe08a', 'stroke-width': 3.5, filter: 'url(#mn-slotglow)' }, g);
   for (const c of D.cards) if (c.decan != null) {
     const s = c.signs[0], mid = c.decan * 10 + 5, day = diurnal(s), h = R.tabOut - R.tabIn, w = CFG.tabW;
     const [px, py] = XY((R.tabIn + R.tabOut) / 2, mid), rot = Math.atan2(py, px) * 180 / Math.PI + 90;   /* card top points outward */
@@ -2237,7 +2248,7 @@ function draw() {
       el('rect', { class: 'mn-tabface', x: -W / 2, y: y0, width: W, height: H, rx: 5, fill: 'none', stroke: c.decan === sunD ? CFG.gold : 'rgba(0,0,0,.5)', 'stroke-width': c.decan === sunD ? 4 : 1 }, g);
       g.addEventListener('click', () => pull(c, g));
       g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pull(c, g); } });
-      tabs[c.id] = g; continue;
+      slot(g, -W / 2, y0, W, H); tabs[c.id] = g; continue;
     }
     el('rect', { class: 'mn-tabface', x: -w / 2, y: -h / 2, width: w, height: h, rx: 5, fill: GR ? 'url(#mn-tg-' + s + ')' : cM ? 'url(#mn-gold-' + c.suit + ')' : CFG.element[D.ELEMENT_OF_SIGN[s % 4]], stroke: c.decan === sunD ? (cM ? M.gold : CFG.gold) : 'rgba(0,0,0,.45)', 'stroke-width': c.decan === sunD ? 3 : 1 }, g);
     /* number and suit on the part that shows, kept upright for reading */
@@ -2246,7 +2257,7 @@ function draw() {
     const t = el('text', { x: (c.n === 10 ? -9 : -7) - pc, y: 1, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: tink, 'font-size': 18, 'font-weight': 700, 'font-family': 'Inter, Arial, sans-serif' }, face); t.textContent = c.n;
     const ic = el('g', { transform: 'translate(' + ((c.n === 10 ? 11 : 9) + pc) + ' 0) scale(.82)', fill: 'none', stroke: tink, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, face); ic.innerHTML = suitIcon(c.suit, tink) || SUIT_ICON[c.suit];
     g.addEventListener('click', () => pull(c, g));
-    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pull(c, g); } });
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pull(c, g); } }); slot(g, -w / 2, -h / 2, w, h);
     tabs[c.id] = g;
   }
   /* 2. the ring on top: outer band (one piece per sign, glyph centered) and inner band (three decans, Guides) */
