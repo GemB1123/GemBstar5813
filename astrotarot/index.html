@@ -4194,9 +4194,12 @@ function openFull() {
 function closeFull() {
   if (!on || busy) return; busy = true;
   const R = irisR(), old = oldTxt(); if (old) old.style.opacity = '1';   /* the chart opens from the center through a growing hole in the full wheel */
-  fit(); const N = [plate, ...logos]; $('mn-ring').style.visibility = '';
-  iris(DUR, t => { const r = t * R; outside(box, r); N.forEach(n => outside(n, r)); inside(old, r); },
-    () => { document.documentElement.classList.remove('mn-fullat'); box.hidden = true; clear(box, old, ...N); on = false; busy = false; });
+  fit(); const N = [plate, ...logos], ring = $('mn-ring');
+  /* Safari would not open a masked hole in the full wheel (Gemini, Dec 5: the chart just popped in), so the chart's own ring
+     rises OVER the full wheel inside a growing circle, the same clip that opens the full wheel */
+  ring.style.position = 'relative'; ring.style.zIndex = '2'; inside(ring, 0); ring.style.visibility = '';
+  iris(DUR, t => { const r = t * R; inside(ring, r); N.forEach(n => outside(n, r)); inside(old, r); },
+    () => { document.documentElement.classList.remove('mn-fullat'); box.hidden = true; clear(box, old, ring, ...N); ring.style.position = ring.style.zIndex = ''; on = false; busy = false; });
 }
 box.addEventListener('click', e => {
   if (busy) return; const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, s = r.width / 2;
