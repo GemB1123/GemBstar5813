@@ -529,12 +529,14 @@ html.mn-pre,html.mn-pre body{background:#070a1c}html.mn-pre body>*:not(.mn-splas
 .mn-full[hidden]{display:none}
 .mn-full canvas{display:block}
 #mn-ring .mn-ctr{cursor:pointer}
-.mn-eggt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;opacity:0;pointer-events:none}
-.mn-eggt b{font-family:Cinzel,Georgia,serif;font-weight:600;font-size:26px;letter-spacing:.06em;color:#e8c46a;line-height:1}
-.mn-eggt span{display:flex;gap:16px;align-items:flex-end}
-.mn-eggt img{height:24px;width:auto;display:block}
-html.mn-fullat .mn-eggt{opacity:1}
-html.mn-fullat .mn-head>div:not(.mn-eggt){opacity:0}
+.mn-eggt{position:fixed;left:0;right:0;z-index:2;text-align:center;opacity:0;pointer-events:none}
+.mn-eggt b{font-family:Cinzel,Georgia,serif;font-weight:600;font-size:32px;letter-spacing:.06em;color:#e8c46a;line-height:1.1}
+.mn-egglogo{position:fixed;z-index:2;height:46px;opacity:0;pointer-events:none}.mn-egglogo.l{left:18px}.mn-egglogo.r{right:18px}
+.mn-egglogo img{height:46px;width:auto;display:block}
+html.mn-fullat .mn-eggt,html.mn-fullat .mn-egglogo{opacity:1}
+html.mn-fullat .mn-head{opacity:0;pointer-events:none}
+.mn-locnow{margin:0;font-size:15px;color:#e9e2cf}.mn-locnow b{color:#f0cf7a}   /* Location sheet (Dec 5) */
+#mn-loc .mn-chrow{margin:0}
 </style>
 </head><body>
 <main class="mn-app">
@@ -3742,9 +3744,10 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   const US_ST = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming', PR: 'Puerto Rico' };
   const longName = o => o ? (o.country === 'US' ? o.name + ', ' + (US_ST[o.regionCode] || o.regionCode) : o.label) : '';
   const HERE = 'at-here', devTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } };
-  let hereTxt = (() => { try { const h = JSON.parse(localStorage.getItem(HERE) || 'null'); return h && h.tz === devTz() ? h.label : ''; } catch (e) { return ''; } })();
+  let hereHow = '', hereTxt = (() => { try { const h = JSON.parse(localStorage.getItem(HERE) || 'null'); if (h && (h.how === 'manual' || h.tz === devTz())) { hereHow = h.how || ''; return h.label; } } catch (e) { } return ''; })();
   let lastName = '';
-  function setHere(label, how) { if (!label || label === hereTxt) return; hereTxt = label; try { localStorage.setItem(HERE, JSON.stringify({ label, tz: devTz(), how })); } catch (e) { } if (lastName === 'Present') cast(null); }
+  function setHere(label, how) { if (!label || (hereHow === 'manual' && how !== 'manual' && how !== 'gps!')) return; if (how === 'gps!') how = 'gps';
+    if (label === hereTxt && how === hereHow) return; hereTxt = label; hereHow = how; try { localStorage.setItem(HERE, JSON.stringify({ label, tz: devTz(), how })); } catch (e) { } if (lastName === 'Present') cast(null); }
   function findHere() {
     places().then(() => {
       if (!hereTxt) { const tz = devTz(), city = tz.split('/').pop().replace(/_/g, ' '); const r = city && GemBPlaces.search(city, 8).find(x => x.timezone === tz); if (r) setHere(longName(r), 'tz'); }
@@ -3757,6 +3760,36 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     });
   }
   setTimeout(findHere, 0);   /* after places() below is set up */
+  /* LOCATION in Settings (Gemini, Dec 5: "Location in settings please", "user might want to set another place"): where Present is.
+     Use My Location asks the phone; or type any place. A chosen place stays until changed. */
+  const loc = document.createElement('div'); loc.id = 'mn-loc'; loc.className = 'mn-chs'; loc.hidden = true; loc.setAttribute('role', 'dialog'); loc.setAttribute('aria-labelledby', 'mn-loc-h');
+  document.body.appendChild(loc);
+  function locRender(msg) {
+    loc.innerHTML = '<div class="mn-chin"><button type="button" class="mn-x" id="mn-locx" aria-label="Close Location">&times;</button><h2 id="mn-loc-h">Location</h2><div class="mn-chf">'
+      + '<p class="mn-locnow">Present is drawn for <b>' + esc(hereTxt || 'your time zone') + '</b>' + (hereHow === 'manual' ? ' (chosen)' : hereHow === 'gps' ? ' (your location)' : '') + '.</p>'
+      + '<button type="button" class="mn-chrow" id="mn-locgps"><b>Use My Location</b><small>Ask the phone where you are</small></button>'
+      + '<label>Another Place<input id="mn-locp" placeholder="Start typing a city" aria-autocomplete="list" aria-controls="mn-locl"></label><div id="mn-locl" class="mn-chpl" role="listbox"></div>'
+      + (msg ? '<p class="mn-chmsg">' + esc(msg) + '</p>' : '') + '</div></div>';
+  }
+  function locOpen() { const ps = $('pop-set'); if (ps) ps.hidden = true; locRender(); loc.hidden = false; requestAnimationFrame(() => loc.classList.add('on')); }
+  function locClose() { loc.classList.remove('on'); loc.hidden = true; }
+  loc.addEventListener('click', e => {
+    const t = e.target; if (t === loc || t.closest('#mn-locx')) { locClose(); return; }
+    if (t.closest('#mn-locgps')) { if (!navigator.geolocation) { locRender('This phone does not share its location here.'); return; }
+      locRender('Asking the phone...');
+      places().then(() => navigator.geolocation.getCurrentPosition(pos => { const r = GemBPlaces.nearest(pos.coords.latitude, pos.coords.longitude); if (r) setHere(longName(r), 'gps!'); locRender(); },
+        () => locRender('Location is off. On iPhone: Settings, Privacy & Security, Location Services, Safari Websites, While Using the App.'), { maximumAge: 0, timeout: 15000 })); return; }
+    const pl = t.closest('[data-lp]'); if (pl) { setHere(pl.dataset.lp, 'manual'); locClose(); }
+  });
+  loc.addEventListener('input', e => {
+    if (e.target.id !== 'mn-locp') return; const q = e.target.value.trim(), box = $('mn-locl'); if (q.length < 2) { box.innerHTML = ''; return; }
+    places().then(() => { if ($('mn-locp').value.trim() !== q) return; let L = []; try { L = GemBPlaces.suggest(q, 8) || []; } catch (er) { }
+      box.innerHTML = L.map(r => '<button type="button" role="option" data-lp="' + esc(longName(r)) + '">' + esc(longName(r)) + '</button>').join('') || '<p class="mn-chmsg">No place found yet. Try the nearest city.</p>'; });
+  });
+  { const tiles = document.querySelector('#pop-set .mn-pop-b');
+    if (tiles) { const b = document.createElement('button'); b.type = 'button'; b.id = 'set-loc'; b.className = 'mn-tile'; b.title = 'Where Present is drawn for';
+      b.innerHTML = '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><g fill="none" stroke="#e8c46a" stroke-width="4" stroke-linejoin="round"><path d="M50 88C34 66 24 52 24 38a26 26 0 0 1 52 0c0 14-10 28-26 50z"/><circle cx="50" cy="38" r="9"/></g></svg><small>Location</small>';
+      b.onclick = locOpen; tiles.appendChild(b); } }
 
   /* ---- cast a chart record and hand it to the ring ---- */
   async function cast(rec) {
@@ -3981,7 +4014,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
 <script>/* ---------- THE FULL ASTROTAROT EASTER EGG (Gemini, Dec 5; the stand-alone app only) ----------
    With no card out, a tap on the Magician in the middle of the ring irises out to the full AstroTarot Decan Wheel (all 78:
    the 36 decan cards, 12 courts, 12 sign cards of the Major Arcana, and the four Aces in the center, the same wheel as the
-   full AstroTarot World), and the chart plate turns to "AstroTarot" with the small gb and Earthstrology spark logos beneath
+   full AstroTarot World), the chart plate gives way to "AstroTarot" centered at the top and the gb and Earthstrology spark logos in the lower corners
    ("only way to get our logos on the screen, an Easter egg for us"). A tap on any card opens its Essence; a tap in the
    center (the Aces) irises back out to the chart's Decans view. Esc goes back too.
    Reads: EA_TAROT_DATA, TAROT_IMG, APP_GLYK, AT_PLG, EA_TAROT_RING.outN, and the 'ea-chart' message solo.js posts. */
@@ -4008,13 +4041,19 @@ const box = document.createElement('div'); box.id = 'mn-full'; box.className = '
 box.setAttribute('role', 'img'); box.setAttribute('aria-label', 'The full AstroTarot Decan Wheel: all 78 cards. Tap a card for its Essence, tap the center to return to the chart.');
 const cv = document.createElement('canvas'); box.append(cv); document.body.append(box);
 
-/* ---- the plate: AstroTarot with the gb and Earthstrology spark logos beneath ---- */
-let plate = null;
+/* ---- the title and logos (Gemini, Dec 5): "AstroTarot" centered at the top, the gb and Earthstrology spark logos in the lower corners ---- */
+let plate = null, logos = [];
 function dressPlate() {
-  const head = document.querySelector('.mn-head'); if (!head || plate) return;
-  plate = document.createElement('div'); plate.className = 'mn-eggt'; plate.setAttribute('aria-hidden', 'true');
-  plate.innerHTML = '<b>AstroTarot</b><span><img src="' + uri(LOGO_GB) + '" alt="Gemini Brett"><img src="' + uri(LOGO_SPARK) + '" alt="Earthstrology"></span>';
-  head.append(plate);
+  if (plate) return;
+  plate = document.createElement('div'); plate.className = 'mn-eggt'; plate.setAttribute('aria-hidden', 'true'); plate.innerHTML = '<b>AstroTarot</b>';
+  logos = [['l', LOGO_GB, 'Gemini Brett'], ['r', LOGO_SPARK, 'Earthstrology']].map(([k, svg, alt]) => { const d = document.createElement('div'); d.className = 'mn-egglogo ' + k; d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<img src="' + uri(svg) + '" alt="' + alt + '">'; return d; });
+  document.body.append(plate, ...logos);
+}
+function placeEgg() {   /* the title level with the chart label; the logos just above the bottom row */
+  const h = document.querySelector('.mn-head'), row = document.querySelector('.mn-img'), hr = h && h.getBoundingClientRect();
+  if (plate) plate.style.top = (hr ? hr.top + 10 : 20) + 'px';
+  const rr = row && row.getBoundingClientRect(), bot = rr && rr.height ? rr.top - 14 : innerHeight - 20;
+  logos.forEach(l => { l.style.top = (bot - 46) + 'px'; });
 }
 
 /* ---- the wheel (drawn as in tarot-core.js drawWheel) ---- */
@@ -4133,10 +4172,10 @@ const DUR = 3330;   /* Gemini, Dec 5: a slower iris, 3.33 seconds */
 /* THE IRIS WAVE reveals the title too (Gemini, Dec 5): one circle grows from the wheel's center; inside it the new view shows (the
    full wheel and "AstroTarot" with the logos going in, the chart and its label coming back), outside it the old one stays */
 function setMask(el, v) { el.style.webkitMaskImage = el.style.maskImage = v; }
-const oldTxt = () => document.querySelector('.mn-head > div:not(.mn-eggt)');
+const oldTxt = () => document.querySelector('.mn-head');
 function irisR() {   /* far enough to pass the farthest corner of the wheel and the plate */
   const cx = geo.x + geo.s / 2, cy = geo.y + geo.s / 2, h = document.querySelector('.mn-head'); let m = geo.s * 0.72;
-  if (h) { const b = h.getBoundingClientRect(); for (const [x, y] of [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]]) m = Math.max(m, Math.hypot(x - cx, y - cy) + 4); }
+  for (const el of [h, plate, ...logos]) { if (!el) continue; const b = el.getBoundingClientRect(); for (const [x, y] of [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]]) m = Math.max(m, Math.hypot(x - cx, y - cy) + 4); }
   return m;
 }
 function at(el) { const b = el.getBoundingClientRect(); return (geo.x + geo.s / 2 - b.left).toFixed(1) + 'px ' + (geo.y + geo.s / 2 - b.top).toFixed(1) + 'px'; }
@@ -4145,15 +4184,16 @@ const outside = (el, r) => { if (el) setMask(el, 'radial-gradient(circle at ' + 
 const clear = (...els) => els.forEach(el => { if (el) { el.style.clipPath = ''; setMask(el, ''); el.style.opacity = ''; } });
 function openFull() {
   if (on || busy) return; busy = true; on = true; dressPlate(); box.hidden = false; draw();
-  const R = irisR(), old = oldTxt(); if (plate) plate.style.opacity = '1';
-  iris(DUR, t => { const r = t * R; box.style.clipPath = 'circle(' + r.toFixed(1) + 'px at 50% 50%)'; inside(plate, r); outside(old, r); },
-    () => { document.documentElement.classList.add('mn-fullat'); clear(box, plate, old); busy = false; });
+  placeEgg(); const R = irisR(), old = oldTxt(), N = [plate, ...logos]; N.forEach(n => { n.style.opacity = '1'; });
+  iris(DUR, t => { const r = t * R; box.style.clipPath = 'circle(' + r.toFixed(1) + 'px at 50% 50%)'; N.forEach(n => inside(n, r)); outside(old, r); },
+    () => { document.documentElement.classList.add('mn-fullat'); clear(box, old, ...N); busy = false; });
 }
 function closeFull() {
   if (!on || busy) return; busy = true;
   const R = irisR(), old = oldTxt(); if (old) old.style.opacity = '1';   /* the chart opens from the center through a growing hole in the full wheel */
-  iris(DUR, t => { const r = t * R; outside(box, r); outside(plate, r); inside(old, r); },
-    () => { document.documentElement.classList.remove('mn-fullat'); box.hidden = true; clear(box, plate, old); on = false; busy = false; });
+  const N = [plate, ...logos];
+  iris(DUR, t => { const r = t * R; outside(box, r); N.forEach(n => outside(n, r)); inside(old, r); },
+    () => { document.documentElement.classList.remove('mn-fullat'); box.hidden = true; clear(box, old, ...N); on = false; busy = false; });
 }
 box.addEventListener('click', e => {
   if (busy) return; const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, s = r.width / 2;
@@ -4168,7 +4208,7 @@ document.addEventListener('click', e => {
   e.stopPropagation(); openFull();
 }, true);
 addEventListener('keydown', e => { if (on && e.key === 'Escape' && !document.querySelector('.mn-info:not([hidden]), #mn-info:not([hidden])')) closeFull(); });
-let rt; addEventListener('resize', () => { if (!on) return; clearTimeout(rt); rt = setTimeout(draw, 80); });
+let rt; addEventListener('resize', () => { if (!on) return; clearTimeout(rt); rt = setTimeout(() => { draw(); placeEgg(); }, 80); });
 if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!on) return; clearTimeout(rt); rt = setTimeout(draw, 160); });   /* redraw sharp after a pinch */
 window.EA_AT_FULL = { open: openFull, close: closeFull, isOn: () => on };
 })();
