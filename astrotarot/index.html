@@ -426,6 +426,17 @@ html.mn-opening #mn-ring{opacity:0}
 .mn-blab img{width:22px;height:22px}.mn-blab svg{width:22px;height:22px;margin-left:14px}
 .mn-blab{white-space:nowrap;left:8px;right:8px;justify-content:center}.mn-blab span{flex:none}
 .mn-blab img,.mn-blab svg{flex:none}
+/* one row of icons on phones (Gemini, Dec 5): Explore is a magnifying glass, Image a camera */
+@media (max-width:700px){
+  html.mn-icons #mn-exb .mn-bt{display:none}
+  html.mn-icons #mn-exb{width:44px;height:40px;padding:0;display:flex;align-items:center;justify-content:center}
+  html.mn-icons .mn-img{flex-wrap:nowrap;left:auto;right:10px;gap:5px}
+  html.mn-icons .mn-foot{left:10px}
+  html.mn-icons .mn-img>button,html.mn-icons .mn-img .mn-dd>button{width:42px}
+}
+@media (max-width:370px){html.mn-icons .mn-img>button,html.mn-icons .mn-img .mn-dd>button{width:38px}}
+.mn-blab{gap:8px}.mn-blab img{margin-left:6px}.mn-blab svg{margin-left:0;margin-right:6px}
+@media (max-width:370px){html.mn-icons #mn-chb,html.mn-icons #mn-readg,html.mn-icons #mn-exb,html.mn-icons #mn-spb,html.mn-icons #mn-gameb,html.mn-icons #mn-imgb{width:36px}html.mn-icons .mn-img{gap:4px}}
 /* AstroTarot SOLO and phone (Gemini, Dec 4): stand-alone, no boots, no Device menus */
 .mn-chs[hidden]{display:none}
 .mn-chb{font-weight:700!important;color:#f0cf7a!important;border-color:rgba(232,196,106,.7)!important}
@@ -2326,7 +2337,8 @@ const blab = document.createElement('div'); blab.className = 'mn-blab'; blab.hid
 function bigLab(c, top) {
   if (!c) { blab.hidden = true; return; }
   const s = c.signs[0], sg = window.APP_GLYK && APP_GLYK[s], pg = window.AT_PLG && AT_PLG[c.guide];
-  blab.innerHTML = (sg ? '<img src="' + sg + '" alt="">' : '') + '<span>' + D.SIGNS[s] + ' ' + (c.decan % 3 + 1) + '</span>'
+  /* words outside, glyphs together in the middle: Virgo 2 (Virgo glyph)(Venus glyph) Venus (Gemini, Dec 5) */
+  blab.innerHTML = '<span>' + D.SIGNS[s] + ' ' + (c.decan % 3 + 1) + '</span>' + (sg ? '<img src="' + sg + '" alt="">' : '')
     + (pg ? '<svg viewBox="-14 -14 28 28" aria-hidden="true"><g fill="none" stroke="#e8c46a" color="#e8c46a" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">' + pg + '</g></svg>' : '') + '<span>' + c.guide + '</span>';
   blab.hidden = false; blab.style.top = Math.max(6, top - 50) + 'px'; blab.style.fontSize = '';
   const need = () => [...blab.children].reduce((w, n) => w + n.getBoundingClientRect().width, 0) + 50;
@@ -3776,7 +3788,8 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     'mn-chb': S('<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4"/><path d="M12 2.5v5.5M12 16v5.5M2.5 12H8M16 12h5.5M5.3 5.3l3.9 3.9M14.8 14.8l3.9 3.9M18.7 5.3l-3.9 3.9M9.2 14.8l-3.9 3.9"/>'),
     'mn-spb': S('<rect x="2.5" y="6" width="7" height="12" rx="1.2" transform="rotate(-12 6 12)"/><rect x="8.5" y="4.5" width="7" height="12" rx="1.2"/><rect x="14.5" y="6" width="7" height="12" rx="1.2" transform="rotate(12 18 12)"/>'),
     'mn-gameb': S('<rect x="2" y="7" width="10" height="10" rx="2"/><rect x="12.5" y="4" width="9.5" height="9.5" rx="2" transform="rotate(14 17.2 8.7)"/><g fill="currentColor" stroke="none"><circle cx="4.6" cy="9.6" r="1"/><circle cx="9.4" cy="9.6" r="1"/><circle cx="7" cy="12" r="1"/><circle cx="4.6" cy="14.4" r="1"/><circle cx="9.4" cy="14.4" r="1"/><circle cx="15.4" cy="6.4" r="1"/><circle cx="19" cy="11" r="1"/></g>'),
-    'mn-imgb': S('<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M3.5 17.5l5-5 4 4 3-3 5 5"/>')
+    'mn-imgb': S('<path d="M3 8.5a2 2 0 0 1 2-2h2.6l1.6-2.2h5.6l1.6 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/>'),   /* camera: Save As PNG and the rest (Gemini, Dec 5) */
+    'mn-exb': S('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3L21 21"/>')   /* magnifying glass: Explore */
   };
   function dress() {
     for (const [id, svg] of Object.entries(ICON)) { const b = document.getElementById(id); if (!b || b.querySelector('.mn-bi')) continue;
@@ -3788,8 +3801,10 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   /* the Essence and Oracle buttons sit just above the bar, however many lines it takes */
   function fit() { const bar = document.querySelector('.mn-img'); if (bar) document.documentElement.style.setProperty('--barh', bar.offsetHeight + 'px'); }
   addEventListener('resize', fit);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(dress, 0)); else setTimeout(dress, 0);
-  setTimeout(dress, 1500);
+  /* icons from the first paint: the words never flash (Gemini, Dec 5), and buttons added later (Charts) are dressed as they arrive */
+  document.documentElement.classList.add('mn-icons');
+  const watch = () => { dress(); const bar = document.querySelector('.mn-img'); if (bar) new MutationObserver(dress).observe(bar, { childList: true, subtree: true }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 })();
 /* OPENING (Gemini, Dec 5): the app opens on the Magician card icon filling the screen; it slowly shrinks into the center of the
    chart while the wheel spins into place beneath it. About 5 seconds; a tap skips it. */
