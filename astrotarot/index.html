@@ -437,6 +437,25 @@ html.mn-opening #mn-ring{opacity:0}
 @media (max-width:370px){html.mn-icons .mn-img>button,html.mn-icons .mn-img .mn-dd>button{width:38px}}
 .mn-blab{gap:8px}.mn-blab img{margin-left:6px}.mn-blab svg{margin-left:0;margin-right:6px}
 @media (max-width:370px){html.mn-icons #mn-chb,html.mn-icons #mn-readg,html.mn-icons #mn-exb,html.mn-icons #mn-spb,html.mn-icons #mn-gameb,html.mn-icons #mn-imgb{width:36px}html.mn-icons .mn-img{gap:4px}}
+/* TEXT SIZE (Gemini, Dec 5): the reading windows' contents scale with the Text tile in Settings (--tz); the close buttons keep their size */
+:is(#mn-info,#mn-read,#mn-const,#mn-sp,#mn-learn,#mn-ex)>:not(.mn-xb):not(.mn-x):not(.mn-cx):not(.mn-cnav){zoom:var(--tz,1)}
+/* phones: one close X per window, the dark gold one at the bottom right (Gemini, Dec 5) */
+@media (max-width:700px){
+  #mn-x,#mn-rx,#mn-cx,#mn-spx,#mn-tx,#mn-lx,#mn-exx{display:none!important}
+  /* one tidy row: Settings joins the icons, the Chart wheel sits in the middle */
+  html.mn-icons .mn-img{left:10px;right:10px;justify-content:space-between;gap:4px}
+  html.mn-icons .mn-img #mn-set{order:0;width:44px;height:40px;padding:0;display:flex;align-items:center;justify-content:center}
+  html.mn-icons .mn-img #mn-set svg{width:26px;height:26px}
+  html.mn-icons #mn-readg{order:1}html.mn-icons #mn-exb{order:2}html.mn-icons #mn-chb{order:3}
+  html.mn-icons .mn-dd:has(#mn-spb){order:4}html.mn-icons .mn-dd:has(#mn-gameb){order:5}html.mn-icons .mn-dd:has(#mn-imgb){order:6}
+  html.mn-icons #mn-flash{order:9}
+}
+@media (max-width:370px){html.mn-icons .mn-img #mn-set{width:36px}}
+@media (max-width:700px){
+  #pop-set .mn-pop-b.mn-tiles{flex-wrap:wrap;justify-content:center;gap:10px}   /* every Settings tile in view on a phone */
+  #pop-set .mn-tile{width:calc(25% - 8px);min-width:72px;padding:8px 4px}
+  html.mn-dimmed .mn-head{visibility:hidden}   /* Behold: nothing shows through above the decan line */
+}
 /* AstroTarot SOLO and phone (Gemini, Dec 4): stand-alone, no boots, no Device menus */
 .mn-chs[hidden]{display:none}
 .mn-chb{font-weight:700!important;color:#f0cf7a!important;border-color:rgba(232,196,106,.7)!important}
@@ -2315,7 +2334,7 @@ function pull(c, g) {
   const pullD = b.w * 1429 / 825 * 0.9;
   requestAnimationFrame(() => {
     place(n, b.x + ux * pullD, b.y + uy * pullD, b.w * 1.15, b.ang);
-    o.t = setTimeout(() => { if (!OPEN.includes(o)) return; o.landed = true; n.classList.add('lift'); layout(); if (PHONE()) { pickRow(c); setBig(o); } else showInfo(c); }, 820);
+    o.t = setTimeout(() => { if (!OPEN.includes(o)) return; o.landed = true; n.classList.add('lift'); layout(); if (PHONE()) pickRow(c); else showInfo(c); }, 820);   /* phone (Gemini, Dec 5 morning): the card lands small in the center again; Behold fills the screen */
   });
 }
 function putBack(o, instant) {
@@ -2339,7 +2358,7 @@ function bigLab(c, top) {
   const s = c.signs[0], sg = window.APP_GLYK && APP_GLYK[s], pg = window.AT_PLG && AT_PLG[c.guide];
   /* words outside, glyphs together in the middle: Virgo II (Virgo glyph)(Venus glyph) Venus (Roman numerals) (Gemini, Dec 5) */
   blab.innerHTML = '<span>' + D.SIGNS[s] + ' ' + ['I', 'II', 'III'][c.decan % 3] + '</span>' + (sg ? '<img src="' + sg + '" alt="">' : '')
-    + (pg ? '<svg viewBox="-14 -14 28 28" aria-hidden="true"><g fill="none" stroke="#e8c46a" color="#e8c46a" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">' + pg + '</g></svg>' : '') + '<span>' + c.guide + '</span>';
+    + (pg ? '<svg viewBox="-14 -14 28 28" aria-hidden="true"><g fill="none" stroke="#ffffff" color="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">' + pg + '</g></svg>' : '') + '<span>' + c.guide + '</span>';
   blab.hidden = false; blab.style.top = Math.max(6, top - 50) + 'px'; blab.style.fontSize = '';
   const need = () => [...blab.children].reduce((w, n) => w + n.getBoundingClientRect().width, 0) + 50;
   const fit = () => { blab.style.fontSize = ''; for (let f = 25; f > 14 && need() > innerWidth - 36; f--) blab.style.fontSize = f + 'px'; };
@@ -2427,9 +2446,12 @@ document.addEventListener('click', e => { const b = e.target.closest('.mn-tone')
    rise above the bottom row instead, for the card chosen last: its Essence and its Oracle (the Interpretation window). */
 const PHONE = () => innerWidth <= 700, PICK_INFO = 'Essence';
 const pk = document.createElement('div'); pk.id = 'mn-cpick'; pk.className = 'mn-cpick'; pk.hidden = true; pk.setAttribute('role', 'group');
-pk.innerHTML = '<button type="button" id="mn-cpi">' + PICK_INFO + '</button><button type="button" id="mn-cpr">Oracle</button>';
+pk.innerHTML = '<button type="button" id="mn-cpi">' + PICK_INFO + '</button><button type="button" id="mn-cpb" title="Fill the screen with the card">Behold</button><button type="button" id="mn-cpr">Oracle</button>';
 document.body.appendChild(pk); let pickC = null;
-function pickRow(c) { pickC = c || null; pk.hidden = !pickC; if (pickC) pk.setAttribute('aria-label', pickC.name); }
+const pickO = () => pickC && OPEN.find(o => o.c === pickC && o.landed);
+function pickRow(c) { pickC = c || null; pk.hidden = !pickC; if (pickC) pk.setAttribute('aria-label', pickC.name); pk.querySelector('#mn-cpb').hidden = !pickO(); }
+/* BEHOLD (Gemini, Dec 5): the card chosen last fills the screen, its decan above it; a tap on it sends it back to the center */
+pk.querySelector('#mn-cpb').onclick = () => { const o = pickO(); if (o) setBig(o); };
 pk.querySelector('#mn-cpi').onclick = () => { if (pickC) showInfo(pickC); };
 let spPick = null;   /* a dealt spread's card keeps its place in the spread (Sun, Moon, Earth) for the Oracle */
 pk.querySelector('#mn-cpr').onclick = () => { if (pickC) showRead(pickC, PLAY.spread ? spPick : undefined); };
@@ -3031,12 +3053,29 @@ function drawPlanets(parent) {
   }
 }
 function planetsBtn() { const b = $('set-planets'); if (b) { b.setAttribute('aria-pressed', PL.on ? 'true' : 'false'); b.querySelector('small').textContent = PL.on ? 'Planets On' : 'Planets Off'; } }
-function setPlanets(on) { PL.on = on; try { localStorage.setItem('at-ring-planets', on ? 'on' : 'off'); } catch (e) { } planetsBtn(); if (!open) draw(); }
+function setPlanets(on) { PL.on = on; try { localStorage.setItem('at-ring-planets', on ? 'on' : 'off'); } catch (e) { } planetsBtn(); replot(); }
+/* PLANETS WITH A CARD OUT (Gemini, Dec 5: "Planets button not working"): the ring is not redrawn while a card is pulled, so only the
+   planets layer is swapped, in its own place under the cards */
+function replot() { if (!open || !rotG) { draw(); return; }
+  const old = rotG.querySelector(':scope > .mn-pl'), next = old ? old.nextSibling : null; if (old) old.remove();
+  drawPlanets(rotG); const L = rotG.querySelector(':scope > .mn-pl'); if (L && next) rotG.insertBefore(L, next);
+  UPS = UPS.filter(u => u.n.isConnected); turn(); }
 /* FULL ASTROTAROT (Gemini, Dec 1): Settings switches this simple ring to the full World (all 78 cards, planets, courts, Year Of Decans);
    its Decan Ring button comes back here. The last choice opens next time. */
 if ($('set-full')) $('set-full').onclick = () => { try { localStorage.setItem('at-view', 'full'); } catch (e) { } location.href = 'astrotarot.html'; };
+/* TEXT SIZE (Gemini, Dec 5): a Settings tile steps the text windows through four sizes; phones open one step larger. The last choice is kept. */
+{ const TZ = [['Text Small', 1], ['Text Medium', 1.15], ['Text Large', 1.3], ['Text Largest', 1.5]];
+  let tz = null; try { const v = localStorage.getItem('at-text'); if (v != null && TZ[+v]) tz = +v; } catch (e) { }
+  const set = i => { const auto = i == null; if (auto) i = innerWidth <= 700 ? 2 : 0; document.documentElement.style.setProperty('--tz', TZ[i][1]);
+    const b = $('set-text'); if (b) b.querySelector('small').textContent = TZ[i][0]; return i; };
+  let cur = set(tz);
+  const tiles = document.querySelector('#pop-set .mn-pop-b');
+  if (tiles) { const b = document.createElement('button'); b.type = 'button'; b.id = 'set-text'; b.className = 'mn-tile'; b.title = 'Text size in the reading windows';
+    b.innerHTML = '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><g fill="#e8c46a"><text x="12" y="76" font-size="62" font-family="Georgia,serif">A</text><text x="58" y="76" font-size="38" font-family="Georgia,serif">a</text></g></svg><small></small>';
+    const pl = $('set-planets'); if (pl) pl.after(b); else tiles.appendChild(b);
+    b.onclick = () => { cur = (cur + 1) % TZ.length; set(cur); try { localStorage.setItem('at-text', cur); } catch (e) { } }; set(tz == null ? null : cur); } }
 if ($('set-planets')) { $('set-planets').onclick = () => setPlanets(!PL.on); const ic = $('mn-pl-ico'); if (ic && window.AT_PLG) ic.innerHTML = '<g transform="translate(50 50) scale(2.4)" fill="none" stroke="#e8c46a" color="#e8c46a" stroke-linecap="round" stroke-linejoin="round">' + AT_PLG.Sun + '</g>'; planetsBtn(); }
-window.addEventListener('message', e => { const d = e.data; if (!d || d.type !== 'ea-chart' || !d.pos) return; PL.chart = { name: d.name || '', pos: d.pos, ret: d.ret || {}, asc: d.asc, node: d.node, timed: d.timed, dateText: d.dateText || '', full: d.full || null, lun: d.lun || null, lunNow: d.lunNow || null, moonDay: d.moonDay || null, tz: d.tz || '' }; chartLabel(d); if (!open) draw(); });
+window.addEventListener('message', e => { const d = e.data; if (!d || d.type !== 'ea-chart' || !d.pos) return; PL.chart = { name: d.name || '', pos: d.pos, ret: d.ret || {}, asc: d.asc, node: d.node, timed: d.timed, dateText: d.dateText || '', full: d.full || null, lun: d.lun || null, lunNow: d.lunNow || null, moonDay: d.moonDay || null, tz: d.tz || '' }; chartLabel(d); replot(); });
 /* CHART LABEL (Gemini, Dec 1): inside the Device the upper-left plate is the chart's label, as in Main; the AstroTarot card moved to the center */
 function chartLabel(d) {
   const h = document.querySelector('.mn-head h1'), nm = String(d.name || '').replace(/\s+\d{4}-\d{2}-\d{2}(\s+\d{2}:\d{2})?$/, '');
@@ -3046,7 +3085,7 @@ function chartLabel(d) {
     $('mn-date').textContent = t + (d.place ? ' \u00b7 ' + d.place : ''); }
   document.body.classList.add('mn-chartlabel'); requestAnimationFrame(fitPlate);   /* the new label may be wider: keep the plate off the card tips */
 }
-if (window.EA_JPL && EA_JPL.onLoad) EA_JPL.onLoad(() => { if (!PL.chart) { PL.auto = null; if (!open) draw(); } });
+if (window.EA_JPL && EA_JPL.onLoad) EA_JPL.onLoad(() => { if (!PL.chart) { PL.auto = null; replot(); } });
 
 /* Inside the Device (Gemini, Dec 1): the host sends the main wheel's center and bezel radius, in this page's coordinates,
    and the ring sits exactly there, its golden bezel the same size as the main wheel's */
@@ -3375,7 +3414,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     b.onclick = () => open(); rg.after(b); }
   const tiles = document.querySelector('#pop-set .mn-pop-b');
   if (tiles) { const b = document.createElement('button'); b.type = 'button'; b.id = 'set-corr'; b.className = 'mn-tile';
-    b.innerHTML = '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><g fill="none" stroke="#e8c46a" stroke-width="4" stroke-linecap="round"><rect x="18" y="16" width="64" height="68" rx="6"/><path d="M18 36h64M18 56h64M40 16v68"/></g></svg><small>Correspondences</small>';
+    b.innerHTML = '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><g fill="none" stroke="#e8c46a" stroke-width="4" stroke-linecap="round"><rect x="18" y="16" width="64" height="68" rx="6"/><path d="M18 36h64M18 56h64M40 16v68"/></g></svg><small>Correspon&shy;dences</small>';
     b.onclick = () => { const p = $('pop-set'); if (p) p.hidden = true; open('corr'); }; tiles.appendChild(b); }
   window.EA_AT_EXPLORE = { open, close };
 })();
@@ -3777,6 +3816,8 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     const go = () => cast(c || null);
     if (window.EA_JPL) go();
   }
+  /* FULL ASTROTAROT in the app (Gemini, Dec 5: "not working"): the full World lives in the Device, so here the tile opens Explore, all 78 cards */
+  { const f = $('set-full'); if (f) { f.title = 'Explore all 78 cards'; f.onclick = () => { const p = $('pop-set'); if (p) p.hidden = true; if (window.EA_AT_EXPLORE) EA_AT_EXPLORE.open('majors'); }; } }
   window.EA_AT_SOLO = { cast, openSheet, ascOf, load };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
@@ -3796,6 +3837,8 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
       const word = b.textContent.replace(/\s*▾\s*$/, '').trim(); if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', word); if (!b.title) b.title = word;
       const t = document.createElement('span'); t.className = 'mn-bt'; while (b.firstChild) t.appendChild(b.firstChild); b.insertAdjacentHTML('afterbegin', svg); b.appendChild(t); }
     const r = document.getElementById('mn-readg'); if (r && !r.querySelector('.mn-bt')) { const t = document.createElement('span'); t.className = 'mn-bt'; [...r.childNodes].filter(n => n.nodeType === 3).forEach(n => t.appendChild(n)); r.appendChild(t); r.classList.add('mn-hasbi'); }
+    const set = document.getElementById('mn-set'), bar = document.querySelector('.mn-img');   /* Settings joins the row (Gemini, Dec 5) */
+    if (set && bar && set.parentElement !== bar) bar.insertBefore(set, bar.firstChild);
     document.documentElement.classList.add('mn-icons'); fit();
   }
   /* the Essence and Oracle buttons sit just above the bar, however many lines it takes */
