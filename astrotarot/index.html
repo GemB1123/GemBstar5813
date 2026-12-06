@@ -335,6 +335,8 @@ a{color:var(--gold)}
 .mn-l7c img{width:100%;aspect-ratio:.58;object-fit:cover;border-radius:3px;border:1px solid rgba(232,196,106,.5);display:block}
 .mn-l7f .mn-l7c{width:58px}
 .mn-mhtabs{justify-content:center;margin-bottom:8px}
+.mn-treef{margin:12px 0}.mn-tree{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}.mn-treef figcaption{font-size:.85em;opacity:.85;margin-top:4px;text-align:center}.mn-tpath{cursor:pointer}
+.mn-bolt{stroke-dasharray:400;stroke-dashoffset:400;animation:mn-bolt 1.6s ease-out forwards;filter:drop-shadow(0 0 2px #ffe28c)}@keyframes mn-bolt{to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.mn-bolt{animation:none;stroke-dashoffset:0}}
 .mn-loopf{margin:12px 0}.mn-loop{width:100%;height:auto;display:block}.mn-loopf figcaption{font-size:.85em;opacity:.85;margin-top:4px}.mn-loopb{justify-content:center}.mn-loopb button[aria-checked=true]{background:rgba(232,196,106,.28);border-color:#e8c46a}
 .mn-sw{justify-content:center;gap:8px}.mn-sw .mn-swc{width:23%;max-width:84px}.mn-swc small{text-align:center;line-height:1.2}
 .mn-l7c small{font-size:11px;margin-top:2px}
@@ -747,6 +749,9 @@ html.mn-dealt .mn-spk,body:has(.mn-chs.on:not(#mn-help)) .mn-spk{opacity:0;point
 .mn-chin.rise{animation:mn-rise .9s ease-in forwards!important;pointer-events:none}
 @keyframes mn-rise{0%{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);filter:blur(0);opacity:1}100%{-webkit-clip-path:inset(0 0 100% 0);clip-path:inset(0 0 100% 0);filter:blur(6px);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.mn-chin.rise{animation:mn-fade .3s forwards!important}}
+
+/* History and Kabbalah now live in Explore > Mystery History (Gemini, Dec 6) */
+.mn-solo #set-hist,.mn-solo #set-kab{display:none}
 </style>
 </head><body>
 <main class="mn-app">
@@ -3027,6 +3032,10 @@ function wheelCanvas() {
   return new Promise((ok, no) => {
     const clone = svg.cloneNode(true); clone.removeAttribute('style'); clone.setAttribute('xmlns', NS); clone.setAttribute('width', 2000); clone.setAttribute('height', 2000);
     clone.querySelectorAll('.out').forEach(n => n.classList.remove('out'));
+    clone.querySelectorAll('.mn-slot').forEach(n => n.remove());   /* the glowing empty places are screen-only (page CSS hides them; a picture has no CSS) */
+    /* HD cards are blob: URLs, which an SVG drawn as a picture cannot load (Gemini, Dec 6: the copied ring showed empty cards); use the built-in ones */
+    { const SM = window.AT_SMALL_IMG, T = window.TAROT_IMG || {}, rev = {}; if (SM) { for (const k in T) rev[T[k]] = k;
+      clone.querySelectorAll('image').forEach(n => { const h = n.getAttribute('href') || ''; if (!h.startsWith('data:')) { const id = rev[h]; n.setAttribute('href', (id && SM[id]) || ''); } }); } }
     const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = cv.height = 2000; const x = cv.getContext('2d'); x.drawImage(im, 0, 0, 2000, 2000);   /* clear around the ring (Gemini, Dec 1): PNG, WebP, and Copy keep the transparency; JPEG gets the navy in render() */
       const S = rowSlots(OPEN.length), k = 2000 / 1040, w = CTR.w * k, h = CTR.h * k;   /* every card that is out goes in the picture too, in its place in the row */
       OPEN.forEach((o, i) => { const im2 = o.n.firstChild; if (!o.landed || !im2.complete || !im2.naturalWidth) return; const cx = 1000 + S[i].x * k, cy = 1000 + S[i].y * k;
@@ -3149,10 +3158,12 @@ const pops = [];
 function openPop(id, btn) {
   const p = $(id); if (!p.hidden) { closePop(p); return; }
   p.hidden = false;
+  /* never taller than the screen (Gemini, Dec 6: with Largest text Settings started low and would not scroll): the body scrolls inside */
+  { const pb = p.querySelector('.mn-pop-b'), ph = p.querySelector('.mn-pop-h'); if (pb) { pb.style.maxHeight = Math.max(120, innerHeight - 16 - (ph ? ph.offsetHeight : 0) - 2) + 'px'; pb.style.overflowY = 'auto'; pb.style.overscrollBehavior = 'contain'; } }
   if (!(window.EAPopMem && EAPopMem.place('at:' + id, p))) {   /* POP-UPS REMEMBER (Gemini, Dec 1, global): moved or resized, it reopens as she left it */
     const b = btn.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
-    let x = Math.min(Math.max(8, b.left), innerWidth - w - 8), y = b.top - h - 8; if (y < 8) y = Math.min(b.bottom + 8, innerHeight - h - 8);
-    p.style.left = x + 'px'; p.style.top = y + 'px'; } pops.forEach(q => q.style.zIndex = 9); p.style.zIndex = 10; pops.push(p); p.dataset.from = btn.id; p.querySelector('.mn-pop-x').focus({ preventScroll: true });
+    let x = Math.min(Math.max(8, b.left), innerWidth - w - 8), y = b.top - h - 8; if (y < 8) y = Math.max(8, Math.min(b.bottom + 8, innerHeight - h - 8));
+    p.style.left = x + 'px'; p.style.top = y + 'px'; } else if (p.offsetTop + p.offsetHeight > innerHeight - 8) p.style.top = Math.max(8, innerHeight - p.offsetHeight - 8) + 'px'; pops.forEach(q => q.style.zIndex = 9); p.style.zIndex = 10; pops.push(p); p.dataset.from = btn.id; p.querySelector('.mn-pop-x').focus({ preventScroll: true });
 }
 function closePop(p) { if (window.EAPopMem && (p.dataset.moved || p.style.width)) EAPopMem.keep('at:' + p.id, p); p.hidden = true; const i = pops.indexOf(p); if (i >= 0) pops.splice(i, 1); const f = $(p.dataset.from || ''); if (f) f.focus({ preventScroll: true }); }
 for (const p of document.querySelectorAll('.mn-pop')) {
@@ -3786,12 +3797,44 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     h += '</div></div><ol class="mn-lseph">' + S.rows.map(([a, b]) => '<li><b>' + esc(a) + '.</b> ' + esc(b) + '</li>').join('') + '</ol>';
     return h + '<p>Read down the columns too: the Magician, Strength, and the Devil are three faces of will; the High Priestess, the Hermit, and the Tower three faces of hidden light; the Lovers, Death, and Judgement three great choices and changes. Tap any card to open its details.</p><p>' + esc(S.fool) + '</p>';
   }
+  /* THE TREE LESSON (Gemini, Dec 6): what the Tree is, where it comes from, where the bolt starts and ends, the Torah, the paths.
+     The Tree picture in Constellations stays where it is; this is the teaching. Path ends are the Golden Dawn's (Kircher 1652). */
+  const SPH = [[50, 8, 'Kether', 'Crown'], [82, 24, 'Chokmah', 'Wisdom'], [18, 24, 'Binah', 'Understanding'], [82, 52, 'Chesed', 'Mercy'], [18, 52, 'Geburah', 'Severity'],
+    [50, 66, 'Tiphareth', 'Beauty'], [82, 90, 'Netzach', 'Victory'], [18, 90, 'Hod', 'Splendor'], [50, 104, 'Yesod', 'Foundation'], [50, 126, 'Malkuth', 'Kingdom']];
+  const PATHS = { 11: [1, 2], 12: [1, 3], 13: [1, 6], 14: [2, 3], 15: [2, 6], 16: [2, 4], 17: [3, 6], 18: [3, 5], 19: [4, 5], 20: [4, 6], 21: [4, 7],
+    22: [5, 6], 23: [5, 8], 24: [6, 7], 25: [6, 9], 26: [6, 8], 27: [7, 8], 28: [7, 9], 29: [7, 10], 30: [8, 9], 31: [8, 10], 32: [9, 10] };
+  function treeSvg(mode) {
+    const S = k => SPH[k - 1], maj = D.cards.filter(c => c.arcana === 'Major'), roman = n => ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'][n];
+    let h = '<svg class="mn-tree" viewBox="0 -4 100 140" role="img" aria-label="' + (mode === 'flash' ? 'The Lightning Flash from Kether to Malkuth' : 'The Tree of Life, ten spheres and twenty-two paths') + '">';
+    Object.entries(PATHS).forEach(([n, [a, b]]) => { const A = S(a), B = S(b), c = maj.find(k => k.path === +n);
+      h += '<line x1="' + A[0] + '" y1="' + A[1] + '" x2="' + B[0] + '" y2="' + B[1] + '" stroke="rgba(214,205,184,' + (mode === 'paths' ? '.7' : '.3') + ')" stroke-width="' + (mode === 'paths' ? 1.6 : 1) + '"/>';
+      if (mode === 'paths' && c) { const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+        h += '<g class="mn-tpath" data-card="' + c.id + '" role="button" aria-label="Path ' + n + ', ' + esc(c.name) + '"><circle cx="' + mx + '" cy="' + my + '" r="4.2" fill="#0b1026" stroke="#e8c46a" stroke-width=".6"/><text x="' + mx + '" y="' + (my + 1.5) + '" text-anchor="middle" font-size="3.6" fill="#fff3cf">' + roman(c.n) + '</text></g>'; } });
+    if (mode === 'flash') h += '<polyline class="mn-bolt" points="' + SPH.map(p => p[0] + ',' + p[1]).join(' ') + '" fill="none" stroke="#ffe28c" stroke-width="2" stroke-linejoin="miter"/>';
+    SPH.forEach(([x, y, n], i) => { h += '<circle cx="' + x + '" cy="' + y + '" r="7" fill="#0b1026" stroke="#e8c46a" stroke-width="1"/><text x="' + x + '" y="' + (y + 1.8) + '" text-anchor="middle" font-size="5" fill="#e8c46a">' + (i + 1) + '</text>'
+      + (mode !== 'paths' ? '<text x="' + (x + (x > 50 ? 9 : x < 50 ? -9 : 9)) + '" y="' + (y + 1.6) + '" text-anchor="' + (x < 50 ? 'end' : 'start') + '" font-size="4" fill="#d6cdb8">' + n + '</text>' : ''); });
+    return h + '</svg>';
+  }
+  const treeFig = m => '<figure class="mn-treef"><div class="mn-ltabs mn-loopb" role="radiogroup" aria-label="Show">' + [['sph', 'The Spheres'], ['flash', 'The Bolt'], ['paths', 'The Paths']].map(([k, n]) => '<button type="button" role="radio" data-tree="' + k + '" aria-checked="' + (k === m) + '">' + n + '</button>').join('') + '</div>'
+    + treeSvg(m) + '<figcaption>' + (m === 'flash' ? 'The Lightning Flash strikes from Kether, the Crown, down through the spheres in number order, and grounds in Malkuth, the Kingdom.' : m === 'paths' ? 'Each path carries one trump. Tap a path to open its card.' : 'The ten spheres, numbered as the light comes down.') + '</figcaption></figure>';
+  document.addEventListener('click', e => { const b = e.target.closest('[data-tree]'); if (!b) return; const f = b.closest('.mn-treef'); if (f) f.outerHTML = treeFig(b.dataset.tree); });
+  function treeLesson() {
+    const P = [
+      ['What the Tree Is', 'The Tree of Life is a map of how the One becomes the many. Ten spheres, the Sephiroth, hang in three pillars: Mercy on the right, Severity on the left, and Mildness, the balance, down the middle. Twenty-two paths join them. The spheres are states of being; the paths are the ways between them.'],
+      ['Where It Comes From', 'The oldest root is the Sepher Yetzirah, the Book of Formation, a short Hebrew text whose date no one knows; scholars place it somewhere in late antiquity. It says the world was made with thirty-two paths of wisdom: ten numbers and twenty-two letters. The Bahir (Provence, twelfth century) and the Zohar (Castile, late thirteenth century) gave the spheres their names and lives. Christian scholars of the Renaissance, from Pico della Mirandola in 1486, carried Kabbalah into Latin, and in 1652 the Jesuit Athanasius Kircher printed the Tree with its twenty-two paths in the very pattern the Golden Dawn later used, and that this World uses.'],
+      ['The Tree and the Torah', 'The twenty-two paths are the twenty-two letters of the Hebrew alphabet, the letters of the Torah. Kabbalists read the Torah as more than story and law: they read it as woven from the Names of God, letter by letter, so that the letters themselves are the building blocks of creation. The 72 angels below come from exactly this kind of reading, three verses of Exodus drawn out letter by letter. When the Golden Dawn laid one trump on each letter, every card became a letter of that living alphabet.'],
+      ['The Bolt', 'Creation comes down the Tree as a Lightning Flash. It strikes first in Kether, the Crown (1), zigzags through Chokmah (2), Binah (3), Chesed (4), Geburah (5), Tiphareth (6), Netzach (7), Hod (8), and Yesod (9), and grounds in Malkuth, the Kingdom (10), our world. The Aces live in Kether and the Tens in Malkuth, so every suit falls down the bolt from Ace to Ten. The way home runs back up: the Serpent of Wisdom climbs the twenty-two paths from Malkuth to Kether, and those paths are the trumps.'],
+      ['The Paths', 'The paths are numbered 11 to 32, after the ten spheres. The Fool walks path 11, from Kether to Chokmah, the first step out of the Crown; the World walks path 32, from Yesod down to Malkuth, the last step into the Kingdom. Between them every trump bridges two spheres, and the two spheres say what the card does: the Star, path 28, pours from Netzach, Victory, into Yesod, Foundation; Temperance, path 25, the arrow straight up the middle pillar, joins Yesod to Tiphareth, the heart of the Tree.']
+    ];
+    const para = ([h, t]) => '<p><b>' + esc(h) + '.</b> ' + esc(t) + '</p>';
+    return '<h4>The Tree of Life</h4>' + P.slice(0, 3).map(para).join('') + treeFig('flash') + P.slice(3).map(para).join('') + treeFig('paths');
+  }
   function kabbalah() {
     const maj = D.cards.filter(c => c.arcana === 'Major');
     const rowsOf = cls => maj.filter(c => G.LETTER[c.letter][2] === cls).map(c => { const L = G.LETTER[c.letter], t = G.tone(c);
       return '<tr><td class="mn-heb" lang="he">' + L[0] + '</td><td><b>' + esc(c.letter) + '</b><br><small>' + esc(L[1]) + '</small></td><td>' + esc(c.name) + '<br><small>' + esc(c.body) + ', path ' + c.path + '</small></td><td>' + (t ? '<button type="button" class="mn-tone" data-step="' + t.step + '" aria-label="Play ' + t.note + '"><i style="background:' + t.hex + '"></i>' + t.note + '</button>' : '') + '</td></tr>'; }).join('');
     const table = (cls, head) => '<h4>' + head + '</h4><div class="mn-lscroll"><table class="mn-ltab"><tbody>' + rowsOf(cls) + '</tbody></table></div>';
-    return '<p class="mn-llede"><b>22 = 22 = 22.</b> The Golden Dawn matched the 22 Major Arcana to the 22 Hebrew letters and the 22 paths on the Tree of Life. The Sepher Yetzirah, an old Hebrew book of creation, splits the letters 3 + 7 + 12, and so the trumps split too. Tap a tone to hear it (C = Aries, as the Golden Dawn cards sound).</p>'
+    return treeLesson() + '<p class="mn-llede"><b>22 = 22 = 22.</b> The Golden Dawn matched the 22 Major Arcana to the 22 Hebrew letters and the 22 paths on the Tree of Life. The Sepher Yetzirah, an old Hebrew book of creation, splits the letters 3 + 7 + 12, and so the trumps split too. Tap a tone to hear it (C = Aries, as the Golden Dawn cards sound).</p>'
       + table('Mother', 'The 3 Mother letters: the elements') + table('Double', 'The 7 Double letters: the planets') + table('Simple', 'The 12 Simple letters: the signs')
       + '<h4>The Four Worlds</h4><p>The Name of God, Yod Heh Vav Heh, unfolds through four worlds, and each suit lives in one. The court cards are the four letters again inside every suit.</p><div class="mn-lscroll"><table class="mn-ltab"><tbody>'
       + Object.entries(G.WORLD).map(([s, w]) => '<tr><td><b>' + s + '</b></td><td>' + w[0] + '<br><small>' + w[1] + '</small></td><td>' + w[2] + '</td></tr>').join('') + '</tbody></table></div>'
@@ -5290,6 +5333,7 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
 (function () {
   if (window.parent !== window || !('caches' in window) || !window.TAROT_IMG) return;
   const KEY = 'at-hd', CACHE = 'astrotarot-hd', MB = 24 /*MB*/, IDS = Object.keys(TAROT_IMG), SMALL = Object.assign({}, TAROT_IMG), $ = id => document.getElementById(id);
+  window.AT_SMALL_IMG = SMALL;   /* the built-in cards, for pictures drawn from the ring (an SVG picture cannot load blob: HD cards) */
   const isOn = () => { try { return localStorage.getItem(KEY) === 'on'; } catch (e) { return false; } };
   const setOn = v => { try { localStorage.setItem(KEY, v ? 'on' : 'off'); } catch (e) { } };
   const url = id => 'hd/' + id + '.jpg';
