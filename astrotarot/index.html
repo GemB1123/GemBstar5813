@@ -4239,7 +4239,8 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
     const jb = jdOf(localToMs(y, mo, d, h, mi, r.place.tz)), now = jdOf(tmT != null ? tmT : Date.now()); await needAll([jb, now, now - 30, now - 366]);
     const nat = EA_JPL.positions(jb); if (!nat) return off();
     let j = now, name = '', m = { type: 'ea-chart2' };
-    if (k === 'now') { name = 'Present'; m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; }
+    if (k === 'now') { name = tmT != null ? 'Transits' : 'Present';   /* Present is right now; once the Time Machine moves it, Transits (as in Main) */
+      m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; }
     else if (k === 'sr') { j = await back('Sun', nat.Sun, 0.9856, now); name = 'Solar Return ' + new Date(msOfJd(j)).getFullYear(); m.tz = r.place.tz; }
     else if (k === 'lr') { j = await back('Moon', nat.Moon, 13.176, now); name = 'Lunar Return'; m.tz = r.place.tz; }
     else if (k === 'pr') { j = jb + (now - jb) / 365.2422; await needAll([j, j + 1]); name = 'Progressions'; m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; m.note = 'For ' + new Date(msOfJd(now)).toLocaleDateString(undefined, { month: '2-digit', day: '2-digit', year: 'numeric' }); }
@@ -4248,7 +4249,7 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
     Object.assign(m, { name, pos: p, ret: rets(j, p), ms: msOfJd(j) });
     /* RETURN ANGLES (Gemini, Dec 5: "ascendant and mid heaven in solar and lunar return charts"): the return's AS and MC, cast for the birth place */
     if ((k === 'sr' || k === 'lr') && !r.unknown && r.place && r.place.lat != null) { const as = ascOf(j, r.place.lat, r.place.lon), mc = mcOf(j, r.place.lon); if (as != null && mc != null) m.angles = { AS: as, MC: mc }; }
-    window.postMessage(m, '*'); tmRender(k, jb, now, m.tz);
+    tmRetMs = k === 'sr' || k === 'lr' ? msOfJd(j) : null; window.postMessage(m, '*'); tmRender(k, jb, now, m.tz);
   }
 
   /* TIME MACHINE ROW (Gemini, Dec 5: "when a second chart is added, a time machine row above the current menu row"; layout from Leo,
@@ -4257,7 +4258,7 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
      natal chart stays. RETURNS (Gemini, Dec 5, global, via Leo): with a Solar or Lunar Return cast, the lunation arrows become previous
      and next RETURN buttons, the Sun glyph on both sides for Solar, the Moon glyph for Lunar; the step size starts at Return. */
   const TMU = [['h', 'Hour'], ['d', 'Day'], ['w', 'Week'], ['mo', 'Month'], ['y', 'Year']];
-  let tmUnit = null, tmRun = 0, tmTimer = null, tmBusy = false, tmK = '', tmJb = null, tmTz = '';
+  let tmRetMs = null, tmUnit = null, tmRun = 0, tmTimer = null, tmBusy = false, tmK = '', tmJb = null, tmTz = '';
   const tmRow = document.createElement('div'); tmRow.id = 'mn-tm'; tmRow.className = 'mn-tm'; tmRow.setAttribute('role', 'toolbar'); tmRow.setAttribute('aria-label', 'Time Machine for the added wheel'); tmRow.hidden = true;
   const gl = (k, s) => '<svg viewBox="-15 -15 30 30" width="' + s + '" height="' + s + '" aria-hidden="true"><g fill="none" stroke="#e8c46a" color="#e8c46a" stroke-linecap="round" stroke-linejoin="round">' + ((window.AT_PLG && AT_PLG[k]) || '') + '</g></svg>';
   const ARW = { rb: '<path d="M11 6 5 12l6 6M18 6l-6 6 6 6"/>', sb: '<path d="M7 6v12M17 6l-7 6 7 6"/>', sf: '<path d="M17 6v12M7 6l7 6-7 6"/>', rf: '<path d="M13 6l6 6-6 6M6 6l6 6-6 6"/>', stop: '<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" stroke="none"/>' };
@@ -4275,18 +4276,19 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
   const tmSheet = document.createElement('div'); tmSheet.id = 'mn-tmsheet'; tmSheet.className = 'mn-chs'; tmSheet.hidden = true; tmSheet.setAttribute('role', 'dialog'); tmSheet.setAttribute('aria-label', 'Time Machine');
   document.body.appendChild(tmSheet);
   const isRet = () => tmK === 'sr' || tmK === 'lr';
-  const tmMs = () => tmT != null ? tmT : Date.now();
+  const tmMs = () => isRet() && tmRetMs != null ? tmRetMs : tmT != null ? tmT : Date.now();   /* on a return: the return's own moment */
   const tmCtx = () => ({ lon: (pl, jd) => { const p = EA_JPL.positions(jd); return p ? p[pl] : NaN; }, natal: tmJb != null ? { jd: tmJb } : null });
-  function tmGo(ms) { tmT = ms; return second(); }
+  /* RETURN BECOMES TRANSITS (Gemini, Dec 5, GLOBAL, via Leo; Main on PR #336): on a Solar or Lunar Return only the return arrows step from
+     return to return; any other control (step, run, Now, the date chip, a Star Target jump) moves the time and the added wheel becomes Transits */
+  function tmGo(ms, keepReturn) { tmT = ms; if (isRet() && !keepReturn) { try { localStorage.setItem('at-wheel2', 'now'); } catch (e) { } } return second(); }
   async function tmRetJump(dir) {
     if (!window.EATime || tmJb == null) return; const jd = jdOf(tmMs()); await needAll([jd - 40, jd + 40, jd + dir * 400]);
     const pl = tmK === 'lr' ? 'Moon' : 'Sun', t0 = dir < 0 ? jd - (tmK === 'lr' ? 1 : 5) : jd;   /* from the return in force, back past it */
     const nat = EA_JPL.positions(tmJb), r = EATime.returns && nat ? EATime.returns.at(msOfJd(t0), dir, pl, nat[pl]) : EATime.find({ tab: 'ret', rp: pl }, tmCtx(), t0, dir);   /* Leo's shared helper once it is in main */
-    if (r && r.jd != null) await tmGo(msOfJd(r.jd) + 1e3);
+    if (r && r.jd != null) await tmGo(msOfJd(r.jd) + 1e3, true);
   }
   async function tmStep(dir, running) {
-    let u = tmUnit; if (running && u === 'ret') u = tmK === 'lr' ? 'h' : 'd';
-    if (u === 'ret') return tmRetJump(dir);
+    const u = tmUnit || 'd';
     const ms = window.EATime ? EATime.step(tmMs(), dir, u) : tmMs() + dir * 864e5;
     await needAll([jdOf(ms)]); return tmGo(ms);
   }
@@ -4315,13 +4317,13 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
   function tmRender(k, jb, jdNow, tz) {
     if (!k) { tmK = ''; tmRow.hidden = true; document.documentElement.classList.remove('mn-tmon'); tmStop(); return; }
     const was = tmK; tmK = k; tmJb = jb; tmTz = tz || Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (was !== k || tmUnit == null || (tmUnit === 'ret' && !isRet())) tmUnit = isRet() ? 'ret' : k === 'pr' ? 'mo' : 'd';
+    if (tmUnit == null || (was !== k && k === 'pr')) tmUnit = k === 'pr' ? 'mo' : 'd';
     tmRow.hidden = false; document.documentElement.classList.add('mn-tmon');
     const d = new Date(tmMs()), o = { timeZone: tmTz }; let a = '', b = '';
     try { a = d.toLocaleDateString(undefined, Object.assign({ month: 'short', day: 'numeric', year: 'numeric' }, o)); b = d.toLocaleTimeString(undefined, Object.assign({ hour: 'numeric', minute: '2-digit' }, o)); } catch (e) { a = d.toDateString(); }
-    const c = tmRow.querySelector('.mn-tmd'); c.querySelector('b').textContent = a; c.querySelector('small').textContent = tmT == null ? 'Now' : b;
+    const c = tmRow.querySelector('.mn-tmd'); c.querySelector('b').textContent = a; c.querySelector('small').textContent = tmT == null && !isRet() ? 'Now' : b;
     c.setAttribute('aria-label', 'Time Machine moment ' + a + ' ' + b + ', change date, time, and step size');
-    tmRow.querySelector('.mn-tmnow').setAttribute('aria-pressed', tmT == null ? 'true' : 'false');
+    tmRow.querySelector('.mn-tmnow').setAttribute('aria-pressed', tmT == null && !isRet() ? 'true' : 'false');
     tmLun(); tmArrows(); if (!tmSheet.hidden) tmSheetDraw();
   }
   const pad = n => String(n).padStart(2, '0');
@@ -4329,7 +4331,7 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
     try { const f = new Intl.DateTimeFormat('en-CA', { timeZone: tmTz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)), g = t => (f.find(x => x.type === t) || {}).value;
       return g('year') + '-' + g('month') + '-' + g('day') + 'T' + g('hour') + ':' + g('minute'); } catch (e) { const d = new Date(ms); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); } }
   function tmSheetDraw() {
-    const U = (isRet() ? [['ret', tmK === 'lr' ? 'Lunar Return' : 'Solar Return']] : []).concat(TMU);
+    const U = TMU;
     tmSheet.innerHTML = '<div class="mn-chin"><button type="button" class="mn-x" id="mn-tmx" aria-label="Close Time Machine">&times;</button><h2>Time Machine</h2><div class="mn-chf"><p class="mn-tmhint">Moves the added wheel; your chart stays put.</p>'
       + '<label class="mn-tmlab">Date and time<input type="datetime-local" id="tm-in" value="' + tmLocal(tmMs()) + '"></label>'
       + '<div class="mn-tmrow"><button type="button" class="mn-tmgo" data-tmgo="1">Go</button><button type="button" data-tmgo="now">Now</button></div>'
