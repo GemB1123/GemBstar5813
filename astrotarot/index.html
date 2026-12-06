@@ -752,6 +752,23 @@ html.mn-dealt .mn-spk,body:has(.mn-chs.on:not(#mn-help)) .mn-spk{opacity:0;point
 
 /* History and Kabbalah now live in Explore > Mystery History (Gemini, Dec 6) */
 .mn-solo #set-hist,.mn-solo #set-kab,.mn-solo #set-full{display:none}   /* Full AstroTarot too: Full Wheel covers it (Gemini, Dec 6) */
+/* no Table tick in the app (it belonged to the Device ring; Gemini, Dec 6) */
+.mn-solo label:has(#pic-table){display:none}
+/* PHONE MENUS CENTERED (Gemini, Dec 6): only one is open at a time, so each drop-up menu sits in the middle above the icon row, not under its icon */
+@media (max-width:700px){
+  html.mn-solo.mn-icons .mn-img .mn-imgm{position:fixed;left:50%!important;right:auto!important;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 62px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
+  html.mn-solo.mn-tzL.mn-icons .mn-img .mn-imgm{left:8px!important;right:8px!important;transform:none}
+}
+/* LARGEST TEXT (Gemini, Dec 6, "for my old eyes"): the drop-up menus and Settings claim almost the whole screen, with larger words */
+@media (max-width:700px){
+  html.mn-tzL.mn-icons .mn-img .mn-imgm{position:fixed;left:8px!important;right:8px!important;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 62px);max-width:none;max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;padding:10px;gap:8px}
+  html.mn-tzL.mn-icons .mn-img .mn-imgm button{font-size:1.35em;padding:14px 16px;min-height:56px;white-space:normal}
+  html.mn-tzL.mn-icons .mn-img .mn-imgm :is(label,.mn-sph,h3,h4,small){font-size:1.25em}
+  html.mn-tzL #pop-set{left:8px!important;right:8px;width:auto;max-width:none}
+  html.mn-tzL #pop-set .mn-tile{width:calc(33.3% - 8px)}
+  html.mn-tzL #pop-set .mn-tile small{font-size:1.2em}
+  html.mn-tzL #pop-set .mn-pop-h{font-size:1.3em}
+}
 </style>
 </head><body>
 <main class="mn-app">
@@ -3101,13 +3118,33 @@ async function labelCanvas(bg) {
   x.font = 15 * k + 'px ' + F; x.fillStyle = '#d6cdb8'; x.fillText(t2, m + 16 * k, m + (12 + 36 + 4) * k);
   return cv;
 }
+/* AS A SCREENSHOT LOOKS (Gemini, Dec 6): on the phone the chart label sits above the wheel, in the app's own fonts and at the size it has
+   on screen, scaled with the wheel; the page's navy fills behind. Each text piece of the label is drawn where the screen shows it. */
+function screenLike(wheel) {
+  const box = (window.EA_AT_FULL && EA_AT_FULL.isOn() && document.querySelector('#mn-full canvas, .mn-full canvas')) || $('mn-ring'), r = box.getBoundingClientRect(), k = wheel.width / r.width;
+  const heads = [...document.querySelectorAll('.mn-head')].filter(h => h.offsetParent && getComputedStyle(h).visibility !== 'hidden');
+  let top = r.top; heads.forEach(h => { top = Math.min(top, h.getBoundingClientRect().top); });
+  const pad = 24 * k, cv = document.createElement('canvas'); cv.width = wheel.width; cv.height = Math.round((r.bottom - top) * k + pad); const x = cv.getContext('2d');
+  x.fillStyle = getComputedStyle(document.body).backgroundColor || '#0b0f26'; if (/rgba\(0, 0, 0, 0\)|transparent/.test(x.fillStyle)) x.fillStyle = '#0b0f26'; x.fillRect(0, 0, cv.width, cv.height);
+  x.drawImage(wheel, 0, (r.top - top) * k + pad);
+  x.textBaseline = 'alphabetic';
+  for (const h of heads) { const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { const t = n.textContent; if (!t.trim()) continue; const el = n.parentElement, cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+      const i0 = t.search(/\S/), i1 = t.trimEnd().length, rg = document.createRange(); rg.setStart(n, i0); rg.setEnd(n, i1); const rr = rg.getBoundingClientRect(); if (!rr.width) continue; const tt = t.slice(i0, i1).replace(/\s+/g, ' ');
+      const fs = parseFloat(cs.fontSize); x.font = cs.fontStyle + ' ' + (cs.fontVariantCaps === 'small-caps' ? 'small-caps ' : '') + cs.fontWeight + ' ' + fs * k + 'px ' + cs.fontFamily; x.fillStyle = cs.color;
+      x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 6 * k;
+      const asc = rr.height * 0.78, mw = x.measureText(tt).width || 1; x.save(); x.translate((rr.left - r.left) * k, (rr.top - top) * k + pad + asc * k * 0.92); x.scale(rr.width * k / mw, 1); x.fillText(tt, 0, 0); x.restore(); }   /* stretched to the width it has on screen, so canvas and page fonts agree */
+  }
+  x.shadowBlur = 0; return cv;
+}
 async function render(type) {
-  if (PIC.label && !PIC.wheel && !(PIC.table && hasTable())) { const c = await labelCanvas(/jpe?g/.test(type) ? '#0b0f26' : null); return new Promise(ok => c.toBlob(ok, type, 0.92)); }   /* Chart Label Only */
-  const T = PIC.table && hasTable(), Wh = PIC.wheel || !T; let out;
+  if (PIC.label && !PIC.wheel && !(PIC.table && hasTable() && !document.documentElement.classList.contains('mn-solo'))) { const c = await labelCanvas(/jpe?g/.test(type) ? '#0b0f26' : null); return new Promise(ok => c.toBlob(ok, type, 0.92)); }   /* Chart Label Only */
+  const T = PIC.table && hasTable() && !document.documentElement.classList.contains('mn-solo'), Wh = PIC.wheel || !T; let out;
   if (Wh && !T) out = await wheelCanvas();
   else if (!Wh) out = tableCanvas(0);
   else { const w = await wheelCanvas(), t = tableCanvas(w.height); out = document.createElement('canvas'); out.width = w.width + t.width; out.height = w.height; const x = out.getContext('2d'); x.drawImage(w, 0, 0); x.drawImage(t, w.width, 0); }
-  if (PIC.label && Wh) { const l = await labelCanvas(null); out.getContext('2d').drawImage(l, 40, 40); }
+  if (PIC.label && Wh && document.documentElement.classList.contains('mn-solo')) out = screenLike(out);   /* the phone app: as a screenshot looks (Gemini, Dec 6) */
+  else if (PIC.label && Wh) { const l = await labelCanvas(null); out.getContext('2d').drawImage(l, 40, 40); }
   if (/jpe?g/.test(type)) { const j = document.createElement('canvas'); j.width = out.width; j.height = out.height; const x = j.getContext('2d'); x.fillStyle = '#0b0f26'; x.fillRect(0, 0, j.width, j.height); x.drawImage(out, 0, 0); out = j; }   /* JPEG has no transparency: the wheel's navy behind */
   return new Promise(ok => out.toBlob(ok, type, 0.92));
 }
@@ -3425,7 +3462,7 @@ if ($('set-full')) $('set-full').onclick = () => { try { localStorage.setItem('a
 /* TEXT SIZE (Gemini, Dec 5): a Settings tile steps the text windows through four sizes; phones open one step larger. The last choice is kept. */
 { const TZ = [['Text Small', 1], ['Text Medium', 1.15], ['Text Large', 1.3], ['Text Largest', 1.5]];
   let tz = null; try { const v = localStorage.getItem('at-text'); if (v != null && TZ[+v]) tz = +v; } catch (e) { }
-  const set = i => { const auto = i == null; if (auto) i = innerWidth <= 700 ? 2 : 0; document.documentElement.style.setProperty('--tz', TZ[i][1]);
+  const set = i => { const auto = i == null; if (auto) i = innerWidth <= 700 ? 2 : 0; document.documentElement.style.setProperty('--tz', TZ[i][1]); document.documentElement.classList.toggle('mn-tzL', i === 3);   /* Largest: menus claim almost the whole screen (Gemini, Dec 6) */
     const b = $('set-text'); if (b) b.querySelector('small').textContent = TZ[i][0]; return i; };
   let cur = set(tz);
   const tiles = document.querySelector('#pop-set .mn-pop-b');
@@ -4285,7 +4322,9 @@ document.addEventListener('click',e=>{const c=chipOf(e);if(c&&CHIP&&c.dataset.ac
 .eaci-chip:active{cursor:grabbing}.eaci-chip:focus-visible{outline:2px solid #ffd166;outline-offset:2px}
 @keyframes eaciBlink{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 3px var(--c);background:rgba(255,255,255,.12)}}
 .eaci-chips.blink .eaci-chip{animation:eaciBlink .7s ease-in-out 6}
-@media (prefers-reduced-motion:reduce){.eaci-chips.blink .eaci-chip{animation:none;box-shadow:0 0 0 3px var(--c)}}`;(document.head||document.documentElement).appendChild(st)})();
+@media (prefers-reduced-motion:reduce){.eaci-chips.blink .eaci-chip{animation:none;box-shadow:0 0 0 3px var(--c)}}
+/* PHONES (Gemini, Dec 6, global): slightly larger chart icons (Earth Options, Wheels, Clock) on phones and other touch screens: 24 px glyphs on 42 x 38 buttons */
+@media (max-width:700px),(pointer:coarse){.eaci-b{width:42px;height:38px}.eaci-b svg{width:24px;height:24px}}`;(document.head||document.documentElement).appendChild(st)})();
 window.EAChartIcons={ICON,CODE,COLOR,button,chips,onMove,onChip};
 })();
 </script>
@@ -4306,7 +4345,7 @@ window.EAChartIcons={ICON,CODE,COLOR,button,chips,onMove,onChip};
      find(spec, ctx, t0, dir)  search engine. ctx = {lon(planet, jd) -> ecliptic longitude, moonLat(jd)? , natal:{jd, cusps}?}
                       spec = {tab:'asp'|'rd'|'ing'|'pos'|'house'|'ret'|'lun', ...fields as in the panel}; returns {jd, label, ring} or {jd:null, msg}
      events({anchor, ctx, getMs, go, natal, title})   opens the Step Chart to Event panel beside anchor. Prev and Next search from getMs();
-                      go(ms, label, ring) moves the app's chart (ring: 'tr' | 'pr' | 'sa', which wheel moved). X, Escape, or a click outside closes it.
+                      go(ms, label, ring, info) moves the app's chart (ring: 'tr' | 'pr' | 'sa', which wheel moved; info.ret 'sr' | 'lr' when the search was a Solar or Lunar Return). X, Escape, or a click outside closes it.
      close()          closes the panel
      returns          return arrows for Solar and Lunar Return charts: at(ms, dir, planet, natalLon), icon, title (see below)
      lunar            lunation arrows: syz(ms, dir), eclipse(jd, full), icon(t, size) (see below) */
@@ -4380,8 +4419,12 @@ function draw(focus){if(!P||!O)return;const ms=O.getMs();
  place();const q=focus&&P.querySelector(focus);if(q)q.focus()}
 function place(){if(!P||!O||!O.anchor||!O.anchor.isConnected)return;   /* the app redrew its bar: keep the panel where it is */const a=O.anchor.getBoundingClientRect(),w=P.offsetWidth,h=P.offsetHeight,vw=innerWidth,vh=innerHeight;
  let x=Math.min(Math.max(8,a.left+a.width/2-w/2),vw-w-8),y=a.top-h-8;if(y<8)y=Math.min(vh-h-8,a.bottom+8);P.style.left=x+'px';P.style.top=Math.max(8,y)+'px'}
+/* RETURNS FROM THE STAR TARGET (Gemini, Dec 6, GLOBAL): Transiting Sun Conjunction Natal Sun (or the Return tab with the Sun) is a Solar
+   Return, the Moon to the natal Moon a Lunar Return; go() gets {ret:'sr'|'lr'} as its 4th argument so the app opens the return wheel with its label */
+function retKind(s){s=s||{};const P={Sun:'sr',Moon:'lr'};if(s.tab==='ret')return P[s.rp||'Sun']||'';
+ if((s.tab||'asp')==='asp'&&(s.ka||'T')==='T'&&(s.kb||'R')==='R'&&(s.x||'Conjunction')==='Conjunction'&&(s.a||'Saturn')===(s.b||'Sun'))return P[s.a||'Saturn']||'';return ''}
 function go(dir){let r;try{r=find(ST,O.ctx,O.getMs()/864e5+2440587.5,dir)}catch(e){r={jd:null,msg:'Search failed'}}
- if(!r||r.jd==null){ST.msg=(r&&r.msg)||'None found within 200 years'}else{const ms=(r.jd-2440587.5)*864e5;ST.msg=`${r.label}: ${(O.fmt||fmt)(ms)}`;O.go(ms,r.label,r.ring||'tr')}
+ if(!r||r.jd==null){ST.msg=(r&&r.msg)||'None found within 200 years'}else{const ms=(r.jd-2440587.5)*864e5;ST.msg=`${r.label}: ${(O.fmt||fmt)(ms)}`;O.go(ms,r.label,r.ring||'tr',{ret:retKind(ST)})}
  draw(`[data-eat-go="${dir}"]`)}
 function close(){if(!P)return;const a=O&&O.anchor;P.remove();P=null;O=null;document.removeEventListener('keydown',onKey,true);document.removeEventListener('pointerdown',onOut,true);removeEventListener('resize',place);if(a&&a.isConnected)a.focus()}
 const onKey=e=>{if(e.key==='Escape'&&P){e.stopPropagation();e.preventDefault();close()}};
@@ -4466,7 +4509,7 @@ const angles={METHODS:[['sal','Solar Arc In Longitude'],['mq','Mean Quotidian'],
   if(m==='sal')ra=raOf(n360(o.natMC+n360(o.progSun-o.natSun)));else if(m==='sara')ra=r0+raOf(o.progSun)-raOf(o.natSun);
   else if(m==='naibod')ra=r0+0.98564733*(o.jd-o.birthJd)/365.2422;else ra=r0+360.98564733*(o.progJd-o.birthJd);
   return fromRAMC(n360(ra),o.lat)}};
-window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPECTS,KINDS_FROM,KINDS_TO,find,events,close,isOpen:()=>!!P};
+window.EATime={lunar,returns,angles,retKind,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPECTS,KINDS_FROM,KINDS_TO,find,events,close,isOpen:()=>!!P};
 })();
 </script>
 <script>/* AstroTarot SOLO (Gemini, Dec 4): the stand-alone and phone app. Without the Device around it, the ring casts its own
@@ -4479,6 +4522,7 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
   const $ = id => document.getElementById(id), R = Math.PI / 180, n360 = x => ((x % 360) + 360) % 360;
   const OLD = 'astrotarot-solo-charts-v1', LAST = 'astrotarot-solo-last', KEY = 'apparatus-charts-v1', RKEY = 'apparatus-recents-v1', MAXREC = 12;
   document.documentElement.classList.add('mn-solo');
+  try { const t = JSON.parse(localStorage.getItem('at-img-ticks') || '{}'); if (t.table) { t.table = false; localStorage.setItem('at-img-ticks', JSON.stringify(t)); } } catch (e) { }   /* no Table in the app */
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* ---- time ---- */
@@ -5538,7 +5582,7 @@ function draw() {
 /* the full wheel as a picture, for Copy and Save (Gemini, Dec 6: Copy with the full wheel open gave the small ring) */
 function snapshot(px) {
   fit(); const size = geo.s, c = document.createElement('canvas'); c.width = c.height = px;
-  const x = c.getContext('2d'); x.setTransform(px / size, 0, 0, px / size, 0, 0); const keep = hits.slice(); paint(x, size); hits.length = 0; hits.push(...keep); return c;
+  const x = c.getContext('2d'); x.setTransform(px / size, 0, 0, px / size, 0, 0); const keep = hits.slice(); paint(x, size); x.setTransform(1, 0, 0, 1, 0, 0); hits.length = 0; hits.push(...keep); return c;   /* plain transform again, so the chart label lands at its own size */
 }
 function paint(x, size) {
   x.clearRect(0, 0, size, size); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';   /* no speckle when the 1909 scans shrink */
