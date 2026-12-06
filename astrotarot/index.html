@@ -5026,7 +5026,7 @@ window.EATime={lunar,returns,angles,retKind,UNITS,step,unitName,speeds,STAR_TARG
           + '<label>Another Place<input id="mn-rlp" placeholder="Start typing a city" aria-autocomplete="list" aria-controls="mn-rll"></label><div id="mn-rll" class="mn-chpl" role="listbox"></div>'
           + (rl ? '<button type="button" class="mn-chrow" id="mn-rlback"><b>Back To Birth Place</b><small>' + esc(curRec.place.label) + '</small></button>' : '') + '<p id="mn-rlmsg" class="mn-chmsg" role="status"></p></div>'; })() : '')
         + '<h3 class="mn-chcap">When The App Opens</h3><div class="mn-chio mn-chstart" role="radiogroup" aria-label="When the app opens"><button type="button" role="radio" data-start="now" aria-checked="' + !startLast() + '">Present</button><button type="button" role="radio" data-start="last" aria-checked="' + startLast() + '">Most Recent Chart</button></div>'
-        + '<label class="mn-chhelp"><input type="checkbox" data-help-start' + (window.EA_AT_HELP && EA_AT_HELP.isOff() ? '' : ' checked') + '> Begin with the spark and its Quick Instructions</label>'
+        + '<label class="mn-chhelp"><input type="checkbox" data-help-start' + (window.EA_AT_HELP && EA_AT_HELP.isOff() ? '' : ' checked') + '> Begin with the spark and its Welcome</label>'
         + (window.EACharts ? '<div class="mn-chio"><button type="button" id="mn-chexp">Export Charts</button><button type="button" id="mn-chimp">Import Charts</button></div><p id="mn-chmsg" class="mn-chmsg" role="status">' + esc(ioMsg) + '</p>' : '') + '</div>';
       ioMsg = '';
       return;
@@ -5290,8 +5290,9 @@ window.EATime={lunar,returns,angles,retKind,UNITS,step,unitName,speeds,STAR_TARG
   const setOff = v => { try { localStorage.setItem(KEY, v ? 'hide' : 'show'); } catch (e) { } sync(); };
   const LINES = [['Pinch to zoom', '<path d="M30 70 46 54M70 30 54 46M30 70h12M30 70V58M70 30H58M70 30v12"/>'],
     ['Tap a card to behold', '<rect x="32" y="16" width="36" height="60" rx="5"/><path d="M50 84v6"/>'],
+    ['Tap its place to return', '<rect x="32" y="16" width="36" height="60" rx="5" stroke-dasharray="7 6"/><path d="M50 64V30M38 42l12-12 12 12"/>'],   /* Gemini, Dec 6 */
     ['Tap the center for full', '<circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="10" fill="#e8c46a"/>'],
-    ['Explore stars and cards through the sigils below', '<path d="M18 80h64"/><path d="M50 18l6 12 13 2-9.5 9 2.5 13-12-6.5-12 6.5 2.5-13-9.5-9 13-2z"/>']];
+    ['Explore stars and cards sigils below', '<path d="M18 80h64"/><path d="M50 18l6 12 13 2-9.5 9 2.5 13-12-6.5-12 6.5 2.5-13-9.5-9 13-2z"/>']];
   let spk = null, sh = null;
   /* LARGER, CENTERED IN THE GAP (Gemini, Dec 6): the spark lands above Settings, halfway between the wheel and the icon row */
   function target() { const s = $('mn-set'), r = s && s.getBoundingClientRect(), ring = $('mn-ring');
@@ -5351,14 +5352,16 @@ window.EATime={lunar,returns,angles,retKind,UNITS,step,unitName,speeds,STAR_TARG
   function poof(el, n) { if (!el) return; const r = el.getBoundingClientRect(); smoke(r.left + r.width / 2, r.top + r.height / 2, Math.max(r.width, r.height), n); el.classList.add('poof'); }
   function build() {
     sh = document.createElement('div'); sh.id = 'mn-help'; sh.className = 'mn-chs'; sh.hidden = true; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-labelledby', 'mn-help-h');
-    sh.innerHTML = '<div class="mn-chin"><button type="button" class="mn-x" id="mn-helpx" aria-label="Close quick instructions">&times;</button><h2 id="mn-help-h">Quick Instructions</h2><ul class="mn-help">'
+    sh.innerHTML = '<div class="mn-chin"><button type="button" class="mn-x" id="mn-helpx" aria-label="Close welcome">&times;</button><h2 id="mn-help-h">Welcome</h2><ul class="mn-help">'
       + LINES.map(([t, d]) => '<li><svg viewBox="0 0 100 100" width="34" height="34" aria-hidden="true" fill="none" stroke="#e8c46a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg><span>' + t + '</span></li>').join('')
       + '</ul><label class="mn-chhelp"><input type="checkbox" id="mn-helphide"> Hide this next time</label></div>';
     document.body.appendChild(sh);
     sh.addEventListener('click', e => { if (e.target === sh || e.target.closest('#mn-helpx')) close(); });
+    /* WELCOME (was Quick Instructions; Gemini, Dec 6): in case the X is missed, a SECOND tap anywhere closes it (the tick box still works) */
+    sh.addEventListener('pointerdown', () => { sh.down = true; }); sh.addEventListener('pointerup', e => { if (!sh.down) return; sh.down = false; if (e.target.closest('#mn-helpx, .mn-chhelp')) return; if (++sh.taps >= 2) close(); });   /* only taps that BEGIN on it (the tap that opened it does not count) */
     sh.addEventListener('change', e => { if (e.target.id === 'mn-helphide') setOff(e.target.checked); });
   }
-  function open() { ungate(); if (!sh) build(); const p = $('pop-set'); if (p) p.hidden = true; sync(); sh.classList.remove('gone'); sh.querySelector('.mn-chin').classList.remove('poof', 'rise');
+  function open() { ungate(); if (!sh) build(); sh.taps = 0; sh.down = false; const p = $('pop-set'); if (p) p.hidden = true; sync(); sh.classList.remove('gone'); sh.querySelector('.mn-chin').classList.remove('poof', 'rise');
     sh.hidden = false; requestAnimationFrame(() => sh.classList.add('on')); if (spk) spk.classList.add('open'); const x = $('mn-helpx'); if (x) x.focus(); }
   function close() { if (!sh || sh.hidden || sh.classList.contains('gone')) return; poofUp(sh.querySelector('.mn-chin')); sh.classList.add('gone');
     const s = spk; spk = null; if (s) { s.classList.remove('glow', 'open', 'in'); poof(s, 7); setTimeout(() => s.remove(), 900); }
