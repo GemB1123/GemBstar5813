@@ -643,7 +643,6 @@ html.mn-opening .mn-tm,html.mn-dealt .mn-tm,html.mn-atonly .mn-tm{display:none}
 .mn-tmrow{display:flex;gap:8px}.mn-tmrow button,.mn-tmunits button{min-height:40px;padding:4px 14px;border-radius:8px;border:1px solid rgba(214,205,184,.5);background:rgba(0,0,0,.25);color:#f3e7c4;font:600 15px inherit;cursor:pointer}
 .mn-tmrow .mn-tmgo{background:rgba(232,196,106,.25);border-color:#e8c46a}
 .mn-tmunits{display:flex;flex-wrap:wrap;gap:6px}.mn-tmunits button[aria-checked=true]{background:rgba(232,196,106,.28);border-color:#e8c46a;color:#fff6dc}
-.mn-head2 p{white-space:pre-line}   /* Progressions: For ... and Reference ... on two lines (Gemini, Dec 5) */
 </style>
 </head><body>
 <main class="mn-app">
@@ -3270,13 +3269,18 @@ function plSet(L, c, o) {
   const col = o.col || PLC.gold, tickCol = o.tickCol || PLC.tick;
   const gap = Math.max(o.g * 1.1 / o.rG, o.d * 1.75 / o.rD, o.rS ? o.s * 1.1 / o.rS : 0, o.rM ? o.m * 1.85 / o.rM : 0) * 57.3 + .6;
   const list = Object.keys(c.pos).filter(k => c.pos[k] != null && window.AT_PLG && AT_PLG[PLK(k)]).map(k => ({ k, lon: ((+c.pos[k] % 360) + 360) % 360, rx: !!(c.ret && c.ret[k]) }));
+  /* ANGLES (Gemini, Dec 5: the Ascendant and Midheaven of a Solar or Lunar Return): "AS" and "MC" in the planets' lane, with a longer tick */
+  if (c.angles) for (const k of ['AS', 'MC']) if (c.angles[k] != null) list.push({ k, lon: ((+c.angles[k] % 360) + 360) % 360, rx: false, ang: true });
   spreadLons(list, gap);
   for (const p of list) {
     const [a, b] = [XY(o.tick, p.lon), XY(o.tick - PLC.tl, p.lon)];
-    el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: tickCol, 'stroke-width': 2, 'stroke-linecap': 'round' }, L);
+    if (p.ang) { const e = XY(o.tick - PLC.tl * 2.2, p.lon); el('line', { x1: a[0], y1: a[1], x2: e[0], y2: e[1], stroke: col, 'stroke-width': 3, 'stroke-linecap': 'round' }, L); }
+    else el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: tickCol, 'stroke-width': 2, 'stroke-linecap': 'round' }, L);
     const deg = Math.floor(p.lon % 30), min = Math.floor((p.lon % 1) * 60 + 1e-9), sign = Math.floor(p.lon / 30) % 12;
-    const u = el('g', { class: 'mn-plu' }, L); const t = el('title', {}, u); t.textContent = (c.name && o.col ? c.name + ': ' : '') + (p.k === 'Node' ? 'North Node' : p.k) + ' ' + deg + '° ' + D.SIGNS[sign] + ' ' + String(min).padStart(2, '0') + '′' + (p.rx ? ', retrograde' : '');
-    const [gx, gy] = XY(o.rG, p.at), gg = up(el('g', { fill: 'none', stroke: col, color: col, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', filter: 'url(#mn-pl-glow)' }, u), 'translate(' + gx + ' ' + gy + ')', ' scale(' + (o.g / 30) + ')'); gg.innerHTML = AT_PLG[PLK(p.k)];
+    const u = el('g', { class: 'mn-plu' }, L); const t = el('title', {}, u); t.textContent = (c.name && o.col ? c.name + ': ' : '') + (p.k === 'Node' ? 'North Node' : p.k === 'AS' ? 'Ascendant' : p.k === 'MC' ? 'Midheaven' : p.k) + ' ' + deg + '° ' + D.SIGNS[sign] + ' ' + String(min).padStart(2, '0') + '′' + (p.rx ? ', retrograde' : '');
+    const [gx, gy] = XY(o.rG, p.at);
+    if (p.ang) { const g = up(el('g', {}, u), 'translate(' + gx + ' ' + gy + ')', ''), e = el('text', { x: 0, y: 0, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: col, 'font-size': o.g * .62, 'font-weight': 800, 'font-family': 'Inter, Arial, sans-serif', 'letter-spacing': .5, stroke: 'rgba(11,15,38,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, g); e.textContent = p.k; }
+    else { const gg = up(el('g', { fill: 'none', stroke: col, color: col, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', filter: 'url(#mn-pl-glow)' }, u), 'translate(' + gx + ' ' + gy + ')', ' scale(' + (o.g / 30) + ')'); gg.innerHTML = AT_PLG[PLK(p.k)]; }
     const txt = (r, s, size, col, w) => { const [x, y] = XY(r, p.at), g = up(el('g', {}, u), 'translate(' + x + ' ' + y + ')', ''); const e = el('text', { x: 0, y: 0, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: col, 'font-size': size, 'font-weight': w, 'font-family': 'Inter, Arial, sans-serif', stroke: 'rgba(11,15,38,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, g); e.textContent = s; };
     txt(o.rD, deg + '°', o.d, p.rx ? PLC.ret : PLC.deg, 700);
     if (o.rS) { const [x, y] = XY(o.rS, p.at), src = window.APP_GLYK && APP_GLYK[sign], g = up(el('g', {}, u), 'translate(' + x + ' ' + y + ')', '');
@@ -3310,7 +3314,7 @@ if ($('set-full')) $('set-full').onclick = () => { try { localStorage.setItem('a
 if ($('set-planets')) { $('set-planets').onclick = () => setPlanets(!PL.on); const ic = $('mn-pl-ico'); if (ic && window.AT_PLG) ic.innerHTML = '<g transform="translate(50 50) scale(2.4)" fill="none" stroke="#e8c46a" color="#e8c46a" stroke-linecap="round" stroke-linejoin="round">' + AT_PLG.Sun + '</g>'; planetsBtn(); }
 /* ADD A WHEEL (Gemini, Dec 5): a second chart over the first, its own label on the right; { type: 'ea-chart2', off: true } takes it away */
 window.addEventListener('message', e => { const d = e.data; if (!d || d.type !== 'ea-chart2') return;
-  PL.chart2 = d.off || !d.pos ? null : { name: d.name || '', pos: d.pos, ret: d.ret || {} }; label2(d.off ? null : d); replot(); });
+  PL.chart2 = d.off || !d.pos ? null : { name: d.name || '', pos: d.pos, ret: d.ret || {}, angles: d.angles || null }; label2(d.off ? null : d); replot(); });
 function label2(d) {
   let h = document.querySelector('.mn-head2');
   document.documentElement.classList.toggle('mn-w2', !!d);
@@ -4083,6 +4087,10 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
     const th = (EA_JPL.gast(jd) + lon) * R, e = f.eps, ph = lat * R;
     return n360(Math.atan2(Math.cos(th), -(Math.sin(th) * Math.cos(e) + Math.tan(ph) * Math.sin(e))) / R);
   }
+  function mcOf(jd, lon) {   /* Midheaven from the same sidereal time and obliquity */
+    const f = EA_JPL.frame(jd); if (!f) return null; const th = (EA_JPL.gast(jd) + lon) * R;
+    return n360(Math.atan2(Math.sin(th), Math.cos(th) * Math.cos(f.eps)) / R);
+  }
   function lunation(jd) {   /* the New Moon at or before jd, then its quarters (same as the Device's ringLunation) */
     const el = j => { const P = EA_JPL.positions(j); return n360(P.Moon - P.Sun); };
     let j = jd - el(jd) / 12.19; for (let i = 0; i < 6; i++) j -= ((el(j) + 180) % 360 - 180) / 12.19; if (j > jd + .01) j -= 29.53;
@@ -4234,15 +4242,12 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
     if (k === 'now') { name = 'Present'; m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; }
     else if (k === 'sr') { j = await back('Sun', nat.Sun, 0.9856, now); name = 'Solar Return ' + new Date(msOfJd(j)).getFullYear(); m.tz = r.place.tz; }
     else if (k === 'lr') { j = await back('Moon', nat.Moon, 13.176, now); name = 'Lunar Return'; m.tz = r.place.tz; }
-    else if (k === 'pr') { j = jb + (now - jb) / 365.2422; await needAll([j, j + 1]); name = 'Secondary Progressions'; m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      const f = (ms, tz, o) => { try { return new Date(ms).toLocaleString(undefined, Object.assign({ timeZone: tz }, o)); } catch (e) { return new Date(ms).toLocaleString(undefined, o); } },
-        D = { month: '2-digit', day: '2-digit', year: 'numeric' }, T = { hour: 'numeric', minute: '2-digit' };
-      /* REFERENCE DATE (Gemini, Dec 5, GLOBAL; Main's label via Leo): the date and time it is progressed FOR, then the reference date (the
-         ephemeris day the progressed planets come from, a day for each year after birth), then the reference time and the age */
-      m.note = 'For ' + f(msOfJd(now), m.tz, Object.assign({}, D, T)) + '\nReference date ' + f(msOfJd(j), r.place.tz, D) + '\n' + f(msOfJd(j), r.place.tz, T) + ', age ' + ((now - jb) / 365.2422).toFixed(2); }
+    else if (k === 'pr') { j = jb + (now - jb) / 365.2422; await needAll([j, j + 1]); name = 'Progressions'; m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; m.note = 'For ' + new Date(msOfJd(now)).toLocaleDateString(undefined, { month: '2-digit', day: '2-digit', year: 'numeric' }); }
     if (j == null || getW2() !== k || curRec !== r) return;
     const p = posAt(j); if (!p) return off();
     Object.assign(m, { name, pos: p, ret: rets(j, p), ms: msOfJd(j) });
+    /* RETURN ANGLES (Gemini, Dec 5: "ascendant and mid heaven in solar and lunar return charts"): the return's AS and MC, cast for the birth place */
+    if ((k === 'sr' || k === 'lr') && !r.unknown && r.place && r.place.lat != null) { const as = ascOf(j, r.place.lat, r.place.lon), mc = mcOf(j, r.place.lon); if (as != null && mc != null) m.angles = { AS: as, MC: mc }; }
     window.postMessage(m, '*'); tmRender(k, jb, now, m.tz);
   }
 
