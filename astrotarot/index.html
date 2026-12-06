@@ -5229,7 +5229,7 @@ box.addEventListener('click', e => {
    name above, with Essence, Behold, and Oracle beneath, as on the decan wheel. Behold fills the screen with it; a tap brings it back.
    A tap outside the card returns to the full wheel. */
 const fc = document.createElement('div'); fc.className = 'mn-fcard'; fc.hidden = true; fc.setAttribute('role', 'dialog'); fc.setAttribute('aria-modal', 'true');
-fc.innerHTML = '<div class="mn-fcin"><h2 class="mn-fcn"></h2><img class="mn-fci" alt=""><div class="mn-cpick mn-fcb"><button type="button" data-fc="info">Essence</button><button type="button" data-fc="close" title="Return to the full wheel">Return</button><button type="button" data-fc="read">Oracle</button></div></div>';
+fc.innerHTML = '<div class="mn-fcin"><h2 class="mn-fcn"></h2><img class="mn-fci" alt=""><div class="mn-cpick mn-fcb"><button type="button" data-fc="info">Essence</button><button type="button" data-fc="read">Oracle</button><button type="button" data-fc="close" title="Return to the full wheel">Return</button></div></div>';
 document.body.appendChild(fc); let fcId = null, fcBack = null;
 function showCard(id) { const c = D.cards.find(k => k.id === id); if (!c) return; fcId = id; fcBack = document.activeElement;
   fc.querySelector('.mn-fcn').textContent = c.name; const im = fc.querySelector('.mn-fci'); im.src = IMG[id] || ''; im.alt = c.name;
