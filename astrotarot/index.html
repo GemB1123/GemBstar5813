@@ -334,6 +334,7 @@ a{color:var(--gold)}
 .mn-l7c{background:none;border:0;padding:0;cursor:pointer;color:#e8c46a;display:flex;flex-direction:column;align-items:center;min-width:0}
 .mn-l7c img{width:100%;aspect-ratio:.58;object-fit:cover;border-radius:3px;border:1px solid rgba(232,196,106,.5);display:block}
 .mn-l7f .mn-l7c{width:58px}
+.mn-sw{justify-content:center;gap:8px}.mn-sw .mn-swc{width:23%;max-width:84px}.mn-swc small{text-align:center;line-height:1.2}
 .mn-l7c small{font-size:11px;margin-top:2px}
 .mn-l7c:focus-visible{outline:2px solid #e8c46a;outline-offset:2px}
 
@@ -3727,9 +3728,25 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   function history() {
     return '<p class="mn-llede">The cards in this World were painted in 1909, but the trumps are five centuries old. Here is how a Renaissance card game became a map of the sky and the Tree of Life.</p><ol class="mn-ltime">'
       + HIST.map(([when, where, what, k, who]) => '<li><div class="mn-lwhen"><b>' + esc(when) + '</b><small>' + esc(where) + '</small></div><div class="mn-lwhat">' + (k ? pic(k, who) : '') + '<p>' + esc(what) + '</p></div></li>').join('')
-      + '</ol><h4>Two Mysteries: The Numberless and the Nameless</h4>' + (G.MYSTERY ? [0, 13].map(n => '<p><b>' + esc(G.MYSTERY[n][0]) + ': ' + (n ? 'Death' : 'The Fool') + '.</b> ' + esc(G.MYSTERY[n][1]) + '</p>').join('') : '')
+      + '</ol>'
+      + switches()
       + sevens()
       + '<p class="mn-lnote">Portraits are public-domain photographs, scaled only. Dates are the ones historians usually give; “about” marks the uncertain.</p>';
+  }
+  /* THE SWITCHES (Gemini, Dec 6: "a lesson about 8/11 and other switches"). Golden Dawn and Waite-Smith only, no later decks. */
+  function switches() {
+    const IM = window.TAROT_IMG || {};
+    const tile = (id, lab) => { const c = D.cards.find(k => k.id === id); if (!c) return '';
+      return '<button type="button" class="mn-l7c mn-swc" data-card="' + id + '" aria-label="' + esc(c.name) + '">' + (IM[id] ? '<img src="' + IM[id] + '" alt="" loading="lazy">' : '') + '<small>' + esc(lab) + '</small></button>'; };
+    const P = [
+      ['Eight and Eleven: Strength and Justice', 'In the Tarot de Marseille, Justice is VIII and Strength is XI. The Golden Dawn set each trump on a path of the Tree of Life by its Hebrew letter, and the letters run in order: Teth, the ninth letter, is Leo, and Lamed, the twelfth, is Libra. Strength, with her lion, belongs to Leo; Justice, with her scales, belongs to Libra. So the Order traded their numbers: Strength became VIII and Justice XI, and the zodiac now runs in order through the trumps, from the Emperor (Aries) to the Moon (Pisces). Waite and Smith printed the swap in 1909, the first published deck to carry it, and most decks since have followed.'],
+      ['The Earliest Orders', 'The first Italian decks did not even agree on an order. The historian Michael Dummett sorted the old orders into three families. In one, the three virtues (Justice, Strength, and Temperance) sit together low in the sequence; in the order played around Ferrara, Justice climbs to just below the World; in the order of Milan, which became the Marseille order, Justice is VIII and the Angel of Judgement sits under the World. In the Bologna game the Angel outranks the World.'],
+      ['New Names for Old Cards', 'Waite renamed some trumps as he redrew them. The Pope became the Hierophant, the revealer of holy things; the Popess became the High Priestess; the House of God became the Tower; the Angel became Judgement. The courts changed in the Golden Dawn too: its King, Queen, Prince, and Princess appear in this deck as Knight, Queen, King, and Page (see Kabbalah).'],
+      ['Etteilla Reorders Everything', 'About 1789 Etteilla renumbered the whole deck to tell the story of creation, beginning with Etteilla (the Questioner) and the days of Genesis. His order did not survive the Golden Dawn, but his written meanings and spreads did.']
+    ];
+    if (G.MYSTERY) P.splice(1, 0, [G.MYSTERY[0][0] + ': The Fool', G.MYSTERY[0][1]], [G.MYSTERY[13][0] + ': Death', G.MYSTERY[13][1]]);
+    return '<h4>The Switches: Eight and Eleven, the Numberless and the Nameless</h4><div class="mn-l7 mn-sw">' + tile('M08', 'VIII Strength · Leo') + tile('M11', 'XI Justice · Libra') + tile('M00', '0 The Fool') + tile('M13', 'XIII Death') + '</div>'
+      + P.map(([h, t]) => '<p><b>' + esc(h) + '.</b> ' + esc(t) + '</p>').join('');
   }
   function sevens() {   /* the Fool apart, then three rows of seven; tap a card for its Card Details */
     const S = G.SEVENS; if (!S) return '';
