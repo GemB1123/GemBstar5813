@@ -3774,7 +3774,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     mk('set-hist', 'History', 'history', '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><g fill="none" stroke="#e8c46a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 20h48a8 8 0 0 1 8 8v52H30a8 8 0 0 1-8-8z"/><path d="M22 72a8 8 0 0 1 8-8h48"/><path d="M36 34h28M36 46h22"/></g></svg>');
     mk('set-kab', 'Kabbalah', 'kabbalah', '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><g fill="none" stroke="#e8c46a" stroke-width="4"><circle cx="50" cy="14" r="7"/><circle cx="28" cy="30" r="7"/><circle cx="72" cy="30" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="28" cy="66" r="7"/><circle cx="72" cy="66" r="7"/><circle cx="50" cy="86" r="7"/><path d="M50 21v22M35 30h30M33 35l12 10M67 35l-12 10M50 57v22M28 37v22M72 37v22"/></g></svg>');
   }
-  window.EA_AT_LEARN = { open, close };
+  window.EA_AT_LEARN = { open, close, history };   /* history() also feeds Explore > Mystery History */
 })();
 </script>
 <script>/* EXPLORE (Gemini, Dec 5): tour the whole deck by family (Majors, Wands, Cups, Swords, Pentacles), AstroTarot (the cards laid out
@@ -3788,7 +3788,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const roman = n => { if (!n) return '0'; const R = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; for (const [v, r] of R) while (n >= v) { s += r; n -= v; } return s; };
   const degIn = L => { L = ((L % 360) + 360) % 360; return Math.round(L % 30) + '° ' + SIGNS[Math.floor(L / 30)]; };
-  const FAM = [['majors', 'Majors'], ['Wands', 'Wands'], ['Cups', 'Cups'], ['Swords', 'Swords'], ['Pentacles', 'Pentacles'], ['astro', 'AstroTarot'], ['conj', 'Conjunction'], ['corr', 'Correspondences']];
+  const FAM = [['majors', 'Majors'], ['Wands', 'Wands'], ['Cups', 'Cups'], ['Swords', 'Swords'], ['Pentacles', 'Pentacles'], ['astro', 'AstroTarot'], ['conj', 'Conjunction'], ['hist', 'Mystery History'], ['corr', 'Correspondences']];
   /* the card's astrology in one short line, and its Kabbalah in another */
   function astro(c) {
     if (c.decan != null) return SIGNS[c.signs[0]] + ' ' + (c.decan % 3 + 1) + ' · ' + c.guide;
@@ -3852,6 +3852,8 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
       + '<div class="mn-cjf" role="radiogroup" aria-label="' + (side === 'g' ? 'Body' : 'Veil') + ' family">' + FAM.slice(0, 5).map(([k, n]) => '<button type="button" role="radio" data-cjf="' + k + '" aria-checked="' + (k === f) + '" aria-label="' + n + '" title="' + n + '">' + icon(k) + '</button>').join('') + '</div>'
       + '<div class="mn-cjr" tabindex="0" role="listbox" aria-label="' + (side === 'g' ? 'Body' : 'Veil') + ' card">' + famOf(f).map(k => '<div class="mn-cjo" role="option" data-cjc="' + k.id + '" aria-selected="' + (k.id === c.id) + '">' + esc(k.name) + '</div>').join('') + '</div></div>';
   }
+  /* MYSTERY HISTORY (Gemini, Dec 6: History in Explore, beneath Conjunction): the same timeline as Settings > History */
+  const histPage = () => (window.EA_AT_LEARN && EA_AT_LEARN.history) ? EA_AT_LEARN.history() : '<p>The history is still loading.</p>';
   function conjPage() {
     if (!CJ) cjLoad();
     return '<div class="mn-cj"><p class="mn-exnote"><small>Two cards in one place, like two planets in conjunction: the Veil lies over the Body, as clear as you like.</small></p>'
@@ -3895,13 +3897,13 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     return '<svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="62" text-anchor="middle" font-size="34" fill="' + gold + '">' + k[0] + '</text></svg>';
   }
   const box = document.createElement('div'); box.id = 'mn-ex'; box.className = 'mn-const mn-learnv mn-exv'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'mn-ex-h');
-  const tabs = (more, role) => '<div class="mn-ltabs mn-extabs' + more + '"' + role + '>' + FAM.map(([k, n]) => '<button type="button"' + (role ? ' role="tab"' : '') + ' data-ex="' + k + '"' + (k === 'corr' || k === 'astro' || k === 'conj' ? ' class="mn-excorr">' + n : ' class="mn-exic" aria-label="' + n + '" title="' + n + '">' + icon(k)) + '</button>').join('') + '</div>';
+  const tabs = (more, role) => '<div class="mn-ltabs mn-extabs' + more + '"' + role + '>' + FAM.map(([k, n]) => '<button type="button"' + (role ? ' role="tab"' : '') + ' data-ex="' + k + '"' + (k === 'corr' || k === 'astro' || k === 'conj' || k === 'hist' ? ' class="mn-excorr">' + n : ' class="mn-exic" aria-label="' + n + '" title="' + n + '">' + icon(k)) + '</button>').join('') + '</div>';
   /* the same buttons again at the bottom of the scroll (Gemini, Dec 5) */
   box.innerHTML = '<button type="button" class="mn-x mn-cx" id="mn-exx" aria-label="Close Explore">&times;</button><h2 id="mn-ex-h">Explore</h2>' + tabs('', ' role="tablist"') + '<div id="mn-exbody" class="mn-lbody"></div>' + tabs(' mn-extabs-end', '');
   document.body.appendChild(box);
   function show(f) {
     box.querySelectorAll('[data-ex]').forEach(b => b.setAttribute('aria-selected', b.dataset.ex === f ? 'true' : 'false'));
-    $('mn-exbody').innerHTML = f === 'corr' ? corr() : f === 'astro' ? astroPage() : f === 'conj' ? conjPage() : grid(f); box.scrollTop = 0; if (f === 'conj') cjWire();
+    $('mn-exbody').innerHTML = f === 'corr' ? corr() : f === 'astro' ? astroPage() : f === 'conj' ? conjPage() : f === 'hist' ? histPage() : grid(f); box.scrollTop = 0; if (f === 'conj') cjWire();
     try { localStorage.setItem('at-explore', f); } catch (e) { }
   }
   function open(f) { if (!f) { try { f = localStorage.getItem('at-explore'); } catch (e) { } } show(FAM.some(x => x[0] === f) ? f : 'majors');
