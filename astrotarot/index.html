@@ -682,6 +682,14 @@ html.mn-opening .mn-tm,html.mn-dealt .mn-tm,html.mn-atonly .mn-tm{display:none}
 .mn-fcard.big .mn-fcn,.mn-fcard.big .mn-fcb{display:none!important}
 .mn-fcard.big .mn-fci{height:min(calc(100vh - 24px),calc((100vw - 12px) * 1.732));max-width:calc(100vw - 12px)}
 html.mn-f-pamela .mn-fcn{font-family:'Almendra SC',Georgia,serif}html.mn-f-roman .mn-fcn{font-family:'Cinzel',Georgia,serif;font-weight:600}html.mn-f-clean .mn-fcn{font-family:Inter,-apple-system,sans-serif;font-weight:700}
+
+/* YOUR CARDS FOR EACH CHART (Gemini, Dec 6): two columns while a wheel is added, the birth chart left, the added chart right */
+.mn-spcol{display:flex;flex-direction:column;gap:4px;min-width:0}.mn-spcol[hidden]{display:none}
+.mn-sph{margin:2px 4px 4px;color:#f3d77e;font:400 15px/1.15 'Fondamento',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mn-sph:empty{display:none}
+#mn-spm.mn-sp2{flex-direction:row;gap:8px;width:auto;max-width:none}
+#mn-spm.mn-sp2 .mn-spcol{flex:1 1 0}
+#mn-spm.mn-sp2 button{min-width:0;white-space:normal}
+html.mn-f-pamela .mn-sph{font-family:'Almendra SC',Georgia,serif}html.mn-f-roman .mn-sph{font-family:'Cinzel',Georgia,serif}html.mn-f-clean .mn-sph{font-family:Inter,-apple-system,sans-serif}
 </style>
 </head><body>
 <main class="mn-app">
@@ -3045,7 +3053,7 @@ async function save(type, ext) {
 }
 /* Menus as in Main (Gemini, Dec 1): Settings in the lower left; Games and Image drop-ups in the lower right */
 const DD = [['mn-readg', 'mn-rdm'], ['mn-spb', 'mn-spm'], ['mn-gameb', 'mn-gamem'], ['mn-imgb', 'mn-imgm']];
-const ddOpen = (m, on) => { if (on && m === 'mn-imgm') picTicks(); DD.forEach(([b, k]) => { const o = on && k === m; $(k).hidden = !o; $(b).setAttribute('aria-expanded', o ? 'true' : 'false'); }); if (on) { const f = $(m).querySelector('button:not(:disabled)'); if (f) f.focus(); } };
+const ddOpen = (m, on) => { if (on && m === 'mn-imgm') picTicks(); if (on && m === 'mn-spm' && typeof spCols === 'function') spCols(); DD.forEach(([b, k]) => { const o = on && k === m; $(k).hidden = !o; $(b).setAttribute('aria-expanded', o ? 'true' : 'false'); }); if (on) { const f = $(m).querySelector('button:not(:disabled)'); if (f) f.focus(); } };
 const imgOpen = on => ddOpen('mn-imgm', on);
 DD.forEach(([b, m]) => { $(b).onclick = e => { e.stopPropagation(); ddOpen(m, $(m).hidden); }; $(m).addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => ddOpen(m, false), 0); }); });
 document.addEventListener('click', e => { if (!e.target.closest('.mn-dd')) ddOpen(null, false); });
@@ -3359,7 +3367,8 @@ if ($('set-full')) $('set-full').onclick = () => { try { localStorage.setItem('a
 if ($('set-planets')) { $('set-planets').onclick = () => setPlanets(!PL.on); const ic = $('mn-pl-ico'); if (ic && window.AT_PLG) ic.innerHTML = '<g transform="translate(50 50) scale(2.4)" fill="none" stroke="#e8c46a" color="#e8c46a" stroke-linecap="round" stroke-linejoin="round">' + AT_PLG.Sun + '</g>'; planetsBtn(); }
 /* ADD A WHEEL (Gemini, Dec 5): a second chart over the first, its own label on the right; { type: 'ea-chart2', off: true } takes it away */
 window.addEventListener('message', e => { const d = e.data; if (!d || d.type !== 'ea-chart2') return;
-  PL.chart2 = d.off || !d.pos ? null : { name: d.name || '', pos: d.pos, ret: d.ret || {}, angles: d.angles || null, color: d.color || null }; label2(d.off ? null : d); replot(); });
+  PL.chart2 = d.off || !d.pos ? null : { name: d.name || '', pos: d.pos, ret: d.ret || {}, angles: d.angles || null, color: d.color || null, kind: d.kind || '', ms: d.ms, dateText: d.dateText || '', lun: d.lun || null };
+  spCols(); label2(d.off ? null : d); replot(); });
 function label2(d) {
   let h = document.querySelector('.mn-head2');
   document.documentElement.classList.toggle('mn-w2', !!d);
@@ -3425,11 +3434,14 @@ const decOf = lon => Math.floor((((lon % 360) + 360) % 360) / 10) % 36;
 const decTag = d => SN[Math.floor(d / 3)] + ' ' + (d % 3 + 1);
 const majorN = n => D.cards.find(k => k.arcana === 'Major' && k.n === (n === 22 ? 0 : n));
 const readOf = c => (RTXT[c.id] || {}).reading || '';
-const spState = { kind: null, moonPick: null, name: null, cards: null };
+const spState = { kind: null, moonPick: null, name: null, cards: null, who: 1 };
 function digits(n) { return String(n).split('').map(Number); }
 function reduceSteps(t) { const st = []; while (t > 22) { const ds = digits(t), u = ds.reduce((a, b) => a + b, 0); st.push(ds.join(' + ') + ' = ' + u); t = u; } return { t, st }; }
 function chartNow() { return PL.chart || nowChart(); }
-function needChart() { const c = chartNow(); return c && c.pos ? c : null; }
+function needChart() {
+  if (spState.who === 2 && PL.chart2 && PL.chart2.pos) { const k = PL.chart2, A = k.angles;   /* the added wheel, read like a chart (Gemini, Dec 6) */
+    return { name: k.name, pos: k.pos, full: k.pos, asc: A && A.AS != null ? A.AS : null, node: k.pos.Node != null ? k.pos.Node : null, timed: !!(A && A.AS != null), dateText: k.dateText, lun: k.lun, lunNow: k.lun }; }
+  const c = chartNow(); return c && c.pos ? c : null; }
 /* the Moon for a chart with no birth time: the tick box she chose, or the noon Moon */
 function moonCard(c) {
   if (!c.timed && c.moonDay && c.moonDay.length > 1 && spState.moonPick != null) return decanCard(c.moonDay[spState.moonPick].d);
@@ -3532,6 +3544,7 @@ let spTree = null;
 function showSpread(kind, redeal) {
   if (redeal) spState.cards = null; if (kind !== spState.kind) { spState.kind = kind; if (!['flash', 'seven', 'houses'].includes(kind)) spState.cards = null; }
   const S = buildSpread(kind); if (spTree) spTree.stop();
+  if (spState.who === 2 && PL.chart2) S.title = PL.chart2.name + ' \u00b7 ' + S.title.replace(/^Your /, '');
   $('mn-spname-h').textContent = S.title; $('mn-spnote').textContent = S.note || '';
   $('mn-spextra').innerHTML = S.extra || '';
   const row = $('mn-sprow'); row.innerHTML = ''; row.classList.toggle('many', S.items.length > 5);
@@ -3565,7 +3578,28 @@ $('mn-spdeal').onclick = async () => { if (SHUF.on) return; if (await shuffleSho
 SPV.addEventListener('change', e => { if (e.target.name === 'mn-moonpick') { spState.moonPick = +e.target.value; showSpread(spState.kind); } });
 SPV.addEventListener('submit', e => { if (e.target.id === 'mn-spname') { e.preventDefault(); spState.name = $('mn-spname-in').value.trim(); showSpread('name'); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !SPV.hidden && info.hidden && rd.hidden) { e.preventDefault(); e.stopImmediatePropagation(); closeSpreadView(); } }, true);
-document.querySelectorAll('#mn-spm [data-sp], #mn-rdm [data-sp]').forEach(b => b.onclick = async () => { ddOpen(null, false); spState.moonPick = null;
+/* CARDS FOR EACH CHART (Gemini, Dec 6): with a wheel added, Your Cards opens two columns, the birth chart's on the left and the added
+   chart's on the right. The right side has Numbers but no Name; in that place, Relocate (Transits and Returns) or Angles (Progressions). */
+{ const m = $('mn-spm'), left = document.createElement('div'), right = document.createElement('div');
+  left.className = right.className = 'mn-spcol'; left.dataset.who = '1'; right.dataset.who = '2';
+  left.innerHTML = '<p class="mn-sph"></p>'; [...m.querySelectorAll('[data-sp]')].forEach(b => { b.dataset.full = b.textContent; left.appendChild(b); });
+  right.innerHTML = '<p class="mn-sph"></p>' + [['trinity', 'Astro Trinity'], ['planets', 'Chart'], ['numbers', 'Numbers']].map(([k, t]) => '<button type="button" role="menuitem" data-sp="' + k + '" data-who="2">' + t + '</button>').join('')
+    + '<button type="button" role="menuitem" class="mn-sp2opt"></button><button type="button" role="menuitem" data-sp="lunation" data-who="2">Lunation</button>';
+  m.append(left, right);
+  right.querySelector('.mn-sp2opt').onclick = e => { ddOpen(null, false); window.dispatchEvent(new CustomEvent('at-chart2-opt', { detail: e.currentTarget.dataset.opt })); }; }
+function spCols() { const m = $('mn-spm'); if (!m) return; const two = !!(PL.chart && PL.chart2 && PL.chart2.pos), c = chartNow();
+  m.classList.toggle('mn-sp2', two); const [L, Rt] = m.querySelectorAll('.mn-spcol'); if (!L || !Rt) return; Rt.hidden = !two;
+  L.querySelector('.mn-sph').textContent = two && c ? c.name : ''; Rt.querySelector('.mn-sph').textContent = two ? PL.chart2.name : '';
+  L.querySelectorAll('[data-sp]').forEach(b => { b.textContent = two ? b.dataset.full.replace(/^Your /, '') : b.dataset.full; });
+  const o = Rt.querySelector('.mn-sp2opt'), k = two ? PL.chart2.kind : ''; o.hidden = !(k === 'now' || k === 'sr' || k === 'lr' || k === 'pr');
+  o.dataset.opt = k === 'pr' ? 'angles' : 'reloc'; o.textContent = k === 'pr' ? 'Angles' : 'Relocate';
+  /* above the Time Machine row when it shows (it covered the lower items), across the screen when there are two columns */
+  const tm = document.getElementById('mn-tm'), up = tm && !tm.hidden && tm.getClientRects().length ? tm.getBoundingClientRect().top : null;
+  if (up != null || two) { const bar = m.closest('.mn-dd') && m.closest('.mn-dd').parentElement, t = up != null ? up : (bar ? bar.getBoundingClientRect().top : innerHeight - 70);
+    Object.assign(m.style, { position: 'fixed', bottom: Math.round(innerHeight - t + 8) + 'px', left: two ? '10px' : '', right: two ? '10px' : '', zIndex: '12' }); }
+  else Object.assign(m.style, { position: '', bottom: '', left: '', right: '', zIndex: '' }); }
+spCols();
+document.querySelectorAll('#mn-spm [data-sp], #mn-rdm [data-sp]').forEach(b => b.onclick = async () => { ddOpen(null, false); spState.moonPick = null; spState.who = b.dataset.who === '2' && PL.chart2 ? 2 : 1;
   if (['flash', 'seven', 'houses'].includes(b.dataset.sp)) { if (SHUF.on) return; closeSpread(true); await shuffleShow(); }   /* the shuffle before a reading from the whole deck */
   showSpread(b.dataset.sp, true); });
 { const m = $('mn-rdm'), o = document.createElement('button'); o.type = 'button'; o.setAttribute('role', 'menuitemcheckbox'); o.className = 'mn-shufopt'; o.textContent = 'Skip The Shuffle';
@@ -4404,6 +4438,8 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
     if (j > from) { j -= 360 / speed; for (let i = 0; i < 6; i++) j -= (((P(j)[body] - target) % 360 + 540) % 360 - 180) / speed; }
     return j;
   }
+  window.addEventListener('at-chart2-opt', e => { openSheet('list');   /* Relocate (Transits, Returns) or Angles (Progressions), from Your Cards */
+    const f = e.detail === 'angles' ? sheet.querySelector('.mn-pang') : $('mn-rlp'); if (f) { f.scrollIntoView({ block: 'center' }); if (f.focus) f.focus(); } });
   async function second() {
     const k = getW2(), off = () => window.postMessage({ type: 'ea-chart2', off: true }, '*');
     if (!k || !curRec) { tmRender(''); return off(); }
@@ -4447,6 +4483,9 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
     if (k === 'sr' || k === 'lr') { const pl = placeOf(r), d = new Date(msOfJd(j)), o = { timeZone: m.tz }; let a = '', b = '';
       try { a = d.toLocaleDateString(undefined, Object.assign({ month: '2-digit', day: '2-digit', year: 'numeric' }, o)); b = d.toLocaleTimeString(undefined, Object.assign({ hour: 'numeric', minute: '2-digit' }, o)); } catch (e) { a = d.toDateString(); }
       m.note = a + ' \u00b7 ' + b + (pl && pl.label ? '\n' + pl.label : ''); }
+    /* for the added chart's own cards (Your Cards, right column): its kind, date, and lunation */
+    m.kind = k; try { m.dateText = new Date(m.ms).toLocaleDateString('en-US', { timeZone: m.tz, month: '2-digit', day: '2-digit', year: 'numeric' }); } catch (e) { m.dateText = ''; }
+    try { m.lun = lunation(k === 'sa' || k === 'pr' ? now : j); } catch (e) { m.lun = null; }
     tmRetMs = k === 'sr' || k === 'lr' ? msOfJd(j) : null; window.postMessage(m, '*'); tmRender(k, jb, now, m.tz);
   }
 
