@@ -614,6 +614,10 @@ body:has(.mn-imgm:not([hidden])) .mn-eggtip{opacity:0!important}   /* the tip ne
 .mn-chw2 button small{opacity:.7;font-size:.78em;margin-top:2px}
 .mn-chw2 button[aria-checked=true]{border-color:#e8c46a;background:rgba(232,196,106,.14)}
 .mn-chw2 button[data-w2=""]{grid-column:1 / -1}
+.mn-pa{position:relative;display:flex}.mn-pa>[data-pa]{flex:1;padding-right:34px}
+.mn-pa .mn-pai{position:absolute;top:4px;right:4px;width:28px;height:28px;padding:0;align-items:center;justify-content:center;border-radius:50%;font:italic 700 15px Georgia,serif;color:#e8c46a;border-color:rgba(232,196,106,.55)}
+.mn-pa .mn-pai[aria-expanded=true]{background:rgba(232,196,106,.25)}
+.mn-painfo{margin:2px 0 10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(214,205,184,.25);color:#efe6d2;font-size:15px;line-height:1.4}
 /* TEACHER MODE (Gemini, Dec 5): the selfie camera in a gold card frame, upper right (the teacher space) */
 .mn-tcam{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:30;width:min(27vw,150px);aspect-ratio:825/1429;padding:5px;border-radius:9px;background:linear-gradient(#fff3c8,#e6bf5c 45%,#7d6a45);box-shadow:0 6px 22px rgba(0,0,0,.55)}
 .mn-tcam[hidden]{display:none}
@@ -4318,8 +4322,15 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
   function setReloc(r, pl) { if (!r || !r.id) return; const o = relocs(); if (pl) o[r.id] = pl; else delete o[r.id]; try { localStorage.setItem(RLK, JSON.stringify(o)); } catch (e) { } cast(r); }
   let curRec = null, tmT = null;   /* tmT: the Time Machine moment for the added wheel (ms), null = right now */
   const W2 = [['', 'None', 'One chart only'], ['now', 'Present', 'The planets right now'], ['sr', 'Solar Return', 'This year\u2019s return of the Sun'], ['lr', 'Lunar Return', 'This month\u2019s return of the Moon'], ['pr', 'Progressions', 'A day for each year of life'], ['sa', 'Solar Arc', 'Every planet moved by the progressed Sun']];
-  const PA = [['sal', 'Solar Arc In Longitude'], ['sara', 'Solar Arc In RA'], ['naibod', 'Naibod'], ['mq', 'Mean Quotidian'], ['off', 'Off']];
-  const getPA = () => { try { const v = localStorage.getItem('at-pang'); return PA.some(x => x[0] === v) ? v : 'sal'; } catch (e) { return 'sal'; } };
+  /* PROGRESSED ANGLES (Gemini, Dec 5, global via Leo): Mean Quotidian is the default and comes first; each method has an info button */
+  const PA = [['mq', 'Mean Quotidian'], ['sal', 'Solar Arc In Longitude'], ['sara', 'Solar Arc In RA'], ['naibod', 'Naibod'], ['off', 'Off']];
+  const PAI = { mq: 'The angles of the chart cast for the Reference date, at the birth place. The sky turns a full day for each year of life, so the progressed Ascendant and Midheaven travel quickly, around the whole zodiac.',
+    sal: 'The birth Midheaven moves forward by the solar arc, how far the progressed Sun has traveled, measured along the zodiac. The Ascendant follows from that Midheaven at the birth latitude. About a degree a year.',
+    sara: 'Like Solar Arc In Longitude, but the arc is measured along the celestial equator (right ascension), so the Midheaven moves a little faster or slower with the seasons of the Sun.',
+    naibod: 'The Midheaven moves at the Sun\u2019s average daily motion, 0\u00b059\u2032 for each year of life, the same steady pace every year.',
+    off: 'No progressed Ascendant or Midheaven on the wheel.' };
+  const paInfo = k => (window.EATime && EATime.angles && EATime.angles.INFO && EATime.angles.INFO[k]) || PAI[k] || '';
+  const getPA = () => { try { const v = localStorage.getItem('at-pang'); return PA.some(x => x[0] === v) ? v : 'mq'; } catch (e) { return 'mq'; } };
   const getW2 = () => { try { return localStorage.getItem('at-wheel2') || ''; } catch (e) { return ''; } };
   const setW2 = k => { try { localStorage.setItem('at-wheel2', k); } catch (e) { } tmT = null; tmStop(); second(); };
   const msOfJd = jd => (jd - 2440587.5) * 864e5;
@@ -4350,7 +4361,8 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
       if (pm !== 'off' && !r.unknown && pl && pl.lat != null) { const pn = EA_JPL.positions(jb), pp = EA_JPL.positions(j), ramc0 = n360(EA_JPL.gast(jb) + pl.lon), mc0 = mcOf(jb, pl.lon);
         if (pn && pp && mc0 != null) { const arc = ((pp.Sun - pn.Sun) % 360 + 360) % 360,
           ramc = pm === 'sara' ? ramc0 + (raOf(pp.Sun) - raOf(pn.Sun)) : pm === 'naibod' ? ramc0 + 0.98564733 * (now - jb) / 365.2422 : pm === 'mq' ? ramc0 + 360.98564733 * (j - jb) : raOf(mc0 + arc);
-          m.angles = angOf(n360(ramc), pl.lat); } }
+          const SA = window.EATime && EATime.angles;   /* Leo's shared helper (Device PR #336) once it is in main; same math */
+          m.angles = SA ? SA.progressed(pm, { natMC: mc0, lat: pl.lat, natSun: pn.Sun, progSun: pp.Sun, birthJd: jb, jd: now, progJd: j }) : angOf(n360(ramc), pl.lat); } }
       m.note = 'For ' + f(msOfJd(now), m.tz, Object.assign({}, D, T)) + '\nReference date ' + f(msOfJd(j), r.place.tz, D) + '\n' + f(msOfJd(j), r.place.tz, T) + ', age ' + ((now - jb) / 365.2422).toFixed(2); }
     else if (k === 'sa') { j = jb + (now - jb) / 365.2422; await needAll([j, j + 1]); m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; }
     if (j == null || getW2() !== k || curRec !== r) return;
@@ -4364,7 +4376,7 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
       m.note = 'Directed for ' + f(msOfJd(now), m.tz, { month: '2-digit', day: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + '\nArc ' + dg + '\u00b0' + String(mn).padStart(2, '0') + '\u2032\nReference date ' + f(msOfJd(j), r.place.tz, { month: '2-digit', day: '2-digit', year: 'numeric' });
       Object.assign(m, { name: 'Solar Arc', pos: q, ret: {}, ms: msOfJd(now), color: '#86d9a5' });
       /* "Arc the angles" (Gemini, Dec 5, via Leo): directed AS and MC = natal AS and MC + the arc in longitude */
-      const pl = placeOf(r); if (!r.unknown && pl && pl.lat != null) { const as = ascOf(jb, pl.lat, pl.lon), mc = mcOf(jb, pl.lon); if (as != null && mc != null) m.angles = { AS: (as + arc) % 360, MC: (mc + arc) % 360 }; }
+      const pl = placeOf(r); if (!r.unknown && pl && pl.lat != null) { const as = ascOf(jb, pl.lat, pl.lon), mc = mcOf(jb, pl.lon); if (as != null && mc != null) m.angles = window.EATime && EATime.angles ? EATime.angles.directed(as, mc, arc) : { AS: (as + arc) % 360, MC: (mc + arc) % 360 }; }
     } else Object.assign(m, { name, pos: p, ret: rets(j, p), ms: msOfJd(j) });
     /* RETURN ANGLES (Gemini, Dec 5: "ascendant and mid heaven in solar and lunar return charts"): the return's AS and MC, cast for the birth place */
     if ((k === 'sr' || k === 'lr') && !r.unknown) { const pl = placeOf(r); if (pl && pl.lat != null) { const as = ascOf(j, pl.lat, pl.lon), mc = mcOf(j, pl.lon); if (as != null && mc != null) m.angles = { AS: as, MC: mc }; } if (relocOf(r)) m.name += ' (relocated)'; }
@@ -4545,7 +4557,7 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
         + (Rx.length ? '<h3 class="mn-chcap">Recents</h3>' + Rx.map((c, i) => '<button type="button" class="mn-chrow" data-rec="' + i + '"><b>' + esc(c.name) + '</b><small>' + esc(when(c)) + ' · ' + esc(c.place.label) + '</small></button>').join('') : '')
         + '<button type="button" class="mn-chnew" id="mn-chnew">New Chart</button>'
         + (curRec ? '<h3 class="mn-chcap">Add A Wheel To ' + esc(curRec.name) + '</h3><div class="mn-chw2" role="radiogroup" aria-label="Add a wheel">' + W2.map(([k, t, n]) => '<button type="button" role="radio" data-w2="' + k + '" aria-checked="' + (getW2() === k) + '"><b>' + t + '</b><small>' + n + '</small></button>').join('') + '</div>'
-          + '<div class="mn-pang"' + (getW2() === 'pr' ? '' : ' hidden') + '><h3 class="mn-chcap">Progressed Angles</h3><div class="mn-chw2" role="radiogroup" aria-label="Progressed angles">' + PA.map(([k, n]) => '<button type="button" role="radio" data-pa="' + k + '" aria-checked="' + (getPA() === k) + '"><b>' + n + '</b></button>').join('') + '</div></div>' : '<p class="mn-chmsg">Open a saved chart to add a second wheel (Present, Solar Return, Lunar Return, Progressions, or Solar Arc).</p>')
+          + '<div class="mn-pang"' + (getW2() === 'pr' ? '' : ' hidden') + '><h3 class="mn-chcap">Progressed Angles</h3><div class="mn-chw2" role="radiogroup" aria-label="Progressed angles">' + PA.map(([k, n]) => '<div class="mn-pa"><button type="button" role="radio" data-pa="' + k + '" aria-checked="' + (getPA() === k) + '"><b>' + n + '</b>' + (k === 'mq' ? '<small>Default</small>' : '') + '</button><button type="button" class="mn-pai" data-pai="' + k + '" aria-label="About ' + n + '" aria-expanded="false">i</button></div>').join('') + '</div><p class="mn-painfo" hidden></p></div>' : '<p class="mn-chmsg">Open a saved chart to add a second wheel (Present, Solar Return, Lunar Return, Progressions, or Solar Arc).</p>')
         + (curRec && !curRec.unknown ? (() => { const rl = relocOf(curRec); return '<h3 class="mn-chcap">Relocate ' + esc(curRec.name) + '</h3><div class="mn-chf mn-rl"><p class="mn-locnow">Drawn for <b>' + esc((rl || curRec.place).label) + '</b>' + (rl ? ' (relocated; born in ' + esc(curRec.place.label) + ')' : ' (the birth place)') + '. Moves the Ascendant and Midheaven, and the returns.</p>'
           + '<button type="button" class="mn-chrow" id="mn-rlgps"><b>Use My Location</b><small>Where this phone is now</small></button>'
           + '<label>Another Place<input id="mn-rlp" placeholder="Start typing a city" aria-autocomplete="list" aria-controls="mn-rll"></label><div id="mn-rll" class="mn-chpl" role="listbox"></div>'
@@ -4629,6 +4641,8 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
         setReloc(rec, { label: g ? longName(g) : 'My Location', lat: pos.coords.latitude, lon: pos.coords.longitude, tz: (g && g.timezone) || devTz() }); render('list'); },
         () => msg('Location is off. On iPhone: Settings, Privacy & Security, Location Services, Safari Websites, While Using the App.'), { maximumAge: 0, timeout: 15000 })); return; }
     const w2 = t.closest('[data-w2]'); if (w2) { setW2(w2.dataset.w2); sheet.querySelectorAll('[data-w2]').forEach(b => b.setAttribute('aria-checked', String(b === w2))); const pg = sheet.querySelector('.mn-pang'); if (pg) pg.hidden = w2.dataset.w2 !== 'pr'; return; }
+    const pi = t.closest('[data-pai]'); if (pi) { const box = sheet.querySelector('.mn-painfo'), k = pi.dataset.pai, on = pi.getAttribute('aria-expanded') !== 'true';
+      sheet.querySelectorAll('[data-pai]').forEach(b => b.setAttribute('aria-expanded', 'false')); if (box) { box.hidden = !on; box.textContent = on ? (PA.find(x => x[0] === k) || [])[1] + ': ' + paInfo(k) : ''; } if (on) pi.setAttribute('aria-expanded', 'true'); return; }
     const pa = t.closest('[data-pa]'); if (pa) { try { localStorage.setItem('at-pang', pa.dataset.pa); } catch (e) { } sheet.querySelectorAll('[data-pa]').forEach(b => b.setAttribute('aria-checked', String(b === pa))); second(); return; }
     const r = t.closest('[data-ch]'); if (r) { choose(r.dataset.ch); return; }
     const fv = t.closest('[data-fav]'); if (fv) { toggleFav(fv.dataset.fav); render('list'); const b = sheet.querySelector('[data-fav="' + CSS.escape(fv.dataset.fav) + '"]'); if (b) b.focus(); return; }
