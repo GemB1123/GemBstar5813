@@ -643,6 +643,17 @@ html.mn-opening .mn-tm,html.mn-dealt .mn-tm,html.mn-atonly .mn-tm{display:none}
 .mn-tmrow{display:flex;gap:8px}.mn-tmrow button,.mn-tmunits button{min-height:40px;padding:4px 14px;border-radius:8px;border:1px solid rgba(214,205,184,.5);background:rgba(0,0,0,.25);color:#f3e7c4;font:600 15px inherit;cursor:pointer}
 .mn-tmrow .mn-tmgo{background:rgba(232,196,106,.25);border-color:#e8c46a}
 .mn-tmunits{display:flex;flex-wrap:wrap;gap:6px}.mn-tmunits button[aria-checked=true]{background:rgba(232,196,106,.28);border-color:#e8c46a;color:#fff6dc}
+.mn-rl{display:flex;flex-direction:column;gap:8px}   /* Relocate (Gemini, Dec 5) */
+/* CHART ICONS under a saved chart's name (Gemini, Dec 5; Main's Options and Wheels icons) */
+.mn-ci{display:flex;align-items:center;gap:6px;margin-top:5px;pointer-events:auto}.mn-ci[hidden]{display:none}
+.mn-ci button{width:34px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(214,205,184,.4);background:rgba(0,0,0,.25);color:#e8c46a;cursor:pointer;padding:0}
+.mn-ci button:focus-visible,.mn-cim button:focus-visible{outline:2px solid #e8c46a;outline-offset:1px}
+.mn-ci button[aria-expanded=true]{background:rgba(232,196,106,.25);border-color:#e8c46a}
+.mn-cim{position:fixed;z-index:30;min-width:190px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:12px;background:rgba(8,12,28,.96);border:1px solid rgba(214,205,184,.4);box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:auto}
+.mn-cim[hidden]{display:none}
+.mn-cim button{text-align:left;min-height:40px;padding:6px 12px;border-radius:8px;border:0;background:none;color:#f3e7c4;font:600 15px Alegreya,Georgia,serif;cursor:pointer}
+.mn-cim button:hover{background:rgba(214,205,184,.15)}.mn-cim button[aria-checked=true]{background:rgba(232,196,106,.22);color:#fff6dc}
+.mn-cicap{margin:2px 12px 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#c9b27a}
 </style>
 </head><body>
 <main class="mn-app">
@@ -3911,6 +3922,69 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   window.EACharts = { KEY: KEY, RKEY: RKEY, FORMAT: FORMAT, read: read, recents: recents, save: save, normalize: normalize, fileText: fileText, importText: importText, download: download, pickFile: pickFile };
 })();
 </script>
+<script>/* ---------- EAChartIcons: the chart icons under every chart label (Leo, Painter World, Nov 23 2026; Gemini: "make these icons global") ----------
+   Three icons, each opening a small menu just below it:
+     ⊕ Options  (the Earth glyph)   New, Open, Save, Edit, Clear, Relocate, and for Transits the Clock switch
+     🕒 Clock                        Now, Set Date And Time   (only under wheels that move with time: Transits, Progressions, Solar Arc)
+     ◎ Wheels   (two circles)        the wheel chips, then the wheels to add (Transits, Secondary/Minor/Tertiary Progressions, Solar Arc,
+                                     a partner chart, Swap, Davison, Composite). Apps with one wheel (the Moon) leave it out.
+   Rules (Gemini, Nov 23): entered charts (birth, event, partner) get Options, plus Wheels when the chart is the inner one; added wheels
+   (Transits, Progressions, Solar Arc) get all three. "Transits", never "Current Transits"; the label reads "Clock" while the Clock runs.
+
+   Wheel chips: the charts on the wheel, inner to outer, left to right, in their ring colors, with two-letter codes astrologers use.
+   Drag a chip left or right, or focus it and press Alt with ← or →, to change the wheel order. Click one for that chart's options.
+
+   window.EAChartIcons
+     ICON.options / ICON.clock / ICON.wheels / ICON.scope / ICON.compass   SVG strings (18 px, currentColor); compass = Facing North, shown only for
+                                               southern places (Gemini, Nov 23: every app, as in the Moon); button('compass',{open:on})
+     CODE   {chart:'Ch', transits:'Tr', secondary:'Pr', minor:'MP', tertiary:'TP', solarArc:'SA', directions:'PD', profections:'Pf'}; partner n: 'C'+n
+     COLOR  ring colors {chart:'#f5c35c', transits:'#d6dae2', progressions:'#8fb8ff', solarArc:'#86d9a5'}
+     button(kind, {id, open, act, label, title})  one icon button (kind 'options' | 'clock' | 'wheels'); data-act defaults to 'eaci'
+     chips(list, {blink})   list [{id, code, color, name}] inner to outer -> the chip row HTML (class .eaci-chips; chips are .eaci-chip, data-id)
+     onMove(fn)             fn(id, toIndex) is called when a chip is dragged or moved with Alt+arrow; return true if the order changed
+                            (the host redraws; focus returns to the moved chip)
+     onChip(fn)             fn(id) for a plain click on a chip (open that chart's options)
+   The host draws its own menus; the look (.eaci-*) is injected once below. */
+(function(){
+const SV=(b,w)=>`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${w||1.8}" stroke-linecap="round">${b}</svg>`;
+const ICON={options:SV('<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/>'),
+ /* Telescope (Gemini, Nov 30): the star tool; the magnifier is kept for Search */
+ scope:SV('<path d="M3.6 14.2 15.8 8.4l1.5 3.2-12.2 5.8z"/><path d="M15.8 8.4l3-1.4 1.6 3.3-3 1.4"/><path d="M11 14.6 7.6 21M11 14.6l3.4 6.4"/>',1.7),
+ clock:SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/>'),
+ wheels:SV('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',1.7),
+ /* Facing North compass rose (Kid's Moon app drawing, Gemini Nov 23: in every app, only for southern places) */
+ compass:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".6"/><path d="M12 2.6 14.2 12h-4.4Z" fill="currentColor"/><path d="M12 21.4 9.8 12h4.4Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M2.6 12 12 10.3v3.4ZM21.4 12 12 10.3v3.4Z" fill="currentColor" opacity=".55"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>'};
+const CODE={chart:'Ch',transits:'Tr',secondary:'Pr',minor:'MP',tertiary:'TP',solarArc:'SA',directions:'PD',profections:'Pf'};
+const COLOR={chart:'#f5c35c',transits:'#d6dae2',progressions:'#8fb8ff',solarArc:'#86d9a5'};
+const LAB={compass:['Facing North','Facing North: mirror the chart so the east is on the right (Southern Hemisphere)'],options:['Chart Options','Chart Options: New, Open, Save, Edit, Clear'],clock:['Time: Now, Or Set The Date And Time','Now, Or Set The Date And Time'],wheels:['Wheels','Wheels: Transits, Progressions, Solar Arc, Synastry']};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function button(kind,o){o=o||{};const L=LAB[kind]||[kind,kind],op=!!o.open;
+ return `<button type="button" data-act="${o.act||'eaci'}" data-id="${esc(o.id!=null?o.id:kind)}" class="bic eaci-b mn ${op?'op':''}" aria-expanded="${op}" aria-haspopup="menu" aria-label="${esc(o.label||L[0])}" title="${esc(o.title||L[1])}">${ICON[kind]||''}</button>`}
+function chips(list,o){o=o||{};const n=list.length;
+ return `<div class="eaci-chips wchips${o.blink?' blink':''}" role="list" aria-label="Wheels, inner to outer. Drag or press Alt and an arrow key to reorder">${list.map((c,i)=>`<button type="button" role="listitem" class="eaci-chip wch" draggable="true" data-act="${o.act||'wchip'}" data-id="${esc(c.id)}" style="--c:${esc(c.color||'#d6cdb8')}" title="${esc(c.name)}: wheel ${i+1} of ${n}${i===0?' (inner)':i===n-1?' (outer)':''}. Drag to reorder; click for options" aria-label="${esc(c.name)}, wheel ${i+1} of ${n}">${esc(c.code)}</button>`).join('')}</div>`}
+let MOVE=null,CHIP=null;
+const onMove=f=>{MOVE=f},onChip=f=>{CHIP=f};
+const chipOf=e=>e.target&&e.target.closest&&e.target.closest('.eaci-chip');
+document.addEventListener('dragstart',e=>{const c=chipOf(e);if(!c)return;e.dataTransfer.setData('text/plain',c.dataset.id);e.dataTransfer.effectAllowed='move'});
+document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('.eaci-chips'))e.preventDefault()});
+document.addEventListener('drop',e=>{const row=e.target.closest&&e.target.closest('.eaci-chips');if(!row||!MOVE)return;e.preventDefault();const id=e.dataTransfer.getData('text/plain');
+ const cs=[...row.querySelectorAll('.eaci-chip')].filter(c=>c.dataset.id!==id);let to=cs.length;for(let n=0;n<cs.length;n++){const r=cs[n].getBoundingClientRect();if(e.clientX<r.left+r.width/2){to=n;break}}   /* the place among the other chips */
+ MOVE(id,to)});
+document.addEventListener('keydown',e=>{const c=chipOf(e);if(!c||!MOVE||!e.altKey||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;e.preventDefault();e.stopImmediatePropagation();
+ const id=c.dataset.id,cs=[...c.parentNode.querySelectorAll('.eaci-chip')],i=cs.indexOf(c);
+ if(MOVE(id,i+(e.key==='ArrowLeft'?-1:1))){const f=document.querySelector(`.eaci-chip[data-id="${id}"]`);if(f)f.focus()}},true);
+document.addEventListener('click',e=>{const c=chipOf(e);if(c&&CHIP&&c.dataset.act==='eaci-chip'){CHIP(c.dataset.id)}});
+(function(){if(document.getElementById('eacicss'))return;const st=document.createElement('style');st.id='eacicss';st.textContent=`
+.eaci-b{width:34px;height:30px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+.eaci-chips{display:flex;gap:5px;margin-bottom:2px}
+.eaci-chip{flex:1;min-width:34px;font-weight:700;letter-spacing:.03em;text-align:center!important;border:1px solid var(--c)!important;color:var(--c)!important;background:rgba(0,0,0,.3)!important;border-radius:8px;padding:4px 8px;cursor:grab;font:inherit;font-size:11.5px;font-weight:700}
+.eaci-chip:active{cursor:grabbing}.eaci-chip:focus-visible{outline:2px solid #ffd166;outline-offset:2px}
+@keyframes eaciBlink{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 3px var(--c);background:rgba(255,255,255,.12)}}
+.eaci-chips.blink .eaci-chip{animation:eaciBlink .7s ease-in-out 6}
+@media (prefers-reduced-motion:reduce){.eaci-chips.blink .eaci-chip{animation:none;box-shadow:0 0 0 3px var(--c)}}`;(document.head||document.documentElement).appendChild(st)})();
+window.EAChartIcons={ICON,CODE,COLOR,button,chips,onMove,onChip};
+})();
+</script>
 <script>/* Time Machine (shared, Nov 18 2026): the Time Machine Kepler built for Planetary Tables (Nov 15-16), made global for every
    World and app (Gemini, Nov 18). The bar follows the layout Gemini helped design for Astro Gold:
      Now · date · ◀ run back · |◀ step back · ■ stop · ▶| step forward · ▶ run forward · step size · Star Target
@@ -4209,17 +4283,24 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
       const ms = localToMs(y, mo, d, h, mi, rec.place.tz), jd = jdOf(ms), now = jdOf(Date.now());
       await needAll([jd - 1, jd, jd + 1, jd - 30, now, now - 30]);
       const p = posAt(jd); if (!p) { alertBad('The sky for that date is not packed in this app.'); return; }
-      const asc = rec.unknown ? null : ascOf(jd, rec.place.lat, rec.place.lon);
-      m = { type: 'ea-chart', name: rec.name, pos: p, ret: rets(jd, p), ms, tz: rec.place.tz, place: rec.place.label, asc, node: trueNode(jd), timed: !rec.unknown,
+      const rl = rec.unknown ? null : relocOf(rec), at = rl || rec.place, asc = rec.unknown ? null : ascOf(jd, at.lat, at.lon);
+      m = { type: 'ea-chart', name: rec.name + (rl ? ' (relocated)' : ''), pos: p, ret: rets(jd, p), ms, tz: rec.place.tz, place: at.label, asc, node: trueNode(jd), timed: !rec.unknown,
         dateText: String(mo).padStart(2, '0') + '/' + String(d).padStart(2, '0') + '/' + y, full: pick(p), lun: lunation(jd), lunNow: lunation(now) };
       if (rec.unknown) m.moonDay = moonDay(y, mo, d, rec.place.tz);
     }
-    window.postMessage(m, '*'); curRec = rec && !rec.now ? rec : null; second();
+    window.postMessage(m, '*'); curRec = rec && !rec.now ? rec : null; ciShow(); second();
   }
   /* ADD A WHEEL (Gemini, Dec 5: "a transit wheel over a natal chart, to look at solar returns, etc.", in the Charts menu): over a saved
      chart, Present (the transits now), the Solar Return or Lunar Return in force now (the last return before today), or the secondary
      Progressions for today (a day for a year). localStorage at-wheel2: '' | now | sr | lr | pr. The return is found where the Sun or
      Moon comes back to its birth degree, refined a few times against the ephemeris; no houses are drawn, so no place is needed. */
+  /* RELOCATE (Gemini, Dec 5: "Relocate option for returns ... For natal charts too"): a saved chart can be drawn for another place. The
+     birth moment stays; the Ascendant and Midheaven (natal readings, return angles) and the returns' clock follow the new place.
+     localStorage at-reloc: { chartId: {label, lat, lon, tz} }; Back To Birth Place removes it. */
+  const RLK = 'at-reloc', relocs = () => { try { return JSON.parse(localStorage.getItem(RLK) || '{}') || {}; } catch (e) { return {}; } };
+  const relocOf = r => r && r.id ? relocs()[r.id] || null : null;
+  const placeOf = r => relocOf(r) || (r && r.place);
+  function setReloc(r, pl) { if (!r || !r.id) return; const o = relocs(); if (pl) o[r.id] = pl; else delete o[r.id]; try { localStorage.setItem(RLK, JSON.stringify(o)); } catch (e) { } cast(r); }
   let curRec = null, tmT = null;   /* tmT: the Time Machine moment for the added wheel (ms), null = right now */
   const W2 = [['', 'None', 'One chart only'], ['now', 'Present', 'The planets right now'], ['sr', 'Solar Return', 'This year\u2019s return of the Sun'], ['lr', 'Lunar Return', 'This month\u2019s return of the Moon'], ['pr', 'Progressions', 'A day for each year of life']];
   const getW2 = () => { try { return localStorage.getItem('at-wheel2') || ''; } catch (e) { return ''; } };
@@ -4241,14 +4322,14 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
     let j = now, name = '', m = { type: 'ea-chart2' };
     if (k === 'now') { name = tmT != null ? 'Transits' : 'Present';   /* Present is right now; once the Time Machine moves it, Transits (as in Main) */
       m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; }
-    else if (k === 'sr') { j = await back('Sun', nat.Sun, 0.9856, now); name = 'Solar Return ' + new Date(msOfJd(j)).getFullYear(); m.tz = r.place.tz; }
-    else if (k === 'lr') { j = await back('Moon', nat.Moon, 13.176, now); name = 'Lunar Return'; m.tz = r.place.tz; }
+    else if (k === 'sr') { j = await back('Sun', nat.Sun, 0.9856, now); name = 'Solar Return ' + new Date(msOfJd(j)).getFullYear(); m.tz = placeOf(r).tz; }
+    else if (k === 'lr') { j = await back('Moon', nat.Moon, 13.176, now); name = 'Lunar Return'; m.tz = placeOf(r).tz; }
     else if (k === 'pr') { j = jb + (now - jb) / 365.2422; await needAll([j, j + 1]); name = 'Progressions'; m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; m.note = 'For ' + new Date(msOfJd(now)).toLocaleDateString(undefined, { month: '2-digit', day: '2-digit', year: 'numeric' }); }
     if (j == null || getW2() !== k || curRec !== r) return;
     const p = posAt(j); if (!p) return off();
     Object.assign(m, { name, pos: p, ret: rets(j, p), ms: msOfJd(j) });
     /* RETURN ANGLES (Gemini, Dec 5: "ascendant and mid heaven in solar and lunar return charts"): the return's AS and MC, cast for the birth place */
-    if ((k === 'sr' || k === 'lr') && !r.unknown && r.place && r.place.lat != null) { const as = ascOf(j, r.place.lat, r.place.lon), mc = mcOf(j, r.place.lon); if (as != null && mc != null) m.angles = { AS: as, MC: mc }; }
+    if ((k === 'sr' || k === 'lr') && !r.unknown) { const pl = placeOf(r); if (pl && pl.lat != null) { const as = ascOf(j, pl.lat, pl.lon), mc = mcOf(j, pl.lon); if (as != null && mc != null) m.angles = { AS: as, MC: mc }; } if (relocOf(r)) m.name += ' (relocated)'; }
     tmRetMs = k === 'sr' || k === 'lr' ? msOfJd(j) : null; window.postMessage(m, '*'); tmRender(k, jb, now, m.tz);
   }
 
@@ -4419,6 +4500,10 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
         + (Rx.length ? '<h3 class="mn-chcap">Recents</h3>' + Rx.map((c, i) => '<button type="button" class="mn-chrow" data-rec="' + i + '"><b>' + esc(c.name) + '</b><small>' + esc(when(c)) + ' · ' + esc(c.place.label) + '</small></button>').join('') : '')
         + '<button type="button" class="mn-chnew" id="mn-chnew">New Chart</button>'
         + (curRec ? '<h3 class="mn-chcap">Add A Wheel To ' + esc(curRec.name) + '</h3><div class="mn-chw2" role="radiogroup" aria-label="Add a wheel">' + W2.map(([k, t, n]) => '<button type="button" role="radio" data-w2="' + k + '" aria-checked="' + (getW2() === k) + '"><b>' + t + '</b><small>' + n + '</small></button>').join('') + '</div>' : '<p class="mn-chmsg">Open a saved chart to add a second wheel (Present, Solar Return, Lunar Return, or Progressions).</p>')
+        + (curRec && !curRec.unknown ? (() => { const rl = relocOf(curRec); return '<h3 class="mn-chcap">Relocate ' + esc(curRec.name) + '</h3><div class="mn-chf mn-rl"><p class="mn-locnow">Drawn for <b>' + esc((rl || curRec.place).label) + '</b>' + (rl ? ' (relocated; born in ' + esc(curRec.place.label) + ')' : ' (the birth place)') + '. Moves the Ascendant and Midheaven, and the returns.</p>'
+          + '<button type="button" class="mn-chrow" id="mn-rlgps"><b>Use My Location</b><small>Where this phone is now</small></button>'
+          + '<label>Another Place<input id="mn-rlp" placeholder="Start typing a city" aria-autocomplete="list" aria-controls="mn-rll"></label><div id="mn-rll" class="mn-chpl" role="listbox"></div>'
+          + (rl ? '<button type="button" class="mn-chrow" id="mn-rlback"><b>Back To Birth Place</b><small>' + esc(curRec.place.label) + '</small></button>' : '') + '<p id="mn-rlmsg" class="mn-chmsg" role="status"></p></div>'; })() : '')
         + '<h3 class="mn-chcap">When The App Opens</h3><div class="mn-chio mn-chstart" role="radiogroup" aria-label="When the app opens"><button type="button" role="radio" data-start="now" aria-checked="' + !startLast() + '">Present</button><button type="button" role="radio" data-start="last" aria-checked="' + startLast() + '">Most Recent Chart</button></div>'
         + (window.EACharts ? '<div class="mn-chio"><button type="button" id="mn-chexp">Export Charts</button><button type="button" id="mn-chimp">Import Charts</button></div><p id="mn-chmsg" class="mn-chmsg" role="status">' + esc(ioMsg) + '</p>' : '') + '</div>';
       ioMsg = '';
@@ -4441,6 +4526,37 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
   function alertBad(t) { const m = $('mn-chmsg'); if (m) m.textContent = t; }
   function openSheet(view) { editing = null; render(view); sheet.hidden = false; requestAnimationFrame(() => sheet.classList.add('on')); const f = sheet.querySelector('button.mn-chrow.on,#mn-chn'); if (f) f.focus(); }
   function closeSheet() { sheet.classList.remove('on'); sheet.hidden = true; const b = $('mn-chb'); if (b) b.focus(); }
+
+  /* CHART ICONS (Gemini, Dec 5: "make sure user knows there are other options once a wheel is cast"; Main's icons, src/charticons.js):
+     under a saved chart's name, Options (the Earth glyph: Edit, Relocate, Charts) and Wheels (two circles: Add A Wheel). No glow or tip
+     (Gemini: "anyone is going to be overcome by curiosity and touch them"). */
+  const CIC = window.EAChartIcons ? EAChartIcons.ICON : { options: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg>', wheels: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg>' };
+  const ciRow = document.createElement('div'); ciRow.className = 'mn-ci'; ciRow.hidden = true;
+  ciRow.innerHTML = '<button type="button" data-ci="options" aria-haspopup="menu" aria-expanded="false" title="Options: edit, relocate, charts" aria-label="Chart options">' + CIC.options + '</button>'
+    + '<button type="button" data-ci="wheels" aria-haspopup="menu" aria-expanded="false" title="Wheels: add a second wheel" aria-label="Add a wheel">' + CIC.wheels + '</button>';
+  const ciMenu = document.createElement('div'); ciMenu.className = 'mn-cim'; ciMenu.setAttribute('role', 'menu'); ciMenu.hidden = true;
+  { const hd = document.querySelector('.mn-head > div'); if (hd) hd.appendChild(ciRow); document.body.appendChild(ciMenu); }   /* the menu lives on the body: the label plate sits under the ring */
+  function ciShow() { const on = !!curRec; ciRow.hidden = !on; if (!on) ciClose();}
+  function ciClose() { ciMenu.hidden = true; ciRow.querySelectorAll('[data-ci]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
+  function ciOpen(kind, btn) {
+    if (!ciMenu.hidden && ciMenu.dataset.kind === kind) { ciClose(); return; }
+    ciMenu.dataset.kind = kind;
+    ciMenu.innerHTML = kind === 'options'
+      ? '<button type="button" role="menuitem" data-cio="edit">Edit ' + esc(curRec.name) + '</button>' + (curRec.unknown ? '' : '<button type="button" role="menuitem" data-cio="reloc">Relocate' + (relocOf(curRec) ? ' (now ' + esc(relocOf(curRec).label) + ')' : '') + '</button>') + '<button type="button" role="menuitem" data-cio="charts">All Charts</button>'
+      : '<p class="mn-cicap">Add A Wheel</p>' + W2.map(([k, t]) => '<button type="button" role="menuitemradio" aria-checked="' + (getW2() === k) + '" data-ciw="' + k + '">' + t + '</button>').join('');
+    ciMenu.hidden = false; { const r = btn.getBoundingClientRect(); ciMenu.style.left = Math.max(8, Math.min(r.left, innerWidth - ciMenu.offsetWidth - 8)) + 'px'; ciMenu.style.top = (r.bottom + 6) + 'px'; }
+    ciRow.querySelectorAll('[data-ci]').forEach(b => b.setAttribute('aria-expanded', String(b === btn)));
+    const f = ciMenu.querySelector('button'); if (f) f.focus();
+  }
+  ciRow.addEventListener('click', e => { const b = e.target.closest('[data-ci]'); if (b) { e.stopPropagation(); ciOpen(b.dataset.ci, b); } });
+  ciMenu.addEventListener('click', e => { e.stopPropagation(); const w = e.target.closest('[data-ciw]');
+    if (w) { setW2(w.dataset.ciw); ciClose(); return; }
+    const o = e.target.closest('[data-cio]'); if (!o) return; const a = o.dataset.cio, rec = curRec; ciClose();
+    if (a === 'charts') openSheet('list');
+    else if (a === 'edit') { openSheet('list'); editing = load().find(x => x.id === rec.id) || rec; render('form'); }
+    else if (a === 'reloc') { openSheet('list'); const f = $('mn-rlp'); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); } } });
+  document.addEventListener('click', e => { if (!ciMenu.hidden && !ciMenu.contains(e.target) && !ciRow.contains(e.target)) ciClose(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !ciMenu.hidden) { ciClose(); const b = ciRow.querySelector('[data-ci]'); if (b) b.focus(); } });
   /* ASTROTAROT, THE CARDS ALONE (Gemini, Dec 5): a choice in Charts beside Present; the sky of now still lights the cards, but no
      planets show, and "AstroTarot" with the two logos takes the chart label's place */
   function setAT(on) { document.documentElement.classList.toggle('mn-atonly', on); if (window.EA_AT_FULL && EA_AT_FULL.plate) EA_AT_FULL.plate(on); if (window.EA_TAROT_RING && EA_TAROT_RING.replot) EA_TAROT_RING.replot();
@@ -4459,6 +4575,13 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
   sheet.addEventListener('click', e => {
     const t = e.target;
     if (t === sheet || t.closest('#mn-chx')) { closeSheet(); return; }
+    if (t.closest('#mn-rlback')) { setReloc(curRec, null); render('list'); return; }
+    const rp = t.closest('[data-rl]'); if (rp) { setReloc(curRec, JSON.parse(rp.dataset.rl)); render('list'); return; }
+    if (t.closest('#mn-rlgps')) { const msg = x => { const m = $('mn-rlmsg'); if (m) m.textContent = x; };
+      if (!navigator.geolocation) { msg('This phone does not share its location here.'); return; } msg('Asking the phone...'); const rec = curRec;
+      places().then(() => navigator.geolocation.getCurrentPosition(pos => { const g = GemBPlaces.nearest(pos.coords.latitude, pos.coords.longitude);
+        setReloc(rec, { label: g ? longName(g) : 'My Location', lat: pos.coords.latitude, lon: pos.coords.longitude, tz: (g && g.timezone) || devTz() }); render('list'); },
+        () => msg('Location is off. On iPhone: Settings, Privacy & Security, Location Services, Safari Websites, While Using the App.'), { maximumAge: 0, timeout: 15000 })); return; }
     const w2 = t.closest('[data-w2]'); if (w2) { setW2(w2.dataset.w2); sheet.querySelectorAll('[data-w2]').forEach(b => b.setAttribute('aria-checked', String(b === w2))); return; }
     const r = t.closest('[data-ch]'); if (r) { choose(r.dataset.ch); return; }
     const fv = t.closest('[data-fav]'); if (fv) { toggleFav(fv.dataset.fav); render('list'); const b = sheet.querySelector('[data-fav="' + CSS.escape(fv.dataset.fav) + '"]'); if (b) b.focus(); return; }
@@ -4476,6 +4599,10 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
   });
   sheet.addEventListener('change', e => { if (e.target.id === 'mn-chu') { const tm = $('mn-cht'); tm.disabled = e.target.checked; if (e.target.checked) tm.value = ''; } });
   sheet.addEventListener('input', e => {
+    if (e.target.id === 'mn-rlp') { const q = e.target.value.trim(), box = $('mn-rll'); if (q.length < 2) { box.innerHTML = ''; return; }
+      places().then(() => { if (!$('mn-rlp') || $('mn-rlp').value.trim() !== q) return; let L = []; try { L = GemBPlaces.suggest(q, 8) || []; } catch (er) { }
+        box.innerHTML = L.map(p => '<button type="button" role="option" data-rl="' + esc(JSON.stringify({ label: p.label, lat: p.latitude, lon: p.longitude, tz: p.timezone })) + '">' + esc(p.label) + '</button>').join('') || '<p class="mn-chmsg">No place found yet. Try the nearest city.</p>'; });
+      return; }
     if (e.target.id !== 'mn-chp') return; placePick = null; const q = e.target.value.trim(), box = $('mn-chpl');
     if (q.length < 2) { box.innerHTML = ''; return; }
     places().then(() => {
