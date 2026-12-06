@@ -769,6 +769,9 @@ html.mn-dealt .mn-spk,body:has(.mn-chs.on:not(#mn-help)) .mn-spk{opacity:0;point
   html.mn-tzL #pop-set .mn-tile small{font-size:1.2em}
   html.mn-tzL #pop-set .mn-pop-h{font-size:1.3em}
 }
+
+/* the icon row and its menus ride ABOVE the full wheel and the iris (Gemini, Dec 6: Games menu was covered), still under text windows (7+) */
+.mn-solo .mn-img{z-index:6}
 </style>
 </head><body>
 <main class="mn-app">
@@ -5721,8 +5724,12 @@ document.addEventListener('click', e => {
   if (on || busy || !e.target.closest || !e.target.closest('#mn-ring .mn-ctr')) return;
   const H = document.documentElement; if (H.classList.contains('mn-opening') || H.classList.contains('mn-dealt') || H.classList.contains('mn-pre')) return;
   if (window.EA_TAROT_RING && EA_TAROT_RING.outN && EA_TAROT_RING.outN()) return;
+  const gm = document.getElementById('mn-gamem'); if ((gm && !gm.hidden) || document.body.classList.contains('mn-playing')) return;   /* GAMES MODE (Gemini, Dec 6): the Magician stays put while Games is open or a game plays */
   e.stopPropagation(); openFull();
 }, true);
+/* a game picked over the full wheel (Gemini, Dec 6): the games play on the decan ring, so the chart irises back first, then the game starts */
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#pl-roul, #pl-spin'); if (!b || !on || b.disabled) return;
+  e.stopPropagation(); e.preventDefault(); if (busy) return; closeFull(); setTimeout(() => b.click(), DUR + 60); }, true);
 addEventListener('keydown', e => { if (on && e.key === 'Escape' && !document.querySelector('.mn-info:not([hidden]), #mn-info:not([hidden])')) closeFull(); });
 let rt; addEventListener('resize', () => { if (!on) return; clearTimeout(rt); rt = setTimeout(() => { draw(); placeEgg(); }, 80); });
 if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!on) return; clearTimeout(rt); rt = setTimeout(draw, 160); });   /* redraw sharp after a pinch */
