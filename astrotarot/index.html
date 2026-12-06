@@ -5132,7 +5132,7 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(go, 30)); else setTimeout(go, 30);
 })();
-/* QUICK INSTRUCTIONS (Gemini, Dec 6): "Pinch to Zoom / Tap a card to behold / Tap the center for full / Explore stars and charts through the sigils below" (Gemini's line, Dec 6, "sigils" for the icon row).
+/* QUICK INSTRUCTIONS (Gemini, Dec 6): "Pinch to Zoom / Tap a card to behold / Tap the center for full / Explore stars and cards through the sigils below" (Gemini's line, Dec 6, "sigils" for the icon row).
    As the opening glide begins, the spark (our Earth logo) flies off the Magician's card to the corner above Settings and glows there
    until tapped; tapped, it opens the instructions; closing them (X, Escape, or a tap outside) makes the window and the spark vanish
    together in a puff of smoke. "Hide these instructions next time" (in the window, in Charts > When The App Opens, and on the Settings
@@ -5145,7 +5145,7 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
   const LINES = [['Pinch to zoom', '<path d="M30 70 46 54M70 30 54 46M30 70h12M30 70V58M70 30H58M70 30v12"/>'],
     ['Tap a card to behold', '<rect x="32" y="16" width="36" height="60" rx="5"/><path d="M50 84v6"/>'],
     ['Tap the center for full', '<circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="10" fill="#e8c46a"/>'],
-    ['Explore stars and charts through the sigils below', '<path d="M18 80h64"/><path d="M50 18l6 12 13 2-9.5 9 2.5 13-12-6.5-12 6.5 2.5-13-9.5-9 13-2z"/>']];
+    ['Explore stars and cards through the sigils below', '<path d="M18 80h64"/><path d="M50 18l6 12 13 2-9.5 9 2.5 13-12-6.5-12 6.5 2.5-13-9.5-9 13-2z"/>']];
   let spk = null, sh = null;
   /* LARGER, CENTERED IN THE GAP (Gemini, Dec 6): the spark lands above Settings, halfway between the wheel and the icon row */
   function target() { const s = $('mn-set'), r = s && s.getBoundingClientRect(), ring = $('mn-ring');
