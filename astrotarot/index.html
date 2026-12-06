@@ -614,10 +614,10 @@ body:has(.mn-imgm:not([hidden])) .mn-eggtip{opacity:0!important}   /* the tip ne
 .mn-chw2 button small{opacity:.7;font-size:.78em;margin-top:2px}
 .mn-chw2 button[aria-checked=true]{border-color:#e8c46a;background:rgba(232,196,106,.14)}
 .mn-chw2 button[data-w2=""]{grid-column:1 / -1}
-.mn-pa{position:relative;display:flex}.mn-pa>[data-pa]{flex:1;padding-right:34px}
-.mn-pa .mn-pai{position:absolute;top:4px;right:4px;width:28px;height:28px;padding:0;align-items:center;justify-content:center;border-radius:50%;font:italic 700 15px Georgia,serif;color:#e8c46a;border-color:rgba(232,196,106,.55)}
-.mn-pa .mn-pai[aria-expanded=true]{background:rgba(232,196,106,.25)}
-.mn-painfo{margin:2px 0 10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(214,205,184,.25);color:#efe6d2;font-size:15px;line-height:1.4}
+.mn-pang .mn-pai{display:inline-flex;vertical-align:middle;margin-left:6px;width:26px;height:26px;padding:0;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(232,196,106,.55);background:none;font:italic 700 14px Georgia,serif;color:#e8c46a;cursor:pointer;letter-spacing:0;text-transform:none}
+.mn-pang .mn-pai[aria-expanded=true]{background:rgba(232,196,106,.25)}
+.mn-painfo{margin:2px 0 10px;padding:6px 12px;border-radius:10px;background:rgba(11,16,38,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(214,205,184,.25);color:#efe6d2;font-size:15px;line-height:1.4}
+.mn-painfo[hidden]{display:none}.mn-painfo p{margin:6px 0;opacity:.78}.mn-painfo p.on{opacity:1}.mn-painfo p b{color:#e8c46a}.mn-painfo p.on b::after{content:' (in use)';font-weight:400;color:#f3e7c4}
 /* TEACHER MODE (Gemini, Dec 5): the selfie camera in a gold card frame, upper right (the teacher space) */
 .mn-tcam{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:30;width:min(27vw,150px);aspect-ratio:825/1429;padding:5px;border-radius:9px;background:linear-gradient(#fff3c8,#e6bf5c 45%,#7d6a45);box-shadow:0 6px 22px rgba(0,0,0,.55)}
 .mn-tcam[hidden]{display:none}
@@ -4330,6 +4330,7 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
     naibod: 'The Midheaven moves at the Sun\u2019s average daily motion, 0\u00b059\u2032 for each year of life, the same steady pace every year.',
     off: 'No progressed Ascendant or Midheaven on the wheel.' };
   const paInfo = k => (window.EATime && EATime.angles && EATime.angles.INFO && EATime.angles.INFO[k]) || PAI[k] || '';
+  function paDraw(box) { box.innerHTML = PA.map(([k, n]) => '<p' + (getPA() === k ? ' class="on"' : '') + '><b>' + n + '</b> ' + esc(paInfo(k)) + '</p>').join(''); }
   const getPA = () => { try { const v = localStorage.getItem('at-pang'); return PA.some(x => x[0] === v) ? v : 'mq'; } catch (e) { return 'mq'; } };
   const getW2 = () => { try { return localStorage.getItem('at-wheel2') || ''; } catch (e) { return ''; } };
   const setW2 = k => { try { localStorage.setItem('at-wheel2', k); } catch (e) { } tmT = null; tmStop(); second(); };
@@ -4557,7 +4558,7 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
         + (Rx.length ? '<h3 class="mn-chcap">Recents</h3>' + Rx.map((c, i) => '<button type="button" class="mn-chrow" data-rec="' + i + '"><b>' + esc(c.name) + '</b><small>' + esc(when(c)) + ' · ' + esc(c.place.label) + '</small></button>').join('') : '')
         + '<button type="button" class="mn-chnew" id="mn-chnew">New Chart</button>'
         + (curRec ? '<h3 class="mn-chcap">Add A Wheel To ' + esc(curRec.name) + '</h3><div class="mn-chw2" role="radiogroup" aria-label="Add a wheel">' + W2.map(([k, t, n]) => '<button type="button" role="radio" data-w2="' + k + '" aria-checked="' + (getW2() === k) + '"><b>' + t + '</b><small>' + n + '</small></button>').join('') + '</div>'
-          + '<div class="mn-pang"' + (getW2() === 'pr' ? '' : ' hidden') + '><h3 class="mn-chcap">Progressed Angles</h3><div class="mn-chw2" role="radiogroup" aria-label="Progressed angles">' + PA.map(([k, n]) => '<div class="mn-pa"><button type="button" role="radio" data-pa="' + k + '" aria-checked="' + (getPA() === k) + '"><b>' + n + '</b>' + (k === 'mq' ? '<small>Default</small>' : '') + '</button><button type="button" class="mn-pai" data-pai="' + k + '" aria-label="About ' + n + '" aria-expanded="false">i</button></div>').join('') + '</div><p class="mn-painfo" hidden></p></div>' : '<p class="mn-chmsg">Open a saved chart to add a second wheel (Present, Solar Return, Lunar Return, Progressions, or Solar Arc).</p>')
+          + '<div class="mn-pang"' + (getW2() === 'pr' ? '' : ' hidden') + '><h3 class="mn-chcap">Progressed Angles <button type="button" class="mn-pai" data-pai="1" aria-label="About the progressed angle methods" aria-expanded="false">i</button></h3><div class="mn-chw2" role="radiogroup" aria-label="Progressed angles">' + PA.map(([k, n]) => '<button type="button" role="radio" data-pa="' + k + '" aria-checked="' + (getPA() === k) + '"><b>' + n + '</b>' + (k === 'mq' ? '<small>Default</small>' : '') + '</button>').join('') + '</div><div class="mn-painfo" hidden></div></div>' : '<p class="mn-chmsg">Open a saved chart to add a second wheel (Present, Solar Return, Lunar Return, Progressions, or Solar Arc).</p>')
         + (curRec && !curRec.unknown ? (() => { const rl = relocOf(curRec); return '<h3 class="mn-chcap">Relocate ' + esc(curRec.name) + '</h3><div class="mn-chf mn-rl"><p class="mn-locnow">Drawn for <b>' + esc((rl || curRec.place).label) + '</b>' + (rl ? ' (relocated; born in ' + esc(curRec.place.label) + ')' : ' (the birth place)') + '. Moves the Ascendant and Midheaven, and the returns.</p>'
           + '<button type="button" class="mn-chrow" id="mn-rlgps"><b>Use My Location</b><small>Where this phone is now</small></button>'
           + '<label>Another Place<input id="mn-rlp" placeholder="Start typing a city" aria-autocomplete="list" aria-controls="mn-rll"></label><div id="mn-rll" class="mn-chpl" role="listbox"></div>'
@@ -4641,9 +4642,9 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
         setReloc(rec, { label: g ? longName(g) : 'My Location', lat: pos.coords.latitude, lon: pos.coords.longitude, tz: (g && g.timezone) || devTz() }); render('list'); },
         () => msg('Location is off. On iPhone: Settings, Privacy & Security, Location Services, Safari Websites, While Using the App.'), { maximumAge: 0, timeout: 15000 })); return; }
     const w2 = t.closest('[data-w2]'); if (w2) { setW2(w2.dataset.w2); sheet.querySelectorAll('[data-w2]').forEach(b => b.setAttribute('aria-checked', String(b === w2))); const pg = sheet.querySelector('.mn-pang'); if (pg) pg.hidden = w2.dataset.w2 !== 'pr'; return; }
-    const pi = t.closest('[data-pai]'); if (pi) { const box = sheet.querySelector('.mn-painfo'), k = pi.dataset.pai, on = pi.getAttribute('aria-expanded') !== 'true';
-      sheet.querySelectorAll('[data-pai]').forEach(b => b.setAttribute('aria-expanded', 'false')); if (box) { box.hidden = !on; box.textContent = on ? (PA.find(x => x[0] === k) || [])[1] + ': ' + paInfo(k) : ''; } if (on) pi.setAttribute('aria-expanded', 'true'); return; }
-    const pa = t.closest('[data-pa]'); if (pa) { try { localStorage.setItem('at-pang', pa.dataset.pa); } catch (e) { } sheet.querySelectorAll('[data-pa]').forEach(b => b.setAttribute('aria-checked', String(b === pa))); second(); return; }
+    /* ONE TEACHING BUTTON (Gemini, Dec 5, as in Main): the i beside Progressed Angles opens all five methods, the one in use lit */
+    const pi = t.closest('[data-pai]'); if (pi) { const box = sheet.querySelector('.mn-painfo'), on = pi.getAttribute('aria-expanded') !== 'true'; pi.setAttribute('aria-expanded', String(on)); if (box) { box.hidden = !on; if (on) paDraw(box); } return; }
+    const pa = t.closest('[data-pa]'); if (pa) { try { localStorage.setItem('at-pang', pa.dataset.pa); } catch (e) { } sheet.querySelectorAll('[data-pa]').forEach(b => b.setAttribute('aria-checked', String(b === pa))); const box = sheet.querySelector('.mn-painfo'); if (box && !box.hidden) paDraw(box); second(); return; }
     const r = t.closest('[data-ch]'); if (r) { choose(r.dataset.ch); return; }
     const fv = t.closest('[data-fav]'); if (fv) { toggleFav(fv.dataset.fav); render('list'); const b = sheet.querySelector('[data-fav="' + CSS.escape(fv.dataset.fav) + '"]'); if (b) b.focus(); return; }
     const rc = t.closest('[data-rec]'); if (rc) { const L = load(), sv = new Set(L.map(c => c.id)), R = recents().filter(r => !sv.has(r.id) && !L.some(c => sameRec(c, r))), c = R[+rc.dataset.rec]; if (c) { setLast(''); closeSheet(); addRecent(c); cast(c); } return; }
