@@ -5118,8 +5118,9 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
       const gl = Math.max(0, el - HOLD), left = DUR - gl; deco.style.opacity = Math.max(0, 1 - gl / (DUR - 1000)).toFixed(3);
       /* THE LAST SECOND: the icons wipe in from the left, then the chart's label fades in; the Magician glows after he lands */
       if (left <= 1300) document.documentElement.classList.add('mn-op-end');
-      /* THE SPARK FLIES (Gemini, Dec 6): as the glide begins, the spark leaves the card for the corner above Settings and glows there until tapped */
-      if (gl > 0 && !flown) { flown = true; if (window.EA_AT_HELP) EA_AT_HELP.fly(deco.querySelector('img.r')); }
+      /* THE SPARK (Gemini, Dec 6): rides on the card for half the glide, then flies to the corner above Settings over the other half */
+      { const H = window.EA_AT_HELP, sp = deco.querySelector('img.r');
+        if (H && gl > 0) { if (!flown) { flown = true; H.ride(sp); } if (gl < DUR / 2) H.follow(sp); else H.launch(DUR - gl); } }
       ring.style.opacity = Math.min(1, t * 1.6).toFixed(3); ring.style.transform = 'rotate(' + (-300 * (1 - e)).toFixed(2) + 'deg) scale(' + (0.7 + 0.3 * e).toFixed(3) + ')';
       if (t < 1) requestAnimationFrame(step); else finish(); };
     requestAnimationFrame(step);
@@ -5154,18 +5155,25 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
     document.body.appendChild(gateEl); spk.classList.add('gated'); }
   function ungate() { if (gateEl) { gateEl.remove(); gateEl = null; } if (spk) spk.classList.remove('gated'); }
   addEventListener('keydown', e => { if (gateEl && e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') { e.preventDefault(); e.stopPropagation(); wiggle(); } }, true);
-  function fly(from) {
-    if (spk) { if (!from) gate(); return; }
-    if (isOff()) return;
-    let src = from && from.src; if (!src) { const lg = window.EA_AT_FULL && EA_AT_FULL.logos ? EA_AT_FULL.logos() : null; src = lg && lg[1]; } if (!src) return;
+  /* THE SPARK RIDES, THEN FLIES (Gemini, Dec 6): it rides on the Magician's card for the first half of his glide, then flies to
+     the corner above Settings over the second half, landing as he lands */
+  let launched = false;
+  const at = (el, r) => { const h = Math.max(r.width, r.height); Object.assign(el.style, { left: (r.left + r.width / 2 - h / 2) + 'px', top: (r.top + r.height / 2 - h / 2) + 'px', width: h + 'px', height: h + 'px' }); };
+  function ride(from) {
+    if (spk || isOff() || !from) return; const r = from.getBoundingClientRect(); if (!r.width) return;
     spk = document.createElement('button'); spk.type = 'button'; spk.className = 'mn-spk'; spk.title = 'Quick instructions'; spk.setAttribute('aria-label', 'Quick instructions');
-    spk.innerHTML = '<img alt="" src="' + src + '">';
-    const r = from && from.getBoundingClientRect();
-    if (r && r.width) { const h = Math.max(r.width, r.height);
-      Object.assign(spk.style, { left: (r.left + r.width / 2 - h / 2) + 'px', top: (r.top + r.height / 2 - h / 2) + 'px', width: h + 'px', height: h + 'px' });
-      from.style.visibility = 'hidden'; document.body.appendChild(spk); spk.getBoundingClientRect();
-      spk.classList.add('fly'); rest(); setTimeout(() => { if (spk) { spk.classList.remove('fly'); spk.classList.add('glow'); rest(); } }, 2500); }
-    else { document.body.appendChild(spk); rest(); spk.classList.add('glow', 'in'); gate(); }
+    spk.innerHTML = '<img alt="" src="' + from.src + '">'; at(spk, r); from.style.visibility = 'hidden'; document.body.appendChild(spk); spk.addEventListener('click', open); }
+  function follow(from) { if (spk && !launched && from) { const r = from.getBoundingClientRect(); if (r.width) at(spk, r); } }
+  function launch(ms) { if (!spk || launched) return; launched = true; spk.getBoundingClientRect();
+    const d = Math.max(300, ms) / 1000; spk.style.transition = 'left ' + d + 's cubic-bezier(.45,.05,.25,1),top ' + d + 's cubic-bezier(.45,0,.2,1),width ' + d + 's ease-in-out,height ' + d + 's ease-in-out';
+    rest(); setTimeout(() => { if (spk) { spk.style.transition = ''; spk.classList.add('glow'); rest(); } }, Math.max(300, ms) + 80); }
+  function fly(from) {
+    if (spk) { if (!launched) launch(700); if (!from) gate(); return; }
+    if (isOff()) return;
+    if (from) { ride(from); launch(2400); return; }
+    const lg = window.EA_AT_FULL && EA_AT_FULL.logos ? EA_AT_FULL.logos() : null, src = lg && lg[1]; if (!src) return;
+    spk = document.createElement('button'); spk.type = 'button'; spk.className = 'mn-spk'; spk.title = 'Quick instructions'; spk.setAttribute('aria-label', 'Quick instructions');
+    spk.innerHTML = '<img alt="" src="' + src + '">'; launched = true; document.body.appendChild(spk); rest(); spk.classList.add('glow', 'in'); gate();
     spk.addEventListener('click', open);
   }
   addEventListener('resize', rest);
@@ -5198,7 +5206,7 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
   if (tiles) { const b = document.createElement('button'); b.type = 'button'; b.id = 'set-help'; b.className = 'mn-tile';
     b.innerHTML = '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true" fill="none" stroke="#e8c46a" stroke-width="5" stroke-linecap="round"><circle cx="50" cy="50" r="36"/><path d="M50 46v24"/><circle cx="50" cy="32" r="3.5" fill="#e8c46a"/></svg><small>Instructions</small>';
     b.onclick = open; tiles.appendChild(b); sync(); }
-  window.EA_AT_HELP = { fly, open, isOff };
+  window.EA_AT_HELP = { fly, ride, follow, launch, open, isOff };
 })();
 /* HIGH RESOLUTION CARDS (Gemini, Dec 5: "an option for high resolution images of the Waite-Smith cards... not a paid upgrade, just a
    memory warning"): Settings > HD Cards downloads all 78 cards once at twice the size (hd/<id>.jpg beside the app, made by
