@@ -3029,6 +3029,7 @@ addEventListener('resize', () => { if (OPEN.length) { OPEN.forEach(o => size(o.n
 const DL = { ns: null }; try { if (window.claude && claude.use) claude.use('downloads').then(n => { DL.ns = n; }, () => { }); } catch (e) { }
 function flash(t) { $('mn-flash').textContent = t; clearTimeout(flash.t); flash.t = setTimeout(() => $('mn-flash').textContent = '', 2600); }
 function wheelCanvas() {
+  if (window.EA_AT_FULL && EA_AT_FULL.isOn() && EA_AT_FULL.snapshot) return Promise.resolve(EA_AT_FULL.snapshot(2000));   /* the full 78-card wheel when it is open */
   return new Promise((ok, no) => {
     const clone = svg.cloneNode(true); clone.removeAttribute('style'); clone.setAttribute('xmlns', NS); clone.setAttribute('width', 2000); clone.setAttribute('height', 2000);
     clone.querySelectorAll('.out').forEach(n => n.classList.remove('out'));
@@ -5532,7 +5533,15 @@ function draw() {
   /* SHARP WHEN PINCHED (Gemini, Dec 5: "my eyes aren't this bad yet"): drawn at the pinch zoom too, up to 4096 pixels across (Safari's canvas limit) */
   fit(); const size = geo.s, zoom = window.visualViewport ? Math.max(1, visualViewport.scale || 1) : 1, dpr = Math.max(1, Math.min(4096 / size, (window.devicePixelRatio || 1) * zoom));
   cv.width = Math.round(size * dpr); cv.height = Math.round(size * dpr); cv.style.width = size + 'px'; cv.style.height = size + 'px';
-  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, size, size); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';   /* no speckle when the 1909 scans shrink */
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); paint(x, size);
+}
+/* the full wheel as a picture, for Copy and Save (Gemini, Dec 6: Copy with the full wheel open gave the small ring) */
+function snapshot(px) {
+  fit(); const size = geo.s, c = document.createElement('canvas'); c.width = c.height = px;
+  const x = c.getContext('2d'); x.setTransform(px / size, 0, 0, px / size, 0, 0); const keep = hits.slice(); paint(x, size); hits.length = 0; hits.push(...keep); return c;
+}
+function paint(x, size) {
+  x.clearRect(0, 0, size, size); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';   /* no speckle when the 1909 scans shrink */
   hits.length = 0;
   const PL = bodies(), held = new Set(PL.map(p => Math.floor(p.lon / 10)));
   const cx = size / 2, cy = size / 2, R = size / 2 - 2, K = CFG.ring, lonNow = chart && chart.pos.Sun != null ? chart.pos.Sun : null, dNow = lonNow == null ? -1 : Math.floor(lonNow / 10);
@@ -5678,7 +5687,7 @@ function showPlate(v) { dressPlate(); placeEgg(); requestAnimationFrame(placeEgg
 addEventListener('resize', () => { if (plate) placeEgg(); });
 /* BOLDER SPARK for the opening card (Gemini, Dec 5: "a bit bolder / thicker"): same logo, lines about 1.8x, star 1.3x, in the Magician's flat gold #e8c46a */
 const LOGO_SPARK_BOLD = LOGO_SPARK.replace('r="56.3" stroke-width="5"', 'r="56.3" stroke-width="9"').replace('x="62.8" y="70" width="4.4"', 'x="61" y="70" width="8"').replace('y="125.3" width="112" height="4.4"', 'y="123.5" width="112" height="8"').replace('stroke-width="4.4"', 'stroke-width="8"').replace('r="60.7" fill="#000"', 'r="57" fill="#000"').replace('<polygon ', '<polygon transform="translate(124 201.6) scale(1.3) translate(-124 -201.6)" ').replace(/url\(#[md]\)/g, '#e8c46a');   /* and the Magician's own gold, flat (Gemini, Dec 5) */
-window.EA_AT_FULL = { plate: showPlate, open: openFull, close: closeFull, isOn: () => on, logos: () => [uri(LOGO_GB), uri(LOGO_SPARK_BOLD)] };
+window.EA_AT_FULL = { plate: showPlate, open: openFull, close: closeFull, isOn: () => on, snapshot, logos: () => [uri(LOGO_GB), uri(LOGO_SPARK_BOLD)] };
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script></body></html>
