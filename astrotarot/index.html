@@ -736,6 +736,11 @@ html.mn-dealt .mn-spk,body:has(.mn-chs.on:not(#mn-help)) .mn-spk{opacity:0;point
 .mn-smoke{position:fixed;z-index:230;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%) scale(.3);opacity:0;background:radial-gradient(closest-side,rgba(226,222,236,.75),rgba(190,186,206,.35) 60%,rgba(190,186,206,0));animation:mn-smoke 1.1s ease-out forwards}
 @keyframes mn-smoke{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:.85}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(2.4)}}
 @media (prefers-reduced-motion:reduce){.mn-spk.glow,.mn-spk.in{animation:none;filter:drop-shadow(0 0 8px rgba(255,226,140,.8))}.mn-smoke{display:none}.poof{animation:mn-fade .3s forwards!important}@keyframes mn-fade{to{opacity:0}}}
+.mn-spgate{position:fixed;inset:0;z-index:209;background:transparent;touch-action:none}
+.mn-spk.gated{z-index:210}
+.mn-spk.wig img{animation:mn-wig .7s ease-in-out}
+@keyframes mn-wig{0%,100%{transform:none}15%{transform:rotate(-16deg) scale(1.12)}30%{transform:rotate(14deg) scale(1.12)}45%{transform:rotate(-10deg) scale(1.08)}60%{transform:rotate(8deg) scale(1.05)}80%{transform:rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.mn-spk.wig img{animation:mn-wigr .5s}@keyframes mn-wigr{50%{transform:scale(1.15)}}}
 </style>
 </head><body>
 <main class="mn-app">
@@ -5141,8 +5146,17 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
     return { x: 34, y: innerHeight - 120, h: H }; }
   function rest() { if (!spk || spk.classList.contains('poof')) return; const t = target();
     Object.assign(spk.style, { left: (t.x - t.h / 2) + 'px', top: (t.y - t.h / 2) + 'px', width: t.h + 'px', height: t.h + 'px' }); }
+  /* THE SPARK FIRST (Gemini, Dec 6): at launch the spark is the only thing that answers; a tap anywhere else makes it wiggle */
+  let gateEl = null;
+  function wiggle() { if (!spk) return; spk.classList.remove('wig'); void spk.offsetWidth; spk.classList.add('wig'); }
+  function gate() { if (gateEl || !spk) return; gateEl = document.createElement('div'); gateEl.className = 'mn-spgate'; gateEl.setAttribute('aria-hidden', 'true');
+    ['pointerdown', 'touchstart', 'wheel'].forEach(ev => gateEl.addEventListener(ev, e => { e.preventDefault(); wiggle(); }, { passive: false }));
+    document.body.appendChild(gateEl); spk.classList.add('gated'); }
+  function ungate() { if (gateEl) { gateEl.remove(); gateEl = null; } if (spk) spk.classList.remove('gated'); }
+  addEventListener('keydown', e => { if (gateEl && e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') { e.preventDefault(); e.stopPropagation(); wiggle(); } }, true);
   function fly(from) {
-    if (spk || isOff()) return;
+    if (spk) { if (!from) gate(); return; }
+    if (isOff()) return;
     let src = from && from.src; if (!src) { const lg = window.EA_AT_FULL && EA_AT_FULL.logos ? EA_AT_FULL.logos() : null; src = lg && lg[1]; } if (!src) return;
     spk = document.createElement('button'); spk.type = 'button'; spk.className = 'mn-spk'; spk.title = 'Quick instructions'; spk.setAttribute('aria-label', 'Quick instructions');
     spk.innerHTML = '<img alt="" src="' + src + '">';
@@ -5151,7 +5165,7 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
       Object.assign(spk.style, { left: (r.left + r.width / 2 - h / 2) + 'px', top: (r.top + r.height / 2 - h / 2) + 'px', width: h + 'px', height: h + 'px' });
       from.style.visibility = 'hidden'; document.body.appendChild(spk); spk.getBoundingClientRect();
       spk.classList.add('fly'); rest(); setTimeout(() => { if (spk) { spk.classList.remove('fly'); spk.classList.add('glow'); rest(); } }, 2500); }
-    else { document.body.appendChild(spk); rest(); spk.classList.add('glow', 'in'); }
+    else { document.body.appendChild(spk); rest(); spk.classList.add('glow', 'in'); gate(); }
     spk.addEventListener('click', open);
   }
   addEventListener('resize', rest);
@@ -5170,7 +5184,7 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
     sh.addEventListener('click', e => { if (e.target === sh || e.target.closest('#mn-helpx')) close(); });
     sh.addEventListener('change', e => { if (e.target.id === 'mn-helphide') setOff(e.target.checked); });
   }
-  function open() { if (!sh) build(); const p = $('pop-set'); if (p) p.hidden = true; sync(); sh.classList.remove('gone'); sh.querySelector('.mn-chin').classList.remove('poof');
+  function open() { ungate(); if (!sh) build(); const p = $('pop-set'); if (p) p.hidden = true; sync(); sh.classList.remove('gone'); sh.querySelector('.mn-chin').classList.remove('poof');
     sh.hidden = false; requestAnimationFrame(() => sh.classList.add('on')); if (spk) spk.classList.add('open'); const x = $('mn-helpx'); if (x) x.focus(); }
   function close() { if (!sh || sh.hidden || sh.classList.contains('gone')) return; poof(sh.querySelector('.mn-chin'), 12); sh.classList.add('gone');
     const s = spk; spk = null; if (s) { s.classList.remove('glow', 'open', 'in'); poof(s, 7); setTimeout(() => s.remove(), 900); }
