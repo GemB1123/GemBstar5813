@@ -690,6 +690,8 @@ html.mn-f-pamela .mn-fcn{font-family:'Almendra SC',Georgia,serif}html.mn-f-roman
 #mn-spm.mn-sp2 .mn-spcol{flex:1 1 0}
 #mn-spm.mn-sp2 button{min-width:0;white-space:normal}
 html.mn-f-pamela .mn-sph{font-family:'Almendra SC',Georgia,serif}html.mn-f-roman .mn-sph{font-family:'Cinzel',Georgia,serif}html.mn-f-clean .mn-sph{font-family:Inter,-apple-system,sans-serif}
+.mn-sptog{display:flex;flex-direction:column;gap:4px}.mn-sptog[hidden]{display:none}
+#mn-spm.mn-sp2{flex-wrap:wrap}#mn-spm.mn-sp2 .mn-sptog{flex:1 0 100%;flex-direction:row;flex-wrap:wrap}#mn-spm.mn-sp2 .mn-sptog .mn-sph{flex:1 0 100%}#mn-spm.mn-sp2 .mn-sptog button{flex:1 1 0}
 </style>
 </head><body>
 <main class="mn-app">
@@ -3316,7 +3318,7 @@ function drawPlanets(parent) {
     el('circle', { r: R.in - 66, fill: 'none', stroke: PLC.soft, 'stroke-width': 1 }, L);
     plSet(L, c2, { tick: R.in, rG: R.in - 25, rD: R.in - 50, g: 27, d: 16, col: c2.color || PLC.silver, tickCol: c2.color || PLC.silver });   /* Solar Arc in Main's green */
     plSet(L, c, { tick: R.in - 66, rG: R.in - 90, rD: R.in - 116, rS: R.in - 138, g: 29, d: 17, s: 17 });
-  } else plSet(L, c, { tick: R.in, rG: R.in - 46, rD: R.in - 82, rS: R.in - 108, rM: R.in - 132, g: PLC.g, d: PLC.d, s: PLC.s, m: PLC.m });
+  } else plSet(L, c, { tick: R.in, rG: R.in - 46, rD: R.in - 82, rS: R.in - 108, rM: R.in - 132, g: PLC.g, d: PLC.d, s: PLC.s, m: PLC.m, col: c.color || undefined, tickCol: c.color || undefined });   /* a Composite or Davison in the partner color */
 }
 function plSet(L, c, o) {
   const col = o.col || PLC.gold, tickCol = o.tickCol || PLC.tick;
@@ -3382,12 +3384,14 @@ function label2(d) {
     for (let i = 0; i < 12 && e.scrollWidth > lim + 1 && f > 11; i++) { f -= 1; e.style.fontSize = f + 'px'; } }
   requestAnimationFrame(fitPlate);
 }
-window.addEventListener('message', e => { const d = e.data; if (!d || d.type !== 'ea-chart' || !d.pos) return; PL.chart = { name: d.name || '', pos: d.pos, ret: d.ret || {}, asc: d.asc, node: d.node, timed: d.timed, dateText: d.dateText || '', full: d.full || null, lun: d.lun || null, lunNow: d.lunNow || null, moonDay: d.moonDay || null, tz: d.tz || '' }; chartLabel(d); replot(); });
+window.addEventListener('message', e => { const d = e.data; if (!d || d.type !== 'ea-chart' || !d.pos) return; PL.chart = { name: d.name || '', pos: d.pos, ret: d.ret || {}, asc: d.asc, node: d.node, timed: d.timed, dateText: d.dateText || '', full: d.full || null, lun: d.lun || null, lunNow: d.lunNow || null, moonDay: d.moonDay || null, tz: d.tz || '', color: d.color || null }; chartLabel(d); replot(); });
 /* CHART LABEL (Gemini, Dec 1): inside the Device the upper-left plate is the chart's label, as in Main; the AstroTarot card moved to the center */
 function chartLabel(d) {
   const h = document.querySelector('.mn-head h1'), nm = String(d.name || '').replace(/\s+\d{4}-\d{2}-\d{2}(\s+\d{2}:\d{2})?$/, '');
   if (h && nm) h.textContent = nm;
-  if (d.ms != null) { const o = d.tz ? { timeZone: d.tz } : {}; let t = '';
+  $('mn-date').style.whiteSpace = d.sub ? 'pre-line' : '';
+  if (d.sub) $('mn-date').textContent = d.sub;   /* a Composite has no single moment (Main's label via Leo, Dec 6) */
+  else if (d.ms != null) { const o = d.tz ? { timeZone: d.tz } : {}; let t = '';
     try { t = new Date(d.ms).toLocaleDateString(undefined, Object.assign({ month: '2-digit', day: '2-digit', year: 'numeric' }, o)) + ', ' + new Date(d.ms).toLocaleTimeString(undefined, Object.assign({ hour: 'numeric', minute: '2-digit' }, o)); } catch (e) { t = new Date(d.ms).toLocaleString(); }
     $('mn-date').textContent = t; { const m = /^(.*?\d)\s?(AM|PM)(.*)$/.exec(t); if (m) { const ap = document.createElement('span'); ap.className = 'mn-ampm'; ap.textContent = m[2]; $('mn-date').textContent = m[1] + '\u2009'; $('mn-date').append(ap, m[3]); } }   /* a smaller AM and PM (Gemini, Dec 5) */ if (d.place) { const sep = document.createElement('span'), sp = document.createElement('span'); sep.className = 'mn-psep'; sep.textContent = ' \u00b7 '; sp.className = 'mn-place'; sp.textContent = d.place; $('mn-date').append(sep, sp); } }   /* the place on its own line on phones (Gemini, Dec 5) */
   document.body.classList.add('mn-chartlabel'); requestAnimationFrame(fitPlate);   /* the new label may be wider: keep the plate off the card tips */
@@ -3517,6 +3521,16 @@ function buildSpread(kind) {
     const twist = '<p><b>The Golden Twist:</b> spelled in Hebrew letters, ' + esc(name) + ' is ' + H.map(([en, L]) => esc(en) + ' ' + L).join(' · ') + '. Each letter is a path on the Tree, lit here with its Major card: ' + list3(paths.map(k => art(k) + ' (' + k.letter + ')')) + '.</p>';
     return { title: 'Your Name', note: esc(name) + ' (Pythagorean letters, Waite-Smith numbering)', extra, items, twist, tree: { paths: paths.map(k => k.path), labels: paths.map(k => [k.path, k.name.replace(/^The /, '')]) } };
   }
+  if ((kind === 'shared' || kind === 'compl') && PL.pair) {
+    const { a, b } = PL.pair, K = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], items = [];
+    const at = (P, k) => P.pos[k] != null ? decOf(P.pos[k]) : null;
+    if (kind === 'shared') { const by = {}; for (const k of K) { const d = at(a, k); if (d != null) (by[d] = by[d] || { a: [], b: [] }).a.push(k); } for (const k of K) { const d = at(b, k); if (d != null && by[d]) by[d].b.push(k); }
+      for (const d in by) if (by[d].a.length && by[d].b.length) { const c2 = decanCard(+d); items.push({ c: c2, role: a.name + '\u2019s ' + by[d].a.join(', ') + ' \u00b7 ' + b.name + '\u2019s ' + by[d].b.join(', '), why: decTag(+d) + ', ' + c2.guide, head: 'A card you both hold', text: readOf(c2) }); }
+      return { title: 'Shared Cards', note: a.name + ' and ' + b.name + ': planets in the same decan', items: items.length ? items : [], extra: items.length ? '' : '<p>No planets share a decan. Try Complementary Cards.</p>' }; }
+    for (const ka of K) { const da = at(a, ka); if (da == null) continue; for (const kb of K) { const db = at(b, kb); if (db == null || (da + 18) % 36 !== db) continue;
+      const ca = decanCard(da), cb = decanCard(db); items.push({ c: ca, role: a.name + '\u2019s ' + ka, why: decTag(da) + ', ' + ca.guide, head: 'Answered by ' + b.name + '\u2019s ' + kb + ' in ' + cb.name, text: readOf(ca) }, { c: cb, role: b.name + '\u2019s ' + kb, why: decTag(db) + ', ' + cb.guide, head: 'Answering ' + a.name + '\u2019s ' + ka + ' in ' + ca.name, text: readOf(cb) }); } }
+    return { title: 'Complementary Cards', note: a.name + ' and ' + b.name + ': planets in opposite decans, six signs apart, each card answered by the other', items, extra: items.length ? '' : '<p>No planets face each other across the wheel. Try Shared Cards.</p>' };
+  }
   if (kind === 'lunation' || kind === 'lunnow') {
     const L = kind === 'lunation' ? c && c.lun : (c && c.lunNow) || localLun();
     if (!L) return { title: kind === 'lunation' ? 'Your Lunation' : 'Current Lunation', note: 'The Moon\'s phases need the Device\'s ephemeris for this date.', items: [] };
@@ -3587,7 +3601,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !SPV.hidde
     + '<button type="button" role="menuitem" class="mn-sp2opt"></button><button type="button" role="menuitem" data-sp="lunation" data-who="2">Lunation</button>';
   m.append(left, right);
   right.querySelector('.mn-sp2opt').onclick = e => { ddOpen(null, false); window.dispatchEvent(new CustomEvent('at-chart2-opt', { detail: e.currentTarget.dataset.opt })); }; }
-function spCols() { const m = $('mn-spm'); if (!m) return; const two = !!(PL.chart && PL.chart2 && PL.chart2.pos), c = chartNow();
+/* TOGETHER (Gemini, Dec 6: "Shared Cards, Complementary Cards"): with a relationship chart on, the cards the two people hold in common
+   (planets in the same decan) and the cards that answer each other (planets in opposite decans, six signs apart) */
+window.addEventListener('message', e => { const d = e.data; if (!d || d.type !== 'ea-pair') return; PL.pair = d.off ? null : { a: d.a, b: d.b }; spCols(); });
+{ const m = $('mn-spm'), t = document.createElement('div'); t.className = 'mn-sptog'; t.hidden = true;
+  t.innerHTML = '<p class="mn-sph">Together</p><button type="button" role="menuitem" data-sp="shared" data-who="1">Shared Cards</button><button type="button" role="menuitem" data-sp="compl" data-who="1">Complementary Cards</button>';
+  m.appendChild(t); }
+function spCols() { const m = $('mn-spm'); if (!m) return; const tg = m.querySelector('.mn-sptog'); if (tg) tg.hidden = !PL.pair; const two = !!(PL.chart && PL.chart2 && PL.chart2.pos), c = chartNow();
   m.classList.toggle('mn-sp2', two); const [L, Rt] = m.querySelectorAll('.mn-spcol'); if (!L || !Rt) return; Rt.hidden = !two;
   L.querySelector('.mn-sph').textContent = two && c ? c.name : ''; Rt.querySelector('.mn-sph').textContent = two ? PL.chart2.name : '';
   L.querySelectorAll('[data-sp]').forEach(b => { b.textContent = two ? b.dataset.full.replace(/^Your /, '') : b.dataset.full; });
@@ -4440,9 +4460,48 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
   }
   window.addEventListener('at-chart2-opt', e => { openSheet('list');   /* Relocate (Transits, Returns) or Angles (Progressions), from Your Cards */
     const f = e.detail === 'angles' ? sheet.querySelector('.mn-pang') : $('mn-rlp'); if (f) { f.scrollIntoView({ block: 'center' }); if (f.focus) f.focus(); } });
+  /* RELATIONSHIP CHARTS (Gemini, Dec 6; Main's methods, labels, and colors via Leo): after a second person is chosen, Synastry is a
+     biwheel (their own chart outside, in the partner color); Composite (nearer midpoints) and Davison (the midpoint moment, at the
+     midpoint place) are new charts cast ALONE in the partner color. localStorage at-partner: a saved chart's id. */
+  const PARTNER = '#8fe3c0', REL = [['syn', 'Synastry', 'Their chart around yours'], ['comp', 'Composite', 'The midpoints of the pair'], ['dav', 'Davison', 'The moment and place between the two births']];
+  let altMain = false;
+  const getPartner = () => { let id = ''; try { id = localStorage.getItem('at-partner') || ''; } catch (e) { } return load().find(c => c.id === id && (!curRec || c.id !== curRec.id)) || null; };
+  const midA = (a, b) => { if (a == null || b == null) return null; const d = ((b - a) % 360 + 540) % 360 - 180; return ((a + d / 2) % 360 + 360) % 360; };
+  const birthJd = r => { const [y, mo, d] = r.date.split('-').map(Number), [h, mi] = r.unknown ? [12, 0] : (r.time || '12:00').split(':').map(Number); return jdOf(localToMs(y, mo, d, h, mi, r.place.tz)); };
+  const angAt = (r, jd) => { if (r.unknown) return null; const pl = placeOf(r), as = ascOf(jd, pl.lat, pl.lon), mc = mcOf(jd, pl.lon); return as != null && mc != null ? { AS: as, MC: mc } : null; };
+  const dTxt = (ms, tz, o) => { try { return new Date(ms).toLocaleString(undefined, Object.assign({ timeZone: tz }, o)); } catch (e) { return new Date(ms).toLocaleString(undefined, o); } };
+  async function relWheel(k, off) {
+    const a = curRec, b = getPartner(); tmRender('');
+    if (!b) { if (altMain) { altMain = false; return cast(a); } return off(); }
+    const ja = birthJd(a), jb2 = birthJd(b), jm = (ja + jb2) / 2; await needAll([ja, jb2, jm, jm - 30]);
+    if (getW2() !== k || curRec !== a) return;
+    const pa = posAt(ja), pb = posAt(jb2); if (!pa || !pb) return off();
+    const D = { month: '2-digit', day: '2-digit', year: 'numeric' }, T = { hour: 'numeric', minute: '2-digit' }, both = !a.unknown && !b.unknown;
+    window.postMessage({ type: 'ea-pair', a: { name: a.name, pos: pa }, b: { name: b.name, pos: pb } }, '*');   /* for Shared and Complementary Cards */
+    if (k === 'syn') {
+      if (altMain) { altMain = false; await cast(a); return; }
+      const [y2, mo2, d2] = b.date.split('-').map(Number), [h2, mi2] = b.unknown ? [12, 0] : (b.time || '12:00').split(':').map(Number), ms = localToMs(y2, mo2, d2, h2, mi2, b.place.tz), tz = b.place.tz;
+      window.postMessage({ type: 'ea-chart2', kind: 'syn', name: b.name, pos: pb, ret: rets(jb2, pb), ms, tz, color: PARTNER, angles: angAt(b, jb2),
+        note: dTxt(ms, tz, D) + (b.unknown ? '' : ' \u00b7 ' + dTxt(ms, tz, T)) + '\n' + placeOf(b).label, dateText: dTxt(ms, tz, D), lun: lunation(jb2) }, '*');
+      return;
+    }
+    off(); altMain = true; const nm = a.name + ' & ' + b.name;
+    if (k === 'comp') { const p = {}; for (const n in pa) if (pb[n] != null && isFinite(pa[n]) && isFinite(pb[n])) p[n] = midA(pa[n], pb[n]);
+      const A1 = angAt(a, ja), A2 = angAt(b, jb2), asc = both && A1 && A2 ? midA(A1.AS, A2.AS) : null;
+      window.postMessage({ type: 'ea-chart', name: 'Composite: ' + nm, pos: p, ret: {}, sub: 'Midpoints of the pair\nno single moment', asc, node: p.Node, timed: asc != null, dateText: '', full: pick(p), lun: null, lunNow: null, color: PARTNER }, '*');
+      return; }
+    /* Davison: a real chart for the midpoint instant, at the mean latitude and the longitude halfway the short way round */
+    const A = placeOf(a), B = placeOf(b), lat = (A.lat + B.lat) / 2, lon = A.lon + ((((B.lon - A.lon) % 360) + 540) % 360 - 180) / 2, p = posAt(jm); if (!p) return;
+    const ms = msOfJd(jm), asc = both ? ascOf(jm, lat, lon) : null;
+    window.postMessage({ type: 'ea-chart', name: 'Davison: ' + nm, pos: p, ret: rets(jm, p), ms, tz: 'UTC', place: 'Davison of ' + a.name + ' and ' + b.name + ' (UT)', asc, node: trueNode(jm), timed: asc != null,
+      dateText: dTxt(ms, 'UTC', D), full: pick(p), lun: lunation(jm), lunNow: lunation(jdOf(Date.now())), color: PARTNER }, '*');
+  }
   async function second() {
     const k = getW2(), off = () => window.postMessage({ type: 'ea-chart2', off: true }, '*');
-    if (!k || !curRec) { tmRender(''); return off(); }
+    if (altMain && k !== 'comp' && k !== 'dav' && curRec) { altMain = false; return cast(curRec); }   /* back from a Composite or Davison to the birth chart */
+    if (!k || !curRec) { tmRender(''); window.postMessage({ type: 'ea-pair', off: true }, '*'); return off(); }
+    if (k !== 'syn' && k !== 'comp' && k !== 'dav') window.postMessage({ type: 'ea-pair', off: true }, '*');
+    if (k === 'syn' || k === 'comp' || k === 'dav') return relWheel(k, off);
     const r = curRec, [y, mo, d] = r.date.split('-').map(Number), [h, mi] = r.unknown ? [12, 0] : (r.time || '12:00').split(':').map(Number);
     const jb = jdOf(localToMs(y, mo, d, h, mi, r.place.tz)), now = jdOf(tmT != null ? tmT : Date.now()); await needAll([jb, now, now - 30, now - 366]);
     const nat = EA_JPL.positions(jb); if (!nat) return off();
@@ -4675,6 +4734,12 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
   const sheet = document.createElement('div'); sheet.id = 'mn-ch'; sheet.className = 'mn-chs'; sheet.hidden = true; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-labelledby', 'mn-ch-h');
   document.body.appendChild(sheet);
   let editing = null, placePick = null, ioMsg = '';
+  function relHtml() {   /* RELATIONSHIP (Gemini, Dec 6): pick the second person, then Synastry, Composite, or Davison */
+    const others = load().filter(c => !curRec || c.id !== curRec.id), p = getPartner();
+    return '<h3 class="mn-chcap">Relationship</h3>' + (others.length ? '<div class="mn-chw2" role="radiogroup" aria-label="Second person">' + others.map(c => '<button type="button" role="radio" data-partner="' + esc(c.id) + '" aria-checked="' + (!!p && p.id === c.id) + '"><b>' + esc(c.name) + '</b><small>' + esc(when(c)) + '</small></button>').join('') + '</div>'
+      + (p ? '<div class="mn-chw2" role="radiogroup" aria-label="Relationship chart">' + REL.map(([k, t, n]) => '<button type="button" role="radio" data-w2="' + k + '" aria-checked="' + (getW2() === k) + '"><b>' + t + '</b><small>' + esc(k === 'syn' ? p.name + '\u2019s chart around ' + curRec.name + '\u2019s' : n) + '</small></button>').join('') + '</div>' : '<p class="mn-chmsg">Choose the second person to see Synastry, Composite, and Davison.</p>')
+      : '<p class="mn-chmsg">Save a second person\u2019s chart (New Chart) to add Synastry, Composite, and Davison.</p>');
+  }
   function render(view) {
     const L = load(), last = getLast(), F = favs().filter(id => L.some(c => c.id === id)), saved = new Set(L.map(c => c.id));
     const Rx = recents().filter(r => !saved.has(r.id) && !L.some(c => sameRec(c, r))).slice(0, 6);
@@ -4690,7 +4755,7 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
         + (Rx.length ? '<h3 class="mn-chcap">Recents</h3>' + Rx.map((c, i) => '<button type="button" class="mn-chrow" data-rec="' + i + '"><b>' + esc(c.name) + '</b><small>' + esc(when(c)) + ' · ' + esc(c.place.label) + '</small></button>').join('') : '')
         + '<button type="button" class="mn-chnew" id="mn-chnew">New Chart</button>'
         + (curRec ? '<h3 class="mn-chcap">Add A Wheel To ' + esc(curRec.name) + '</h3><div class="mn-chw2" role="radiogroup" aria-label="Add a wheel">' + W2.map(([k, t, n]) => '<button type="button" role="radio" data-w2="' + k + '" aria-checked="' + (getW2() === k) + '"><b>' + t + '</b><small>' + n + '</small></button>').join('') + '</div>'
-          + '<div class="mn-pang"' + (getW2() === 'pr' ? '' : ' hidden') + '><h3 class="mn-chcap">Progressed Angles <button type="button" class="mn-pai" data-pai="1" aria-label="About the progressed angle methods" aria-expanded="false">i</button></h3><div class="mn-chw2" role="radiogroup" aria-label="Progressed angles">' + PA.map(([k, n]) => '<button type="button" role="radio" data-pa="' + k + '" aria-checked="' + (getPA() === k) + '"><b>' + n + '</b>' + (k === 'sal' ? '<small>Default</small>' : '') + '</button>').join('') + '</div><div class="mn-painfo" hidden></div></div>' : '<p class="mn-chmsg">Open a saved chart to add a second wheel (Present, Solar Return, Lunar Return, Progressions, or Solar Arc).</p>')
+          + '<div class="mn-pang"' + (getW2() === 'pr' ? '' : ' hidden') + '><h3 class="mn-chcap">Progressed Angles <button type="button" class="mn-pai" data-pai="1" aria-label="About the progressed angle methods" aria-expanded="false">i</button></h3><div class="mn-chw2" role="radiogroup" aria-label="Progressed angles">' + PA.map(([k, n]) => '<button type="button" role="radio" data-pa="' + k + '" aria-checked="' + (getPA() === k) + '"><b>' + n + '</b>' + (k === 'sal' ? '<small>Default</small>' : '') + '</button>').join('') + '</div><div class="mn-painfo" hidden></div></div>' + relHtml() : '<p class="mn-chmsg">Open a saved chart to add a second wheel (Present, Solar Return, Lunar Return, Progressions, or Solar Arc).</p>')
         + (curRec && !curRec.unknown ? (() => { const rl = relocOf(curRec); return '<h3 class="mn-chcap">Relocate ' + esc(curRec.name) + '</h3><div class="mn-chf mn-rl"><p class="mn-locnow">Drawn for <b>' + esc((rl || curRec.place).label) + '</b>' + (rl ? ' (relocated; born in ' + esc(curRec.place.label) + ')' : ' (the birth place)') + '. Moves the Ascendant and Midheaven, and the returns.</p>'
           + '<button type="button" class="mn-chrow" id="mn-rlgps"><b>Use My Location</b><small>Where this phone is now</small></button>'
           + '<label>Another Place<input id="mn-rlp" placeholder="Start typing a city" aria-autocomplete="list" aria-controls="mn-rll"></label><div id="mn-rll" class="mn-chpl" role="listbox"></div>'
@@ -4776,6 +4841,7 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
       places().then(() => navigator.geolocation.getCurrentPosition(pos => { const g = GemBPlaces.nearest(pos.coords.latitude, pos.coords.longitude);
         setReloc(rec, { label: g ? longName(g) : 'My Location', lat: pos.coords.latitude, lon: pos.coords.longitude, tz: (g && g.timezone) || devTz() }); render('list'); },
         () => msg('Location is off. On iPhone: Settings, Privacy & Security, Location Services, Safari Websites, While Using the App.'), { maximumAge: 0, timeout: 15000 })); return; }
+    const pt = t.closest('[data-partner]'); if (pt) { try { localStorage.setItem('at-partner', pt.dataset.partner); } catch (e) { } if (['syn', 'comp', 'dav'].includes(getW2())) second(); render('list'); const f = sheet.querySelector('[data-partner="' + CSS.escape(pt.dataset.partner) + '"]'); if (f) f.focus(); return; }
     const w2 = t.closest('[data-w2]'); if (w2) { setW2(w2.dataset.w2); sheet.querySelectorAll('[data-w2]').forEach(b => b.setAttribute('aria-checked', String(b === w2))); const pg = sheet.querySelector('.mn-pang'); if (pg) pg.hidden = w2.dataset.w2 !== 'pr'; return; }
     /* ONE TEACHING BUTTON (Gemini, Dec 5, as in Main): the i beside Progressed Angles opens all five methods, the one in use lit */
     const pi = t.closest('[data-pai]'); if (pi) { const box = sheet.querySelector('.mn-painfo'), on = pi.getAttribute('aria-expanded') !== 'true'; pi.setAttribute('aria-expanded', String(on)); if (box) { box.hidden = !on; if (on) paDraw(box); } return; }
