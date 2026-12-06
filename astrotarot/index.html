@@ -646,8 +646,12 @@ html.mn-teach .mn-head2{right:auto;left:16px;text-align:left;top:calc(max(10px,e
 .mn-tm button[hidden]{display:none}
 .mn-tmum{position:fixed;z-index:8;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:12px;background:rgba(11,16,38,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(214,205,184,.4)}
 .mn-tmum[hidden]{display:none}
+.mn-tmq{display:flex;gap:6px;align-items:center;padding-bottom:6px;border-bottom:1px solid rgba(214,205,184,.25)}
+.mn-tmq button{min-width:40px!important;text-align:center!important;font-size:20px!important}
+.mn-tmq input{width:64px;height:40px;text-align:center;font:600 16px Alegreya,Georgia,serif;border-radius:8px;border:1px solid rgba(214,205,184,.5);background:rgba(0,0,0,.3);color:#fff;color-scheme:dark}
+.mn-tmus{display:flex;flex-direction:column;gap:4px}.mn-tmus b{display:inline-block;min-width:28px;color:#e8c46a}
 .mn-tmum button{min-width:96px;min-height:40px;padding:4px 14px;text-align:left;border-radius:8px;border:1px solid transparent;background:none;color:#f3e7c4;font:600 15px Alegreya,Georgia,serif;cursor:pointer}
-.mn-tmum button[aria-checked=true]{background:rgba(232,196,106,.25);border-color:#e8c46a;color:#fff6dc}
+.mn-tmum button[aria-checked=true],.mn-tmus button[aria-checked=true]{background:rgba(232,196,106,.25);border-color:#e8c46a;color:#fff6dc}
 .mn-tmum button:focus-visible{outline:2px solid #e8c46a;outline-offset:1px}
 html.mn-opening .mn-tm,html.mn-dealt .mn-tm,html.mn-atonly .mn-tm{display:none}
 @media (max-width:420px){.mn-tm{gap:2px;padding:3px}.mn-tm button{min-width:34px;padding:0 3px}.mn-tm .mn-tmd{min-width:62px;padding:0 4px}.mn-tm .mn-tmd b{font-size:11px}}
@@ -668,7 +672,7 @@ html.mn-opening .mn-tm,html.mn-dealt .mn-tm,html.mn-atonly .mn-tm{display:none}
 .mn-cim button{text-align:left;min-height:40px;padding:6px 12px;border-radius:8px;border:0;background:none;color:#f3e7c4;font:600 15px Alegreya,Georgia,serif;cursor:pointer}
 .mn-cim button:hover{background:rgba(214,205,184,.15)}.mn-cim button[aria-checked=true]{background:rgba(232,196,106,.22);color:#fff6dc}
 .mn-cicap{margin:2px 12px 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#c9b27a}
-.mn-head2 p{white-space:pre-line}   /* Progressions: For ... and Reference ... on two lines (Gemini, Dec 5) */
+.mn-head2 p{white-space:pre}.mn-head2 h1{white-space:nowrap}.mn-head2[role=button]{cursor:pointer}.mn-head2:focus-visible{outline:2px solid #e8c46a;outline-offset:2px}   /* each line stays one line (Gemini, Dec 5: a return label must not jump between one and two lines); tap = date and time */   /* Progressions: For ... and Reference ... on two lines (Gemini, Dec 5) */
 </style>
 </head><body>
 <main class="mn-app">
@@ -3348,7 +3352,11 @@ function label2(d) {
   if (!h) { h = document.createElement('header'); h.className = 'mn-head mn-head2'; h.innerHTML = '<div><h1></h1><p></p></div>'; document.querySelector('.mn-head').after(h); }
   h.hidden = false; h.querySelector('h1').textContent = d.name || '';
   let t = d.note || ''; if (!t && d.ms != null) { const o = d.tz ? { timeZone: d.tz } : {}; try { t = new Date(d.ms).toLocaleDateString(undefined, Object.assign({ month: '2-digit', day: '2-digit', year: 'numeric' }, o)) + (d.dateOnly ? '' : ', ' + new Date(d.ms).toLocaleTimeString(undefined, Object.assign({ hour: 'numeric', minute: '2-digit' }, o))); } catch (x) { } }
-  h.querySelector('p').textContent = t; requestAnimationFrame(fitPlate);
+  h.querySelector('p').textContent = t;
+  /* ONE LINE EACH (Gemini, Dec 5): a long title or line shrinks to fit the label instead of wrapping */
+  for (const e of [h.querySelector('h1'), h.querySelector('p')]) { e.style.fontSize = ''; let f = parseFloat(getComputedStyle(e).fontSize), lim = h.clientWidth - parseFloat(getComputedStyle(h).paddingLeft) - parseFloat(getComputedStyle(h).paddingRight);
+    for (let i = 0; i < 12 && e.scrollWidth > lim + 1 && f > 11; i++) { f -= 1; e.style.fontSize = f + 'px'; } }
+  requestAnimationFrame(fitPlate);
 }
 window.addEventListener('message', e => { const d = e.data; if (!d || d.type !== 'ea-chart' || !d.pos) return; PL.chart = { name: d.name || '', pos: d.pos, ret: d.ret || {}, asc: d.asc, node: d.node, timed: d.timed, dateText: d.dateText || '', full: d.full || null, lun: d.lun || null, lunNow: d.lunNow || null, moonDay: d.moonDay || null, tz: d.tz || '' }; chartLabel(d); replot(); });
 /* CHART LABEL (Gemini, Dec 1): inside the Device the upper-left plate is the chart's label, as in Main; the AstroTarot card moved to the center */
@@ -4351,7 +4359,7 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
     let j = now, name = '', m = { type: 'ea-chart2' };
     if (k === 'now') { name = tmT != null ? 'Transits' : 'Present';   /* Present is right now; once the Time Machine moves it, Transits (as in Main) */
       m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; }
-    else if (k === 'sr') { j = await back('Sun', nat.Sun, 0.9856, now); name = 'Solar Return ' + new Date(msOfJd(j)).getFullYear(); m.tz = placeOf(r).tz; }
+    else if (k === 'sr') { j = await back('Sun', nat.Sun, 0.9856, now); name = 'Solar Return ' + Math.round((j - jb) / 365.2422);   /* RETURN LABEL (Gemini, Dec 5, global via Leo): titled by the age (the Nth return), never the year; the date line has it */ m.tz = placeOf(r).tz; }
     else if (k === 'lr') { j = await back('Moon', nat.Moon, 13.176, now); name = 'Lunar Return'; m.tz = placeOf(r).tz; }
     else if (k === 'pr') { j = jb + (now - jb) / 365.2422; await needAll([j, j + 1]); name = 'Secondary Progressions'; m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const f = (ms, tz, o) => { try { return new Date(ms).toLocaleString(undefined, Object.assign({ timeZone: tz }, o)); } catch (e) { return new Date(ms).toLocaleString(undefined, o); } },
@@ -4374,13 +4382,17 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
       for (const n in pn) if (pn[n] != null && isFinite(pn[n])) q[n] = (pn[n] + arc) % 360;
       const f = (ms, tz, o) => { try { return new Date(ms).toLocaleString(undefined, Object.assign({ timeZone: tz }, o)); } catch (e) { return new Date(ms).toLocaleString(undefined, o); } };
       const dg = Math.floor(arc), mn = Math.floor((arc - dg) * 60);
-      m.note = 'Directed for ' + f(msOfJd(now), m.tz, { month: '2-digit', day: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + '\nArc ' + dg + '\u00b0' + String(mn).padStart(2, '0') + '\u2032\nReference date ' + f(msOfJd(j), r.place.tz, { month: '2-digit', day: '2-digit', year: 'numeric' });
+      m.note = 'For ' + f(msOfJd(now), m.tz, { month: '2-digit', day: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + '\nArc ' + dg + '\u00b0' + String(mn).padStart(2, '0') + '\u2032\nReference date ' + f(msOfJd(j), r.place.tz, { month: '2-digit', day: '2-digit', year: 'numeric' });
       Object.assign(m, { name: 'Solar Arc', pos: q, ret: {}, ms: msOfJd(now), color: '#86d9a5' });
       /* "Arc the angles" (Gemini, Dec 5, via Leo): directed AS and MC = natal AS and MC + the arc in longitude */
       const pl = placeOf(r); if (!r.unknown && pl && pl.lat != null) { const as = ascOf(jb, pl.lat, pl.lon), mc = mcOf(jb, pl.lon); if (as != null && mc != null) m.angles = window.EATime && EATime.angles ? EATime.angles.directed(as, mc, arc) : { AS: (as + arc) % 360, MC: (mc + arc) % 360 }; }
     } else Object.assign(m, { name, pos: p, ret: rets(j, p), ms: msOfJd(j) });
     /* RETURN ANGLES (Gemini, Dec 5: "ascendant and mid heaven in solar and lunar return charts"): the return's AS and MC, cast for the birth place */
-    if ((k === 'sr' || k === 'lr') && !r.unknown) { const pl = placeOf(r); if (pl && pl.lat != null) { const as = ascOf(j, pl.lat, pl.lon), mc = mcOf(j, pl.lon); if (as != null && mc != null) m.angles = { AS: as, MC: mc }; } if (relocOf(r)) m.name += ' (relocated)'; }
+    if ((k === 'sr' || k === 'lr') && !r.unknown) { const pl = placeOf(r); if (pl && pl.lat != null) { const as = ascOf(j, pl.lat, pl.lon), mc = mcOf(j, pl.lon); if (as != null && mc != null) m.angles = { AS: as, MC: mc }; } }
+    /* the title stays one line; under it, the same lines every time: date \u00b7 time, then the place (the relocated one when relocated) */
+    if (k === 'sr' || k === 'lr') { const pl = placeOf(r), d = new Date(msOfJd(j)), o = { timeZone: m.tz }; let a = '', b = '';
+      try { a = d.toLocaleDateString(undefined, Object.assign({ month: '2-digit', day: '2-digit', year: 'numeric' }, o)); b = d.toLocaleTimeString(undefined, Object.assign({ hour: 'numeric', minute: '2-digit' }, o)); } catch (e) { a = d.toDateString(); }
+      m.note = a + ' \u00b7 ' + b + (pl && pl.label ? '\n' + pl.label : ''); }
     tmRetMs = k === 'sr' || k === 'lr' ? msOfJd(j) : null; window.postMessage(m, '*'); tmRender(k, jb, now, m.tz);
   }
 
@@ -4389,16 +4401,19 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
      step forward, run forward; a running arrow becomes a stop square), Star Target (EATime.events). It moves the ADDED wheel only; the
      natal chart stays. RETURNS (Gemini, Dec 5, global, via Leo): with a Solar or Lunar Return cast, the lunation arrows become previous
      and next RETURN buttons, the Sun glyph on both sides for Solar, the Moon glyph for Lunar; the step size starts at Return. */
-  const TMU = [['h', 'Hour'], ['d', 'Day'], ['w', 'Week'], ['mo', 'Month'], ['y', 'Year']];
-  let tmRetMs = null, tmUnit = null, tmBusy = false, tmK = '', tmJb = null, tmTz = '';
+  /* STEP = QUANTITY + UNIT (Gemini, Dec 5), shown short on the bar: 12H, 3Y, 30M (M = minutes, Mo = months) */
+  const TMU = [['mi', 'Minute', 'M'], ['h', 'Hour', 'H'], ['d', 'Day', 'D'], ['w', 'Week', 'W'], ['mo', 'Month', 'Mo'], ['y', 'Year', 'Y']];
+  let tmRetMs = null, tmUnit = null, tmQty = 1, tmBusy = false, tmK = '', tmJb = null, tmTz = '';
   const tmRow = document.createElement('div'); tmRow.id = 'mn-tm'; tmRow.className = 'mn-tm'; tmRow.setAttribute('role', 'toolbar'); tmRow.setAttribute('aria-label', 'Time Machine for the added wheel'); tmRow.hidden = true;
   const gl = (k, s) => '<svg viewBox="-15 -15 30 30" width="' + s + '" height="' + s + '" aria-hidden="true"><g fill="none" stroke="#e8c46a" color="#e8c46a" stroke-linecap="round" stroke-linejoin="round">' + ((window.AT_PLG && AT_PLG[k]) || '') + '</g></svg>';
   const ARW = { rb: '<path d="M11 6 5 12l6 6M18 6l-6 6 6 6"/>', sb: '<path d="M7 6v12M17 6l-7 6 7 6"/>', sf: '<path d="M17 6v12M7 6l7 6-7 6"/>', rf: '<path d="M13 6l6 6-6 6M6 6l6 6-6 6"/>', stop: '<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" stroke="none"/>' };
   const ico = d => '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
   /* APP ROW (Gemini, Dec 5: "We don't need a play button in this app"): step size, date, lunation (or return) back, step back, Now,
      step forward, lunation (or return) forward, Star Target. No run buttons. */
-  tmRow.innerHTML = '<button type="button" class="mn-tmu" data-tm="unit" aria-haspopup="menu" aria-expanded="false"></button>'
-    + '<button type="button" class="mn-tmd" data-tm="date" aria-haspopup="dialog" title="Date and time"><b></b><small></small></button>'
+  /* GLOBE CLOCK (Gemini, Dec 5; Po's Time and Space icon from Sky): replaces the date on the bar and opens place, date, and time */
+  const GLOBE = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#e8c46a" stroke-linecap="round"><path d="M8.3 4.2 9.2 4.0 9.8 4.2 10.6 4.5 11.5 4.2 11.9 4.9 11.3 5.5 12.3 5.9 12.5 5.3 13.1 5.1 14.2 5.8 15.3 6.6 14.1 7.0 13.8 7.6 13.2 8.5 12.5 9.2 12.7 10.0 12.1 9.2 11.3 9.4 10.3 9.8 10.3 10.6 10.5 11.0 11.7 10.6 11.5 11.4 12.3 11.5 13.1 12.5 12.8 12.6 11.5 11.8 10.5 11.3 9.1 10.6 8.5 10.1 8.3 8.9 8.0 8.7 7.6 7.7 8.1 6.4 8.2 5.5 8.1 4.8 7.6 4.9 7.0 5.0 7.6 4.5ZM14.0 12.0 15.5 12.2 16.9 12.8 17.2 13.5 18.9 14.0 18.4 15.2 17.7 16.7 16.1 18.1 15.3 18.7 14.7 19.0 13.9 19.6 13.6 20.0 13.6 20.2 13.3 20.2 13.1 19.7 13.5 18.9 13.9 18.0 14.2 16.4 13.4 15.9 12.6 14.6 12.8 13.7 13.1 12.8 13.5 12.3ZM15.0 5.1 14.7 4.6 14.7 4.0 13.7 3.5 12.8 3.4 12.6 3.5 12.5 3.8 13.5 4.3 14.1 4.7Z" fill="#e8c46a" fill-opacity=".42" stroke="none"/><circle cx="12" cy="12" r="9" stroke-width="1.7"/><path d="M12 12L15.19 9.76" stroke-width="2"/><path d="M12 12L6.63 8.90" stroke-width="1.4"/><circle cx="12" cy="12" r=".9" fill="#e8c46a" stroke="none"/></svg>';
+  tmRow.innerHTML = '<button type="button" class="mn-tmu" data-tm="unit" aria-haspopup="dialog" aria-expanded="false"></button>'
+    + '<button type="button" data-tm="date" aria-haspopup="dialog" title="Place, date, and time" aria-label="Place, date, and time">' + GLOBE + '</button>'
     + '<button type="button" data-tm="lp" class="mn-tml"></button>'
     + '<button type="button" data-tm="sb" title="Step back">' + ico(ARW.sb) + '</button>'
     + '<button type="button" data-tm="now" class="mn-tmnow" title="Back to right now">Now</button>'
@@ -4406,17 +4421,25 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
     + '<button type="button" data-tm="ln" class="mn-tml"></button>'
     + '<button type="button" data-tm="star" title="Step Chart To Event">' + (window.EATime ? EATime.STAR_TARGET : '&#9733;') + '</button>';
   document.body.appendChild(tmRow);
-  const tmUm = document.createElement('div'); tmUm.className = 'mn-tmum'; tmUm.setAttribute('role', 'menu'); tmUm.setAttribute('aria-label', 'Step size'); tmUm.hidden = true;
+  const tmUm = document.createElement('div'); tmUm.className = 'mn-tmum'; tmUm.setAttribute('role', 'dialog'); tmUm.setAttribute('aria-label', 'Step size'); tmUm.hidden = true;
   document.body.appendChild(tmUm);
-  function tmUnitBtn() { const b = tmRow.querySelector('.mn-tmu'), n = (TMU.find(u => u[0] === tmUnit) || TMU[1])[1]; b.textContent = n; b.title = 'Step size: ' + n; b.setAttribute('aria-label', 'Step size ' + n + ', change'); }
+  function tmUnitBtn() { const b = tmRow.querySelector('.mn-tmu'), U = TMU.find(u => u[0] === tmUnit) || TMU[2], say = tmQty + ' ' + U[1] + (tmQty === 1 ? '' : 's');
+    b.textContent = tmQty + U[2]; b.title = 'Step size: ' + say; b.setAttribute('aria-label', 'Step size ' + say + ', change'); }
+  const tmQtyIn = () => tmUm.querySelector('#tm-qty');
   function tmUmClose() { tmUm.hidden = true; tmRow.querySelector('.mn-tmu').setAttribute('aria-expanded', 'false'); }
   function tmUmOpen() { const b = tmRow.querySelector('.mn-tmu'), r = b.getBoundingClientRect();
-    tmUm.innerHTML = TMU.map(([k, n]) => '<button type="button" role="menuitemradio" aria-checked="' + (tmUnit === k) + '" data-tmu="' + k + '">' + n + '</button>').join('');
+    tmUm.innerHTML = '<div class="mn-tmq" role="group" aria-label="How many"><button type="button" data-tmq="-1" aria-label="Fewer">\u2212</button><input id="tm-qty" type="number" inputmode="numeric" min="1" max="999" value="' + tmQty + '" aria-label="How many"><button type="button" data-tmq="1" aria-label="More">+</button></div>'
+      + '<div class="mn-tmus" role="radiogroup" aria-label="Unit">' + TMU.map(([k, n, a]) => '<button type="button" role="radio" aria-checked="' + (tmUnit === k) + '" data-tmu="' + k + '"><b>' + a + '</b> ' + n + '</button>').join('') + '</div>';
     tmUm.hidden = false; tmUm.style.left = Math.max(8, r.left) + 'px'; tmUm.style.bottom = (innerHeight - r.top + 6) + 'px'; b.setAttribute('aria-expanded', 'true');
     const c = tmUm.querySelector('[aria-checked="true"]') || tmUm.firstChild; if (c) c.focus(); }
-  tmUm.addEventListener('click', e => { const u = e.target.closest('[data-tmu]'); if (!u) return; tmUnit = u.dataset.tmu; tmUnitBtn(); tmUmClose(); tmRow.querySelector('.mn-tmu').focus(); });
+  const setQty = v => { tmQty = Math.max(1, Math.min(999, Math.round(+v) || 1)); const i = tmQtyIn(); if (i && +i.value !== tmQty) i.value = tmQty; tmUnitBtn(); };
+  tmUm.addEventListener('click', e => { const q = e.target.closest('[data-tmq]'); if (q) { setQty(tmQty + +q.dataset.tmq); return; }
+    const u = e.target.closest('[data-tmu]'); if (!u) return; tmUnit = u.dataset.tmu; tmUnitBtn(); tmUmClose(); tmRow.querySelector('.mn-tmu').focus(); });
+  tmUm.addEventListener('input', e => { if (e.target.id === 'tm-qty' && e.target.value !== '') setQty(e.target.value); });
+  tmUm.addEventListener('change', e => { if (e.target.id === 'tm-qty') setQty(e.target.value); });
   tmUm.addEventListener('keydown', e => { if (e.key === 'Escape') { tmUmClose(); tmRow.querySelector('.mn-tmu').focus(); return; }
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const L = [...tmUm.children], i = L.indexOf(document.activeElement); L[(i + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % L.length].focus(); } });
+    if (e.target.id === 'tm-qty') { if (e.key === 'Enter') { setQty(e.target.value); tmUmClose(); tmRow.querySelector('.mn-tmu').focus(); } return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const L = [...tmUm.querySelectorAll('[data-tmu]')], i = L.indexOf(document.activeElement); L[(i + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % L.length].focus(); } });
   document.addEventListener('pointerdown', e => { if (!tmUm.hidden && !tmUm.contains(e.target) && !e.target.closest('.mn-tmu')) tmUmClose(); }, true);
   const tmSheet = document.createElement('div'); tmSheet.id = 'mn-tmsheet'; tmSheet.className = 'mn-chs'; tmSheet.hidden = true; tmSheet.setAttribute('role', 'dialog'); tmSheet.setAttribute('aria-label', 'Time Machine');
   document.body.appendChild(tmSheet);
@@ -4434,7 +4457,7 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
   }
   async function tmStep(dir, running) {
     const u = tmUnit || 'd';
-    const ms = window.EATime ? EATime.step(tmMs(), dir, u) : tmMs() + dir * 864e5;
+    const ms = window.EATime ? EATime.step(tmMs(), dir * tmQty, u) : tmMs() + dir * tmQty * 864e5;
     await needAll([jdOf(ms)]); return tmGo(ms);
   }
   /* PROGRESSED LUNATIONS (Gemini, Dec 5): on Progressions the arrows go to the previous or next PROGRESSED New or Full Moon (a day for
@@ -4458,12 +4481,12 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
   function tmRender(k, jb, jdNow, tz) {
     if (!k) { tmK = ''; tmRow.hidden = true; document.documentElement.classList.remove('mn-tmon'); tmStop(); return; }
     const was = tmK; tmK = k; tmJb = jb; tmTz = tz || Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (tmUnit == null || (was !== k && (k === 'pr' || k === 'sa'))) tmUnit = k === 'pr' || k === 'sa' ? 'mo' : 'd';
+    if (tmUnit == null || (was !== k && (k === 'pr' || k === 'sa'))) { tmUnit = k === 'pr' || k === 'sa' ? 'mo' : 'd'; tmQty = 1; }
     tmRow.hidden = false; document.documentElement.classList.add('mn-tmon');
     const d = new Date(tmMs()), o = { timeZone: tmTz }; let a = '', b = '';
     try { a = d.toLocaleDateString(undefined, Object.assign({ month: 'short', day: 'numeric', year: 'numeric' }, o)); b = d.toLocaleTimeString(undefined, Object.assign({ hour: 'numeric', minute: '2-digit' }, o)); } catch (e) { a = d.toDateString(); }
-    const c = tmRow.querySelector('.mn-tmd'); c.querySelector('b').textContent = a; c.querySelector('small').textContent = tmT == null && !isRet() ? 'Now' : b;
-    c.setAttribute('aria-label', 'Time Machine moment ' + a + ' ' + b + ', change date, time, and step size');
+    /* NO DATE ON THE BAR (Gemini, Dec 5): the added wheel's label shows it; tapping that label opens the date and time */
+    const h2 = document.querySelector('.mn-head2'); if (h2) { h2.setAttribute('role', 'button'); h2.tabIndex = 0; h2.setAttribute('aria-label', (h2.querySelector('h1') || {}).textContent + ', ' + a + ' ' + b + '. Change date and time'); }
     tmRow.querySelector('.mn-tmnow').setAttribute('aria-pressed', tmT == null && !isRet() ? 'true' : 'false');
     tmLun(); tmUnitBtn(); if (!tmSheet.hidden) tmSheetDraw();
   }
@@ -4473,7 +4496,9 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
       return g('year') + '-' + g('month') + '-' + g('day') + 'T' + g('hour') + ':' + g('minute'); } catch (e) { const d = new Date(ms); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); } }
   function tmSheetDraw() {
     const U = TMU;
+    const pl = curRec ? (relocOf(curRec) || curRec.place) : null;
     tmSheet.innerHTML = '<div class="mn-chin"><button type="button" class="mn-x" id="mn-tmx" aria-label="Close Time Machine">&times;</button><h2>Time Machine</h2><div class="mn-chf"><p class="mn-tmhint">Moves the added wheel; your chart stays put.</p>'
+      + (pl && curRec && !curRec.unknown ? '<div class="mn-tmlab">Place<p class="mn-locnow"><b>' + esc(pl.label || '') + '</b></p><div class="mn-tmrow"><button type="button" data-tmgo="place">Change Place</button></div></div>' : '')
       + '<label class="mn-tmlab">Date and time<input type="datetime-local" id="tm-in" value="' + tmLocal(tmMs()) + '"></label>'
       + '<div class="mn-tmrow"><button type="button" class="mn-tmgo" data-tmgo="1">Go</button><button type="button" data-tmgo="now">Now</button></div>'
       + '</div></div>';
@@ -4482,9 +4507,13 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
   function tmClose() { tmSheet.classList.remove('on'); tmSheet.hidden = true; }
   tmSheet.addEventListener('click', async e => { const t = e.target; if (t === tmSheet || t.closest('#mn-tmx')) { tmClose(); return; }
     const g = t.closest('[data-tmgo]'); if (!g) return; tmStop();
+    if (g.dataset.tmgo === 'place') { tmClose(); openSheet('list'); const f = $('mn-rlp'); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); } return; }
     if (g.dataset.tmgo === 'now') { await tmGo(null); tmClose(); return; }
     const v = (tmSheet.querySelector('#tm-in') || {}).value; if (!v) return; const [dd, tt] = v.split('T'), [y, mo, d] = dd.split('-').map(Number), [h, mi] = (tt || '12:00').split(':').map(Number);
     const ms = localToMs(y, mo, d, h, mi, tmTz); await needAll([jdOf(ms)]); await tmGo(ms); tmClose(); });
+  const h2Open = e => { const h = e.target.closest && e.target.closest('.mn-head2'); if (!h || !tmK || h.hidden) return false; tmUmClose(); tmOpen(); return true; };
+  document.addEventListener('click', h2Open);
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && h2Open(e)) e.preventDefault(); });
   tmRow.addEventListener('click', async e => { const b = e.target.closest('[data-tm]'); if (!b || tmBusy) return; const a = b.dataset.tm;
     if (a === 'unit') { if (tmUm.hidden) tmUmOpen(); else tmUmClose(); return; }
     if (a === 'date') { tmUmClose(); tmOpen(); return; }
