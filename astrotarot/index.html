@@ -2435,9 +2435,9 @@ function draw() {
   rotG = el('g', { id: 'mn-rot', transform: 'rotate(' + ROT + ')' }, svg);
   const tg = el('g', { class: 'mn-tabs' }, rotG);
   /* THE EMPTY PLACE GLOWS (Gemini, Dec 5): while a card is out, its place on the wheel glows softly, so a tap there sends it home */
-  { const f = el('filter', { id: 'mn-slotglow', x: '-60%', y: '-40%', width: '220%', height: '180%' }, defs); el('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 4, result: 'b' }, f);
+  { const f = el('filter', { id: 'mn-slotglow', x: '-60%', y: '-40%', width: '220%', height: '180%' }, defs); el('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 6, result: 'b' }, f);
     const m = el('feMerge', {}, f); el('feMergeNode', { in: 'b' }, m); el('feMergeNode', { in: 'b' }, m); el('feMergeNode', { in: 'SourceGraphic' }, m); }
-  const slot = (g, x, y, w, h) => el('rect', { class: 'mn-slot', x, y, width: w, height: h, rx: 5, fill: 'rgba(255,217,120,.24)', stroke: '#ffe08a', 'stroke-width': 3.5, filter: 'url(#mn-slotglow)' }, g);
+  const slot = (g, x, y, w, h) => el('rect', { class: 'mn-slot', x, y, width: w, height: h, rx: 5, fill: 'rgba(168,92,255,.42)', stroke: '#d6a8ff', 'stroke-width': 4.5, filter: 'url(#mn-slotglow)' }, g);
   for (const c of D.cards) if (c.decan != null) {
     const s = c.signs[0], mid = c.decan * 10 + 5, day = diurnal(s), h = R.tabOut - R.tabIn, w = CFG.tabW;
     const [px, py] = XY((R.tabIn + R.tabOut) / 2, mid), rot = Math.atan2(py, px) * 180 / Math.PI + 90;   /* card top points outward */
