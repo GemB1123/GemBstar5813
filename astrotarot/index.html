@@ -718,11 +718,11 @@ html.mn-f-pamela .mn-sph{font-family:'Almendra SC',Georgia,serif}html.mn-f-roman
 .mn-spk{position:fixed;z-index:210;padding:0!important;margin:0;border:0!important;background:none!important;box-shadow:none!important;min-width:0!important;min-height:0!important;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .mn-spk img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .mn-spk.fly{transition:left 2.4s cubic-bezier(.45,.05,.25,1),top 2.4s cubic-bezier(.45,0,.2,1),width 2.4s ease-in-out,height 2.4s ease-in-out}
-.mn-spk.glow{z-index:20;animation:mn-spkglow 2.2s ease-in-out infinite}
-.mn-spk.in{animation:mn-spkin .8s ease-out both,mn-spkglow 2.2s ease-in-out .8s infinite}
+.mn-spk.glow{z-index:20;animation:mn-spkglow 1.8s ease-in-out infinite}
+.mn-spk.in{animation:mn-spkin .8s ease-out both,mn-spkglow 1.8s ease-in-out .8s infinite}
 .mn-spk.open{z-index:45;animation:none;filter:drop-shadow(0 0 10px rgba(255,226,140,.9))}
 .mn-spk:focus-visible{outline:2px solid #e8c46a;outline-offset:4px;border-radius:50%}
-@keyframes mn-spkglow{0%,100%{filter:drop-shadow(0 0 3px rgba(255,226,140,.45))}50%{filter:drop-shadow(0 0 14px rgba(255,226,140,1)) drop-shadow(0 0 26px rgba(232,196,106,.7))}}
+@keyframes mn-spkglow{0%,100%{filter:drop-shadow(0 0 5px rgba(255,226,140,.6)) brightness(1)}50%{filter:drop-shadow(0 0 10px #fff6d0) drop-shadow(0 0 24px rgba(255,214,110,1)) drop-shadow(0 0 48px rgba(232,180,70,.9)) brightness(1.35)}}
 @keyframes mn-spkin{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 html.mn-dealt .mn-spk,body:has(.mn-chs.on:not(#mn-help)) .mn-spk{opacity:0;pointer-events:none}
 .mn-help{list-style:none;margin:4px 0 12px;padding:0}
@@ -5159,11 +5159,14 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
   /* THE SPARK FIRST (Gemini, Dec 6): at launch the spark is the only thing that answers; a tap anywhere else makes it wiggle */
   let gateEl = null;
   function wiggle() { if (!spk) return; spk.classList.remove('wig'); void spk.offsetWidth; spk.classList.add('wig'); }
+  /* Gemini, Dec 6: the first stray tap wiggles the spark; any tap after that simply opens the Quick Instructions */
+  let wigAt = 0;
+  function nudge() { if (!wigAt) { wigAt = Date.now(); wiggle(); } else if (Date.now() - wigAt > 450) open(); }
   function gate() { if (gateEl || !spk) return; gateEl = document.createElement('div'); gateEl.className = 'mn-spgate'; gateEl.setAttribute('aria-hidden', 'true');
-    ['pointerdown', 'touchstart', 'wheel'].forEach(ev => gateEl.addEventListener(ev, e => { e.preventDefault(); wiggle(); }, { passive: false }));
+    ['pointerdown', 'touchstart', 'wheel'].forEach(ev => gateEl.addEventListener(ev, e => { e.preventDefault(); nudge(); }, { passive: false }));
     document.body.appendChild(gateEl); spk.classList.add('gated'); }
   function ungate() { if (gateEl) { gateEl.remove(); gateEl = null; } if (spk) spk.classList.remove('gated'); }
-  addEventListener('keydown', e => { if (gateEl && e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') { e.preventDefault(); e.stopPropagation(); wiggle(); } }, true);
+  addEventListener('keydown', e => { if (gateEl && e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') { e.preventDefault(); e.stopPropagation(); nudge(); } }, true);
   /* THE SPARK RIDES, THEN FLIES (Gemini, Dec 6): it rides on the Magician's card for the first half of his glide, then flies to
      the corner above Settings over the second half, landing as he lands */
   let launched = false;
