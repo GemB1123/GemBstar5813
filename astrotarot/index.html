@@ -594,7 +594,7 @@ html,body{font-variant-numeric:lining-nums}
 /* the opening's title page (Gemini, Dec 5) */
 .mn-splt{position:absolute;inset:0;pointer-events:none}
 .mn-splt b{position:absolute;left:0;right:0;top:calc(var(--cw) * .14);text-align:center;font:400 calc(var(--cw) * .1215)/1.1 'Fondamento',Georgia,serif;color:#f3d77e;letter-spacing:.03em}
-.mn-splt img{position:absolute;bottom:calc(var(--cw) * .5);width:auto;transform:translateX(-50%)}.mn-splt img.l{display:none}.mn-splt img.r{left:calc(var(--cw) * .8275);bottom:calc(var(--cw) * .569);height:calc(var(--cw) * .10625)}   /* Gemini, Dec 5 PM: only the spark (125% size, Dec 5 6 PM; moved left with the Magician so the two are centered together), just below and right of the Magician's pointing fingertips (her mockup) (the b logo is off the opening card) */
+.mn-splt img{position:absolute;bottom:calc(var(--cw) * .5);width:auto;transform:translateX(-50%)}.mn-splt img.l{display:none}.mn-splt img.r{left:calc(var(--cw) * .8264);bottom:calc(var(--cw) * .5425);height:calc(var(--cw) * .16)}   /* Gemini, Dec 5 PM: only the spark (125% size, Dec 5 6 PM; moved left with the Magician so the two are centered together), just below and right of the Magician's pointing fingertips (her mockup) (the b logo is off the opening card) */
 html.mn-f-pamela .mn-splt b{font-family:'Almendra SC',Georgia,serif}html.mn-f-roman .mn-splt b{font-family:'Cinzel',Georgia,serif;font-weight:600}html.mn-f-clean .mn-splt b{font-family:Inter,-apple-system,sans-serif;font-weight:700}
 
 /* OPENING, THE LAST SECOND (Gemini, Dec 5): no chart label or icon row during the glide; with one second left the icons wipe in
@@ -3308,7 +3308,7 @@ function plSet(L, c, o) {
     if (p.ang) { const e = XY(o.tick - PLC.tl * 2.2, p.lon); el('line', { x1: a[0], y1: a[1], x2: e[0], y2: e[1], stroke: col, 'stroke-width': 3, 'stroke-linecap': 'round' }, L); }
     else el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: tickCol, 'stroke-width': 2, 'stroke-linecap': 'round' }, L);
     const deg = Math.floor(p.lon % 30), min = Math.floor((p.lon % 1) * 60 + 1e-9), sign = Math.floor(p.lon / 30) % 12;
-    const u = el('g', { class: 'mn-plu' }, L); const t = el('title', {}, u); t.textContent = (c.name && o.col ? c.name + ': ' : '') + (p.k === 'Node' ? 'North Node' : p.k === 'AS' ? 'Ascendant' : p.k === 'MC' ? 'Midheaven' : p.k) + ' ' + deg + '° ' + D.SIGNS[sign] + ' ' + String(min).padStart(2, '0') + '′' + (p.rx ? ', retrograde' : '');
+    const u = el('g', { class: 'mn-plu' }, L); const t = el('title', {}, u); t.textContent = (c.name && o.col ? c.name + ': ' : '') + (p.k === 'Node' ? 'North Node' : p.k === 'SNode' ? 'South Node' : p.k === 'AS' ? 'Ascendant' : p.k === 'MC' ? 'Midheaven' : p.k) + ' ' + deg + '° ' + D.SIGNS[sign] + ' ' + String(min).padStart(2, '0') + '′' + (p.rx ? ', retrograde' : '');
     const [gx, gy] = XY(o.rG, p.at);
     if (p.ang) { const g = up(el('g', {}, u), 'translate(' + gx + ' ' + gy + ')', ''), e = el('text', { x: 0, y: 0, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: col, 'font-size': o.g * .62, 'font-weight': 800, 'font-family': 'Inter, Arial, sans-serif', 'letter-spacing': .5, stroke: 'rgba(11,15,38,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, g); e.textContent = p.k; }
     else { const gg = up(el('g', { fill: 'none', stroke: col, color: col, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', filter: 'url(#mn-pl-glow)' }, u), 'translate(' + gx + ' ' + gy + ')', ' scale(' + (o.g / 30) + ')'); gg.innerHTML = AT_PLG[PLK(p.k)]; }
@@ -4298,7 +4298,8 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
 
   /* CHIRON (Gemini, Dec 5: "Can we Chiron?", as in Soul Song): the NASA JPL Horizons table (src/chiron.js, 1800 to 2150) joins every
      chart the app casts; red when retrograde; outside the table it is simply left out. Chiron only, no Lilith. */
-  const posAt = jd => { const p = EA_JPL.positions(jd); if (!p) return p; const o = Object.assign({}, p), c = window.EA_CHIRON && EA_CHIRON.lon(jd); if (c != null) o.Chiron = c; return o; };
+  const posAt = jd => { const p = EA_JPL.positions(jd); if (!p) return p; const o = Object.assign({}, p), c = window.EA_CHIRON && EA_CHIRON.lon(jd); if (c != null) o.Chiron = c;
+    /* LUNAR NODES (Gemini, Dec 5; global rule: both TRUE Nodes on every chart) */ const n = trueNode(jd); if (n != null && isFinite(n)) { o.Node = n; o.SNode = (n + 180) % 360; } return o; };
   /* ---- cast a chart record and hand it to the ring ---- */
   async function cast(rec) {
     let m; lastName = !rec || rec.now ? 'Present' : rec.name;
@@ -4828,7 +4829,7 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
     const sv = ov.firstChild;
     /* MAGICIAN AND SPARK CENTERED TOGETHER (Gemini, Dec 5): the spark sits right of his hand, so on the title page the figure moves left by
        half the spark's reach (SHIFT of the card's width) and glides back to the card's center as he lands */
-    const SHIFT = .0375, fig = [...sv.children].find(c => c.tagName.toLowerCase() === 'g'), figT = fig ? fig.getAttribute('transform') || '' : '';
+    const SHIFT = .0486, fig = [...sv.children].find(c => c.tagName.toLowerCase() === 'g'), figT = fig ? fig.getAttribute('transform') || '' : '';
     const figAt = e => { if (fig) fig.setAttribute('transform', 'translate(' + (-SHIFT * W * (1 - e)).toFixed(3) + ' 0) ' + figT); }; figAt(0);
     /* THE TITLE PAGE (Gemini, Dec 5): "AstroTarot" above the Magician and our logos in the lower corners, fading away as he glides */
     const deco = document.createElement('div'); deco.className = 'mn-splt';
