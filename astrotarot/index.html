@@ -334,6 +334,8 @@ a{color:var(--gold)}
 .mn-l7c{background:none;border:0;padding:0;cursor:pointer;color:#e8c46a;display:flex;flex-direction:column;align-items:center;min-width:0}
 .mn-l7c img{width:100%;aspect-ratio:.58;object-fit:cover;border-radius:3px;border:1px solid rgba(232,196,106,.5);display:block}
 .mn-l7f .mn-l7c{width:58px}
+.mn-mhtabs{justify-content:center;margin-bottom:8px}
+.mn-loopf{margin:12px 0}.mn-loop{width:100%;height:auto;display:block}.mn-loopf figcaption{font-size:.85em;opacity:.85;margin-top:4px}.mn-loopb{justify-content:center}.mn-loopb button[aria-checked=true]{background:rgba(232,196,106,.28);border-color:#e8c46a}
 .mn-sw{justify-content:center;gap:8px}.mn-sw .mn-swc{width:23%;max-width:84px}.mn-swc small{text-align:center;line-height:1.2}
 .mn-l7c small{font-size:11px;margin-top:2px}
 .mn-l7c:focus-visible{outline:2px solid #e8c46a;outline-offset:2px}
@@ -3733,6 +3735,30 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
       + sevens()
       + '<p class="mn-lnote">Portraits are public-domain photographs, scaled only. Dates are the ones historians usually give; “about” marks the uncertain.</p>';
   }
+  /* THE LOOP PICTURE: the twelve signs round a long oval, Virgo at the right end and Pisces at the left; the gold line walks them in
+     card order. gd = the Golden Dawn (zodiac order, no loop); j8 = Justice VIII (loop round Virgo); dbl = Crowley's double loop. */
+  const LOOPS = { gd: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], j8: [0, 1, 2, 3, 6, 5, 4, 7, 8, 9, 10, 11], dbl: [1, 2, 3, 6, 5, 4, 7, 8, 9, 0, 11, 10] };
+  const NUM = { gd: ['IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'XI', 'XIII', 'XIV', 'XV', 'XVII', 'XVIII'], j8: ['IV', 'V', 'VI', 'VII', 'XI', 'IX', 'VIII', 'XIII', 'XIV', 'XV', 'XVII', 'XVIII'] };
+  NUM.dbl = NUM.j8;
+  const LET = ['Heh', 'Vav', 'Zain', 'Cheth', 'Teth', 'Yod', 'Lamed', 'Nun', 'Samekh', 'Ayin', 'Tzaddi', 'Qoph'];
+  function loopSvg(m) {
+    const W = 340, H = 200, cx = W / 2, cy = H / 2, rx = 118, ry = 66, pt = i => { const a = (5 - i) * Math.PI / 6; return [cx + rx * Math.cos(a), cy - ry * Math.sin(a)]; };
+    const ord = LOOPS[m], P = ord.map(pt), n = P.length;
+    let d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
+    for (let i = 0; i < n; i++) { const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+      d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1); }
+    const G = window.APP_GLYK || [];
+    let h = '<svg class="mn-loop" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The twelve signs walked in card order: ' + ord.map(i => SIGN[i]).join(', ') + '"><path d="' + d + '" fill="none" stroke="#e8c46a" stroke-width="2.2" stroke-linejoin="round" opacity=".9"/>';
+    for (let i = 0; i < 12; i++) { const [x, y] = pt(i), lab = m === 'dbl' && (i === 0 || i === 10) ? (i ? 'XVII·Heh' : 'IV·Tzaddi') : NUM[m][i], below = y > cy || (y === cy && false);
+      h += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="13" fill="#0b1026" stroke="rgba(232,196,106,.6)"/>' + (G[i] ? '<image href="' + G[i] + '" x="' + (x - 9).toFixed(1) + '" y="' + (y - 9).toFixed(1) + '" width="18" height="18"/>' : '')
+        + (i === 5 || i === 11 ? '<text x="' + (x + (i === 5 ? 17 : -17)).toFixed(1) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="' + (i === 5 ? 'start' : 'end') + '" font-size="10" fill="#d6cdb8">' + lab + '</text>'
+          : '<text x="' + x.toFixed(1) + '" y="' + (y + (y >= cy ? 26 : -18)).toFixed(1) + '" text-anchor="middle" font-size="10" fill="#d6cdb8">' + lab + '</text>'); }
+    return h + '</svg>';
+  }
+  const SIGN = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+  const loopFig = m => '<figure class="mn-loopf"><div class="mn-ltabs mn-loopb" role="radiogroup" aria-label="Which order">' + [['gd', 'Golden Dawn'], ['j8', 'Justice VIII'], ['dbl', 'Double Loop']].map(([k, n]) => '<button type="button" role="radio" data-loop="' + k + '" aria-checked="' + (k === m) + '">' + n + '</button>').join('') + '</div>'
+    + loopSvg(m) + '<figcaption>The gold line walks the twelve sign cards in order. The Golden Dawn walks the zodiac in a plain oval; with Justice as VIII it loops round Virgo; Crowley’s Emperor and Star make a second loop round Pisces. After the loop drawn by Aleister Crowley in The Book of Thoth (1944).</figcaption></figure>';
+  document.addEventListener('click', e => { const b = e.target.closest('[data-loop]'); if (!b) return; const f = b.closest('.mn-loopf'); if (f) f.outerHTML = loopFig(b.dataset.loop); });
   /* THE SWITCHES (Gemini, Dec 6: "a lesson about 8/11 and other switches"). Golden Dawn and Waite-Smith only, no later decks. */
   function switches() {
     const IM = window.TAROT_IMG || {};
@@ -3740,13 +3766,15 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
       return '<button type="button" class="mn-l7c mn-swc" data-card="' + id + '" aria-label="' + esc(c.name) + '">' + (IM[id] ? '<img src="' + IM[id] + '" alt="" loading="lazy">' : '') + '<small>' + esc(lab) + '</small></button>'; };
     const P = [
       ['Eight and Eleven: Strength and Justice', 'In the Tarot de Marseille, Justice is VIII and Strength is XI. The Golden Dawn set each trump on a path of the Tree of Life by its Hebrew letter, and the letters run in order: Teth, the ninth letter, is Leo, and Lamed, the twelfth, is Libra. Strength, with her lion, belongs to Leo; Justice, with her scales, belongs to Libra. So the Order traded their numbers: Strength became VIII and Justice XI, and the zodiac now runs in order through the trumps, from the Emperor (Aries) to the Moon (Pisces). Waite and Smith printed the swap in 1909, the first published deck to carry it, and most decks since have followed.'],
+      ['The Double Loop', 'Aleister Crowley, a later student of the Golden Dawn, set the old numbers back in his own deck: Justice (his Adjustment) is VIII again, and Strength (his Lust) is XI, though Justice keeps Libra and Lamed, and Strength keeps Leo and Teth. Walk the trumps in number order now and the zodiac doubles back on itself between Leo and Libra: Cancer, Libra, Virgo, Leo, Scorpio. He then made a second switch. His Book of the Law says “Tzaddi is not the Star,” so in The Book of Thoth (1944) he traded the letters, not the numbers, of the Emperor and the Star. The Emperor (IV) keeps Aries but takes Tzaddi; the Star (XVII) keeps Aquarius but takes Heh. On the Tree they trade paths: the Star moves up to path 15, from Chokmah to Tiphareth, and the Emperor moves down to path 28, from Netzach to Yesod. Walk the letters in order now, and the zodiac doubles back at the other end: Capricorn, Aries, Pisces, Aquarius, Taurus. One loop turns around Virgo, the other around Pisces, opposite each other across the circle, and Crowley drew the two together as a double loop. This deck follows the Golden Dawn, with no loops; the picture below lets you see all three.'],
       ['The Earliest Orders', 'The first Italian decks did not even agree on an order. The historian Michael Dummett sorted the old orders into three families. In one, the three virtues (Justice, Strength, and Temperance) sit together low in the sequence; in the order played around Ferrara, Justice climbs to just below the World; in the order of Milan, which became the Marseille order, Justice is VIII and the Angel of Judgement sits under the World. In the Bologna game the Angel outranks the World.'],
       ['New Names for Old Cards', 'Waite renamed some trumps as he redrew them. The Pope became the Hierophant, the revealer of holy things; the Popess became the High Priestess; the House of God became the Tower; the Angel became Judgement. The courts changed in the Golden Dawn too: its King, Queen, Prince, and Princess appear in this deck as Knight, Queen, King, and Page (see Kabbalah).'],
       ['Etteilla Reorders Everything', 'About 1789 Etteilla renumbered the whole deck to tell the story of creation, beginning with Etteilla (the Questioner) and the days of Genesis. His order did not survive the Golden Dawn, but his written meanings and spreads did.']
     ];
     if (G.MYSTERY) P.splice(1, 0, [G.MYSTERY[0][0] + ': The Fool', G.MYSTERY[0][1]], [G.MYSTERY[13][0] + ': Death', G.MYSTERY[13][1]]);
+    const para = ([h, t]) => '<p><b>' + esc(h) + '.</b> ' + esc(t) + '</p>', k = P.findIndex(x => x[0] === 'The Double Loop');
     return '<h4>The Switches: Eight and Eleven, the Numberless and the Nameless</h4><div class="mn-l7 mn-sw">' + tile('M08', 'VIII Strength · Leo') + tile('M11', 'XI Justice · Libra') + tile('M00', '0 The Fool') + tile('M13', 'XIII Death') + '</div>'
-      + P.map(([h, t]) => '<p><b>' + esc(h) + '.</b> ' + esc(t) + '</p>').join('');
+      + P.slice(0, k + 1).map(para).join('') + loopFig('gd') + P.slice(k + 1).map(para).join('');
   }
   function sevens() {   /* the Fool apart, then three rows of seven; tap a card for its Card Details */
     const S = G.SEVENS; if (!S) return '';
@@ -3791,7 +3819,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     mk('set-hist', 'History', 'history', '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><g fill="none" stroke="#e8c46a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 20h48a8 8 0 0 1 8 8v52H30a8 8 0 0 1-8-8z"/><path d="M22 72a8 8 0 0 1 8-8h48"/><path d="M36 34h28M36 46h22"/></g></svg>');
     mk('set-kab', 'Kabbalah', 'kabbalah', '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><g fill="none" stroke="#e8c46a" stroke-width="4"><circle cx="50" cy="14" r="7"/><circle cx="28" cy="30" r="7"/><circle cx="72" cy="30" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="28" cy="66" r="7"/><circle cx="72" cy="66" r="7"/><circle cx="50" cy="86" r="7"/><path d="M50 21v22M35 30h30M33 35l12 10M67 35l-12 10M50 57v22M28 37v22M72 37v22"/></g></svg>');
   }
-  window.EA_AT_LEARN = { open, close, history };   /* history() also feeds Explore > Mystery History */
+  window.EA_AT_LEARN = { open, close, history, kabbalah };   /* history() also feeds Explore > Mystery History */
 })();
 </script>
 <script>/* EXPLORE (Gemini, Dec 5): tour the whole deck by family (Majors, Wands, Cups, Swords, Pentacles), AstroTarot (the cards laid out
@@ -3870,7 +3898,15 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
       + '<div class="mn-cjr" tabindex="0" role="listbox" aria-label="' + (side === 'g' ? 'Body' : 'Veil') + ' card">' + famOf(f).map(k => '<div class="mn-cjo" role="option" data-cjc="' + k.id + '" aria-selected="' + (k.id === c.id) + '">' + esc(k.name) + '</div>').join('') + '</div></div>';
   }
   /* MYSTERY HISTORY (Gemini, Dec 6: History in Explore, beneath Conjunction): the same timeline as Settings > History */
-  const histPage = () => (window.EA_AT_LEARN && EA_AT_LEARN.history) ? EA_AT_LEARN.history() : '<p>The history is still loading.</p>';
+  /* Gemini, Dec 6: Mystery History also holds the Tree (Kabbalah). Later it becomes a CARDS PACK page with a free tease
+     (a few pages or key slices, then the offer); not built yet, she said, since the store isn't. */
+  let MH = 'story';
+  function histPage() {
+    const L = window.EA_AT_LEARN;
+    if (!L || !L.history) return '<p>The history is still loading.</p>';
+    return '<div class="mn-ltabs mn-mhtabs" role="tablist">' + [['story', 'The Story'], ['tree', 'The Tree']].map(([k, n]) => '<button type="button" role="tab" data-mh="' + k + '" aria-selected="' + (k === MH) + '">' + n + '</button>').join('') + '</div>'
+      + (MH === 'tree' && L.kabbalah ? L.kabbalah() : L.history());
+  }
   function conjPage() {
     if (!CJ) cjLoad();
     return '<div class="mn-cj"><p class="mn-exnote"><small>Two cards in one place, like two planets in conjunction: the Veil lies over the Body, as clear as you like.</small></p>'
@@ -3932,6 +3968,8 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
     const t = e.target.closest('[data-ex]'); if (t) { show(t.dataset.ex); return; }
     if (e.target.closest('#mn-exx')) { close(); return; }
     if (e.target.closest('.mn-cj')) return;   /* Conjunction handles its own taps */
+    const mh = e.target.closest('[data-mh]'); if (mh) { MH = mh.dataset.mh; show('hist'); return; }
+    if (e.target.closest('#mn-ltree')) { close(); if (window.EA_TAROT_RING) EA_TAROT_RING.showSpread('flash'); return; }
     const cd = e.target.closest('[data-card]'); if (cd && window.EA_TAROT_RING) EA_TAROT_RING.info(cd.dataset.card);   /* Essence over the tour */
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden && ($('mn-info') || {}).hidden !== false) { e.stopPropagation(); close(); } }, true);
