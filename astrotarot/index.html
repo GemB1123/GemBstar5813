@@ -5542,9 +5542,12 @@ function draw() {
   x.strokeStyle = CFG.rule; x.lineWidth = 1;
   for (const r of [K.pipIn, K.decanIn, K.signIn, K.courtIn, K.majorIn, 1]) { x.beginPath(); x.arc(cx, cy, R * r, 0, 7); x.stroke(); }
   for (let d = 0; d < 36; d++) {
-    const a = P(cx, cy, R * (d % 3 ? K.signIn : K.majorIn), d * 10), b = P(cx, cy, R * (d % 3 ? K.pipIn : 1), d * 10);
-    x.strokeStyle = d % 3 ? 'rgba(232,196,106,.25)' : 'rgba(232,196,106,.6)'; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke();
+    /* Gemini, Dec 6: decan lines run out through the planets' ring like the sign lines, thinner; sign lines a little bolder */
+    const a = P(cx, cy, R * (d % 3 ? K.signIn : K.majorIn), d * 10), b = P(cx, cy, R, d * 10);
+    x.lineWidth = d % 3 ? Math.max(1, R * 0.0018) : Math.max(2, R * 0.0042);
+    x.strokeStyle = d % 3 ? 'rgba(232,196,106,.34)' : 'rgba(232,196,106,.72)'; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke();
   }
+  x.lineWidth = 1;
   for (let s = 0; s < 12; s++) {
     const g = img(window.APP_GLYK && APP_GLYK[s]), [px, py] = P(cx, cy, R * (K.signIn + K.decanIn) / 2, s * 30 + 15), gs = R * (K.decanIn - K.signIn) * 0.72;
     if (g) x.drawImage(g, px - gs / 2, py - gs / 2, gs, gs);
@@ -5579,7 +5582,7 @@ function draw() {
   for (const { p, a } of pos) {
     const t0 = P(cx, cy, R * K.pipOut, p.lon), t1 = P(cx, cy, R * (K.pipOut + 0.015), p.lon), [gx, gy] = P(cx, cy, R * (K.pipOut + K.planetOut) / 2, a);
     x.strokeStyle = p.rx ? CFG.rx : CFG.gold; x.lineWidth = 1.5; x.beginPath(); x.moveTo(t0[0], t0[1]); x.lineTo(t1[0], t1[1]); x.stroke();
-    const g = planetImg(p.key, p.rx ? CFG.rx : CFG.gold); if (g) x.drawImage(g, gx - gs / 2, gy - gs / 2, gs, gs);
+    const g = planetImg(p.key, p.rx ? CFG.rx : CFG.gold); if (g) { x.fillStyle = 'rgba(11,15,38,.82)'; x.beginPath(); x.arc(gx, gy, gs * 0.48, 0, 7); x.fill(); x.drawImage(g, gx - gs / 2, gy - gs / 2, gs, gs); }   /* a dark disc keeps the lines from crossing the glyph */
   }
   if (lonNow != null && PL.some(p => p.key === 'Sun')) {
     const a = P(cx, cy, R * K.majorIn, lonNow), b = P(cx, cy, R * K.decanIn, lonNow);
