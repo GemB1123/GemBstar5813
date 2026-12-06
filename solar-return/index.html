@@ -1516,10 +1516,10 @@ function wheelSVG(C,theme){usedCols=new Set();
  /* biwheel (Gemini, Nov 18): the birth chart is the inner wheel in silver, the Solar Return rides outside in gold with its AS and MC */
  const srOut=RA?Object.assign({},C.sr.pos,{'Return AS':C.cusps.asc!=null?C.cusps.asc:C.cusps[1],'Return MC':C.cusps.mc!=null?C.cusps.mc:C.cusps[10]}):C.sr.pos,
   silver=theme==='dark'?CFG.ringColor:'#4b5563',gold=theme==='dark'?'#f5c35c':'#8a6418';
- let s=EAWheel.svg(C.natal?{pos:BA?Object.assign({},C.birth.pos,{'Birth AS':C.natalCusps.asc!=null?C.natalCusps.asc:C.natalCusps[1],'Birth MC':C.natalCusps.mc!=null?C.natalCusps.mc:C.natalCusps[10]}):C.birth.pos,ret:C.birth.ret,cusps:C.unknownTime?null:wcu(C),label:'Birth',rings:[{pos:srOut,ret:C.sr.ret,label:'Solar Return '+C.year,color:gold}]}
-   :{pos:C.sr.pos,ret:C.sr.ret,cusps:C.unknownTime?null:wcu(C),label:'Solar Return '+C.year},
+ let s=EAWheel.svg(C.natal?{pos:BA?Object.assign({},C.birth.pos,{'Birth AS':C.natalCusps.asc!=null?C.natalCusps.asc:C.natalCusps[1],'Birth MC':C.natalCusps.mc!=null?C.natalCusps.mc:C.natalCusps[10]}):C.birth.pos,ret:C.birth.ret,cusps:C.unknownTime?null:wcu(C),label:'Birth',rings:[{pos:srOut,ret:C.sr.ret,label:SRN(C),color:gold}]}
+   :{pos:C.sr.pos,ret:C.sr.ret,cusps:C.unknownTime?null:wcu(C),label:SRN(C)},
   Object.assign({},theme==='dark'&&window.EALook?EALook.wheelOpts(EALook.get()):{},{planets:CFG.planets.filter(k=>!(k==='Node'&&C.noNN)&&!(k==='SNode'&&C.noSN)).concat(RA?['Return AS','Return MC']:BA?['Birth AS','Birth MC']:[]),theme,...(window.EALook&&theme==='dark'?{}:{cuspRing:'metal',planetColors:'gold'}),earth:'large',...(C.natal?{aspects:pp=>crossAspects(C,pp),planetColors:Object.fromEntries(CFG.planets.concat(['Birth AS','Birth MC']).map(k=>[k,silver])),shiny:false}:{aspects:pp=>soloAspects(C,pp)}),earthSVG:r=>(C.natal&&C.natalCusps&&!C.unknownTime?'<g class="sr-earthbtn" style="cursor:pointer"><title>Click the Earth to switch between the birth and Solar Return angles</title>':'<g>')+earthSVG(C,r)+'</g>',glyph:k=>k==='Return AS'||k==='Birth AS'?angTxt('AS'):k==='Return MC'||k==='Birth MC'?angTxt('MC'):(window.SR_PLG||{})[k==='Node'?'NNode':k],sign:signSvg,
-   label:`Solar Return ${C.year}${C.name?' for '+C.name:''}`}));   /* dark: the shared Chart Look (Wheel Style, Wheel, Planet and Sign Colors) on top */
+   label:`${SRN(C)}${C.name?' for '+C.name:''}`}));   /* dark: the shared Chart Look (Wheel Style, Wheel, Planet and Sign Colors) on top */
  const defs='<defs>'+[...usedCols].map(c=>`<filter id="${fid(c)}" color-interpolation-filters="sRGB"><feFlood flood-color="${c}"/><feComposite in2="SourceAlpha" operator="in"/></filter>`).join('')+'</defs>';
  const LS=tlSign(C);if(LS!=null){const rot=wcu(C)?wcu(C)[1]:0,xy=(lon,r)=>{const t=(180+lon-rot)*R;return [r*Math.cos(t),-r*Math.sin(t)]},a0=LS*30,a1=a0+30,r0=167,r1=191,P=[xy(a0,r1),xy(a1,r1),xy(a1,r0),xy(a0,r0)].map(p=>p.map(v=>v.toFixed(2)));
   const lit=`<g class="sr-prof" pointer-events="none"><defs><filter id="srpg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter></defs>`
@@ -1603,10 +1603,10 @@ function summary(C){const NM={Node:'North Node',SNode:'South Node'},P={};for(con
   sun:C.sunTxt,ascendant:C.unknownTime?null:dms(C.cusps.asc!=null?C.cusps.asc:C.cusps[1]).txt,midheaven:C.unknownTime?null:dms(C.cusps.mc!=null?C.cusps.mc:C.cusps[10]).txt,planets:P,strongTransits:C.natal&&C.strong?autoPins(C).list:[],timeLords:{shown:tlMode(C),lord:tlLord(C),profection:C.prof?{sign:SIGNS[C.prof.sign],guide:C.prof.guide}:null,returnAscendant:C.ras?{sign:SIGNS[C.ras.sign],guide:C.ras.guide}:null,day:C.pday},houses:HS_NAMES[C.houseSys],zodiac:zodName(C.zodiac),profection:C.prof?{house:C.prof.house,sign:SIGNS[C.prof.sign],guide:C.prof.guide,age:C.age,text:`${ord(C.prof.house)} House Annual Profection, ${SIGNS[C.prof.sign]}`}:null}}
 
 /* ---------- the card (what Savannah sends): title, return moment, wheel, footer ---------- */
-/* Gemini, Nov 18: the return is listed top center as "Solar Return 11 · 2026" (which return, then the year), with no name,
-   since the birth chart block at the chart's upper left carries the name */
+/* Gemini, Nov 18: the return is listed top center (no name: the birth chart block at the upper left carries it). Dec 5: by age only, "Solar Return 11", never the year
+   */
 function cardLines(C){const L=[];
- L.push({t:`Solar Return ${C.age>0?C.age+' · ':''}${C.year}`,k:'title'});
+ L.push({t:`Solar Return${C.age>0?' '+C.age:''}`,k:'title'});   /* Gemini, Dec 5 (global): titled by age only; the date line below has the year */
  L.push({t:`The Sun's return to ${C.sunTxt}`,k:'line'});
  L.push({t:`${C.when.date} · ${C.when.time}`,k:'when'});
  L.push({t:C.at.label,k:'line'});
@@ -1637,6 +1637,7 @@ const sysLines=C=>[C.unknownTime?'No Houses':(C.polar?'Whole Sign (near the pole
 /* View (Gemini, Nov 18): Wheel, Aspect Grid, or Wheel And Grid side by side; the grid views need the Birth Chart Biwheel */
 /* the return listing at the wheel's upper right (Gemini, Nov 19): which return, then its date, time, and place, one to a line */
 /* no weekday in the return listing: it lives in the time lords at the lower right (Gemini, Nov 19) */
+const SRN=C=>`Solar Return${C.age>0?' '+C.age:''}`;
 const retLines=C=>[{t:`Solar Return${C.age>0?' '+C.age:''}`,k:'title'},{t:C.when.date.replace(/^[A-Za-z]+,\s*/,''),k:'when'},{t:C.when.time,k:'when'},{t:C.at.label,k:'line'}];
 const miniSign=(i,col,z)=>`<svg viewBox="0 0 ${z} ${z}" width="${z}" height="${z}" aria-hidden="true"><defs><filter id="srmf${fid(col)}" color-interpolation-filters="sRGB"><feFlood flood-color="${col}"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs>${signSvg(i,z/2,z/2,z*.92,col).replace(/filter="url\(#[^)]*\)"/,`filter="url(#srmf${fid(col)})"`)}</svg>`;
 /* planetary day and hour lords as glyphs, as on the Device's chart listing */
@@ -1666,7 +1667,7 @@ function render(C){const st=$('#sr-stage');if(!st)return;document.documentElemen
  const sb=$('#sr-strong');if(sb){sb.hidden=!C.natal;sb.setAttribute('aria-pressed',C.strong?'true':'false')}
  if(C.pop){C.pop=false;const cd=st.querySelector('.sr-card');if(cd){cd.classList.add('sr-pop');setTimeout(()=>{cd.classList.remove('sr-pop');placeNatal()},1600)}}
  const gv=$('#sr-views');if(gv){gv.hidden=!C.natal;gv.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V?'true':'false'))}
- const ex=$('#sr-export');if(ex)ex.hidden=false;const yn=$('#sr-yearnav'),yv=$('#sr-yval');if(yn){yn.hidden=false;if(yv&&document.activeElement!==yv)yv.value=C.year}const sm=$('#sr-sum');if(sm)sm.textContent=`Solar Return ${C.year}: ${C.when.date}, ${C.when.time}, ${C.at.label}.`;
+ const ex=$('#sr-export');if(ex)ex.hidden=false;const yn=$('#sr-yearnav'),yv=$('#sr-yval');if(yn){yn.hidden=false;if(yv&&document.activeElement!==yv)yv.value=C.year}const sm=$('#sr-sum');if(sm)sm.textContent=`${SRN(C)}: ${C.when.date}, ${C.when.time}, ${C.at.label}.`;
  placeNatal()}   /* again, now the year and the buttons below have their room */
 function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
 async function svgImg(svg,w,h){svg=svg.replace(/^<svg/,`<svg width="${w}" height="${h}"`).replace('width="100%" height="100%"','');
