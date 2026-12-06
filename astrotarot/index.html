@@ -643,6 +643,7 @@ html.mn-opening .mn-tm,html.mn-dealt .mn-tm,html.mn-atonly .mn-tm{display:none}
 .mn-tmrow{display:flex;gap:8px}.mn-tmrow button,.mn-tmunits button{min-height:40px;padding:4px 14px;border-radius:8px;border:1px solid rgba(214,205,184,.5);background:rgba(0,0,0,.25);color:#f3e7c4;font:600 15px inherit;cursor:pointer}
 .mn-tmrow .mn-tmgo{background:rgba(232,196,106,.25);border-color:#e8c46a}
 .mn-tmunits{display:flex;flex-wrap:wrap;gap:6px}.mn-tmunits button[aria-checked=true]{background:rgba(232,196,106,.28);border-color:#e8c46a;color:#fff6dc}
+.mn-head2 p{white-space:pre-line}   /* Progressions: For ... and Reference ... on two lines (Gemini, Dec 5) */
 </style>
 </head><body>
 <main class="mn-app">
@@ -4233,7 +4234,12 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
     if (k === 'now') { name = 'Present'; m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; }
     else if (k === 'sr') { j = await back('Sun', nat.Sun, 0.9856, now); name = 'Solar Return ' + new Date(msOfJd(j)).getFullYear(); m.tz = r.place.tz; }
     else if (k === 'lr') { j = await back('Moon', nat.Moon, 13.176, now); name = 'Lunar Return'; m.tz = r.place.tz; }
-    else if (k === 'pr') { j = jb + (now - jb) / 365.2422; await needAll([j, j + 1]); name = 'Progressions'; m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; m.note = 'For ' + new Date(msOfJd(now)).toLocaleDateString(undefined, { month: '2-digit', day: '2-digit', year: 'numeric' }); }
+    else if (k === 'pr') { j = jb + (now - jb) / 365.2422; await needAll([j, j + 1]); name = 'Secondary Progressions'; m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const f = (ms, tz, o) => { try { return new Date(ms).toLocaleString(undefined, Object.assign({ timeZone: tz }, o)); } catch (e) { return new Date(ms).toLocaleString(undefined, o); } },
+        D = { month: '2-digit', day: '2-digit', year: 'numeric' }, T = { hour: 'numeric', minute: '2-digit' };
+      /* REFERENCE DATE (Gemini, Dec 5, GLOBAL; Main's label via Leo): the date and time it is progressed FOR, then the reference date (the
+         ephemeris day the progressed planets come from, a day for each year after birth), then the reference time and the age */
+      m.note = 'For ' + f(msOfJd(now), m.tz, Object.assign({}, D, T)) + '\nReference date ' + f(msOfJd(j), r.place.tz, D) + '\n' + f(msOfJd(j), r.place.tz, T) + ', age ' + ((now - jb) / 365.2422).toFixed(2); }
     if (j == null || getW2() !== k || curRec !== r) return;
     const p = posAt(j); if (!p) return off();
     Object.assign(m, { name, pos: p, ret: rets(j, p), ms: msOfJd(j) });
