@@ -5149,8 +5149,9 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
   function target() { const s = $('mn-set'), r = s && s.getBoundingClientRect(), ring = $('mn-ring');
     if (r && r.width) { let top = r.top - 110;
       if (ring) { const q = ring.getBoundingClientRect(), w = parseFloat(getComputedStyle(ring).width) || q.width; top = q.top + q.height / 2 + w / 2; }
-      const gap = Math.max(40, r.top - top), H = Math.max(46, Math.min(100, gap * 0.78)), x = Math.max(8 + H / 2, r.left + r.width / 2);
-      return { x, y: Math.min(r.top - 6 - H / 2, top + gap / 2), h: H }; }
+      const gap = Math.max(40, r.top - top), H = Math.max(46, Math.min(190, gap * 0.94))   /* fill most of the gap (Gemini, Dec 6) */, rb = $('mn-readg'), q2 = rb && (rb.closest('.mn-dd') || rb).getBoundingClientRect(),
+        x = Math.max(8 + H / 2, q2 && q2.width ? (r.left + r.width / 2 + q2.left + q2.width / 2) / 2 : r.left + r.width / 2);   /* centered between Settings and the crystal ball (Gemini, Dec 6) */
+      return { x, y: Math.min(r.top - 4 - H / 2, top + gap / 2), h: H }; }
     const H = 56;
     return { x: 34, y: innerHeight - 120, h: H }; }
   function rest() { if (!spk || spk.classList.contains('poof')) return; const t = target();
