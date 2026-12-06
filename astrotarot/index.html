@@ -741,6 +741,9 @@ html.mn-dealt .mn-spk,body:has(.mn-chs.on:not(#mn-help)) .mn-spk{opacity:0;point
 .mn-spk.wig img{animation:mn-wig .7s ease-in-out}
 @keyframes mn-wig{0%,100%{transform:none}15%{transform:rotate(-16deg) scale(1.12)}30%{transform:rotate(14deg) scale(1.12)}45%{transform:rotate(-10deg) scale(1.08)}60%{transform:rotate(8deg) scale(1.05)}80%{transform:rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.mn-spk.wig img{animation:mn-wigr .5s}@keyframes mn-wigr{50%{transform:scale(1.15)}}}
+.mn-chin.rise{animation:mn-rise .9s ease-in forwards!important;pointer-events:none}
+@keyframes mn-rise{0%{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);filter:blur(0);opacity:1}100%{-webkit-clip-path:inset(0 0 100% 0);clip-path:inset(0 0 100% 0);filter:blur(6px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.mn-chin.rise{animation:mn-fade .3s forwards!important}}
 </style>
 </head><body>
 <main class="mn-app">
@@ -4875,7 +4878,7 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
           + '<label>Another Place<input id="mn-rlp" placeholder="Start typing a city" aria-autocomplete="list" aria-controls="mn-rll"></label><div id="mn-rll" class="mn-chpl" role="listbox"></div>'
           + (rl ? '<button type="button" class="mn-chrow" id="mn-rlback"><b>Back To Birth Place</b><small>' + esc(curRec.place.label) + '</small></button>' : '') + '<p id="mn-rlmsg" class="mn-chmsg" role="status"></p></div>'; })() : '')
         + '<h3 class="mn-chcap">When The App Opens</h3><div class="mn-chio mn-chstart" role="radiogroup" aria-label="When the app opens"><button type="button" role="radio" data-start="now" aria-checked="' + !startLast() + '">Present</button><button type="button" role="radio" data-start="last" aria-checked="' + startLast() + '">Most Recent Chart</button></div>'
-        + '<label class="mn-chhelp"><input type="checkbox" data-help-start' + (window.EA_AT_HELP && EA_AT_HELP.isOff() ? '' : ' checked') + '> Show the quick instructions at start</label>'
+        + '<label class="mn-chhelp"><input type="checkbox" data-help-start' + (window.EA_AT_HELP && EA_AT_HELP.isOff() ? '' : ' checked') + '> Begin with the spark and its Quick Instructions</label>'
         + (window.EACharts ? '<div class="mn-chio"><button type="button" id="mn-chexp">Export Charts</button><button type="button" id="mn-chimp">Import Charts</button></div><p id="mn-chmsg" class="mn-chmsg" role="status">' + esc(ioMsg) + '</p>' : '') + '</div>';
       ioMsg = '';
       return;
@@ -5120,14 +5123,14 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
       if (left <= 1300) document.documentElement.classList.add('mn-op-end');
       /* THE SPARK (Gemini, Dec 6): rides on the card for half the glide, then flies to the corner above Settings over the other half */
       { const H = window.EA_AT_HELP, sp = deco.querySelector('img.r');
-        if (H && gl > 0) { if (!flown) { flown = true; H.ride(sp); } if (gl < DUR / 2) H.follow(sp); else H.launch(DUR - gl); } }
+        if (H && gl > 0) { if (!flown) { flown = true; H.ride(sp); } if (gl < DUR / 2) H.follow(sp, gl / (DUR / 2)); else H.launch(DUR - gl); } }
       ring.style.opacity = Math.min(1, t * 1.6).toFixed(3); ring.style.transform = 'rotate(' + (-300 * (1 - e)).toFixed(2) + 'deg) scale(' + (0.7 + 0.3 * e).toFixed(3) + ')';
       if (t < 1) requestAnimationFrame(step); else finish(); };
     requestAnimationFrame(step);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(go, 30)); else setTimeout(go, 30);
 })();
-/* QUICK INSTRUCTIONS (Gemini, Dec 6): "Pinch to Zoom / Tap a card to behold / Tap the center for full / Explore stars and cards below".
+/* QUICK INSTRUCTIONS (Gemini, Dec 6): "Pinch to Zoom / Tap a card to behold / Tap the center for full / Explore stars and charts through the sigils below" (Gemini's line, Dec 6, "sigils" for the icon row).
    As the opening glide begins, the spark (our Earth logo) flies off the Magician's card to the corner above Settings and glows there
    until tapped; tapped, it opens the instructions; closing them (X, Escape, or a tap outside) makes the window and the spark vanish
    together in a puff of smoke. "Hide these instructions next time" (in the window, in Charts > When The App Opens, and on the Settings
@@ -5140,10 +5143,15 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
   const LINES = [['Pinch to zoom', '<path d="M30 70 46 54M70 30 54 46M30 70h12M30 70V58M70 30H58M70 30v12"/>'],
     ['Tap a card to behold', '<rect x="32" y="16" width="36" height="60" rx="5"/><path d="M50 84v6"/>'],
     ['Tap the center for full', '<circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="10" fill="#e8c46a"/>'],
-    ['Explore stars and cards below', '<path d="M18 80h64"/><path d="M50 18l6 12 13 2-9.5 9 2.5 13-12-6.5-12 6.5 2.5-13-9.5-9 13-2z"/>']];
+    ['Explore stars and charts through the sigils below', '<path d="M18 80h64"/><path d="M50 18l6 12 13 2-9.5 9 2.5 13-12-6.5-12 6.5 2.5-13-9.5-9 13-2z"/>']];
   let spk = null, sh = null;
-  function target() { const s = $('mn-set'), r = s && s.getBoundingClientRect(), H = 46;
-    if (r && r.width) return { x: r.left + r.width / 2, y: r.top - 12 - H / 2, h: H };
+  /* LARGER, CENTERED IN THE GAP (Gemini, Dec 6): the spark lands above Settings, halfway between the wheel and the icon row */
+  function target() { const s = $('mn-set'), r = s && s.getBoundingClientRect(), ring = $('mn-ring');
+    if (r && r.width) { let top = r.top - 110;
+      if (ring) { const q = ring.getBoundingClientRect(), w = parseFloat(getComputedStyle(ring).width) || q.width; top = q.top + q.height / 2 + w / 2; }
+      const gap = Math.max(40, r.top - top), H = Math.max(46, Math.min(100, gap * 0.78)), x = Math.max(8 + H / 2, r.left + r.width / 2);
+      return { x, y: Math.min(r.top - 6 - H / 2, top + gap / 2), h: H }; }
+    const H = 56;
     return { x: 34, y: innerHeight - 120, h: H }; }
   function rest() { if (!spk || spk.classList.contains('poof')) return; const t = target();
     Object.assign(spk.style, { left: (t.x - t.h / 2) + 'px', top: (t.y - t.h / 2) + 'px', width: t.h + 'px', height: t.h + 'px' }); }
@@ -5163,7 +5171,10 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
     if (spk || isOff() || !from) return; const r = from.getBoundingClientRect(); if (!r.width) return;
     spk = document.createElement('button'); spk.type = 'button'; spk.className = 'mn-spk'; spk.title = 'Quick instructions'; spk.setAttribute('aria-label', 'Quick instructions');
     spk.innerHTML = '<img alt="" src="' + from.src + '">'; at(spk, r); from.style.visibility = 'hidden'; document.body.appendChild(spk); spk.addEventListener('click', open); }
-  function follow(from) { if (spk && !launched && from) { const r = from.getBoundingClientRect(); if (r.width) at(spk, r); } }
+  /* it starts to grow while still on the card (Gemini, Dec 6): p runs 0 to 1 over the ride */
+  function follow(from, p) { if (spk && !launched && from) { const r = from.getBoundingClientRect(); if (r.width) { at(spk, r);
+    const k = 1 + 1.6 * Math.max(0, Math.min(1, p || 0)), h = parseFloat(spk.style.width) * k, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    Object.assign(spk.style, { left: (cx - h / 2) + 'px', top: (cy - h / 2) + 'px', width: h + 'px', height: h + 'px' }); } } }
   function launch(ms) { if (!spk || launched) return; launched = true; spk.getBoundingClientRect();
     const d = Math.max(300, ms) / 1000; spk.style.transition = 'left ' + d + 's cubic-bezier(.45,.05,.25,1),top ' + d + 's cubic-bezier(.45,0,.2,1),width ' + d + 's ease-in-out,height ' + d + 's ease-in-out';
     rest(); setTimeout(() => { if (spk) { spk.style.transition = ''; spk.classList.add('glow'); rest(); } }, Math.max(300, ms) + 80); }
@@ -5182,21 +5193,25 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
     Object.assign(d.style, { left: x + 'px', top: y + 'px', width: k + 'px', height: k + 'px', animationDelay: Math.round(Math.random() * 120) + 'ms' });
     d.style.setProperty('--dx', (Math.cos(a) * size * .55).toFixed(1) + 'px'); d.style.setProperty('--dy', (Math.sin(a) * size * .4 - size * .45).toFixed(1) + 'px');
     document.body.appendChild(d); setTimeout(() => d.remove(), 1400); } }
+  /* the window goes up in smoke from the bottom, like the spark (Gemini, Dec 6) */
+  function poofUp(el) { if (!el) return; const r = el.getBoundingClientRect(), W = 5;
+    for (let i = 0; i < W; i++) setTimeout(() => { const y = r.bottom - (i + .3) / W * r.height; for (let j = 0; j < 4; j++) smoke(r.left + (j + .5) / 4 * r.width, y, r.width * .42, 1); }, i * 150);
+    el.classList.add('rise'); }
   function poof(el, n) { if (!el) return; const r = el.getBoundingClientRect(); smoke(r.left + r.width / 2, r.top + r.height / 2, Math.max(r.width, r.height), n); el.classList.add('poof'); }
   function build() {
     sh = document.createElement('div'); sh.id = 'mn-help'; sh.className = 'mn-chs'; sh.hidden = true; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-labelledby', 'mn-help-h');
     sh.innerHTML = '<div class="mn-chin"><button type="button" class="mn-x" id="mn-helpx" aria-label="Close quick instructions">&times;</button><h2 id="mn-help-h">Quick Instructions</h2><ul class="mn-help">'
       + LINES.map(([t, d]) => '<li><svg viewBox="0 0 100 100" width="34" height="34" aria-hidden="true" fill="none" stroke="#e8c46a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg><span>' + t + '</span></li>').join('')
-      + '</ul><label class="mn-chhelp"><input type="checkbox" id="mn-helphide"> Hide these instructions next time</label></div>';
+      + '</ul><label class="mn-chhelp"><input type="checkbox" id="mn-helphide"> Hide this next time</label></div>';
     document.body.appendChild(sh);
     sh.addEventListener('click', e => { if (e.target === sh || e.target.closest('#mn-helpx')) close(); });
     sh.addEventListener('change', e => { if (e.target.id === 'mn-helphide') setOff(e.target.checked); });
   }
-  function open() { ungate(); if (!sh) build(); const p = $('pop-set'); if (p) p.hidden = true; sync(); sh.classList.remove('gone'); sh.querySelector('.mn-chin').classList.remove('poof');
+  function open() { ungate(); if (!sh) build(); const p = $('pop-set'); if (p) p.hidden = true; sync(); sh.classList.remove('gone'); sh.querySelector('.mn-chin').classList.remove('poof', 'rise');
     sh.hidden = false; requestAnimationFrame(() => sh.classList.add('on')); if (spk) spk.classList.add('open'); const x = $('mn-helpx'); if (x) x.focus(); }
-  function close() { if (!sh || sh.hidden || sh.classList.contains('gone')) return; poof(sh.querySelector('.mn-chin'), 12); sh.classList.add('gone');
+  function close() { if (!sh || sh.hidden || sh.classList.contains('gone')) return; poofUp(sh.querySelector('.mn-chin')); sh.classList.add('gone');
     const s = spk; spk = null; if (s) { s.classList.remove('glow', 'open', 'in'); poof(s, 7); setTimeout(() => s.remove(), 900); }
-    setTimeout(() => { sh.classList.remove('on'); sh.hidden = true; }, 800); }
+    setTimeout(() => { sh.classList.remove('on'); sh.hidden = true; }, 1000); }
   addEventListener('keydown', e => { if (e.key === 'Escape' && sh && !sh.hidden) close(); });
   function sync() { const off = isOff(), c = $('mn-helphide'); if (c) c.checked = off;
     document.querySelectorAll('[data-help-start]').forEach(i => { i.checked = !off; });
