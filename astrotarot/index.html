@@ -642,7 +642,8 @@ html.mn-teach .mn-head2{right:auto;left:16px;text-align:left;top:calc(max(10px,e
 .mn-tm .mn-tmd b{font-size:12px;font-weight:600;white-space:nowrap}.mn-tm .mn-tmd small{font-size:11px;opacity:.85;white-space:nowrap}
 .mn-tm .mn-tmnow{color:#f3e7c4}
 .mn-tm svg{display:block}
-.mn-tm .mn-tmu{min-width:46px;color:#f3e7c4;font-size:12px}
+.mn-tm .mn-tmu,.mn-tm .mn-tmn{min-width:34px;color:#f3e7c4;font-size:14px}
+.mn-tmqp{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-top:6px}.mn-tmqp button{min-width:0!important;text-align:center!important}.mn-tmqp button[aria-pressed=true]{background:rgba(232,196,106,.25);border-color:#e8c46a;color:#fff6dc}
 .mn-tm button[hidden]{display:none}
 .mn-tmum{position:fixed;z-index:8;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:12px;background:rgba(11,16,38,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(214,205,184,.4)}
 .mn-tmum[hidden]{display:none}
@@ -4412,8 +4413,10 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
      step forward, lunation (or return) forward, Star Target. No run buttons. */
   /* GLOBE CLOCK (Gemini, Dec 5; Po's Time and Space icon from Sky): replaces the date on the bar and opens place, date, and time */
   const GLOBE = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#e8c46a" stroke-linecap="round"><path d="M8.3 4.2 9.2 4.0 9.8 4.2 10.6 4.5 11.5 4.2 11.9 4.9 11.3 5.5 12.3 5.9 12.5 5.3 13.1 5.1 14.2 5.8 15.3 6.6 14.1 7.0 13.8 7.6 13.2 8.5 12.5 9.2 12.7 10.0 12.1 9.2 11.3 9.4 10.3 9.8 10.3 10.6 10.5 11.0 11.7 10.6 11.5 11.4 12.3 11.5 13.1 12.5 12.8 12.6 11.5 11.8 10.5 11.3 9.1 10.6 8.5 10.1 8.3 8.9 8.0 8.7 7.6 7.7 8.1 6.4 8.2 5.5 8.1 4.8 7.6 4.9 7.0 5.0 7.6 4.5ZM14.0 12.0 15.5 12.2 16.9 12.8 17.2 13.5 18.9 14.0 18.4 15.2 17.7 16.7 16.1 18.1 15.3 18.7 14.7 19.0 13.9 19.6 13.6 20.0 13.6 20.2 13.3 20.2 13.1 19.7 13.5 18.9 13.9 18.0 14.2 16.4 13.4 15.9 12.6 14.6 12.8 13.7 13.1 12.8 13.5 12.3ZM15.0 5.1 14.7 4.6 14.7 4.0 13.7 3.5 12.8 3.4 12.6 3.5 12.5 3.8 13.5 4.3 14.1 4.7Z" fill="#e8c46a" fill-opacity=".42" stroke="none"/><circle cx="12" cy="12" r="9" stroke-width="1.7"/><path d="M12 12L15.19 9.76" stroke-width="2"/><path d="M12 12L6.63 8.90" stroke-width="1.4"/><circle cx="12" cy="12" r=".9" fill="#e8c46a" stroke="none"/></svg>';
-  tmRow.innerHTML = '<button type="button" class="mn-tmu" data-tm="unit" aria-haspopup="dialog" aria-expanded="false"></button>'
-    + '<button type="button" data-tm="date" aria-haspopup="dialog" title="Place, date, and time" aria-label="Place, date, and time">' + GLOBE + '</button>'
+  /* BAR ORDER (Gemini, Dec 5): globe clock, quantity, unit, lunation back, step back, Now, step forward, lunation forward, snap */
+  tmRow.innerHTML = '<button type="button" data-tm="date" aria-haspopup="dialog" title="Place, date, and time" aria-label="Place, date, and time">' + GLOBE + '</button>'
+    + '<button type="button" class="mn-tmn" data-tm="qty" aria-haspopup="dialog" aria-expanded="false"></button>'
+    + '<button type="button" class="mn-tmu" data-tm="unit" aria-haspopup="dialog" aria-expanded="false"></button>'
     + '<button type="button" data-tm="lp" class="mn-tml"></button>'
     + '<button type="button" data-tm="sb" title="Step back">' + ico(ARW.sb) + '</button>'
     + '<button type="button" data-tm="now" class="mn-tmnow" title="Back to right now">Now</button>'
@@ -4423,24 +4426,32 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
   document.body.appendChild(tmRow);
   const tmUm = document.createElement('div'); tmUm.className = 'mn-tmum'; tmUm.setAttribute('role', 'dialog'); tmUm.setAttribute('aria-label', 'Step size'); tmUm.hidden = true;
   document.body.appendChild(tmUm);
-  function tmUnitBtn() { const b = tmRow.querySelector('.mn-tmu'), U = TMU.find(u => u[0] === tmUnit) || TMU[2], say = tmQty + ' ' + U[1] + (tmQty === 1 ? '' : 's');
-    b.textContent = tmQty + U[2]; b.title = 'Step size: ' + say; b.setAttribute('aria-label', 'Step size ' + say + ', change'); }
+  let tmUmFor = null;   /* the bar button the open menu belongs to: quantity or unit */
+  function tmUnitBtn() { const b = tmRow.querySelector('.mn-tmu'), q = tmRow.querySelector('.mn-tmn'), U = TMU.find(u => u[0] === tmUnit) || TMU[2];
+    q.textContent = tmQty; q.title = 'How many: ' + tmQty; q.setAttribute('aria-label', 'Step quantity ' + tmQty + ', change');
+    b.textContent = U[2]; b.title = 'Unit: ' + U[1]; b.setAttribute('aria-label', 'Step unit ' + U[1] + ', change'); }
   const tmQtyIn = () => tmUm.querySelector('#tm-qty');
-  function tmUmClose() { tmUm.hidden = true; tmRow.querySelector('.mn-tmu').setAttribute('aria-expanded', 'false'); }
-  function tmUmOpen() { const b = tmRow.querySelector('.mn-tmu'), r = b.getBoundingClientRect();
-    tmUm.innerHTML = '<div class="mn-tmq" role="group" aria-label="How many"><button type="button" data-tmq="-1" aria-label="Fewer">\u2212</button><input id="tm-qty" type="number" inputmode="numeric" min="1" max="999" value="' + tmQty + '" aria-label="How many"><button type="button" data-tmq="1" aria-label="More">+</button></div>'
-      + '<div class="mn-tmus" role="radiogroup" aria-label="Unit">' + TMU.map(([k, n, a]) => '<button type="button" role="radio" aria-checked="' + (tmUnit === k) + '" data-tmu="' + k + '"><b>' + a + '</b> ' + n + '</button>').join('') + '</div>';
+  const QP = [1, 2, 3, 6, 7, 10, 12, 15, 30];
+  function tmUmClose() { tmUm.hidden = true; tmRow.querySelectorAll('.mn-tmu,.mn-tmn').forEach(b => b.setAttribute('aria-expanded', 'false')); const f = tmUmFor; tmUmFor = null; return f; }
+  function tmUmOpen(which) { const b = tmRow.querySelector(which === 'qty' ? '.mn-tmn' : '.mn-tmu'), r = b.getBoundingClientRect(); tmUmClose(); tmUmFor = b;
+    tmUm.setAttribute('aria-label', which === 'qty' ? 'Step quantity' : 'Step unit');
+    tmUm.innerHTML = which === 'qty'
+      ? '<div class="mn-tmq" role="group" aria-label="How many"><button type="button" data-tmq="-1" aria-label="Fewer">\u2212</button><input id="tm-qty" type="number" inputmode="numeric" min="1" max="999" value="' + tmQty + '" aria-label="How many"><button type="button" data-tmq="1" aria-label="More">+</button></div>'
+        + '<div class="mn-tmqp">' + QP.map(n => '<button type="button" data-tmqp="' + n + '" aria-pressed="' + (tmQty === n) + '">' + n + '</button>').join('') + '</div>'
+      : '<div class="mn-tmus" role="radiogroup" aria-label="Unit">' + TMU.map(([k, n, a]) => '<button type="button" role="radio" aria-checked="' + (tmUnit === k) + '" data-tmu="' + k + '"><b>' + a + '</b> ' + n + '</button>').join('') + '</div>';
     tmUm.hidden = false; tmUm.style.left = Math.max(8, r.left) + 'px'; tmUm.style.bottom = (innerHeight - r.top + 6) + 'px'; b.setAttribute('aria-expanded', 'true');
     const c = tmUm.querySelector('[aria-checked="true"]') || tmUm.firstChild; if (c) c.focus(); }
-  const setQty = v => { tmQty = Math.max(1, Math.min(999, Math.round(+v) || 1)); const i = tmQtyIn(); if (i && +i.value !== tmQty) i.value = tmQty; tmUnitBtn(); };
+  const setQty = v => { tmQty = Math.max(1, Math.min(999, Math.round(+v) || 1)); const i = tmQtyIn(); if (i && +i.value !== tmQty) i.value = tmQty; tmUm.querySelectorAll('[data-tmqp]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.tmqp === tmQty))); tmUnitBtn(); };
+  const umDone = () => { const f = tmUmClose(); if (f) f.focus(); };
   tmUm.addEventListener('click', e => { const q = e.target.closest('[data-tmq]'); if (q) { setQty(tmQty + +q.dataset.tmq); return; }
-    const u = e.target.closest('[data-tmu]'); if (!u) return; tmUnit = u.dataset.tmu; tmUnitBtn(); tmUmClose(); tmRow.querySelector('.mn-tmu').focus(); });
+    const p = e.target.closest('[data-tmqp]'); if (p) { setQty(p.dataset.tmqp); umDone(); return; }
+    const u = e.target.closest('[data-tmu]'); if (!u) return; tmUnit = u.dataset.tmu; tmUnitBtn(); umDone(); });
   tmUm.addEventListener('input', e => { if (e.target.id === 'tm-qty' && e.target.value !== '') setQty(e.target.value); });
   tmUm.addEventListener('change', e => { if (e.target.id === 'tm-qty') setQty(e.target.value); });
-  tmUm.addEventListener('keydown', e => { if (e.key === 'Escape') { tmUmClose(); tmRow.querySelector('.mn-tmu').focus(); return; }
-    if (e.target.id === 'tm-qty') { if (e.key === 'Enter') { setQty(e.target.value); tmUmClose(); tmRow.querySelector('.mn-tmu').focus(); } return; }
+  tmUm.addEventListener('keydown', e => { if (e.key === 'Escape') { umDone(); return; }
+    if (e.target.id === 'tm-qty') { if (e.key === 'Enter') { setQty(e.target.value); umDone(); } return; }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const L = [...tmUm.querySelectorAll('[data-tmu]')], i = L.indexOf(document.activeElement); L[(i + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % L.length].focus(); } });
-  document.addEventListener('pointerdown', e => { if (!tmUm.hidden && !tmUm.contains(e.target) && !e.target.closest('.mn-tmu')) tmUmClose(); }, true);
+  document.addEventListener('pointerdown', e => { if (!tmUm.hidden && !tmUm.contains(e.target) && !e.target.closest('.mn-tmu,.mn-tmn')) tmUmClose(); }, true);
   const tmSheet = document.createElement('div'); tmSheet.id = 'mn-tmsheet'; tmSheet.className = 'mn-chs'; tmSheet.hidden = true; tmSheet.setAttribute('role', 'dialog'); tmSheet.setAttribute('aria-label', 'Time Machine');
   document.body.appendChild(tmSheet);
   const isRet = () => tmK === 'sr' || tmK === 'lr';
@@ -4515,7 +4526,7 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
   document.addEventListener('click', h2Open);
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && h2Open(e)) e.preventDefault(); });
   tmRow.addEventListener('click', async e => { const b = e.target.closest('[data-tm]'); if (!b || tmBusy) return; const a = b.dataset.tm;
-    if (a === 'unit') { if (tmUm.hidden) tmUmOpen(); else tmUmClose(); return; }
+    if (a === 'unit' || a === 'qty') { if (!tmUm.hidden && tmUmFor === b) tmUmClose(); else tmUmOpen(a); return; }
     if (a === 'date') { tmUmClose(); tmOpen(); return; }
     if (a === 'star') { if (!window.EATime) return; tmStop(); EATime.events({ anchor: b, ctx: tmCtx(), getMs: tmMs, go: ms => { tmGo(ms); }, natal: tmJb != null ? { jd: tmJb } : null, title: 'Step Chart To Event' }); return; }
     tmStop(); tmBusy = true;
