@@ -4279,6 +4279,15 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
     const ms = window.EATime ? EATime.step(tmMs(), dir, u) : tmMs() + dir * 864e5;
     await needAll([jdOf(ms)]); return tmGo(ms);
   }
+  /* PROGRESSED LUNATIONS (Gemini, Dec 5): on Progressions the arrows go to the previous or next PROGRESSED New or Full Moon (a day for
+     a year: the lunation is found on the progressed date, then turned back into the date in life when it is exact) */
+  const Y = 365.2422;
+  function tmSyz(dir) {
+    const L = window.EATime && EATime.lunar; if (!L) return null;
+    if (tmK !== 'pr' || tmJb == null) return L.syz(tmMs(), dir);
+    const jp = tmJb + (jdOf(tmMs()) - tmJb) / Y, t = L.syz(msOfJd(jp), dir); if (!t) return null;
+    return Object.assign({}, t, { ms: msOfJd(tmJb + (t.jd - tmJb) * Y) });
+  }
   function tmStop() { if (tmTimer) clearInterval(tmTimer); tmTimer = null; tmRun = 0; tmArrows(); }
   function tmStart(dir) { if (tmRun === dir) { tmStop(); return; } tmStop(); tmRun = dir; tmArrows();
     tmTimer = setInterval(async () => { if (tmBusy) return; tmBusy = true; try { await tmStep(tmRun, true); } finally { tmBusy = false; } }, 450); }
@@ -4289,9 +4298,9 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
     const lp = tmRow.querySelector('[data-tm="lp"]'), ln = tmRow.querySelector('[data-tm="ln"]');
     if (isRet()) { const b = tmK === 'lr' ? 'Moon' : 'Sun', n = tmK === 'lr' ? 'Lunar Return' : 'Solar Return';
       lp.innerHTML = gl(b, 24); ln.innerHTML = gl(b, 24); lp.title = 'Previous ' + n; ln.title = 'Next ' + n; lp.setAttribute('aria-label', lp.title); ln.setAttribute('aria-label', ln.title); return; }
-    const L = window.EATime && EATime.lunar; let a = null, z = null; try { a = L && L.syz(tmMs(), -1); z = L && L.syz(tmMs(), 1); } catch (e) { }
+    const L = window.EATime && EATime.lunar, pre = tmK === 'pr' ? 'Progressed ' : ''; let a = null, z = null; try { a = tmSyz(-1); z = tmSyz(1); } catch (e) { }
     lp.innerHTML = L ? L.icon(a, 20) : ''; ln.innerHTML = L ? L.icon(z, 20) : '';
-    lp.title = 'Previous ' + (a ? a.name : 'New or Full Moon'); ln.title = 'Next ' + (z ? z.name : 'New or Full Moon'); lp.setAttribute('aria-label', lp.title); ln.setAttribute('aria-label', ln.title); }
+    lp.title = 'Previous ' + pre + (a ? a.name : 'New or Full Moon'); ln.title = 'Next ' + pre + (z ? z.name : 'New or Full Moon'); lp.setAttribute('aria-label', lp.title); ln.setAttribute('aria-label', ln.title); }
   function tmRender(k, jb, jdNow, tz) {
     if (!k) { tmK = ''; tmRow.hidden = true; document.documentElement.classList.remove('mn-tmon'); tmStop(); return; }
     const was = tmK; tmK = k; tmJb = jb; tmTz = tz || Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -4333,7 +4342,7 @@ window.EATime={lunar,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPEC
       if (a === 'now') await tmGo(null);
       else if (a === 'sb' || a === 'sf') await tmStep(a === 'sb' ? -1 : 1, false);
       else if (a === 'lp' || a === 'ln') { const dir = a === 'lp' ? -1 : 1;
-        if (isRet()) await tmRetJump(dir); else { const t = window.EATime && EATime.lunar.syz(tmMs(), dir); if (t) { await needAll([t.jd]); await tmGo(t.ms); } } }
+        if (isRet()) await tmRetJump(dir); else { const t = tmSyz(dir); if (t) { await needAll([t.jd, jdOf(t.ms)]); await tmGo(t.ms); } } }
     } finally { tmBusy = false; } });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !tmSheet.hidden) tmClose(); });
   const pick = p => ({ Moon: p.Moon, Mercury: p.Mercury, Venus: p.Venus, Sun: p.Sun, Mars: p.Mars });
