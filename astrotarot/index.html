@@ -2580,10 +2580,10 @@ function bigLab(c, top) {
 function setBig(o) {
   if (!o) bigLab(null);
   if (big) { big.n.classList.remove('big', 'zoomed'); big.z = 1; big.px = big.py = 0; } big = o || null;
-  if (big) { big.n.classList.add('big'); front(big); }
+  if (big) { big.n.classList.add('big'); big.seen = true; front(big); }
   dim.hidden = !big; document.documentElement.classList.toggle('mn-dimmed', !!big);
   try { if (window.parent !== window) window.parent.postMessage({ type: 'ea-at-dim', on: !!big }, '*'); } catch (e) { }
-  layout();
+  layout(); if (PHONE() && pickC) pickRow(pickC);
 }
 const toggleBig = o => setBig(big === o ? null : o);
 dim.addEventListener('click', () => setBig(null));
@@ -2659,10 +2659,14 @@ document.addEventListener('click', e => { const b = e.target.closest('.mn-tone')
    rise above the bottom row instead, for the card chosen last: its Essence and its Oracle (the Interpretation window). */
 const PHONE = () => innerWidth <= 700, PICK_INFO = 'Essence';
 const pk = document.createElement('div'); pk.id = 'mn-cpick'; pk.className = 'mn-cpick'; pk.hidden = true; pk.setAttribute('role', 'group');
-pk.innerHTML = '<button type="button" id="mn-cpi">' + PICK_INFO + '</button><button type="button" id="mn-cpb" title="Fill the screen with the card">Behold</button><button type="button" id="mn-cpr">Oracle</button>';
+pk.innerHTML = '<button type="button" id="mn-cpi">' + PICK_INFO + '</button><button type="button" id="mn-cpb" title="Fill the screen with the card">Behold</button><button type="button" id="mn-cpr">Oracle</button><button type="button" id="mn-cpx" title="Send the card back to its place on the ring" hidden>Return</button>';
 document.body.appendChild(pk); let pickC = null;
 const pickO = () => pickC && OPEN.find(o => o.c === pickC && o.landed);
-function pickRow(c) { pickC = c || null; pk.hidden = !pickC; if (pickC) pk.setAttribute('aria-label', pickC.name); pk.querySelector('#mn-cpb').hidden = !pickO(); }
+function pickRow(c) { pickC = c || null; pk.hidden = !pickC; if (pickC) pk.setAttribute('aria-label', pickC.name); const o = pickO(), seen = !!(o && o.seen);
+  pk.querySelector('#mn-cpb').hidden = !o || seen; pk.querySelector('#mn-cpx').hidden = !seen; }
+/* RETURN (Gemini, Dec 6: "some people won't figure out to hit the glowing purple"): once a card has been beheld and made small again,
+   the row reads Essence, Oracle, Return, and Return sends it home */
+pk.querySelector('#mn-cpx').onclick = () => { const o = pickO(); if (o) putBack(o); };
 /* BEHOLD (Gemini, Dec 5): the card chosen last fills the screen, its decan above it; a tap on it sends it back to the center */
 pk.querySelector('#mn-cpb').onclick = () => { const o = pickO(); if (o) setBig(o); };
 pk.querySelector('#mn-cpi').onclick = () => { if (pickC) showInfo(pickC); };
