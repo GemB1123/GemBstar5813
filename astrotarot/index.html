@@ -5229,7 +5229,7 @@ box.addEventListener('click', e => {
    name above, with Essence, Behold, and Oracle beneath, as on the decan wheel. Behold fills the screen with it; a tap brings it back.
    A tap outside the card returns to the full wheel. */
 const fc = document.createElement('div'); fc.className = 'mn-fcard'; fc.hidden = true; fc.setAttribute('role', 'dialog'); fc.setAttribute('aria-modal', 'true');
-fc.innerHTML = '<div class="mn-fcin"><h2 class="mn-fcn"></h2><img class="mn-fci" alt=""><div class="mn-cpick mn-fcb"><button type="button" data-fc="info">Essence</button><button type="button" data-fc="big" title="Fill the screen with the card">Behold</button><button type="button" data-fc="read">Oracle</button></div></div>';
+fc.innerHTML = '<div class="mn-fcin"><h2 class="mn-fcn"></h2><img class="mn-fci" alt=""><div class="mn-cpick mn-fcb"><button type="button" data-fc="info">Essence</button><button type="button" data-fc="close" title="Return to the full wheel">Return</button><button type="button" data-fc="read">Oracle</button></div></div>';
 document.body.appendChild(fc); let fcId = null, fcBack = null;
 function showCard(id) { const c = D.cards.find(k => k.id === id); if (!c) return; fcId = id; fcBack = document.activeElement;
   fc.querySelector('.mn-fcn').textContent = c.name; const im = fc.querySelector('.mn-fci'); im.src = IMG[id] || ''; im.alt = c.name;
@@ -5238,7 +5238,7 @@ function hideCard() { fc.classList.remove('on', 'big'); fc.hidden = true; fcId =
 fc.addEventListener('click', e => { const b = e.target.closest('[data-fc]'), R = window.EA_TAROT_RING, id = fcId;
   if (fc.classList.contains('big')) { fc.classList.remove('big'); return; }   /* Behold: any tap brings the card back */
   if (!b) { if (!e.target.closest('.mn-fci')) hideCard(); return; }
-  if (b.dataset.fc === 'big') { fc.classList.add('big'); return; }
+  if (b.dataset.fc === 'close') { hideCard(); return; }   /* RETURN (Gemini, Dec 6): the card is already big here, so no Behold; this lets it go */
   hideCard(); if (!R || !id) return; if (b.dataset.fc === 'info') R.info(id); else if (R.read) R.read(id); else R.info(id); });
 addEventListener('keydown', e => { if (!fc.hidden && e.key === 'Escape') { e.stopPropagation(); if (fc.classList.contains('big')) fc.classList.remove('big'); else hideCard(); } }, true);
 /* the Magician in the middle of the ring, when no card is out */
