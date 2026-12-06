@@ -427,7 +427,7 @@ html.mn-opening #mn-ring{opacity:0}
 .mn-blab img{width:22px;height:22px}.mn-blab svg{width:22px;height:22px;margin-left:14px}
 .mn-blab{white-space:nowrap;left:8px;right:8px;justify-content:center}.mn-blab span{flex:none}
 .mn-blab img,.mn-blab svg{flex:none}
-/* one row of icons on phones (Gemini, Dec 5): Explore is a magnifying glass, Image a camera */
+/* one row of icons on phones (Gemini, Dec 5; Dec 6: Explore a compass rose, Image a scrying mirror) */
 @media (max-width:700px){
   html.mn-icons #mn-exb .mn-bt{display:none}
   html.mn-icons #mn-exb{width:44px;height:40px;padding:0;display:flex;align-items:center;justify-content:center}
@@ -5053,8 +5053,8 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
     'mn-chb': S('<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4"/><path d="M12 2.5v5.5M12 16v5.5M2.5 12H8M16 12h5.5M5.3 5.3l3.9 3.9M14.8 14.8l3.9 3.9M18.7 5.3l-3.9 3.9M9.2 14.8l-3.9 3.9"/>'),
     'mn-spb': S('<rect x="2.5" y="6" width="7" height="12" rx="1.2" transform="rotate(-12 6 12)"/><rect x="8.5" y="4.5" width="7" height="12" rx="1.2"/><rect x="14.5" y="6" width="7" height="12" rx="1.2" transform="rotate(12 18 12)"/>'),
     'mn-gameb': S('<rect x="2" y="7" width="10" height="10" rx="2"/><rect x="12.5" y="4" width="9.5" height="9.5" rx="2" transform="rotate(14 17.2 8.7)"/><g fill="currentColor" stroke="none"><circle cx="4.6" cy="9.6" r="1"/><circle cx="9.4" cy="9.6" r="1"/><circle cx="7" cy="12" r="1"/><circle cx="4.6" cy="14.4" r="1"/><circle cx="9.4" cy="14.4" r="1"/><circle cx="15.4" cy="6.4" r="1"/><circle cx="19" cy="11" r="1"/></g>'),
-    'mn-imgb': S('<path d="M3 8.5a2 2 0 0 1 2-2h2.6l1.6-2.2h5.6l1.6 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/>'),   /* camera: Save As PNG and the rest (Gemini, Dec 5) */
-    'mn-exb': S('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3L21 21"/>')   /* magnifying glass: Explore */
+    'mn-imgb': S('<ellipse cx="12" cy="9.2" rx="6.4" ry="7.2"/><ellipse cx="12" cy="9.2" rx="4.4" ry="5.2" stroke-width="1" opacity=".7"/><path d="M9.6 6.6c.7-1.2 1.8-1.9 3-2" stroke-width="1.1"/><path d="M12 16.4v5"/><path d="M10.4 22.2h3.2"/>'),   /* the SCRYING MIRROR (Gemini, Dec 6; was a camera; Main's eye already means Hide Data): Save As PNG and the rest */
+    'mn-exb': S('<circle cx="12" cy="12" r="7.2" stroke-width="1" opacity=".75"/><path d="M12 1.6 14 10 12 12 10 10zM12 22.4 10 14 12 12 14 14z" fill="currentColor" fill-opacity=".35"/><path d="M1.6 12 10 10 12 12 10 14zM22.4 12 14 14 12 12 14 10z"/><path d="M6.3 6.3 10.6 10.6M17.7 17.7 13.4 13.4M17.7 6.3 13.4 10.6M6.3 17.7 10.6 13.4" stroke-width="1"/>')   /* the COMPASS ROSE (Gemini, Dec 6; was a magnifying glass): Explore */
   };
   function dress() {
     for (const [id, svg] of Object.entries(ICON)) { const b = document.getElementById(id); if (!b || b.querySelector('.mn-bi')) continue;
@@ -5171,9 +5171,8 @@ window.EATime={lunar,returns,angles,UNITS,step,unitName,speeds,STAR_TARGET,TABS,
     if (spk || isOff() || !from) return; const r = from.getBoundingClientRect(); if (!r.width) return;
     spk = document.createElement('button'); spk.type = 'button'; spk.className = 'mn-spk'; spk.title = 'Quick instructions'; spk.setAttribute('aria-label', 'Quick instructions');
     spk.innerHTML = '<img alt="" src="' + from.src + '">'; at(spk, r); from.style.visibility = 'hidden'; document.body.appendChild(spk); spk.addEventListener('click', open); }
-  /* it starts to grow while still on the card (Gemini, Dec 6): p runs 0 to 1 over the ride */
   function follow(from, p) { if (spk && !launched && from) { const r = from.getBoundingClientRect(); if (r.width) { at(spk, r);
-    const k = 1 + 1.6 * Math.max(0, Math.min(1, p || 0)), h = parseFloat(spk.style.width) * k, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const k = 1,   /* no growing on the card (Gemini, Dec 6: "wait until it leaves the card"); it grows only in flight */ h = parseFloat(spk.style.width) * k, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     Object.assign(spk.style, { left: (cx - h / 2) + 'px', top: (cy - h / 2) + 'px', width: h + 'px', height: h + 'px' }); } } }
   function launch(ms) { if (!spk || launched) return; launched = true; spk.getBoundingClientRect();
     const d = Math.max(300, ms) / 1000; spk.style.transition = 'left ' + d + 's cubic-bezier(.45,.05,.25,1),top ' + d + 's cubic-bezier(.45,0,.2,1),width ' + d + 's ease-in-out,height ' + d + 's ease-in-out';
