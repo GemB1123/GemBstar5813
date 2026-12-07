@@ -1,5 +1,122 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8"><script>/* IDLE GUARD (window.EAIdle), shared by every Device page: the main Device and each page it opens in a frame
+   (ArcheoAstronomy, AstroSynth, Monochord, Moon, AstroTarot, Planetary Tables). build.py puts it first in each page.
+   Gemini, Dec 2, 2026: the Mac app sat at 381% CPU with the fan running hard. Pages the Device had opened kept
+   drawing 60 times a second after they were closed (ArcheoAstronomy's spinning globe alone used a full core).
+   What it does, without changing any World's own code:
+   1. Sleep: a page sleeps while the window is minimized or hidden, or while its frame is closed (hidden, display none,
+      or the iris clipped to nothing). A sleeping page's animation frames wait, and its slow timers (200 ms or more)
+      skip their turns. Everything picks up where it was the moment the page shows again.
+   2. Quiet audio: an AudioContext with nothing sounding for 4 seconds is suspended (the audio thread stops), and it
+      resumes on the next note, key, or click. Sounds that are still fading are never cut. The iPhone silent-switch
+      fix (audio session "playback" and its silent loop) is left as it is.
+   3. Readout: EAIdle.report() lists each page's loops, timers, and audio; C+Shift+L shows it on screen (Device only). */
+(function () {
+  'use strict';
+  if (window.EAIdle) return;
+  const W = window, oRAF = W.requestAnimationFrame && W.requestAnimationFrame.bind(W), oCAF = W.cancelAnimationFrame && W.cancelAnimationFrame.bind(W),
+    oSI = W.setInterval.bind(W), oCI = W.clearInterval.bind(W), oST = W.setTimeout.bind(W), oCT = W.clearTimeout.bind(W), now = () => Date.now();
+  const ST = {rafN: 0, rafRate: 0, parked: new Map(), ivs: new Map(), skipped: 0, ctxs: [], since: now()};
+  let sleepK = 0, sleepV = false;
+  /* asleep? cached for 250 ms so a running loop costs one style read four times a second at most */
+  function hiddenEl(el) {
+    for (let e = el, n = 0; e && n < 40; e = e.parentElement, n++) {
+      if (e.hidden) return true;
+      const cs = W.parent.getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return true;
+      if (/circle\(\s*0(px)?\s/.test(cs.clipPath || '')) return true;
+    }
+    return false;
+  }
+  function asleep() {
+    const t = now(); if (t - sleepK < 250) return sleepV; sleepK = t;
+    let v = !!document.hidden;
+    if (!v) try { const fe = W.frameElement; if (fe) { v = hiddenEl(fe); if (!v && W.parent.EAIdle) v = W.parent.EAIdle.asleep(); } } catch (e) {}
+    if (v !== sleepV) { sleepV = v; if (!v) wake(); }
+    return v;
+  }
+  /* 1. animation frames: a sleeping page's frame callbacks wait (once each) and run when it wakes */
+  let pid = 0, poll = 0;
+  function wake() { if (!ST.parked.size) return; const list = [...ST.parked.values()]; ST.parked.clear(); for (const p of list) p.real = oRAF(p.fn); }
+  function watch() { if (poll || !ST.parked.size) return; poll = oST(function tick() { poll = 0; if (!asleep()) wake(); else watch(); }, 500); }
+  if (oRAF) {
+    W.requestAnimationFrame = function (fn) {
+      ST.rafN++;
+      if (asleep()) { const id = -(++pid); ST.parked.set(id, {fn}); watch(); return id; }
+      return oRAF(fn);
+    };
+    W.cancelAnimationFrame = function (id) { if (id < 0) { ST.parked.delete(id); return; } return oCAF(id); };
+  }
+  document.addEventListener('visibilitychange', () => { sleepK = 0; if (!asleep()) wake(); });
+  /* slow timers (200 ms or more) skip their turns while the page sleeps; fast ones (sound schedulers) always run */
+  W.setInterval = function (fn, ms, ...a) {
+    const slow = +ms >= 200 && typeof fn === 'function', id = oSI(slow ? function () { if (asleep()) { ST.skipped++; return; } return fn.apply(this, arguments); } : fn, ms, ...a);
+    ST.ivs.set(id, +ms || 0); return id;
+  };
+  W.clearInterval = function (id) { ST.ivs.delete(id); return oCI(id); };
+  /* loops per second, for the readout */
+  oSI(() => { ST.rafRate = ST.rafN; ST.rafN = 0; }, 1000);
+  /* 2. quiet audio: count what is sounding; suspend a context that has been silent for 4 seconds */
+  const AC = W.AudioContext || W.webkitAudioContext;
+  if (AC && W.AudioScheduledSourceNode) {
+    const QUIET = 4000, live = new WeakMap(), info = c => live.get(c) || (live.set(c, {n: 0, endAt: 0, last: now(), mine: false}), live.get(c));
+    const track = c => { if (ST.ctxs.indexOf(c) < 0) ST.ctxs.push(c); return info(c); };
+    const N = function (...a) { const c = new AC(...a); track(c); return c; };
+    N.prototype = AC.prototype; try { Object.setPrototypeOf(N, AC); } catch (e) {}
+    if (W.AudioContext) W.AudioContext = N; if (W.webkitAudioContext) W.webkitAudioContext = N;
+    /* a context that plays a media element, a microphone, or its own audio code is never put to sleep */
+    ['createMediaElementSource', 'createMediaStreamSource', 'createScriptProcessor'].forEach(k => { const o = AC.prototype[k]; if (o) AC.prototype[k] = function () { track(this).keep = true; return o.apply(this, arguments); }; });
+    if (W.AudioWorkletNode) { const AW = W.AudioWorkletNode; W.AudioWorkletNode = function (c, ...a) { track(c).keep = true; return new AW(c, ...a); }; W.AudioWorkletNode.prototype = AW.prototype; }
+    const P = W.AudioScheduledSourceNode.prototype, oStart = P.start, oStop = P.stop;
+    P.start = function (when) {
+      const c = this.context, I = track(c); I.last = now();
+      if (c.state === 'suspended' && I.mine) { I.mine = false; c.resume().catch(() => {}); }
+      if (!this.__eaLive) { this.__eaLive = 1; I.n++; this.addEventListener('ended', () => { if (this.__eaLive) { this.__eaLive = 0; I.n--; I.last = now(); } }); }
+      return oStart.apply(this, arguments);
+    };
+    P.stop = function (when) { const c = this.context, I = info(c); const at = (+when || 0) - (c.currentTime || 0); I.endAt = Math.max(I.endAt, now() + Math.max(0, at) * 1000); I.last = now(); return oStop.apply(this, arguments); };
+    /* the next key, click, or touch wakes a context the guard put to sleep, before the page's own handlers play */
+    const rouse = () => { for (const c of ST.ctxs) { const I = info(c); if (c.state === 'suspended' && I.mine) { I.mine = false; c.resume().catch(() => {}); } I.last = now(); } };
+    ['pointerdown', 'keydown', 'touchstart'].forEach(t => W.addEventListener(t, rouse, true));
+    oSI(() => {
+      const t = now();
+      for (const c of ST.ctxs) {
+        if (c.state !== 'running') continue; const I = info(c);
+        if (I.keep || I.n > 0 || t < I.endAt + 1500 || t - I.last < QUIET) continue;   /* something is sounding, or still fading out */
+        I.mine = true; c.suspend().catch(() => { I.mine = false; });
+      }
+    }, 1000);
+  }
+  /* 3. readout */
+  function pages() {
+    const out = [], walk = w => { try { if (w.EAIdle) out.push(w.EAIdle.mine()); for (let i = 0; i < w.frames.length; i++) walk(w.frames[i]); } catch (e) {} };
+    walk(W); return out;
+  }
+  function mine() {
+    return {page: document.title || location.pathname.split('/').pop() || 'page', asleep: asleep(), loopsPerSec: ST.rafRate, waiting: ST.parked.size, timers: [...ST.ivs.values()].sort((a, b) => a - b), skipped: ST.skipped,
+      audio: ST.ctxs.map(c => c.state)};
+  }
+  let box = null, boxT = 0;
+  function show(on) {
+    if (on === undefined) on = !box;
+    if (!on) { if (box) box.remove(); box = null; oCI(boxT); return; }
+    box = document.createElement('div'); box.id = 'ea-idle'; box.setAttribute('role', 'status'); box.setAttribute('aria-label', 'Idle Check');
+    box.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:99999;max-width:440px;padding:10px 12px;border-radius:10px;background:rgba(8,10,24,.92);border:1px solid #c9a95a;color:#efe3c8;font:12px/1.45 ui-monospace,Menlo,monospace;pointer-events:none;white-space:pre';
+    document.body.appendChild(box);
+    const draw = () => { if (!box) return; const P = pages(); let busy = 0;
+      box.textContent = 'Idle Check  (C+Shift+L closes)\n' + P.map(p => { busy += p.asleep ? 0 : p.loopsPerSec;
+        return (p.asleep ? 'asleep ' : 'awake  ') + p.page.slice(0, 22).padEnd(22) + ' loops/s ' + String(p.loopsPerSec).padStart(3) + '  timers ' + p.timers.length + (p.waiting ? '  waiting ' + p.waiting : '') + (p.audio.length ? '  audio ' + p.audio.join(',') : ''); }).join('\n') +
+        '\n' + (busy > 2 ? 'Something is drawing every frame.' : 'Quiet: nothing is drawing.'); };
+    draw(); boxT = oSI(draw, 1000);
+  }
+  if (W === W.top) W.addEventListener('keydown', e => {
+    if (!(e.metaKey || e.ctrlKey) || !e.shiftKey || e.altKey || (e.key || '').toLowerCase() !== 'l') return;
+    const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    e.preventDefault(); show();
+  }, true);
+  W.EAIdle = {asleep, mine, report: pages, show, state: ST};
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Earthstrology ArcheoAstronomy</title>
 <meta name="description" content="Tour the world's great astronomically aligned sacred sites on a globe, with open-licensed photos and animations of how each one keeps the days, years, Moon, and stars.">
@@ -518,7 +635,8 @@ function renderList() {
 /* ---------- the globe ---------- */
 let globe = null;
 function Globe(cv) {
-  const G = {lon: LS.get('glon', 10), lat: LS.get('glat', 22), zoom: 1, spin: LS.get('spin', true), w: 0, h: 0, r: 0, dpr: 1, fly: null, drag: null, last: performance.now(), lowres: false};
+  const SPIN_REST = 120000;
+  const G = {touch: performance.now(), lon: LS.get('glon', 10), lat: LS.get('glat', 22), zoom: 1, spin: LS.get('spin', true), w: 0, h: 0, r: 0, dpr: 1, fly: null, drag: null, last: performance.now(), lowres: false};
   const ctx = cv.getContext('2d');
   /* land mask, equirectangular 1440 x 720, from the shared Natural Earth outline */
   const MW = 1440, MH = 720, mask = new Uint8Array(MW * MH);
@@ -543,10 +661,28 @@ function Globe(cv) {
   }
   function subsolar() { const n = new Date(), d = (n - Date.UTC(n.getUTCFullYear(), 2, 20, 12)) / 864e5, L = sunLon(d), dec = decOf(L, 23.44), eot = 0; const ut = n.getUTCHours() + n.getUTCMinutes() / 60; return [dec, (12 - ut) * 15 + eot]; }
   function raster() {
-    const R = rad(), dpr = G.lowres ? Math.min(G.dpr, 0.75) : G.dpr, Rp = Math.round(R * dpr), size = 2 * Rp + 1;
+    const R = rad(), dpr = G.lowres ? Math.min(G.dpr, 0.75) : G.spinLo ? Math.min(G.dpr, 1) : G.dpr, Rp = Math.round(R * dpr), size = 2 * Rp + 1;
     if (!img || iw !== size) { img = ctx.createImageData(size, size); iw = size; }
     const px = img.data, L = look(), f0 = G.lat * D2R, sf0 = Math.sin(f0), cf0 = Math.cos(f0), l0 = G.lon * D2R;
     let sun = null; if (lay.day) { const [sd, sl] = subsolar(); sun = [Math.cos(sd * D2R) * Math.cos(sl * D2R), Math.cos(sd * D2R) * Math.sin(sl * D2R), Math.sin(sd * D2R)]; }
+    if (G.spinLo && !sun) {   /* IDLE CPU (Dec 2): while the globe only turns, each pixel's latitude and longitude offset come from a table made once per size and tilt (the same picture, about 5 times less work) */
+      let T = G._spinT; const key = size + ',' + G.lat;
+      if (!T || T.key !== key) {
+        T = G._spinT = {key, dl: new Float32Array(size * size), lat: new Float32Array(size * size), row: new Int32Array(size * size), z: new Float32Array(size * size)};
+        for (let j = 0; j < size; j++) { const y = (Rp - j) / Rp; for (let i = 0; i < size; i++) { const x = (i - Rp) / Rp, q = x * x + y * y, n = j * size + i;
+          if (q > 1) { T.row[n] = -1; continue; }
+          const z = Math.sqrt(1 - q), lat = Math.asin(y * cf0 + z * sf0); let v = Math.floor((90 - lat * R2D) * 4); if (v >= MH) v = MH - 1;
+          T.dl[n] = Math.atan2(x, z * cf0 - y * sf0) * R2D; T.lat[n] = lat; T.row[n] = v * MW; T.z[n] = z; } }
+      }
+      const L0 = G.lon + 180;
+      for (let n = 0, N = size * size; n < N; n++) { const o = n * 4, rw = T.row[n];
+        if (rw < 0) { px[o + 3] = 0; continue; }
+        const u = Math.floor((((L0 + T.dl[n]) % 360) + 360) % 360 * 4), z = T.z[n], land = mask[rw + u] > 127, a = land ? L.land : L.sea, b = land ? L.land2 : L.sea2;
+        const t = land ? Math.min(1, Math.abs(T.lat[n]) * 1.1) : 1 - z, k = 0.55 + 0.45 * z;
+        px[o] = (a[0] + (b[0] - a[0]) * t) * k; px[o + 1] = (a[1] + (b[1] - a[1]) * t) * k; px[o + 2] = (a[2] + (b[2] - a[2]) * t) * k; px[o + 3] = 255; }
+      return {img, Rp, dpr};
+    }
+    G._spinT = null;
     for (let j = 0; j < size; j++) {
       const y = (Rp - j) / Rp;
       for (let i = 0; i < size; i++) {
@@ -606,15 +742,17 @@ function Globe(cv) {
     $('#ar-gread').innerHTML = `<b>${st.site ? esc(st.site.name) : 'Sacred Sites Of The Sky'}</b>${st.site ? esc(st.site.place) + '<br>' + esc(st.site.culture) : vis.size + ' sites on the globe. Click a site, or pick one from the list.'}`;
   }
   function frame(now) {
+    if (now - G.last > 1000) G.touch = now;   /* back from sleep (closed or hidden): the spin starts again */
     const dt = Math.min(0.1, (now - G.last) / 1000); G.last = now; let dirty = false;
     if (G.fly) { const k = Math.min(1, (now - G.fly.t0) / CFG.globe.flyMs), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; G.lon = G.fly.lon0 + G.fly.dl * e; G.lat = G.fly.lat0 + (G.fly.lat1 - G.fly.lat0) * e; G.zoom = G.fly.z0 + (G.fly.z1 - G.fly.z0) * e; dirty = true; if (k >= 1) { G.fly = null; G.lowres = false; } }
-    else if (G.spin && !G.drag && st.view === 'globe' && !reduce) { G.lon -= CFG.globe.spinDegPerSec * dt; dirty = true; }
+    else if (G.spin && !G.drag && st.view === 'globe' && !reduce && now - (G.touch || 0) < SPIN_REST) { G.lon -= CFG.globe.spinDegPerSec * dt; G.spinLo = true; dirty = now - (G.drawn || 0) >= 50; }
+    else if (G.spinLo) { G.spinLo = false; dirty = true; }   /* IDLE CPU (Dec 2): the slow idle spin draws 20 times a second at standard resolution, rests after 2 minutes untouched (any touch, key, or the Spin button starts it again), and ends on one sharp drawing */
     else if (G.vel && !G.drag) { G.lon -= G.vel[0] * dt; G.lat = clampLat(G.lat + G.vel[1] * dt); G.vel = Math.hypot(G.vel[0], G.vel[1]) > 2 ? [G.vel[0] * 0.92, G.vel[1] * 0.92] : null; dirty = true; if (!G.vel) G.lowres = false; }
-    if (dirty && st.view === 'globe') draw();
+    if (dirty && st.view === 'globe') { G.drawn = now; draw(); }
     requestAnimationFrame(frame);
   }
   const clampLat = v => Math.max(-80, Math.min(80, v));
-  G.flyTo = function (s) { let dl = ((s.lon - G.lon) % 360 + 540) % 360 - 180; G.fly = {t0: performance.now(), lon0: G.lon, dl, lat0: G.lat, lat1: clampLat(s.lat * 0.8), z0: G.zoom, z1: Math.max(G.zoom, 1.25)}; if (reduce) { G.fly.t0 -= 1e5; } G.lowres = true; };
+  G.flyTo = function (s) { G.touch = performance.now(); let dl = ((s.lon - G.lon) % 360 + 540) % 360 - 180; G.fly = {t0: performance.now(), lon0: G.lon, dl, lat0: G.lat, lat1: clampLat(s.lat * 0.8), z0: G.zoom, z1: Math.max(G.zoom, 1.25)}; if (reduce) { G.fly.t0 -= 1e5; } G.lowres = true; };
   G.save = () => { LS.set('glon', G.lon); LS.set('glat', G.lat); };
   /* pointer: drag to spin, pinch or wheel to zoom, click a pin to open */
   const ptrs = new Map(); let down = null, pinch = null;
@@ -638,6 +776,7 @@ function Globe(cv) {
     for (const p of G.pins) { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p.s; } }
     if (best) openSite(best.id); }
   G.resize = resize; G.draw = draw; G.canvas = cv;
+  ['pointerdown', 'wheel', 'keydown'].forEach(t => cv.addEventListener(t, () => { G.touch = performance.now(); }, {passive: true}));
   new ResizeObserver(resize).observe(cv); requestAnimationFrame(frame);
   return G;
 }
@@ -1008,7 +1147,7 @@ function tick(now) {
       if (a.time === 'year' && PL.spec._al) { const near = PL.spec._al.some(x => Math.abs(((PL.t - x.day) % YEAR + YEAR * 1.5) % YEAR - YEAR / 2) < 3); if (near) v *= 0.3; }   /* slow down near an alignment */
       if (PL.spec.type === 'zenith' && PL.spec._z) { if (PL.spec._z.some(z => Math.abs(PL.t - z) < 3)) v *= 0.3; }
       PL.t += v * dt; if (PL.t > r[1]) PL.t = r[0] + (PL.t - r[1]); syncSlider(); }
-    drawAnim(now);
+    if (PL.playing || now - (PL.drawn || 0) >= 250) { PL.drawn = now; drawAnim(now); }   /* IDLE CPU (Dec 2): paused, the picture refreshes 4 times a second instead of 60 (the slider and buttons still draw at once) */
   }
   requestAnimationFrame(tick);
 }
@@ -1083,7 +1222,7 @@ function start() {
   renderList();
   $('#ar-list').addEventListener('click', e => { const b = e.target.closest('[data-site]'); if (b) openSite(b.dataset.site); });
   $('#ar-back').onclick = () => { showView('globe'); const b = $(`#ar-list [data-site="${st.site.id}"]`); (b || $('#ar-globe')).focus({preventScroll: true}); };
-  $('#ar-spin').setAttribute('aria-pressed', globe.spin); $('#ar-spin').onclick = e => { globe.spin = !globe.spin; LS.set('spin', globe.spin); e.currentTarget.setAttribute('aria-pressed', globe.spin); };
+  $('#ar-spin').setAttribute('aria-pressed', globe.spin); $('#ar-spin').onclick = e => { globe.touch = performance.now(); globe.spin = !globe.spin; LS.set('spin', globe.spin); e.currentTarget.setAttribute('aria-pressed', globe.spin); };
   $('#ar-zin').onclick = () => { globe.zoom = Math.min(5, globe.zoom * 1.25); globe.draw(); };
   $('#ar-zout').onclick = () => { globe.zoom = Math.max(0.6, globe.zoom / 1.25); globe.draw(); };
   $('#ar-layers-b').innerHTML = LAYERS.map(l => `<label class="ar-tog"><input type="checkbox" data-lay="${l.k}" ${lay[l.k] ? 'checked' : ''}>${esc(l.name)}</label>`).join('');
