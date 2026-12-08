@@ -95,6 +95,10 @@ html[data-cc-part=entry] .cc-chart,html[data-cc-part=chart] .cc-entry{display:no
 html[data-cc-part] .cc{padding:0;max-width:none}
 html[data-cc-part=chart] .cc-chart{max-width:none}
 html[data-cc-part=entry] .cc-entry{max-width:none}
+/* iPhone Safari: date and time inputs have a wide built-in minimum, which pushed the form past the frame's right edge */
+.cc-row2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.cc-form input,.cc-form select{min-width:0;max-width:100%}
+.cc-form input[type=date],.cc-form input[type=time]{-webkit-appearance:none;appearance:none;display:block}
 </style>
 </head><body>
 <main class="cc" id="cc">
