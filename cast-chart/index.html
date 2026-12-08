@@ -70,8 +70,19 @@ body{container-type:inline-size}
 .cc-imgbox img{display:block;width:100%;height:auto;border-radius:6px}
 .cc-imgbox p{margin:0 40px 10px 0;font-size:.9rem}
 .cc-x{position:absolute;right:8px;top:6px;width:40px;height:40px;font-size:24px;background:none;border:0;cursor:pointer;color:var(--cc-ink)}
-@media (prefers-reduced-motion:no-preference){.cc-wheel svg{animation:ccin .5s ease-out}@keyframes ccin{from{opacity:0}to{opacity:1}}}
+/* slow and gentle (Gemini, Dec 8): a chart change fades out and back in; the clock chart's once-a-minute update does not fade */
+@media (prefers-reduced-motion:no-preference){.cc-wheel{transition:opacity 1s ease-in-out}.cc-wheel.cc-out{opacity:0;transition-duration:.7s}}
 .cc-chart button:focus-visible,.cc-stage [tabindex]:focus-visible{outline:3px solid var(--cc-gold);outline-offset:2px}
+
+/* Unlocked mode: the view buttons under the square, and the gold and silver dots that name the biwheel's charts */
+.cc-views{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 4px 0}
+.cc-views[hidden]{display:none!important}
+.cc-views button{min-height:44px;padding:0 14px;font:inherit;font-size:.9rem;color:#e8e3ff;background:#141a33;border:1px solid #4a5277;border-radius:22px;cursor:pointer}
+.cc-views button[aria-pressed=true]{color:#1a1405;background:var(--cc-gold);border-color:var(--cc-gold);font-weight:650}
+.cc-views button:focus-visible{outline:2px solid var(--cc-gold);outline-offset:2px}
+.cc-dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;margin-right:.4em;vertical-align:.06em}
+.cc-gold{background:#f5c35c}.cc-silver{background:#d6dae2}
+.cc-label .cc-tr{color:#d6dae2}
 </style>
 </head><body>
 <main class="cc" id="cc">
@@ -116,6 +127,7 @@ body{container-type:inline-size}
    </div>
    <p id="cc-flash" class="cc-flash" role="status"></p>
   </div>
+  <div id="cc-views" class="cc-views" role="group" aria-label="Chart View" hidden></div>
   <div id="cc-list" class="cc-sr"></div>
   <p class="cc-hint">Tap the center for Minor Aspects and Symmetry. Double tap it to change the Earth.</p>
   <p class="cc-credit">Cast with The Earthstrology Device · <a href="https://geminibrett.com" target="_blank" rel="noopener">GeminiBrett.com</a></p>
@@ -1156,8 +1168,11 @@ GemBPlaces.load("Africa/Abidjan,Africa/Accra,Africa/Addis_Ababa,Africa/Algiers,A
    The only things fetched are public files: the NASA JPL ephemeris century for the birth date (about 360 KB, once)
    and, only when a place is not in the built-in list, the full GemB Places list. Neither request carries birth data.
 
-   Settings a host page may set before this script (window.CC_CONFIG): ephemeris (list of base URLs), places (URL list),
-   home ({label, lat, lon, tz}: the opening sky), imageWidth. Script use: window.CastChart.cast({name, date, time, unknownTime, place, houses}). */
+   Settings a host page may set before this script (window.CC_CONFIG): mode ('free' or 'unlocked'), ephemeris (list of base URLs),
+   places (URL list), home ({label, lat, lon, tz}: the opening sky when the visitor's place is unknown), imageWidth.
+   ONE WIDGET, TWO MODES (Gemini, Dec 8): Free (default, the public Your Chart page) and Unlocked (the hidden page for email
+   subscribers: adds today's transits and the transits biwheel). The mode comes from CC_CONFIG.mode, the page address (?mode=unlocked,
+   which embed.js sets from the embed's data-mode="unlocked"), or a data-mode attribute on this script or the <html> element. Script use: window.CastChart.cast({name, date, time, unknownTime, place, houses}). */
 (function(){'use strict';
 const CFG=window.CC_CONFIG=Object.assign({
  houses:'placidus',
@@ -1168,6 +1183,9 @@ const CFG=window.CC_CONFIG=Object.assign({
  footer:'Cast with The Earthstrology Device · GeminiBrett.com',
  imageWidth:1600
 },window.CC_CONFIG||{});
+const MODE=(()=>{let m=CFG.mode;try{m=m||new URLSearchParams(location.search).get('mode')}catch(e){}
+ const sc=document.currentScript;m=m||(sc&&sc.dataset.mode)||document.documentElement.dataset.mode||'free';return String(m).toLowerCase()==='unlocked'?'unlocked':'free'})();
+document.documentElement.dataset.ccMode=MODE;
 const R=Math.PI/180,n360=x=>((x%360)+360)%360,wrap=x=>((x+540)%360)-180;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1194,6 +1212,14 @@ const toPlace=p=>({label:longLabel(p),lat:p.latitude,lon:p.longitude,tz:p.timezo
 async function findPlace(q){if(q&&typeof q==='object'&&q.lat!=null)return {label:q.label||`${(+q.lat).toFixed(2)}, ${(+q.lon).toFixed(2)}`,lat:+q.lat,lon:+q.lon,tz:q.tz||'UTC'};
  const s=String(q||'').trim();let r=GemBPlaces.search(s,1)[0];if(!r&&!fullDone&&await loadFull())r=GemBPlaces.search(s,1)[0];
  if(!r)throw new Error(`We could not find “${s}”. Try “City, State” or “City, Country”.`);return toPlace(r)}
+
+/* the visitor's place without asking (Gemini, Dec 8: the opening clock chart is for the visitor's location, Oakland if unknown):
+   the main city of the browser's time zone (America/Chicago gives Chicago). Nothing is looked up online and no permission is asked.
+   The Pacific zone keeps Oakland, Gemini's home. */
+function visitorPlace(){let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ if(!tz||tz===CFG.home.tz||tz.indexOf('/')<0||/^Etc\//.test(tz))return CFG.home;
+ const city=tz.split('/').pop().replace(/_/g,' ');let L=[];try{L=GemBPlaces.search(city,12).filter(p=>p.timezone===tz)}catch(e){}
+ return L.length?toPlace(L[0]):CFG.home}
 
 /* ---------- positions (NASA JPL DE441 through EA_JPL; Chiron from JPL Horizons; True Node and True Lilith from the DE441 Moon) ---------- */
 async function need(jd){for(const j of [jd-1,jd,jd+1])if(!EA_JPL.has(j))await EA_JPL.need(j)}
@@ -1315,19 +1341,25 @@ function earthDbl(){VIEW.earth=EARTHS[(EARTHS.indexOf(VIEW.earth)+1)%EARTHS.leng
 
 /* ---------- the wheel: the shared Simple Wheel in the default Chart Look, fixed (Gemini, Dec 8: no options to change) ---------- */
 const LAT_K=4.196;   /* the star picture runs evenly in latitude, about 4.2 per degree on the Device's 259 ecliptic (src/app.js latR) */
-function wheelSVG(C){const sg=C.lat<0?-1:1,look=window.EALook?EALook.wheelOpts(EALook.get()):{};
- return EAWheel.svg({pos:C.pos,ret:C.ret,cusps:C.cusps,label:C.title},Object.assign({},look,{
+/* T: the transits chart for the biwheel (Unlocked mode). As in Main (Leo, Dec 8): natal inside in gold with its houses, angles,
+   and compass; transits outside in silver (kind 'transit', #d6dae2) on two planet rings (the Signs ring off, hub 58) because the
+   stars show; textured planets on both rings, the transits with a silver halo; meetings on; aspect lines natal to natal only. */
+function wheelSVG(C,T){const sg=C.lat<0?-1:1,look=window.EALook?EALook.wheelOpts(EALook.get()):{};
+ const chart={pos:C.pos,ret:C.ret,cusps:C.cusps,label:C.title};
+ if(T)chart.rings=[{pos:T.pos,ret:T.ret,planets:CFG.planets,label:'Transits',kind:'transit',color:'#d6dae2'}];
+ return EAWheel.svg(chart,Object.assign({},look,{
   theme:'dark',planets:CFG.planets,planetColors:'gold',glyphScale:.85,   /* large gold glyphs (Gemini, Dec 8) */
   degOnly:true,houseNums:!!C.cusps,skyEdge:259/341.5,
   sky:(R0,E,room)=>skySVG(C,R0,E,room),
   latShift:(k,e)=>(C.lat_[k]||0)*LAT_K*e/259*sg,
   moonPath:(l,e)=>{const b=Math.asin(Math.sin(5.145*R)*Math.sin((l-C.pos.Node)*R))/R;return b*LAT_K*e/259*sg},
-  ballPic:k=>ballPic(C,k),
+  ballPic:(k,ri)=>ballPic(ri&&T?T:C,k),
   earth:VIEW.earth==='none'?false:VIEW.earth,earthSVG:r=>earthSVG(C,r),
   glyph,sign:agSvg,
   aspects:VIEW.set==='sym'?false:pp=>aspLines(pp),pictures:VIEW.set==='sym'?pp=>symPictures(pp):null,setLabel:SETN[VIEW.set],
   facingNorth:!!(C.fn&&facesNorth(C)),
-  label:'Chart wheel, '+C.title}))}
+  label:'Chart wheel, '+C.title+(T?' with Transits':'')},
+  T?{ring2:true,ring2Style:'gold',signRing:false,hubR:58,meetings:true,latShiftFor:(i,k,e)=>((i?T:C).lat_[k]||0)*LAT_K*e/259*sg}:{}))}
 
 /* ---------- the square behind the wheel (Gemini, Dec 8): the Device's Stars background with the Stars slider all the way up
    (STARS_MAX 1200, the same seeded scatter as src/app.js starsHTML, sky color #05060b), a small gold Gemini Brett logo in the
@@ -1341,7 +1373,8 @@ function drawSquare(g,x0,y0,S){g.fillStyle=STAR_BG;g.fillRect(x0,y0,S,S);const k
  for(const t of STARS){g.globalAlpha=t.o;g.fillStyle=t.c;g.beginPath();g.arc(x0+t.x*S,y0+t.y*S,(t.z===2?1.15:.62)*k,0,7);g.fill()}g.globalAlpha=1}
 
 /* ---------- casting ---------- */
-let LAST=null,CID=0;
+let LAST=null,CID=0,BIRTH=null,NOWC=null,SHOW='now';
+const TR=()=>SHOW==='bi'&&NOWC&&BIRTH?NOWC:null;   /* the transits ring, when the biwheel shows */
 async function cast(o){o=o||{};const place=await findPlace(o.place);
  const m=/^(\d{3,4})-(\d{1,2})-(\d{1,2})$/.exec(String(o.date||''));if(!m)throw new Error('Please enter the birth date.');
  const y=+m[1],mo=+m[2],d=+m[3],unknown=!!o.unknownTime||!o.time;let h=12,mi=0;
@@ -1351,25 +1384,37 @@ async function cast(o){o=o||{};const place=await findPlace(o.place);
  try{await need(jd)}catch(e){throw new Error('The planet positions could not be loaded. Please check the internet connection and try again.')}
  const ch=chartAt(jd),cusps=unknown?null:houses(jd,place.lat,place.lon,o.houses||CFG.houses,ch.pos.Sun,ch.pos.Moon);
  const C={id:++CID,name:String(o.name||'').trim().slice(0,60),ms,jd,lat:place.lat,lon:place.lon,place,unknown,cusps,pos:ch.pos,ret:ch.ret,lat_:ch.lat,body:ch.body,
-  hs:cusps?cusps.sys:null,polar:cusps&&cusps.polar,kind:o.kind||'birth',fn:false};
- C.rot=cusps?cusps[1]:0;C.title=C.kind==='now'?'The Sky Now':(C.name||'Birth Chart');
- const w=fmtWhen(ms,place.tz,unknown&&C.kind!=='now');C.when=w;LAST=C;render();return {name:C.name,place:place.label,houses:C.hs,positions:C.pos,retrograde:C.ret,cusps:cusps?cusps.slice(1):null,asc:cusps?cusps.asc:null,mc:cusps?cusps.mc:null}}
-function labelHTML(C){const hs=C.cusps?(HS_NAME[C.hs]||'')+' Houses'+(C.polar?' (Whole Sign near the poles)':''):'';
- return `<b>${esc(C.title)}</b><br>${esc(C.when.date)}${C.when.time?' · '+esc(C.when.time):''}<br><span class="cc-sub">${esc(C.place.label)}${hs?' · '+esc(hs):''}${C.fn&&facesNorth(C)?' · Facing North':''}</span>`}
+  hs:cusps?cusps.sys:null,polar:cusps&&cusps.polar,kind:o.kind||'birth',fn:!!o.fn};
+ C.rot=cusps?cusps[1]:0;C.title=C.kind==='now'?(MODE==='unlocked'?'Today’s Transits':'The Sky Now'):(C.name||'Birth Chart');
+ const w=fmtWhen(ms,place.tz,unknown&&C.kind!=='now');C.when=w;
+ if(C.kind==='now'){NOWC=C;if(SHOW==='now'){LAST=C;render()}else if(SHOW==='bi')render()}
+ else{BIRTH=C;LAST=C;show(MODE==='unlocked'&&SHOW==='bi'?'bi':'birth',true)}return {name:C.name,place:place.label,houses:C.hs,positions:C.pos,retrograde:C.ret,cusps:cusps?cusps.slice(1):null,asc:cusps?cusps.asc:null,mc:cusps?cusps.mc:null}}
+function labelHTML(C,T){const hs=C.cusps?(HS_NAME[C.hs]||'')+' Houses'+(C.polar?' (Whole Sign near the poles)':''):'';
+ return `${T?'<i class="cc-dot cc-gold" aria-hidden="true"></i>':''}<b>${esc(C.title)}</b><br>${esc(C.when.date)}${C.when.time?' · '+esc(C.when.time):''}<br><span class="cc-sub">${esc(C.place.label)}${hs?' · '+esc(hs):''}${C.fn&&facesNorth(C)?' · Facing North':''}</span>${T?`<br><span class="cc-tr"><i class="cc-dot cc-silver" aria-hidden="true"></i>Transits · ${esc(T.when.date)} · ${esc(T.when.time)} · ${esc(T.place.label)}</span>`:''}`}
 /* for screen readers: the positions as a list (the wheel itself is a picture) */
 const PNAME={Node:'North Node',SNode:'South Node',Lilith:'True Lilith'};
 function dms(l){const m=Math.round(n360(l)*60)%21600;return `${Math.floor(m/60)%30}° ${SIGNS[Math.floor(m/1800)]} ${String(m%60).padStart(2,'0')}′`}
 function listHTML(C){const L=CFG.planets.filter(k=>C.pos[k]!=null).map(k=>`<li>${PNAME[k]||k} ${dms(C.pos[k])}${C.ret[k]?', retrograde':''}</li>`);
  if(C.cusps)L.push(`<li>Ascendant ${dms(C.cusps.asc)}</li>`,`<li>Midheaven ${dms(C.cusps.mc)}</li>`);return `<h2>Positions</h2><ul>${L.join('')}</ul>`}
-function render(){const C=LAST;if(!C)return;$('#cc-list').innerHTML=listHTML(C);$('#cc-wheel').innerHTML=wheelSVG(C);$('#cc-label').innerHTML=labelHTML(C);
+function render(){const C=LAST;if(!C)return;const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=wheelSVG(C,T);$('#cc-label').innerHTML=labelHTML(C,T);views();
  const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));tellHeight()}
+
+/* ---------- Unlocked mode views (Gemini, Dec 8): Birth Chart, Transits Biwheel, Today's Transits; changes fade slowly and gently ---------- */
+const VIEWS=[['birth','Birth Chart'],['bi','Transits Biwheel'],['now','Today’s Transits']];
+function views(){const v=$('#cc-views');if(!v)return;const on=MODE==='unlocked'&&!!BIRTH;v.hidden=!on;if(!on)return;
+ v.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===SHOW)))}
+let FADE=0;
+function show(view,fresh){const w=$('#cc-wheel'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const go=()=>{SHOW=view;LAST=view==='now'?NOWC:BIRTH;render();w.classList.remove('cc-out')};
+ if(!fresh&&view===SHOW)return;if(calm||!LAST){go();return}
+ clearTimeout(FADE);w.classList.add('cc-out');FADE=setTimeout(go,700)}
 
 /* ---------- the camera: Save As PNG, Save As JPEG, Copy To Clipboard (the chart and its label, never the buttons) ---------- */
 function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
-async function imageCanvas(){const C=LAST;if(!C)throw new Error('Cast a chart first.');
- const W=CFG.imageWidth,pad=Math.round(W*.04),fs=Math.round(W*.022),lh=Math.round(fs*1.4),top=pad+lh*3+Math.round(fs*.6),S=W,foot=Math.round(fs*2.6),H=top+S+foot;
+async function imageCanvas(){const C=LAST;if(!C)throw new Error('Cast a chart first.');const T=TR();
+ const W=CFG.imageWidth,pad=Math.round(W*.04),fs=Math.round(W*.022),lh=Math.round(fs*1.4),top=pad+lh*(T?4:3)+Math.round(fs*.6),S=W,foot=Math.round(fs*2.6),H=top+S+foot;
  const ws=Math.round(S*.97),wo=Math.round((S-ws)/2);
- let s=wheelSVG(C).replace(/^<svg/,`<svg width="${ws}" height="${ws}"`).replace(/ width="100%" height="100%"/,'');
+ let s=wheelSVG(C,T).replace(/^<svg/,`<svg width="${ws}" height="${ws}"`).replace(/ width="100%" height="100%"/,'');
  if(!/^<svg[^>]*xmlns=/.test(s))s=s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"');
  const [img,gb,sp]=await Promise.all([loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)),loadImg(LOGO.gb).catch(()=>null),loadImg(LOGO.spark).catch(()=>null)]);
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle=STAR_BG;g.fillRect(0,0,W,H);
@@ -1377,6 +1422,7 @@ async function imageCanvas(){const C=LAST;if(!C)throw new Error('Cast a chart fi
  g.fillStyle='#f5c35c';g.font=F(600,Math.round(fs*1.15));g.fillText(C.title,pad,pad);
  g.fillStyle='#f3e7c4';g.font=F(400,fs);g.fillText(C.when.date+(C.when.time?' · '+C.when.time:''),pad,pad+lh*1.15);
  g.fillStyle='#c9c3f5';const hs=C.cusps?(HS_NAME[C.hs]||'')+' Houses':'';g.fillText(C.place.label+(hs?' · '+hs:'')+(C.fn&&facesNorth(C)?' · Facing North':''),pad,pad+lh*2.15);
+ if(T){g.fillStyle='#d6dae2';g.fillText(`Transits · ${T.when.date} · ${T.when.time} · ${T.place.label}`,pad,pad+lh*3.15)}
  drawSquare(g,0,top,S);g.drawImage(img,wo,top+wo,ws,ws);
  const put=(im,h,left)=>{if(!im)return;const w=h*im.naturalWidth/im.naturalHeight,y=top+S-S*.022-h;g.drawImage(im,left?S*.024:S-S*.024-w,y,w,h)};
  put(gb,S*.065,true);put(sp,S*.09,false);
@@ -1440,17 +1486,23 @@ function setup(){const f=$('#cc-form');
  document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.cc-cam'))open(false)});
  menu.addEventListener('click',async e=>{const b=e.target.closest('[data-ex]');if(!b)return;open(false);cam.focus();
   try{if(b.dataset.ex==='copy')await copy();else await save(b.dataset.ex)}catch(err){flash(b.dataset.ex==='copy'?'This browser would not copy the picture. Try Save As PNG.':'The picture could not be made. '+(err.message||''))}});
+ const vw=$('#cc-views');if(vw){vw.innerHTML=VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="false">${n}</button>`).join('');
+  vw.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view)})}
  if(window.EAWheel&&EAWheel.attach)EAWheel.attach($('.cc-stage'),{tap:aspTap,dbl:earthDbl});   /* as in Main: tap the aspect circle, double tap the center; pinch to zoom on touch screens */
  if(window.ResizeObserver)new ResizeObserver(tellHeight).observe(document.documentElement)}
 /* inside an iframe the page tells the host its height, so the frame can grow with it (the snippet in SAVANNA.md listens) */
 function tellHeight(){try{if(window.parent!==window)window.parent.postMessage({type:'earthstrology-cast-chart-height',height:Math.ceil(document.documentElement.scrollHeight)},'*')}catch(e){}}
 
+/* the clock chart: the sky right now over the visitor's place; it keeps time, redrawn once a minute while it shows and the page is visible */
+let NOWPL=null,TICK=0;
+function nowParts(z){return Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]))}
+async function castNow(){const p=nowParts(NOWPL.tz),fn=!!(NOWC&&NOWC.fn);
+ const r=await cast({date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`,place:NOWPL,kind:'now',fn});return r}
+function clock(){clearInterval(TICK);TICK=setInterval(()=>{if((SHOW==='now'||SHOW==='bi')&&NOWPL&&!document.hidden)castNow().catch(()=>{})},60000)}
 async function start(){setup();$('#cc-stars').innerHTML=starsSVG();if(LOGO.gb)$('#cc-logo-gb').src=LOGO.gb;if(LOGO.spark)$('#cc-logo-spark').src=LOGO.spark;$('#cc-wheel').innerHTML='<div class="cc-wait">Loading the sky…</div>';
- const tex=loadTextures();
- /* the opening wheel: the sky right now over the home place, until a chart is cast */
- const now=new Date(),z=CFG.home.tz,p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(now).map(x=>[x.type,x.value]));
- try{await tex;await cast({date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`,place:CFG.home,kind:'now'})}catch(e){$('#cc-wheel').innerHTML='<div class="cc-wait">Type your birth information to cast your chart.</div>'}}
-window.CastChart={cast:o=>cast(o),imageCanvas,get last(){return LAST},ready:null};
+ const tex=loadTextures();NOWPL=visitorPlace();
+ try{await tex;await castNow();clock()}catch(e){$('#cc-wheel').innerHTML='<div class="cc-wait">Type your birth information to cast your chart.</div>'}}
+window.CastChart={mode:MODE,cast:o=>cast(o),imageCanvas,get last(){return LAST},ready:null};
 window.CastChart.ready=document.readyState==='loading'?new Promise(ok=>document.addEventListener('DOMContentLoaded',()=>start().then(ok))):start();
 })();
 </script>
