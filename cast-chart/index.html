@@ -40,6 +40,7 @@ body{container-type:inline-size}
 .cc-label{min-height:3.2em;padding:0 4px 6px;font-size:.95rem;line-height:1.35}
 /* Gemini, Dec 9: the data block in the square replaces the date and place lines; the heading keeps only the title */
 .cc-label{min-height:0}
+.cc-label.cc-fn-r{text-align:right}   /* title follows the data block to the right when the chart faces North (Gemini, Dec 9) */
 .cc-stage-wrap .cc-label b,.cc .cc-label b{font-size:1.4rem;letter-spacing:.01em}   /* bigger title (Gemini, Dec 9) */
 .cc-info .cc-in-big{font-size:1.32em;line-height:1.3}   /* date and place lines bigger; Geocentric, Tropical, houses stay small (Gemini, Dec 9) */
 .cc-label b{color:var(--cc-gold);font-size:1.08rem;font-weight:650}
@@ -1638,7 +1639,7 @@ const PNAME={Node:'North Node',SNode:'South Node',Lilith:'True Lilith'};
 function dms(l){const m=Math.round(n360(l)*60)%21600;return `${Math.floor(m/60)%30}° ${SIGNS[Math.floor(m/1800)]} ${String(m%60).padStart(2,'0')}′`}
 function listHTML(C){const L=CFG.planets.filter(k=>C.pos[k]!=null).map(k=>`<li>${PNAME[k]||k} ${dms(C.pos[k])}${C.ret[k]?', retrograde':''}</li>`);
  if(C.cusps)L.push(`<li>Ascendant ${dms(C.cusps.asc)}</li>`,`<li>Midheaven ${dms(C.cusps.mc)}</li>`);return `<h2>Positions</h2><ul>${L.join('')}</ul>`}
-function stageStyle(C){const st=$('.cc-stage');STYLES.forEach(x=>st.classList.toggle('cc-st-'+x,x===STYLE));st.classList.toggle('cc-fn',!!(C&&C.fn&&facesNorth(C)));
+function stageStyle(C){const st=$('.cc-stage');STYLES.forEach(x=>st.classList.toggle('cc-st-'+x,x===STYLE));st.classList.toggle('cc-fn',!!(C&&C.fn&&facesNorth(C)));$('#cc-label').classList.toggle('cc-fn-r',!!(C&&C.fn&&facesNorth(C)));
  const b=$('#cc-style'),nx=STYLES[(STYLES.indexOf(STYLE)+1)%3];if(b.dataset.icon!==nx){b.dataset.icon=nx;b.innerHTML=STYLE_ICON[nx]+`<span class="cc-sr">Chart Style: show the ${STYLE_NAME[nx]}</span>`}b.title=STYLE_NAME[STYLE]+': tap for the '+STYLE_NAME[nx]}
 /* step to a style with a 1 second iris: the new picture opens from the center over the old one */
 let IRIS=null;
