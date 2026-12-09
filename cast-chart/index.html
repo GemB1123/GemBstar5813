@@ -95,6 +95,17 @@ html[data-cc-part=entry] .cc-chart,html[data-cc-part=chart] .cc-entry{display:no
 html[data-cc-part] .cc{padding:0;max-width:none}
 html[data-cc-part=chart] .cc-chart{max-width:none}
 html[data-cc-part=entry] .cc-entry{max-width:none}
+/* Night entry (Gemini, Dec 8): the data entry on black to match the chart */
+.cc-entry{background:var(--cc-night);border-color:#2a2d3a;color:var(--cc-night-ink)}
+.cc-entry .cc-title{color:var(--cc-night-ink)}
+.cc-entry .cc-f,.cc-entry .cc-chk{color:#e9e6dc}
+.cc-entry .cc-opt,.cc-entry .cc-help,.cc-entry .cc-privacy{color:#a9a6b8}
+.cc-form input:not([type=checkbox]),.cc-form select{background:#11131f;color:#f3e7c4;border-color:#3a3e52;color-scheme:dark}
+.cc-form input::placeholder{color:#7d8196}
+.cc-list{background:#11131f;border-color:#3a3e52}.cc-list [role=option]{color:#e9e6dc}
+.cc-list [role=option]:hover,.cc-list [role=option].on{background:#2a2618}
+.cc-entry .cc-msg{color:#ff9b8f}
+.cc-go{background:#c8962e;color:#05060b}
 /* iPhone Safari: date and time inputs have a wide built-in minimum, which pushed the form past the frame's right edge */
 .cc-row2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 .cc-form input,.cc-form select{min-width:0;max-width:100%}
