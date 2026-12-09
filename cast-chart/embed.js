@@ -24,6 +24,8 @@
  var ASK={};
  window.addEventListener('message',function(e){var d=e.data;if(!d||(ORIGIN!=='*'&&e.origin!==ORIGIN))return;
   if(d.type==='earthstrology-cast-chart-height'){var L=frames();for(var i=0;i<L.length;i++)if(L[i].contentWindow===e.source){var min=L[i].parentNode.getAttribute('data-part')==='entry'?60:600;L[i].style.height=Math.max(min,d.height+4)+'px'}return}
+  if(d.type==='earthstrology-cast-chart-scroll'){var Ls=frames();for(var k=0;k<Ls.length;k++)if(Ls[k].contentWindow===e.source){   /* after a cast, glide to the chart (Gemini, Dec 9) */
+    var y=Ls[k].getBoundingClientRect().top+window.pageYOffset+(+d.top||0)-12;window.scrollTo({top:Math.max(0,y),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}return}
   if(d.type==='earthstrology-cast-request'){var C=frames('chart')[0];if(!C||!C.contentWindow){e.source.postMessage({type:'earthstrology-cast-result',id:d.id,ok:false,error:'The chart is still loading. Please try again.'},'*');return}
    ASK[d.id]=e.source;C.contentWindow.postMessage(d,'*');return}
   if(d.type==='earthstrology-cast-result'&&ASK[d.id]){var src=ASK[d.id];delete ASK[d.id];src.postMessage(d,'*');
