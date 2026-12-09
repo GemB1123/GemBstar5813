@@ -106,6 +106,15 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 .cc-list [role=option]:hover,.cc-list [role=option].on{background:#2a2618}
 .cc-entry .cc-msg{color:#ff9b8f}
 .cc-go{background:#c8962e;color:#05060b}
+/* Tucked entry (Gemini, Dec 8): one "Cast Your Chart" button opens the data entry, slowly */
+.cc-open{width:100%;min-height:52px;font:inherit;font-size:1.08rem;font-weight:650;letter-spacing:.02em;color:#05060b;background:#c8962e;border:0;border-radius:12px;cursor:pointer;transition:filter 1.2s ease}
+.cc-open:hover{filter:brightness(1.1)}
+.cc-entry.cc-tucked .cc-title,.cc-entry.cc-tucked .cc-form{display:none}
+.cc-entry:not(.cc-tucked) .cc-open{display:none}
+.cc-entry.cc-opening .cc-title,.cc-entry.cc-opening .cc-form{animation:ccReveal 1.8s cubic-bezier(.22,.61,.36,1) both}
+@keyframes ccReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cc-entry.cc-opening .cc-title,.cc-entry.cc-opening .cc-form{animation:none}}
+.cc-entry.cc-tucked{padding:14px}
 /* iPhone Safari: date and time inputs have a wide built-in minimum, which pushed the form past the frame's right edge */
 .cc-row2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 .cc-form input,.cc-form select{min-width:0;max-width:100%}
@@ -1495,7 +1504,7 @@ function placeBox(){const inp=$('#cc-place'),box=$('#cc-place-list');let list=[]
  return ()=>pick&&pick.label===inp.value?pick:inp.value.trim()}
 function msg(t){$('#cc-msg').textContent=t||''}
 /* split embed: the entry frame asks the host to cast in the chart frame; the chart frame casts and answers */
-let RQ=0;const RW={};
+let RQ=0;const RW={};let retuck=()=>{};
 function remoteCast(args){return new Promise((ok,no)=>{const id='c'+(++RQ)+'-'+Date.now();RW[id]={ok,no};
  const plain=JSON.parse(JSON.stringify(args));
  try{window.parent.postMessage({type:'earthstrology-cast-request',id,args:plain},'*')}catch(e){delete RW[id];no(e);return}
@@ -1506,6 +1515,11 @@ window.addEventListener('message',async e=>{const d=e.data;if(!d||e.source!==win
   catch(err){r={type:'earthstrology-cast-result',id:d.id,ok:false,error:err&&err.message?err.message:String(err)}}
   try{window.parent.postMessage(r,'*')}catch(x){}}});
 function setup(){const f=$('#cc-form');
+ {const en=$('.cc-entry'),ob=document.createElement('button');ob.type='button';ob.className='cc-open';ob.textContent='Cast Your Chart';ob.setAttribute('aria-expanded','false');ob.setAttribute('aria-controls','cc-form');
+  en.insertBefore(ob,en.firstChild);en.classList.add('cc-tucked');
+  /* once a chart is cast the entry tucks away again and the button reads Cast Another (Gemini, Dec 8) */
+  retuck=()=>{en.classList.remove('cc-opening');en.classList.add('cc-tucked');ob.textContent='Cast Another';ob.setAttribute('aria-expanded','false');tellHeight()};
+  ob.addEventListener('click',()=>{en.classList.remove('cc-tucked');en.classList.add('cc-opening');ob.setAttribute('aria-expanded','true');const d=$('#cc-date');if(d)setTimeout(()=>d.focus({preventScroll:true}),300);tellHeight()})}
  $('#cc-hs').innerHTML=HS_LIST.map(([k,n])=>`<option value="${k}"${k===CFG.houses?' selected':''}>${esc(n)}</option>`).join('');
  const getPlace=placeBox(),unk=$('#cc-unknown'),tm=$('#cc-time');
  unk.addEventListener('change',()=>{tm.disabled=unk.checked;$('#cc-hs').disabled=unk.checked});
@@ -1515,9 +1529,9 @@ function setup(){const f=$('#cc-form');
   if(!pl){msg('Please enter the birth place.');$('#cc-place').focus();return}
   const go=f.querySelector('.cc-go');go.disabled=true;go.textContent='Casting…';
   try{const args={name:$('#cc-name').value,date,time,unknownTime:unk.checked,place:pl,houses:$('#cc-hs').value};
-   if(PART==='entry'){const label=await remoteCast(args);if(label)$('#cc-place').value=label;return}
+   if(PART==='entry'){const label=await remoteCast(args);if(label)$('#cc-place').value=label;retuck();return}
    await cast(args);
-   $('#cc-place').value=LAST.place.label;
+   $('#cc-place').value=LAST.place.label;retuck();
    if(!matchMedia('(min-width:780px)').matches)$('.cc-chart').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
   catch(err){msg(err.message||String(err))}finally{go.disabled=false;go.textContent='Cast My Chart'}});
  const cb=$('#cc-compass');cb.insertAdjacentHTML('afterbegin',window.EAChartIcons?EAChartIcons.ICON.compass:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".6"/><path d="M12 2.6 14.2 12h-4.4Z" fill="currentColor"/><path d="M12 21.4 9.8 12h4.4Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M2.6 12 12 10.3v3.4ZM21.4 12 12 10.3v3.4Z" fill="currentColor" opacity=".55"/></svg>');
@@ -1534,9 +1548,9 @@ function setup(){const f=$('#cc-form');
  const vw=$('#cc-views');if(vw){vw.innerHTML=VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="false">${n}</button>`).join('');
   vw.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view)})}
  if(window.EAWheel&&EAWheel.attach)EAWheel.attach($('.cc-stage'),{tap:aspTap,dbl:earthDbl});   /* as in Main: tap the aspect circle, double tap the center; pinch to zoom on touch screens */
- if(window.ResizeObserver)new ResizeObserver(tellHeight).observe(document.documentElement)}
+ if(window.ResizeObserver){const ro=new ResizeObserver(tellHeight);ro.observe(document.documentElement);if($('.cc'))ro.observe($('.cc'))}}
 /* inside an iframe the page tells the host its height, so the frame can grow with it (the snippet in SAVANNA.md listens) */
-function tellHeight(){try{if(window.parent!==window)window.parent.postMessage({type:'earthstrology-cast-chart-height',height:Math.ceil(document.documentElement.scrollHeight)},'*')}catch(e){}}
+function tellHeight(){try{if(window.parent!==window)window.parent.postMessage({type:'earthstrology-cast-chart-height',height:Math.ceil(PART&&$('.cc')?$('.cc').getBoundingClientRect().height+2:document.documentElement.scrollHeight)},'*')}catch(e){}}
 
 /* the clock chart: the sky right now over the visitor's place; it keeps time, redrawn once a minute while it shows and the page is visible */
 let NOWPL=null,TICK=0;

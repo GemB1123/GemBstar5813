@@ -16,12 +16,12 @@
   var unlocked=String(el.getAttribute('data-mode')||'').toLowerCase()==='unlocked',part=String(el.getAttribute('data-part')||'').toLowerCase(),f=document.createElement('iframe'),q=[];
   if(unlocked)q.push('mode=unlocked');if(part==='chart'||part==='entry')q.push('part='+part);
   f.src=BASE+(q.length?'?'+q.join('&'):'');f.title=part==='entry'?'Cast Your Earthstrology Chart: birth data':'Cast Your Earthstrology Chart';f.setAttribute('allow','clipboard-write');f.setAttribute('loading','lazy');
-  f.style.cssText='width:100%;height:'+(part==='entry'?620:1100)+'px;border:0;display:block';el.innerHTML='';el.appendChild(f)}
+  f.style.cssText='width:100%;height:'+(part==='entry'?96:1100)+'px;border:0;display:block';el.innerHTML='';el.appendChild(f)}
  function all(){var L=document.querySelectorAll('.earthstrology-chart');for(var i=0;i<L.length;i++)mount(L[i])}
  function frames(part){var out=[],L=document.querySelectorAll('.earthstrology-chart'+(part?'[data-part="'+part+'"]':'')+' iframe');for(var i=0;i<L.length;i++)out.push(L[i]);return out}
  var ASK={};
  window.addEventListener('message',function(e){var d=e.data;if(!d||(ORIGIN!=='*'&&e.origin!==ORIGIN))return;
-  if(d.type==='earthstrology-cast-chart-height'){var L=frames();for(var i=0;i<L.length;i++)if(L[i].contentWindow===e.source){var min=L[i].parentNode.getAttribute('data-part')==='entry'?200:600;L[i].style.height=Math.max(min,d.height+4)+'px'}return}
+  if(d.type==='earthstrology-cast-chart-height'){var L=frames();for(var i=0;i<L.length;i++)if(L[i].contentWindow===e.source){var min=L[i].parentNode.getAttribute('data-part')==='entry'?60:600;L[i].style.height=Math.max(min,d.height+4)+'px'}return}
   if(d.type==='earthstrology-cast-request'){var C=frames('chart')[0];if(!C||!C.contentWindow){e.source.postMessage({type:'earthstrology-cast-result',id:d.id,ok:false,error:'The chart is still loading. Please try again.'},'*');return}
    ASK[d.id]=e.source;C.contentWindow.postMessage(d,'*');return}
   if(d.type==='earthstrology-cast-result'&&ASK[d.id]){var src=ASK[d.id];delete ASK[d.id];src.postMessage(d,'*');
