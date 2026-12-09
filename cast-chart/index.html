@@ -40,6 +40,8 @@ body{container-type:inline-size}
 .cc-label{min-height:3.2em;padding:0 4px 6px;font-size:.95rem;line-height:1.35}
 /* Gemini, Dec 9: the data block in the square replaces the date and place lines; the heading keeps only the title */
 .cc-label{min-height:0}
+.cc-stage-wrap .cc-label b,.cc .cc-label b{font-size:1.4rem;letter-spacing:.01em}   /* bigger title (Gemini, Dec 9) */
+.cc-info .cc-in-big{font-size:1.32em;line-height:1.3}   /* date and place lines bigger; Geocentric, Tropical, houses stay small (Gemini, Dec 9) */
 .cc-label b{color:var(--cc-gold);font-size:1.08rem;font-weight:650}
 .cc-label .cc-sub{color:#c9c3f5}
 /* chart data block in the square's upper-left corner (Gemini, Dec 9): date time + planetary day and hour glyphs, place, Geocentric, Tropical, houses */
@@ -95,7 +97,7 @@ body{container-type:inline-size}
 .cc-menu button:hover,.cc-menu button:focus-visible{background:#f1ead9}
 .cc-flash{position:absolute;left:50%;top:10px;transform:translateX(-50%);margin:0;padding:6px 12px;border-radius:8px;background:#141a3aee;color:var(--cc-night-ink);font-size:.88rem;pointer-events:none}
 .cc-flash:empty{display:none}
-@container (max-width:520px){.cc-info{left:5px;top:4px;font-size:.6rem}.cc-stage.cc-south .cc-info{top:47px}.cc-style{right:3px;top:3px}.cc-stage.cc-fn .cc-style{left:3px}.cc-stage.cc-fn .cc-compass{right:3px}.cc{padding:6px}.cc-chart{padding:12px 4px 8px}.cc-label{padding:0 8px 4px;font-size:.9rem}.cc-icon{width:40px;height:40px}.cc-icon svg{width:22px;height:22px}.cc-compass{left:3px;top:3px}.cc-cam{right:3px;bottom:3px}}
+@container (max-width:520px){.cc .cc-label b{font-size:1.2rem}.cc-info{left:5px;top:4px;font-size:.6rem}.cc-stage.cc-south .cc-info{top:47px}.cc-style{right:3px;top:3px}.cc-stage.cc-fn .cc-style{left:3px}.cc-stage.cc-fn .cc-compass{right:3px}.cc{padding:6px}.cc-chart{padding:12px 4px 8px}.cc-label{padding:0 8px 4px;font-size:.9rem}.cc-icon{width:40px;height:40px}.cc-icon svg{width:22px;height:22px}.cc-compass{left:3px;top:3px}.cc-cam{right:3px;bottom:3px}}
 .cc-hint{margin:8px 4px 0;font-size:.8rem;color:#a9a3c9;text-align:center}
 .cc-credit{margin:6px 4px 0;font-size:.78rem;color:#a9a3c9;text-align:right}
 .cc-credit a{color:inherit}
@@ -1592,8 +1594,8 @@ function planHour(C){try{const {jd,lat,lon}=C,p=sunEvent(jd,lat,lon,-1),n=p&&sun
  return {day,hour:CHALD[(CHALD.indexOf(day)+k)%7]}}catch(e){return null}}
 function infoHTML(C){const tz=C.place.tz||'UTC',d=new Date(C.ms),F=o=>{try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(d)}catch(e){return new Intl.DateTimeFormat('en-US',o).format(d)}};
  if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=C.ph,g=(k,t)=>`<svg class="cc-ig" viewBox="-15 -15 30 30" role="img" aria-label="${t}"><title>${t}</title>${glyph(k)||''}</svg>`;
- const L=[esc(F({month:'numeric',day:'numeric',year:'2-digit'}))+(C.unknown?'':' '+esc(F({hour:'numeric',minute:'2-digit'})))+(ph?' '+g(ph.day,'Day of '+ph.day)+g(ph.hour,'Hour of '+ph.hour):''),
-  esc(C.place.short||C.place.label.replace(/, ([A-Z][A-Za-z .,]+)$/,(m,st)=>US_ST[st]?', '+US_ST[st]:m)),'Geocentric','Tropical'];if(C.cusps&&STYLE!=='moon')L.push(esc(HS_NAME[C.hs]||''));
+ const L=['<span class="cc-in-big">'+esc(F({month:'numeric',day:'numeric',year:'2-digit'}))+(C.unknown?'':' '+esc(F({hour:'numeric',minute:'2-digit'})))+(ph?' '+g(ph.day,'Day of '+ph.day)+g(ph.hour,'Hour of '+ph.hour):'')+'</span>',
+  '<span class="cc-in-big">'+esc(C.place.short||C.place.label.replace(/, ([A-Z][A-Za-z .,]+)$/,(m,st)=>US_ST[st]?', '+US_ST[st]:m))+'</span>','Geocentric','Tropical'];if(C.cusps&&STYLE!=='moon')L.push(esc(HS_NAME[C.hs]||''));
  {const T=typeof TR==='function'?TR():null;if(T){const dT=new Date(T.ms),tzT=T.place.tz||'UTC';let t='';try{t=new Intl.DateTimeFormat('en-US',{timeZone:tzT,month:'numeric',day:'numeric',year:'2-digit',hour:'numeric',minute:'2-digit'}).format(dT).replace(',','')}catch(e){}L.push('<span class="cc-in-tr">Transits '+esc(t)+'</span>')}}   /* no houses line on the Moon chart (Gemini, Dec 9) */return L.join('<br>')}
 function labelHTML(C,T){const hs=C.cusps?(HS_NAME[C.hs]||'')+' Houses':'';   /* only the title shows (Gemini, Dec 9); date, place and houses are in the data block, and repeated here for screen readers */
  return `<b>${esc(C.title)}</b><span class="cc-sr">, ${esc(C.when.date)}${C.when.time?' '+esc(C.when.time):''}, ${esc(C.place.label)}${hs?', '+esc(hs):''}${C.fn&&facesNorth(C)?', Facing North':''}${T?', with Transits '+esc(T.when.date)+' '+esc(T.when.time):''}</span>`}
