@@ -63,7 +63,10 @@ body{container-type:inline-size}
 .cc-stars{position:absolute;inset:0;width:100%;height:100%}
 .cc-logo{position:absolute;bottom:2.2%;height:9%;width:auto;pointer-events:none}
 .cc-logo-gb{display:none}
-.cc-logo-spark{left:2.4%}
+.cc-logo-spark{left:2.4%;pointer-events:auto;cursor:pointer}   /* tap the spark: who made these charts (Gemini, Dec 9) */
+.cc-pop.cc-about{pointer-events:auto;text-align:center;min-width:0;padding:11px 18px 12px}
+.cc-pop.cc-about b{margin-bottom:4px}
+.cc-pop.cc-about a{color:#f3e7c4;text-decoration:underline;text-underline-offset:2px}
 /* planetary day and hour glyphs beside the spark, larger (Gemini, Dec 9) */
 .cc-dh{position:absolute;left:9.6%;bottom:2.6%;z-index:2;display:flex;gap:6px;color:#d9d6f2;pointer-events:none;filter:drop-shadow(0 0 3px #05060b)}
 .cc-dh svg{width:30px;height:30px;fill:none;stroke:currentColor}
@@ -232,7 +235,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
   <div class="cc-stage">
    <svg id="cc-stars" class="cc-stars" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
    <div id="cc-wheel" class="cc-wheel"></div>
-   <img id="cc-logo-spark" class="cc-logo cc-logo-spark" alt="Earthstrology">
+   <img id="cc-logo-spark" class="cc-logo cc-logo-spark" alt="Earthstrology: about these charts" role="button" tabindex="0">
    <div id="cc-dh" class="cc-dh" role="button" tabindex="0" title="Planetary hours"></div>
    <div id="cc-ph" class="cc-ph" role="dialog" aria-label="Planetary hours" hidden></div>
    <button type="button" id="cc-style" class="cc-icon cc-style" title="Chart Style"><span class="cc-sr">Chart Style</span></button>
@@ -1693,9 +1696,14 @@ function popShow(el,ev){const C=LAST,T=TR(),p=$('#cc-pop'),st=$('.cc-stage'),tid
  const lon=el.dataset.lon!=null?+el.dataset.lon:S.pos[k];if(!isFinite(lon))return;let h;
  if(tide)h=`<b>Astronomical ${tide==='high'?'High':'Low'} Tide</b>${lonHTML(lon)}`;
  else{const nm=LOTNAME[k]||PNAME[k]||k,lt=S.lat_&&S.lat_[k];h=`<b>${esc(nm)}${ring&&T?' (transit)':''}${S.ret&&S.ret[k]?' ℞':''}</b>${lonHTML(lon)}${LOTNAME[k]?'':decHTML(declOf(lon,lt,S.jd))}`}
- p.innerHTML=h;p.hidden=false;const sr=st.getBoundingClientRect(),x=ev.clientX-sr.left,y=ev.clientY-sr.top,pw=p.offsetWidth,ph=p.offsetHeight;
+ p.classList.remove('cc-about');p.innerHTML=h;p.hidden=false;const sr=st.getBoundingClientRect(),x=ev.clientX-sr.left,y=ev.clientY-sr.top,pw=p.offsetWidth,ph=p.offsetHeight;
  p.style.left=Math.max(6,Math.min(sr.width-pw-6,x-pw/2))+'px';p.style.top=(y-ph-18>6?y-ph-18:Math.min(sr.height-ph-6,y+22))+'px';
  clearTimeout(POPT);requestAnimationFrame(()=>p.classList.add('cc-on'))}
+function aboutShow(){const p=$('#cc-pop'),st=$('.cc-stage'),sp=$('#cc-logo-spark');if(!p||!st||!sp)return;clearTimeout(POPT);
+ p.innerHTML='<b>Earthstrology Charts</b>Created by <a href="https://geminibrett.com" target="_blank" rel="noopener">Gemini Brett</a><br>with Claudius';p.classList.add('cc-about');p.hidden=false;
+ const sr=st.getBoundingClientRect(),r=sp.getBoundingClientRect(),pw=p.offsetWidth,ph=p.offsetHeight;
+ p.style.left=Math.max(6,Math.min(sr.width-pw-6,r.left-sr.left))+'px';p.style.top=Math.max(6,r.top-sr.top-ph-10)+'px';
+ requestAnimationFrame(()=>p.classList.add('cc-on'))}
 /* Southern Hemisphere (Gemini, Dec 9): charts still open Facing South (east on the left, as people down under are used to); the compass
    slowly glows to invite a tap, until it is tapped for that chart (the clock chart counts as one chart per place) */
 const TAPPED=new Set();let FLIP=false;
@@ -1819,7 +1827,8 @@ function setup(){const f=$('#cc-form');
    $('#cc-place').value=LAST.place.label;retuck();
    if(!matchMedia('(min-width:780px)').matches)$('.cc-chart').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
   catch(err){msg(err.message||String(err))}finally{go.disabled=false;go.textContent='Cast My Chart'}});
- document.addEventListener('click',ev=>{const phO=phClose();if(ev.target.closest('#cc-dh')){ev.stopPropagation();popClose();cycleStop();if(!phO)phShow();return}const open=popClose();if(ev.target.closest('button,a,input,select,label,#cc-reloc'))return;if(!ev.target.closest('.cc-stage'))return;
+ document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.id==='cc-logo-spark'){ev.preventDefault();ev.target.click()}});
+ document.addEventListener('click',ev=>{if(ev.target.closest('.cc-about a'))return;if(ev.target.closest('#cc-logo-spark')){ev.stopPropagation();phClose();cycleStop();const was=$('#cc-pop')&&!$('#cc-pop').hidden&&$('#cc-pop').classList.contains('cc-about');popClose();if(!was)aboutShow();return}const phO=phClose();if(ev.target.closest('#cc-dh')){ev.stopPropagation();popClose();cycleStop();if(!phO)phShow();return}const open=popClose();if(ev.target.closest('button,a,input,select,label,#cc-reloc'))return;if(!ev.target.closest('.cc-stage'))return;
   const el=popAt(ev);if(el){ev.stopPropagation();cycleStop();popShow(el,ev)}},true);
  $('#cc-dh').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!phClose())phShow()}else if(e.key==='Escape')phClose()});
  $('#cc-style').addEventListener('click',()=>{cycleStop();if(FLIP)return;setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],false)});
