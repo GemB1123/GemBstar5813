@@ -123,6 +123,20 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 .cc-row2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 .cc-form input,.cc-form select{min-width:0;max-width:100%}
 .cc-form input[type=date],.cc-form input[type=time]{-webkit-appearance:none;appearance:none;display:block}
+/* Relocate (Gemini, Dec 9): the clock chart opens for the visitor's time-zone city without asking; Relocate offers Use My Location
+   (the browser asks permission only then) or any city */
+.cc-reloc{display:flex;flex-direction:column;align-items:center;gap:10px;margin:12px 4px 0}
+.cc-reloc[hidden],.cc-reloc-panel[hidden],.cc-reloc-list[hidden]{display:none!important}
+.cc-reloc-btn,.cc-here{min-height:44px;padding:0 22px;font:inherit;font-size:.95rem;letter-spacing:.03em;color:#e8d9b0;background:#141a33;border:1px solid #c9b27a99;border-radius:22px;cursor:pointer;transition:border-color 1.2s ease,color 1.2s ease}
+.cc-reloc-btn:hover,.cc-here:hover,.cc-reloc-btn[aria-expanded=true]{color:var(--cc-gold);border-color:var(--cc-gold)}
+.cc-reloc-panel{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10px;width:100%;max-width:520px;animation:ccReveal 1.6s cubic-bezier(.22,.61,.36,1) both}
+@media (prefers-reduced-motion:reduce){.cc-reloc-panel{animation:none}}
+.cc-reloc-search{position:relative;flex:1 1 220px}
+.cc-reloc-search input{width:100%;box-sizing:border-box;min-height:44px;padding:0 14px;font:inherit;font-size:16px;color:#e9e6dc;background:#11131f;border:1px solid #3a3e52;border-radius:22px}
+.cc-reloc-search input::placeholder{color:#7d8196}
+.cc-reloc-list{position:static;margin:6px 0 0;padding:4px;list-style:none;background:#11131f;border:1px solid #3a3e52;border-radius:12px;box-shadow:0 10px 28px #0008}
+.cc-reloc-list li{padding:10px 12px;border-radius:8px;color:#e9e6dc;cursor:pointer}
+.cc-reloc-list li:hover,.cc-reloc-list li.on{background:#2a2618}
 </style>
 </head><body>
 <main class="cc" id="cc">
@@ -167,6 +181,13 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
    <p id="cc-flash" class="cc-flash" role="status"></p>
   </div>
   <div id="cc-views" class="cc-views" role="group" aria-label="Chart View" hidden></div>
+  <div id="cc-reloc" class="cc-reloc" hidden>
+   <button type="button" id="cc-reloc-btn" class="cc-reloc-btn" aria-expanded="false" aria-controls="cc-reloc-panel">Relocate</button>
+   <div id="cc-reloc-panel" class="cc-reloc-panel" hidden>
+    <button type="button" id="cc-here" class="cc-here">Use My Location</button>
+    <div class="cc-reloc-search"><input id="cc-reloc-in" type="text" placeholder="Or type a city" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cc-reloc-list" aria-label="A city for the sky now"><ul id="cc-reloc-list" class="cc-reloc-list" role="listbox" hidden></ul></div>
+   </div>
+  </div>
   <div id="cc-list" class="cc-sr"></div>
   <p class="cc-hint">Tap the center for Minor Aspects and Symmetry. Double tap it to change the Earth.</p>
   <p class="cc-credit">Cast with The Earthstrology Device · <a href="https://geminibrett.com" target="_blank" rel="noopener">GeminiBrett.com</a></p>
@@ -1230,6 +1251,8 @@ document.documentElement.dataset.ccMode=MODE;
    (large chart left, entry and mailing list right). embed.js relays the entry's cast request to the chart frame and the answer back. */
 const PART=(()=>{try{const v=new URLSearchParams(location.search).get('part');return v==='chart'||v==='entry'?v:''}catch(e){return ''}})();
 if(PART)document.documentElement.dataset.ccPart=PART;
+/* ?button= renames the tucked entry's button (the homepage says Cast Your Earthstrology Chart) */
+const BTN=(()=>{try{return (new URLSearchParams(location.search).get('button')||'').slice(0,40)}catch(e){return ''}})();
 const R=Math.PI/180,n360=x=>((x%360)+360)%360,wrap=x=>((x+540)%360)-180;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1441,7 +1464,7 @@ function dms(l){const m=Math.round(n360(l)*60)%21600;return `${Math.floor(m/60)%
 function listHTML(C){const L=CFG.planets.filter(k=>C.pos[k]!=null).map(k=>`<li>${PNAME[k]||k} ${dms(C.pos[k])}${C.ret[k]?', retrograde':''}</li>`);
  if(C.cusps)L.push(`<li>Ascendant ${dms(C.cusps.asc)}</li>`,`<li>Midheaven ${dms(C.cusps.mc)}</li>`);return `<h2>Positions</h2><ul>${L.join('')}</ul>`}
 function render(){const C=LAST;if(!C)return;const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=wheelSVG(C,T);$('#cc-label').innerHTML=labelHTML(C,T);views();
- const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));tellHeight()}
+ const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));$('#cc-reloc').hidden=C.kind!=='now';tellHeight()}
 /* Southern Hemisphere (Gemini, Dec 9): charts still open Facing South (east on the left, as people down under are used to); the compass
    slowly glows to invite a tap, until it is tapped for that chart (the clock chart counts as one chart per place) */
 const TAPPED=new Set();let FLIP=false;
@@ -1522,7 +1545,26 @@ window.addEventListener('message',async e=>{const d=e.data;if(!d||e.source!==win
   catch(err){r={type:'earthstrology-cast-result',id:d.id,ok:false,error:err&&err.message?err.message:String(err)}}
   try{window.parent.postMessage(r,'*')}catch(x){}}});
 function setup(){const f=$('#cc-form');
- {const en=$('.cc-entry'),ob=document.createElement('button');ob.type='button';ob.className='cc-open';ob.textContent='Cast Your Chart';ob.setAttribute('aria-expanded','false');ob.setAttribute('aria-controls','cc-form');
+ {const rb=$('#cc-reloc-btn'),rp=$('#cc-reloc-panel'),ri=$('#cc-reloc-in'),rl=$('#cc-reloc-list'),here=$('#cc-here');let rlist=[],ract=-1;
+  const drop=()=>{rl.hidden=true;rl.innerHTML='';ri.setAttribute('aria-expanded','false');ract=-1};
+  const rclose=()=>{rp.hidden=true;rb.setAttribute('aria-expanded','false');drop();ri.value='';tellHeight()};
+  rb.addEventListener('click',()=>{if(rp.hidden){rp.hidden=false;rb.setAttribute('aria-expanded','true');tellHeight()}else rclose()});
+  const goTo=async pl=>{if(!pl)return;NOWPL=pl;rclose();try{await castNow();flash('The sky now over '+pl.label,4500)}catch(e){flash('That place could not be loaded. Please try another.')}};
+  ri.addEventListener('input',()=>{const q=ri.value.trim();if(q.length<2){drop();tellHeight();return}
+   const seen=new Set();rlist=GemBPlaces.suggest(q,6).map(toPlace).filter(p=>!seen.has(p.label)&&seen.add(p.label));
+   rl.innerHTML=rlist.map((p,i)=>`<li role="option" id="cc-ro${i}" data-i="${i}" aria-selected="false">${esc(p.label)}</li>`).join('');rl.hidden=!rlist.length;ri.setAttribute('aria-expanded',String(!!rlist.length));ract=-1;tellHeight()});
+  ri.addEventListener('keydown',e=>{const n=rl.children.length;
+   if((e.key==='ArrowDown'||e.key==='ArrowUp')&&n){e.preventDefault();ract=(ract+(e.key==='ArrowDown'?1:n-1))%n;[...rl.children].forEach((li,i)=>{li.classList.toggle('on',i===ract);li.setAttribute('aria-selected',String(i===ract))});ri.setAttribute('aria-activedescendant','cc-ro'+ract)}
+   else if(e.key==='Enter'){e.preventDefault();const pick=rlist[ract>=0?ract:0];if(pick)goTo(pick);else if(ri.value.trim())findPlace(ri.value).then(goTo).catch(err=>flash(err.message,5000))}
+   else if(e.key==='Escape')rclose()});
+  rl.addEventListener('mousedown',e=>e.preventDefault());
+  rl.addEventListener('click',e=>{const li=e.target.closest('[data-i]');if(li)goTo(rlist[+li.dataset.i])});
+  here.addEventListener('click',()=>{if(!navigator.geolocation){flash('Location is not available in this browser. Type a city instead.',5000);return}
+   here.textContent='Finding you…';here.disabled=true;const done=()=>{here.textContent='Use My Location';here.disabled=false};
+   navigator.geolocation.getCurrentPosition(pos=>{done();const la=pos.coords.latitude,lo=pos.coords.longitude;let tz='UTC';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){}
+     goTo({label:`Your Location (${Math.abs(la).toFixed(2)}° ${la<0?'S':'N'}, ${Math.abs(lo).toFixed(2)}° ${lo<0?'W':'E'})`,lat:la,lon:lo,tz})},
+    err=>{done();flash(err&&err.code===1?'Location was not shared. Type a city instead.':'Your location could not be found. Type a city instead.',5000)},{timeout:15000,maximumAge:600000})})}
+ {const en=$('.cc-entry'),ob=document.createElement('button');ob.type='button';ob.className='cc-open';ob.textContent=BTN||'Cast Your Chart';ob.setAttribute('aria-expanded','false');ob.setAttribute('aria-controls','cc-form');
   en.insertBefore(ob,en.firstChild);en.classList.add('cc-tucked');
   /* once a chart is cast the entry tucks away again and the button reads Cast Another (Gemini, Dec 8) */
   retuck=()=>{en.classList.remove('cc-opening');en.classList.add('cc-tucked');ob.textContent='Cast Another';ob.setAttribute('aria-expanded','false');tellHeight()};

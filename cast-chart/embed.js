@@ -7,15 +7,17 @@
 
    Split layout (Gemini, Dec 8): give one div data-part="chart" and another data-part="entry" and place them anywhere on the page
    (for example a large chart on the left, the data entry and mailing list on the right). The entry frame's casts are relayed to the
-   chart frame, and the answer back. data-mode goes on the chart div. */
+   chart frame, and the answer back. data-mode goes on the chart div.
+   data-button="Cast Your Earthstrology Chart" on the entry div renames its button. The chart frame may ask for the visitor's location
+   (only when they tap Relocate, then Use My Location). */
 (function(){
  var BASE='https://gemb1123.github.io/GemBstar5813/cast-chart/',s=document.currentScript;
  if(s&&s.src)BASE=s.src.replace(/embed\.js(\?.*)?$/,'');
  var ORIGIN;try{ORIGIN=new URL(BASE,location.href).origin}catch(e){ORIGIN='*'}
  function mount(el){if(el.getAttribute('data-cc-done'))return;el.setAttribute('data-cc-done','1');
   var unlocked=String(el.getAttribute('data-mode')||'').toLowerCase()==='unlocked',part=String(el.getAttribute('data-part')||'').toLowerCase(),f=document.createElement('iframe'),q=[];
-  if(unlocked)q.push('mode=unlocked');if(part==='chart'||part==='entry')q.push('part='+part);
-  f.src=BASE+(q.length?'?'+q.join('&'):'');f.title=part==='entry'?'Cast Your Earthstrology Chart: birth data':'Cast Your Earthstrology Chart';f.setAttribute('allow','clipboard-write');f.setAttribute('loading','lazy');
+  if(unlocked)q.push('mode=unlocked');if(part==='chart'||part==='entry')q.push('part='+part);var btn=el.getAttribute('data-button');if(btn)q.push('button='+encodeURIComponent(btn));
+  f.src=BASE+(q.length?'?'+q.join('&'):'');f.title=part==='entry'?'Cast Your Earthstrology Chart: birth data':'Cast Your Earthstrology Chart';f.setAttribute('allow','clipboard-write; geolocation');f.setAttribute('loading','lazy');
   f.style.cssText='width:100%;height:'+(part==='entry'?96:1100)+'px;border:0;display:block';el.innerHTML='';el.appendChild(f)}
  function all(){var L=document.querySelectorAll('.earthstrology-chart');for(var i=0;i<L.length;i++)mount(L[i])}
  function frames(part){var out=[],L=document.querySelectorAll('.earthstrology-chart'+(part?'[data-part="'+part+'"]':'')+' iframe');for(var i=0;i<L.length;i++)out.push(L[i]);return out}
