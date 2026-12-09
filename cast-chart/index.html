@@ -80,9 +80,10 @@ body{container-type:inline-size}
 .cc-dh.cc-shim{animation:ccShim 2.6s ease-in-out both}
 @keyframes ccShim{0%,100%{color:#d9d6f2;filter:drop-shadow(0 0 3px #05060b)}50%{color:var(--cc-gold);filter:drop-shadow(0 0 10px #e8c56acc)}}
 @media (prefers-reduced-motion:reduce){.cc-dh.cc-shim{animation:none}.cc-ph.cc-wipe{clip-path:none}}
-.cc-ph-h{font-size:1.15rem;font-weight:650;color:var(--cc-gold);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.cc-ph-h{font-size:1.15rem;font-weight:650;color:var(--cc-gold);margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:6px}
 .cc-ph svg{width:18px;height:18px;fill:none;stroke:currentColor;vertical-align:-4px}.cc-ph-h svg{width:24px;height:24px}
-.cc-ph table{border-collapse:collapse}.cc-ph th{font-weight:600;font-size:.78rem;color:#b9b4dc;text-align:center;padding:0 10px 4px 0}   /* Sunrise and Sunset, each centered over its two columns (Gemini, Dec 9) */
+.cc-ph table{border-collapse:collapse}
+.cc-ph .cc-pad{visibility:hidden}.cc-ph th{font-weight:600;font-size:.78rem;color:#b9b4dc;text-align:center;padding:0 10px 4px 0}   /* Sunrise and Sunset, each centered over its two columns (Gemini, Dec 9) */
 .cc-ph td{padding:2px 10px 2px 0;font-variant-numeric:tabular-nums;white-space:nowrap}.cc-ph td:nth-child(3){padding-left:10px;border-left:1px solid #ffffff22}
 .cc-ph td:nth-child(1),.cc-ph td:nth-child(2){color:var(--cc-gold)}   /* day hours gold, night hours silver (Gemini, Dec 9) */
 .cc-ph td:nth-child(3),.cc-ph td:nth-child(4){color:#cfd3dc}
@@ -1635,9 +1636,10 @@ function planHour(C){try{const {jd,lat,lon}=C,p=sunEvent(jd,lat,lon,-1),n=p&&sun
 const DAYNAME={Sun:'Sunday',Moon:'Monday',Mars:'Tuesday',Mercury:'Wednesday',Jupiter:'Thursday',Venus:'Friday',Saturn:'Saturday'};
 function phTable(C){const ph=C.ph;if(!ph||!ph.next)return '';const tz=C.place.tz||'UTC',ms=jd=>(jd-2440587.5)*864e5,
  tm=jd=>{const o={hour:'numeric',minute:'2-digit'};try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(new Date(ms(jd)))}catch(e){return new Intl.DateTimeFormat('en-US',o).format(new Date(ms(jd)))}},
+ pad=t=>/^\d:/.test(t)?'<span class="cc-pad" aria-hidden="true">0</span>'+t:t,   /* a hidden 0 lines 1:23 up with 12:25 (Gemini, Dec 9) */
  g=k=>`<svg viewBox="-15 -15 30 30" role="img" aria-label="${k}"><title>${k}</title>${glyph(k)||''}</svg>`,d0=CHALD.indexOf(ph.day),dl=(ph.set-ph.rise)/12,nl=(ph.next-ph.set)/12;
  let r='';for(let i=0;i<12;i++){const a=CHALD[(d0+i)%7],b=CHALD[(d0+12+i)%7];
-  r+=`<tr><td class="${ph.k===i?'cc-now':''}">${g(a)}</td><td class="${ph.k===i?'cc-now':''}">${tm(ph.rise+i*dl)}</td><td class="${ph.k===12+i?'cc-now':''}">${g(b)}</td><td class="${ph.k===12+i?'cc-now':''}">${tm(ph.set+i*nl)}</td></tr>`}
+  r+=`<tr><td class="${ph.k===i?'cc-now':''}">${g(a)}</td><td class="${ph.k===i?'cc-now':''}">${pad(tm(ph.rise+i*dl))}</td><td class="${ph.k===12+i?'cc-now':''}">${g(b)}</td><td class="${ph.k===12+i?'cc-now':''}">${pad(tm(ph.set+i*nl))}</td></tr>`}
  return `<div class="cc-ph-h">${g(ph.day)} ${DAYNAME[ph.day]}</div><table><thead><tr><th colspan="2">Sunrise</th><th colspan="2">Sunset</th></tr></thead><tbody>${r}</tbody></table>`}
 let PHT=null;
 function phClose(){const p=$('#cc-ph');if(!p||p.hidden)return false;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');clearTimeout(PHT);PHT=setTimeout(()=>{p.hidden=true},900);return true}
