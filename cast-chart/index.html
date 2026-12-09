@@ -55,6 +55,13 @@ body{container-type:inline-size}
 .cc-compass[aria-pressed=true]{color:#1d2027;background:var(--cc-gold);border-color:var(--cc-gold)}
 /* the compass glows slowly on a Southern Hemisphere chart until it is tapped (Gemini, Dec 9) */
 .cc-compass.cc-glow{animation:ccGlow 5.5s ease-in-out 1.5s infinite both}
+/* southern charts (Gemini, Dec 9): a small gold upward triangle on the bezel at the AS, breathing slowly with the compass until it is tapped */
+.cc-as{position:absolute;top:50%;left:3.3%;width:3.2%;max-width:22px;min-width:11px;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;opacity:.8;transition:opacity 1.6s}
+.cc-as svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 3px #000c)}
+.cc-stage.cc-fn .cc-as{left:auto;right:3.3%;transform:translate(50%,-50%)}
+.cc-as.cc-breathe{animation:ccAs 5.5s ease-in-out 1.5s infinite both}
+@keyframes ccAs{0%,100%{opacity:.55}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.cc-as.cc-breathe{animation:none}}
 @keyframes ccGlow{0%,100%{color:var(--cc-night-ink);border-color:#c9b27a88;box-shadow:0 0 0 0 #c8962e00}50%{color:var(--cc-gold);border-color:var(--cc-gold);box-shadow:0 0 22px 7px #c8962e99}}
 @media (prefers-reduced-motion:reduce){.cc-compass.cc-glow{animation:none;color:var(--cc-gold);border-color:var(--cc-gold);box-shadow:0 0 14px 4px #c8962e77}}
 .cc-cam{position:absolute;right:8px;bottom:8px}
@@ -182,6 +189,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
    <div id="cc-wheel" class="cc-wheel"></div>
    <img id="cc-logo-spark" class="cc-logo cc-logo-spark" alt="Earthstrology">
    <button type="button" id="cc-style" class="cc-icon cc-style" title="Chart Style"><span class="cc-sr">Chart Style</span></button>
+   <i id="cc-as" class="cc-as" hidden aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 3 17.5 16.5H2.5Z" fill="#f1db9c" stroke="#05060b" stroke-width="1.2" stroke-linejoin="round"/></svg></i>
    <button type="button" id="cc-compass" class="cc-icon cc-compass" aria-pressed="false" hidden title="Facing North: mirror the chart so the east is on the right, as you see the sky facing the Sun in the Southern Hemisphere"><span class="cc-sr">Facing North</span></button>
    <div class="cc-cam">
     <button type="button" id="cc-camera" class="cc-icon" aria-haspopup="menu" aria-expanded="false" aria-controls="cc-cam-menu" title="Save Or Copy This Chart"><span class="cc-sr">Save Or Copy This Chart</span></button>
@@ -1563,7 +1571,7 @@ let CYC=0,CYC_N=0,CYC_ON=PART!=='entry';
 function cycleStop(){CYC_ON=false;clearInterval(CYC);CYC=0}
 function cycleStart(){if(!CYC_ON||CYC)return;CYC=setInterval(()=>{if(!CYC_ON||document.hidden||!LAST||LAST.kind!=='now'||FLIP)return;setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],true);if(++CYC_N>=3)cycleStop()},9500)}
 function render(){const C=LAST;if(!C)return;const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();
- const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));$('#cc-reloc').hidden=C.kind!=='now';tellHeight()}
+ const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=!(ok&&C.cusps&&STYLE!=='moon');t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=C.kind!=='now';tellHeight()}
 /* Southern Hemisphere (Gemini, Dec 9): charts still open Facing South (east on the left, as people down under are used to); the compass
    slowly glows to invite a tap, until it is tapped for that chart (the clock chart counts as one chart per place) */
 const TAPPED=new Set();let FLIP=false;
