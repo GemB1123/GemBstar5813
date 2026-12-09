@@ -57,6 +57,14 @@ body{container-type:inline-size}
 /* planetary day and hour glyphs beside the spark, larger (Gemini, Dec 9) */
 .cc-dh{position:absolute;left:11%;bottom:2.6%;z-index:2;display:flex;gap:6px;color:#d9d6f2;pointer-events:none;filter:drop-shadow(0 0 3px #05060b)}
 .cc-dh svg{width:30px;height:30px;fill:none;stroke:currentColor}
+.cc-dh{pointer-events:auto;cursor:pointer;border-radius:8px;padding:2px 3px}.cc-dh:focus-visible{outline:1px solid var(--cc-gold)}
+.cc-ph{position:absolute;left:2.4%;bottom:13.5%;z-index:5;padding:10px 14px 12px;border:1px solid #c9b27a99;border-radius:10px;background:#0b0f26f4;color:#e9e4f7;font-size:.86rem;box-shadow:0 8px 28px #000b;pointer-events:none;opacity:0;transition:opacity .9s ease}
+.cc-ph.cc-on{opacity:1}
+.cc-ph-h{font-size:1.15rem;font-weight:650;color:var(--cc-gold);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.cc-ph svg{width:18px;height:18px;fill:none;stroke:currentColor;vertical-align:-4px}.cc-ph-h svg{width:24px;height:24px}
+.cc-ph table{border-collapse:collapse}.cc-ph th{font-weight:600;font-size:.78rem;color:#b9b4dc;text-align:left;padding:0 10px 4px 0}
+.cc-ph td{padding:2px 10px 2px 0;font-variant-numeric:tabular-nums;white-space:nowrap}.cc-ph td:nth-child(3){padding-left:10px;border-left:1px solid #ffffff22}
+.cc-ph td.cc-now{color:var(--cc-gold);font-weight:650}
 .cc-wheel{position:absolute;inset:1.5%}
 .cc-wheel svg{display:block;width:100%;height:100%}
 .cc-wheel .cc-wait{display:flex;align-items:center;justify-content:center;height:100%;color:#c9c3f5;text-align:center;padding:20px}
@@ -100,7 +108,7 @@ body{container-type:inline-size}
 .cc-menu button:hover,.cc-menu button:focus-visible{background:#f1ead9}
 .cc-flash{position:absolute;left:50%;top:10px;transform:translateX(-50%);margin:0;padding:6px 12px;border-radius:8px;background:#141a3aee;color:var(--cc-night-ink);font-size:.88rem;pointer-events:none}
 .cc-flash:empty{display:none}
-@container (max-width:520px){.cc-dh{gap:3px}.cc-dh svg{width:19px;height:19px}.cc .cc-label b{font-size:1.2rem}.cc-info{left:5px;top:4px;font-size:.6rem}.cc-stage.cc-south .cc-info{top:47px}.cc-style{right:3px;top:3px}.cc-stage.cc-fn .cc-style{left:3px}.cc-stage.cc-fn .cc-compass{right:3px}.cc{padding:6px}.cc-chart{padding:12px 4px 8px}.cc-label{padding:0 8px 4px;font-size:.9rem}.cc-icon{width:40px;height:40px}.cc-icon svg{width:22px;height:22px}.cc-compass{left:3px;top:3px}.cc-cam{right:3px;bottom:3px}}
+@container (max-width:520px){.cc-ph{font-size:.7rem;padding:7px 9px 8px;bottom:12%}.cc-ph-h{font-size:.95rem}.cc-ph svg{width:14px;height:14px}.cc-ph td{padding:1px 6px 1px 0}.cc-ph td:nth-child(3){padding-left:6px}.cc-dh{gap:3px}.cc-dh svg{width:19px;height:19px}.cc .cc-label b{font-size:1.2rem}.cc-info{left:5px;top:4px;font-size:.6rem}.cc-stage.cc-south .cc-info{top:47px}.cc-style{right:3px;top:3px}.cc-stage.cc-fn .cc-style{left:3px}.cc-stage.cc-fn .cc-compass{right:3px}.cc{padding:6px}.cc-chart{padding:12px 4px 8px}.cc-label{padding:0 8px 4px;font-size:.9rem}.cc-icon{width:40px;height:40px}.cc-icon svg{width:22px;height:22px}.cc-compass{left:3px;top:3px}.cc-cam{right:3px;bottom:3px}}
 .cc-hint{margin:8px 4px 0;font-size:.8rem;color:#a9a3c9;text-align:center}
 .cc-credit{margin:6px 4px 0;font-size:.78rem;color:#a9a3c9;text-align:right}
 .cc-credit a{color:inherit}
@@ -206,7 +214,8 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
    <svg id="cc-stars" class="cc-stars" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
    <div id="cc-wheel" class="cc-wheel"></div>
    <img id="cc-logo-spark" class="cc-logo cc-logo-spark" alt="Earthstrology">
-   <div id="cc-dh" class="cc-dh"></div>
+   <div id="cc-dh" class="cc-dh" role="button" tabindex="0" title="Planetary hours"></div>
+   <div id="cc-ph" class="cc-ph" role="dialog" aria-label="Planetary hours" hidden></div>
    <button type="button" id="cc-style" class="cc-icon cc-style" title="Chart Style"><span class="cc-sr">Chart Style</span></button>
    <div id="cc-pop" class="cc-pop" role="status" aria-live="polite" hidden></div>
    <div id="cc-info" class="cc-info"></div>
@@ -1595,7 +1604,19 @@ function sunEvent(jd,lat,lon,dir){const st=dir*10/1440;let t=jd,a=sunAlt(t,lat,l
 function planHour(C){try{const {jd,lat,lon}=C,p=sunEvent(jd,lat,lon,-1),n=p&&sunEvent(jd,lat,lon,1);if(!p||!n)return null;
  const rise=p.rise?p:sunEvent(p.jd-1e-4,lat,lon,-1);if(!rise)return null;
  const k=Math.min(11,Math.floor((jd-p.jd)/((n.jd-p.jd)/12)))+(p.rise?0:12),wd=((Math.floor(rise.jd+0.5+lon/360)%7)+7)%7,day=DAYR[wd];
- return {day,hour:CHALD[(CHALD.indexOf(day)+k)%7]}}catch(e){return null}}
+ const set=p.rise?n:p,next=p.rise?sunEvent(n.jd+1e-4,lat,lon,1):n;
+ return {day,hour:CHALD[(CHALD.indexOf(day)+k)%7],k,rise:rise.jd,set:set.jd,next:next?next.jd:null}}catch(e){return null}}
+/* tap the day/hour glyphs: a table of the day's planetary hours (Gemini, Dec 9) */
+const DAYNAME={Sun:'Sunday',Moon:'Monday',Mars:'Tuesday',Mercury:'Wednesday',Jupiter:'Thursday',Venus:'Friday',Saturn:'Saturday'};
+function phTable(C){const ph=C.ph;if(!ph||!ph.next)return '';const tz=C.place.tz||'UTC',ms=jd=>(jd-2440587.5)*864e5,
+ tm=jd=>{const o={hour:'numeric',minute:'2-digit'};try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(new Date(ms(jd)))}catch(e){return new Intl.DateTimeFormat('en-US',o).format(new Date(ms(jd)))}},
+ g=k=>`<svg viewBox="-15 -15 30 30" role="img" aria-label="${k}"><title>${k}</title>${glyph(k)||''}</svg>`,d0=CHALD.indexOf(ph.day),dl=(ph.set-ph.rise)/12,nl=(ph.next-ph.set)/12;
+ let r='';for(let i=0;i<12;i++){const a=CHALD[(d0+i)%7],b=CHALD[(d0+12+i)%7];
+  r+=`<tr><td class="${ph.k===i?'cc-now':''}">${g(a)}</td><td class="${ph.k===i?'cc-now':''}">${tm(ph.rise+i*dl)}</td><td class="${ph.k===12+i?'cc-now':''}">${g(b)}</td><td class="${ph.k===12+i?'cc-now':''}">${tm(ph.set+i*nl)}</td></tr>`}
+ return `<div class="cc-ph-h">${g(ph.day)} ${DAYNAME[ph.day]}</div><table><thead><tr><th>Day</th><th>Time</th><th>Night</th><th>Time</th></tr></thead><tbody>${r}</tbody></table>`}
+let PHT=null;
+function phClose(){const p=$('#cc-ph');if(!p||p.hidden)return false;p.classList.remove('cc-on');clearTimeout(PHT);PHT=setTimeout(()=>{p.hidden=true},900);return true}
+function phShow(){const C=LAST,p=$('#cc-ph');if(!C||!p)return;const h=phTable(C);if(!h)return;clearTimeout(PHT);p.innerHTML=h;p.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('cc-on')))}
 function dhHTML(C){if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=C.ph;if(!ph)return '';
  const g=(k,t)=>`<svg viewBox="-15 -15 30 30" role="img" aria-label="${t}"><title>${t}</title>${glyph(k)||''}</svg>`;return g(ph.day,'Day of '+ph.day)+g(ph.hour,'Hour of '+ph.hour)}
 function infoHTML(C){const tz=C.place.tz||'UTC',d=new Date(C.ms),F=o=>{try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(d)}catch(e){return new Intl.DateTimeFormat('en-US',o).format(d)}};
@@ -1766,8 +1787,9 @@ function setup(){const f=$('#cc-form');
    $('#cc-place').value=LAST.place.label;retuck();
    if(!matchMedia('(min-width:780px)').matches)$('.cc-chart').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
   catch(err){msg(err.message||String(err))}finally{go.disabled=false;go.textContent='Cast My Chart'}});
- document.addEventListener('click',ev=>{const open=popClose();if(ev.target.closest('button,a,input,select,label,#cc-reloc'))return;if(!ev.target.closest('.cc-stage'))return;
+ document.addEventListener('click',ev=>{const phO=phClose();if(ev.target.closest('#cc-dh')){ev.stopPropagation();popClose();cycleStop();if(!phO)phShow();return}const open=popClose();if(ev.target.closest('button,a,input,select,label,#cc-reloc'))return;if(!ev.target.closest('.cc-stage'))return;
   const el=popAt(ev);if(el){ev.stopPropagation();cycleStop();popShow(el,ev)}},true);
+ $('#cc-dh').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!phClose())phShow()}else if(e.key==='Escape')phClose()});
  $('#cc-style').addEventListener('click',()=>{cycleStop();if(FLIP)return;setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],false)});
  const cb=$('#cc-compass');cb.insertAdjacentHTML('afterbegin',window.EAChartIcons?EAChartIcons.ICON.compass:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".6"/><path d="M12 2.6 14.2 12h-4.4Z" fill="currentColor"/><path d="M12 21.4 9.8 12h4.4Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M2.6 12 12 10.3v3.4ZM21.4 12 12 10.3v3.4Z" fill="currentColor" opacity=".55"/></svg>');
  cb.addEventListener('click',()=>{if(!LAST||FLIP)return;TAPPED.add(glowKey(LAST));cb.classList.remove('cc-glow');
