@@ -30,7 +30,9 @@
  function view(f){try{f.contentWindow.postMessage({type:'earthstrology-host-view',vh:window.innerHeight-bar(),desk:desk()},'*')}catch(e){}}
  window.addEventListener('resize',function(){var L=frames();for(var i=0;i<L.length;i++)if(L[i].parentNode.getAttribute('data-part')!=='entry')view(L[i])});
  /* on desktop the page glides to The Sky Now once it is drawn, unless the visitor has already scrolled */
- function opening(f){if(!desk()||window.pageYOffset>40)return;setTimeout(function(){if(window.pageYOffset>40)return;var y=f.getBoundingClientRect().top+window.pageYOffset-bar()-8;
+ /* a refresh restores the old scroll spot, so only the visitor's own scrolling cancels the glide (Gemini, Dec 9) */
+ var TOUCHED=false;['wheel','touchstart','keydown','mousedown'].forEach(function(t){window.addEventListener(t,function(){TOUCHED=true},{passive:true,once:true})});
+ function opening(f){if(!desk()||TOUCHED)return;setTimeout(function(){if(TOUCHED)return;var y=f.getBoundingClientRect().top+window.pageYOffset-bar()-8;
   if(y>20)window.scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},900)}
  window.addEventListener('message',function(e){var d=e.data;if(!d||(ORIGIN!=='*'&&e.origin!==ORIGIN))return;
   if(d.type==='earthstrology-cast-chart-height'){var L=frames();for(var i=0;i<L.length;i++)if(L[i].contentWindow===e.source){var isEntry=L[i].parentNode.getAttribute('data-part')==='entry',min=isEntry?60:600;L[i].style.height=Math.max(min,d.height+4)+'px';
