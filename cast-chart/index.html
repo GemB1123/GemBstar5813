@@ -40,6 +40,7 @@ body{container-type:inline-size}
 .cc-label{min-height:3.2em;padding:0 4px 6px;font-size:.95rem;line-height:1.35}
 .cc-label b{color:var(--cc-gold);font-size:1.08rem;font-weight:650}
 .cc-label .cc-sub{color:#c9c3f5}
+.cc-label .cc-sty{color:var(--cc-gold);font-weight:500;opacity:.85}   /* chart style name beside the title (Gemini, Dec 9) */
 .cc-stage{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;aspect-ratio:1;max-width:860px;margin:0 auto;background:#05060b;border:1px solid #232a4a;border-radius:4px;overflow:hidden}
 .cc-stars{position:absolute;inset:0;width:100%;height:100%}
 .cc-logo{position:absolute;bottom:2.2%;height:9%;width:auto;pointer-events:none}
@@ -1567,7 +1568,7 @@ async function cast(o){o=o||{};const place=await findPlace(o.place);
  if(C.kind==='now'){NOWC=C;if(SHOW==='now'){LAST=C;render()}else if(SHOW==='bi')render()}
  else{cycleStop();STYLE='earth';BIRTH=C;LAST=C;show(MODE==='unlocked'&&SHOW==='bi'?'bi':'birth',true)}return {name:C.name,place:place.label,houses:C.hs,positions:C.pos,retrograde:C.ret,cusps:cusps?cusps.slice(1):null,asc:cusps?cusps.asc:null,mc:cusps?cusps.mc:null}}
 function labelHTML(C,T){const hs=C.cusps?(HS_NAME[C.hs]||'')+' Houses'+(C.polar?' (Whole Sign near the poles)':''):'';
- return `${T?'<i class="cc-dot cc-gold" aria-hidden="true"></i>':''}<b>${esc(C.title)}</b><br>${esc(C.when.date)}${C.when.time?' · '+esc(C.when.time):''}<br><span class="cc-sub">${esc(C.place.label)}${hs?' · '+esc(hs):''}${C.fn&&facesNorth(C)?' · Facing North':''}</span>${T?`<br><span class="cc-tr"><i class="cc-dot cc-silver" aria-hidden="true"></i>Transits · ${esc(T.when.date)} · ${esc(T.when.time)} · ${esc(T.place.label)}</span>`:''}`}
+ return `${T?'<i class="cc-dot cc-gold" aria-hidden="true"></i>':''}<b>${esc(C.title)}</b><span class="cc-sty"> · ${STYLE_NAME[STYLE]}</span><br>${esc(C.when.date)}${C.when.time?' · '+esc(C.when.time):''}<br><span class="cc-sub">${esc(C.place.label)}${hs?' · '+esc(hs):''}${C.fn&&facesNorth(C)?' · Facing North':''}</span>${T?`<br><span class="cc-tr"><i class="cc-dot cc-silver" aria-hidden="true"></i>Transits · ${esc(T.when.date)} · ${esc(T.when.time)} · ${esc(T.place.label)}</span>`:''}`}
 /* for screen readers: the positions as a list (the wheel itself is a picture) */
 const PNAME={Node:'North Node',SNode:'South Node',Lilith:'True Lilith'};
 function dms(l){const m=Math.round(n360(l)*60)%21600;return `${Math.floor(m/60)%30}° ${SIGNS[Math.floor(m/1800)]} ${String(m%60).padStart(2,'0')}′`}
@@ -1579,7 +1580,7 @@ function stageStyle(C){const st=$('.cc-stage');STYLES.forEach(x=>st.classList.to
 let IRIS=null;
 function setStyle(nx,lit){if(!LAST||nx===STYLE)return;const st=$('.cc-stage'),C=LAST,T=TR(),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const b=$('#cc-style');if(lit){b.classList.add('cc-lit');setTimeout(()=>b.classList.remove('cc-lit'),2300)}
- STYLE=nx;if(calm||!Element.prototype.animate){render();return}
+ STYLE=nx;document.querySelectorAll('.cc-sty').forEach(e=>e.textContent=' · '+STYLE_NAME[STYLE]);if(calm||!Element.prototype.animate){render();return}
  if(IRIS){IRIS.remove();IRIS=null}const ov=document.createElement('div');ov.className='cc-iris';
  ov.style.background=STAR_BG;ov.innerHTML=$('#cc-stars').outerHTML.replace('id="cc-stars"','')+`<div class="cc-in">${styleSVG(C,T)}</div>`;
  st.insertBefore(ov,$('#cc-wheel').nextSibling);IRIS=ov;
