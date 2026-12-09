@@ -33,7 +33,11 @@
  /* a refresh restores the old scroll spot, so only the visitor's own scrolling cancels the glide (Gemini, Dec 9) */
  var TOUCHED=false;['wheel','touchstart','keydown','mousedown'].forEach(function(t){window.addEventListener(t,function(){TOUCHED=true},{passive:true,once:true})});
  function opening(f){if(TOUCHED)return;   /* phones too (Gemini, Dec 9) */setTimeout(function(){if(TOUCHED)return;var y=f.getBoundingClientRect().top+window.pageYOffset-bar()-8;
-  if(y>20)window.scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},900)}
+  if(y<=20)return;var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!rm&&f.parentNode&&/^https?:\/\//i.test(f.parentNode.getAttribute('data-cast-url')||'')){slowTo(y,6000);return}   /* homepage: a very slow glide (Gemini, Dec 9) */
+  window.scrollTo({top:y,behavior:rm?'auto':'smooth'})},900)}
+ /* gentle ease-in-out scroll over ms; the visitor's own scrolling stops it */
+ function slowTo(y,ms){var y0=window.pageYOffset,d=y-y0,t0=0;function st(t){if(TOUCHED)return;if(!t0)t0=t;var k=Math.min(1,(t-t0)/ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;window.scrollTo(0,y0+d*e);if(k<1)requestAnimationFrame(st)}requestAnimationFrame(st)}
  window.addEventListener('message',function(e){var d=e.data;if(!d||(ORIGIN!=='*'&&e.origin!==ORIGIN))return;
   if(d.type==='earthstrology-cast-chart-height'){var L=frames();for(var i=0;i<L.length;i++)if(L[i].contentWindow===e.source){var isEntry=L[i].parentNode.getAttribute('data-part')==='entry',min=isEntry?60:600;L[i].style.height=Math.max(min,d.height+4)+'px';
     if(!isEntry){view(L[i]);if(d.ready&&!L[i].getAttribute('data-cc-scrolled')){L[i].setAttribute('data-cc-scrolled','1');opening(L[i])}}}return}

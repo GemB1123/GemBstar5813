@@ -2051,7 +2051,7 @@ function clock(){clearTimeout(TICK);const tick=()=>{if((SHOW==='now'||SHOW==='bi
  if(!clock.vis){clock.vis=1;document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})}}
 async function start(){setup();$('#cc-stars').innerHTML=starsSVG();if(LOGO.spark)$('#cc-logo-spark').src=LOGO.spark;$('#cc-wheel').innerHTML='<div class="cc-wait">Loading the sky…</div>';
  const tex=loadTextures();NOWPL=visitorPlace();HOMEPL=NOWPL;
- try{await tex;await castNow();clock();cycleStart()}catch(e){$('#cc-wheel').innerHTML='<div class="cc-wait">Type your birth information to cast your chart.</div>'}}
+ try{await tex;await castNow();clock();if(!CASTLINK)cycleStart();else cycleStop()}   /* homepage: stays on Earthstrology until the visitor taps the toggle (Gemini, Dec 9) */catch(e){$('#cc-wheel').innerHTML='<div class="cc-wait">Type your birth information to cast your chart.</div>'}}
 window.CastChart={mode:MODE,cast:o=>cast(o),imageCanvas,get last(){return LAST},ready:null};
 window.CastChart.ready=document.readyState==='loading'?new Promise(ok=>document.addEventListener('DOMContentLoaded',()=>start().then(ok))):start();
 })();
