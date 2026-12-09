@@ -254,7 +254,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
    <button type="button" id="cc-reloc-btn" class="cc-reloc-btn" aria-expanded="false" aria-controls="cc-reloc-panel">Relocate</button>
    <div id="cc-reloc-panel" class="cc-reloc-panel" hidden>
     <button type="button" id="cc-here" class="cc-here">Use My Location</button>
-    <div class="cc-reloc-search"><input id="cc-reloc-in" type="text" placeholder="Or type a city" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cc-reloc-list" aria-label="A city for the sky now"><ul id="cc-reloc-list" class="cc-reloc-list" role="listbox" hidden></ul></div>
+    <div class="cc-reloc-search"><input id="cc-reloc-in" type="text" placeholder="Or type a city" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cc-reloc-list" aria-label="A city to relocate to"><ul id="cc-reloc-list" class="cc-reloc-list" role="listbox" hidden></ul></div>
    </div>
   </div>
   <div id="cc-list" class="cc-sr"></div>
@@ -1674,7 +1674,7 @@ function hoursIntro(){clearInterval(CYC);CYC=0;const ok=()=>CYC_ON&&LAST&&LAST.k
  setTimeout(()=>{dh.classList.remove('cc-shim');if(!ok())return;if(!phShow(true)){done();return}setTimeout(()=>{if(ok())done()},6500)},2800)}
 function cycleStart(){if(!CYC_ON||CYC)return;CYC=setInterval(()=>{if(!CYC_ON||document.hidden||!LAST||LAST.kind!=='now'||FLIP)return;if(CYC_N>=2){CYC_N++;hoursIntro();return}setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],true);CYC_N++},9500)}
 function render(){const C=LAST;if(!C)return;const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();
- const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=true;   /* Gemini, Dec 9: AS triangle retired; the arrow on the AS line is enough */t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=C.kind!=='now';tellHeight()}
+ const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=true;   /* Gemini, Dec 9: AS triangle retired; the arrow on the AS line is enough */t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=false;   /* Relocate shows under every chart, birth charts too (Gemini, Dec 9) */tellHeight()}
 /* ---------- tap for details (Gemini, Dec 9): planets and points in every style, and the tide pointers on the Moon chart ---------- */
 const POPEL=['#e0786b','#7fb89c','#e2bd78','#99a3f0'],LOTNAME={Fortune:'Part of Fortune',Spirit:'Part of Spirit'};
 function oblq(jd){const t=(jd-2451545)/36525;return 23.4392911-0.0130042*t}
@@ -1779,7 +1779,12 @@ function setup(){const f=$('#cc-form');
   const drop=()=>{rl.hidden=true;rl.innerHTML='';ri.setAttribute('aria-expanded','false');ract=-1};
   const rclose=()=>{rp.hidden=true;rb.setAttribute('aria-expanded','false');drop();ri.value='';tellHeight()};
   rb.addEventListener('click',()=>{if(rp.hidden){rp.hidden=false;rb.setAttribute('aria-expanded','true');tellHeight()}else rclose()});
-  const goTo=async(pl,moved=true)=>{if(!pl)return;NOWPL=Object.assign({},pl,{reloc:moved});rclose();try{await castNow();flash('The sky now over '+pl.label,4500)}catch(e){flash('That place could not be loaded. Please try another.')}};
+  const goTo=async(pl,moved=true)=>{if(!pl)return;
+   if(LAST&&LAST.kind==='birth'){const B=LAST;rclose();   /* a birth chart relocates: the same moment, cast for the new place */
+    try{const q=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:pl.tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(B.ms)).map(x=>[x.type,x.value]));
+     await cast({name:B.name,date:`${q.year}-${q.month}-${q.day}`,time:`${q.hour}:${q.minute}`,unknownTime:B.unknown,place:pl,houses:$('#cc-hs').value,relocated:true,fn:B.fn});flash('Relocated to '+pl.label,4500)}
+    catch(e){flash('That place could not be loaded. Please try another.')}return}
+   NOWPL=Object.assign({},pl,{reloc:moved});rclose();try{await castNow();flash('The sky now over '+pl.label,4500)}catch(e){flash('That place could not be loaded. Please try another.')}};
   ri.addEventListener('input',()=>{const q=ri.value.trim();if(q.length<2){drop();tellHeight();return}
    const seen=new Set();rlist=GemBPlaces.suggest(q,6).map(toPlace).filter(p=>!seen.has(p.label)&&seen.add(p.label));
    rl.innerHTML=rlist.map((p,i)=>`<li role="option" id="cc-ro${i}" data-i="${i}" aria-selected="false">${esc(p.label)}</li>`).join('');rl.hidden=!rlist.length;ri.setAttribute('aria-expanded',String(!!rlist.length));ract=-1;tellHeight()});
@@ -1839,9 +1844,9 @@ function setup(){const f=$('#cc-form');
  const vw=$('#cc-views');if(vw){vw.innerHTML=VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="false">${n}</button>`).join('');
   vw.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view)})}
  if(window.EAWheel&&EAWheel.attach)EAWheel.attach($('.cc-stage'),{tap:aspTap,dbl:earthDbl});   /* as in Main: tap the aspect circle, double tap the center; pinch to zoom on touch screens */
- if(window.ResizeObserver){const ro=new ResizeObserver(tellHeight);ro.observe(document.documentElement);if($('.cc'))ro.observe($('.cc'))}}
+ if(window.ResizeObserver){const ro=new ResizeObserver(tellHeight);ro.observe(document.body);if($('.cc'))ro.observe($('.cc'))}}
 /* inside an iframe the page tells the host its height, so the frame can grow with it (the snippet in SAVANNA.md listens) */
-function tellHeight(){try{if(window.parent!==window)window.parent.postMessage({type:'earthstrology-cast-chart-height',height:Math.ceil(PART&&$('.cc')?$('.cc').getBoundingClientRect().height+2:document.documentElement.scrollHeight)},'*')}catch(e){}}
+function tellHeight(){try{if(window.parent!==window)window.parent.postMessage({type:'earthstrology-cast-chart-height',height:Math.ceil(PART&&$('.cc')?$('.cc').getBoundingClientRect().height+2:Math.max(document.body.getBoundingClientRect().height,$('.cc')?$('.cc').getBoundingClientRect().bottom+window.scrollY:0))},'*')}catch(e){}}
 
 /* the clock chart: the sky right now over the visitor's place; it keeps time, redrawn once a minute while it shows and the page is visible */
 let NOWPL=null,TICK=0;
