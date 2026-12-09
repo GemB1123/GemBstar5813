@@ -53,6 +53,10 @@ body{container-type:inline-size}
 .cc-icon svg{width:26px;height:26px}
 .cc-compass{position:absolute;left:8px;top:8px}
 .cc-compass[aria-pressed=true]{color:#1d2027;background:var(--cc-gold);border-color:var(--cc-gold)}
+/* the compass glows slowly on a Southern Hemisphere chart until it is tapped (Gemini, Dec 9) */
+.cc-compass.cc-glow{animation:ccGlow 5.5s ease-in-out 1.5s infinite both}
+@keyframes ccGlow{0%,100%{color:var(--cc-night-ink);border-color:#c9b27a88;box-shadow:0 0 0 0 #c8962e00}50%{color:var(--cc-gold);border-color:var(--cc-gold);box-shadow:0 0 22px 7px #c8962e99}}
+@media (prefers-reduced-motion:reduce){.cc-compass.cc-glow{animation:none;color:var(--cc-gold);border-color:var(--cc-gold);box-shadow:0 0 14px 4px #c8962e77}}
 .cc-cam{position:absolute;right:8px;bottom:8px}
 .cc-menu{position:absolute;right:0;bottom:54px;z-index:3;min-width:200px;display:flex;flex-direction:column;padding:6px;background:#fff;border:1px solid var(--cc-line);border-radius:10px;box-shadow:0 10px 28px #0006}
 .cc-menu button{font:inherit;text-align:left;color:var(--cc-ink);background:none;border:0;border-radius:7px;padding:10px 12px;min-height:44px;cursor:pointer}
@@ -88,6 +92,51 @@ body{container-type:inline-size}
 .cc{grid-template-columns:minmax(0,1fr)!important}
 .cc-chart{order:-1;width:100%;max-width:820px;justify-self:center}
 .cc-entry{width:100%;max-width:560px;justify-self:center}
+/* No tap hints: visitors discover the center on their own (Gemini, Dec 8) */
+.cc-hint{display:none!important}
+/* Split embed parts */
+html[data-cc-part=entry] .cc-chart,html[data-cc-part=chart] .cc-entry{display:none!important}
+html[data-cc-part] .cc{padding:0;max-width:none}
+html[data-cc-part=chart] .cc-chart{max-width:none}
+html[data-cc-part=entry] .cc-entry{max-width:none}
+/* Night entry (Gemini, Dec 8): the data entry on black to match the chart */
+.cc-entry{background:var(--cc-night);border-color:#2a2d3a;color:var(--cc-night-ink)}
+.cc-entry .cc-title{color:var(--cc-night-ink)}
+.cc-entry .cc-f,.cc-entry .cc-chk{color:#e9e6dc}
+.cc-entry .cc-opt,.cc-entry .cc-help,.cc-entry .cc-privacy{color:#a9a6b8}
+.cc-form input:not([type=checkbox]),.cc-form select{background:#11131f;color:#f3e7c4;border-color:#3a3e52;color-scheme:dark}
+.cc-form input::placeholder{color:#7d8196}
+.cc-list{background:#11131f;border-color:#3a3e52}.cc-list [role=option]{color:#e9e6dc}
+.cc-list [role=option]:hover,.cc-list [role=option].on{background:#2a2618}
+.cc-entry .cc-msg{color:#ff9b8f}
+.cc-go{background:#c8962e;color:#05060b}
+/* Tucked entry (Gemini, Dec 8): one "Cast Your Chart" button opens the data entry, slowly */
+.cc-open{width:100%;min-height:52px;font:inherit;font-size:1.08rem;font-weight:650;letter-spacing:.02em;color:#05060b;background:#c8962e;border:0;border-radius:12px;cursor:pointer;transition:filter 1.2s ease}
+.cc-open:hover{filter:brightness(1.1)}
+.cc-entry.cc-tucked .cc-title,.cc-entry.cc-tucked .cc-form{display:none}
+.cc-entry:not(.cc-tucked) .cc-open{display:none}
+.cc-entry.cc-opening .cc-title,.cc-entry.cc-opening .cc-form{animation:ccReveal 1.8s cubic-bezier(.22,.61,.36,1) both}
+@keyframes ccReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cc-entry.cc-opening .cc-title,.cc-entry.cc-opening .cc-form{animation:none}}
+.cc-entry.cc-tucked{padding:14px}
+/* iPhone Safari: date and time inputs have a wide built-in minimum, which pushed the form past the frame's right edge */
+.cc-row2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.cc-form input,.cc-form select{min-width:0;max-width:100%}
+.cc-form input[type=date],.cc-form input[type=time]{-webkit-appearance:none;appearance:none;display:block}
+/* Relocate (Gemini, Dec 9): the clock chart opens for the visitor's time-zone city without asking; Relocate offers Use My Location
+   (the browser asks permission only then) or any city */
+.cc-reloc{display:flex;flex-direction:column;align-items:center;gap:10px;margin:12px 4px 0}
+.cc-reloc[hidden],.cc-reloc-panel[hidden],.cc-reloc-list[hidden]{display:none!important}
+.cc-reloc-btn,.cc-here{min-height:44px;padding:0 22px;font:inherit;font-size:.95rem;letter-spacing:.03em;color:#e8d9b0;background:#141a33;border:1px solid #c9b27a99;border-radius:22px;cursor:pointer;transition:border-color 1.2s ease,color 1.2s ease}
+.cc-reloc-btn:hover,.cc-here:hover,.cc-reloc-btn[aria-expanded=true]{color:var(--cc-gold);border-color:var(--cc-gold)}
+.cc-reloc-panel{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10px;width:100%;max-width:520px;animation:ccReveal 1.6s cubic-bezier(.22,.61,.36,1) both}
+@media (prefers-reduced-motion:reduce){.cc-reloc-panel{animation:none}}
+.cc-reloc-search{position:relative;flex:1 1 220px}
+.cc-reloc-search input{width:100%;box-sizing:border-box;min-height:44px;padding:0 14px;font:inherit;font-size:16px;color:#e9e6dc;background:#11131f;border:1px solid #3a3e52;border-radius:22px}
+.cc-reloc-search input::placeholder{color:#7d8196}
+.cc-reloc-list{position:static;margin:6px 0 0;padding:4px;list-style:none;background:#11131f;border:1px solid #3a3e52;border-radius:12px;box-shadow:0 10px 28px #0008}
+.cc-reloc-list li{padding:10px 12px;border-radius:8px;color:#e9e6dc;cursor:pointer}
+.cc-reloc-list li:hover,.cc-reloc-list li.on{background:#2a2618}
 </style>
 </head><body>
 <main class="cc" id="cc">
@@ -132,6 +181,13 @@ body{container-type:inline-size}
    <p id="cc-flash" class="cc-flash" role="status"></p>
   </div>
   <div id="cc-views" class="cc-views" role="group" aria-label="Chart View" hidden></div>
+  <div id="cc-reloc" class="cc-reloc" hidden>
+   <button type="button" id="cc-reloc-btn" class="cc-reloc-btn" aria-expanded="false" aria-controls="cc-reloc-panel">Relocate</button>
+   <div id="cc-reloc-panel" class="cc-reloc-panel" hidden>
+    <button type="button" id="cc-here" class="cc-here">Use My Location</button>
+    <div class="cc-reloc-search"><input id="cc-reloc-in" type="text" placeholder="Or type a city" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cc-reloc-list" aria-label="A city for the sky now"><ul id="cc-reloc-list" class="cc-reloc-list" role="listbox" hidden></ul></div>
+   </div>
+  </div>
   <div id="cc-list" class="cc-sr"></div>
   <p class="cc-hint">Tap the center for Minor Aspects and Symmetry. Double tap it to change the Earth.</p>
   <p class="cc-credit">Cast with The Earthstrology Device · <a href="https://geminibrett.com" target="_blank" rel="noopener">GeminiBrett.com</a></p>
@@ -1191,6 +1247,12 @@ const CFG=window.CC_CONFIG=Object.assign({
 const MODE=(()=>{let m=CFG.mode;try{m=m||new URLSearchParams(location.search).get('mode')}catch(e){}
  const sc=document.currentScript;m=m||(sc&&sc.dataset.mode)||document.documentElement.dataset.mode||'free';return String(m).toLowerCase()==='unlocked'?'unlocked':'free'})();
 document.documentElement.dataset.ccMode=MODE;
+/* Split embed (Gemini, Dec 8 2026): ?part=chart shows only the chart, ?part=entry only the data entry, so the host page can lay them out
+   (large chart left, entry and mailing list right). embed.js relays the entry's cast request to the chart frame and the answer back. */
+const PART=(()=>{try{const v=new URLSearchParams(location.search).get('part');return v==='chart'||v==='entry'?v:''}catch(e){return ''}})();
+if(PART)document.documentElement.dataset.ccPart=PART;
+/* ?button= renames the tucked entry's button (the homepage says Cast Your Earthstrology Chart) */
+const BTN=(()=>{try{return (new URLSearchParams(location.search).get('button')||'').slice(0,40)}catch(e){return ''}})();
 const R=Math.PI/180,n360=x=>((x%360)+360)%360,wrap=x=>((x+540)%360)-180;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1402,7 +1464,11 @@ function dms(l){const m=Math.round(n360(l)*60)%21600;return `${Math.floor(m/60)%
 function listHTML(C){const L=CFG.planets.filter(k=>C.pos[k]!=null).map(k=>`<li>${PNAME[k]||k} ${dms(C.pos[k])}${C.ret[k]?', retrograde':''}</li>`);
  if(C.cusps)L.push(`<li>Ascendant ${dms(C.cusps.asc)}</li>`,`<li>Midheaven ${dms(C.cusps.mc)}</li>`);return `<h2>Positions</h2><ul>${L.join('')}</ul>`}
 function render(){const C=LAST;if(!C)return;const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=wheelSVG(C,T);$('#cc-label').innerHTML=labelHTML(C,T);views();
- const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));tellHeight()}
+ const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));$('#cc-reloc').hidden=C.kind!=='now';tellHeight()}
+/* Southern Hemisphere (Gemini, Dec 9): charts still open Facing South (east on the left, as people down under are used to); the compass
+   slowly glows to invite a tap, until it is tapped for that chart (the clock chart counts as one chart per place) */
+const TAPPED=new Set();let FLIP=false;
+function glowKey(C){return C.kind==='now'?'now:'+C.place.label:'c'+C.id}
 
 /* ---------- Unlocked mode views (Gemini, Dec 8): Birth Chart, Transits Biwheel, Today's Transits; changes fade slowly and gently ---------- */
 const VIEWS=[['birth','Birth Chart'],['bi','Transits Biwheel'],['now','Today’s Transits']];
@@ -1444,7 +1510,7 @@ function showImage(u,fn){let d=$('#cc-img');if(!d){d=document.createElement('div
  const back=document.activeElement,close=()=>{d.hidden=true;back&&back.focus&&back.focus()};d.hidden=false;const x=d.querySelector('.cc-x');x.onclick=close;d.onkeydown=e=>{if(e.key==='Escape')close()};d.onclick=e=>{if(e.target===d)close()};x.focus()}
 async function copy(){const b=(async()=>{const cv=await imageCanvas();return await new Promise(ok=>cv.toBlob(ok,'image/png'))})();
  try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})])}catch(e){await navigator.clipboard.write([new ClipboardItem({'image/png':await b})])}flash('Copied. Paste it anywhere.')}
-let FT=0;function flash(t){const f=$('#cc-flash');f.textContent=t;clearTimeout(FT);FT=setTimeout(()=>f.textContent='',3200)}
+let FT=0;function flash(t,ms){const f=$('#cc-flash');f.textContent=t;clearTimeout(FT);FT=setTimeout(()=>f.textContent='',ms||3200)}
 
 /* ---------- the form ---------- */
 function placeBox(){const inp=$('#cc-place'),box=$('#cc-place-list');let list=[],act=-1,pick=null;
@@ -1467,7 +1533,42 @@ function placeBox(){const inp=$('#cc-place'),box=$('#cc-place-list');let list=[]
  inp.addEventListener('blur',()=>setTimeout(close,120));
  return ()=>pick&&pick.label===inp.value?pick:inp.value.trim()}
 function msg(t){$('#cc-msg').textContent=t||''}
+/* split embed: the entry frame asks the host to cast in the chart frame; the chart frame casts and answers */
+let RQ=0;const RW={};let retuck=()=>{};
+function remoteCast(args){return new Promise((ok,no)=>{const id='c'+(++RQ)+'-'+Date.now();RW[id]={ok,no};
+ const plain=JSON.parse(JSON.stringify(args));
+ try{window.parent.postMessage({type:'earthstrology-cast-request',id,args:plain},'*')}catch(e){delete RW[id];no(e);return}
+ setTimeout(()=>{if(RW[id]){delete RW[id];no(new Error('The chart did not answer. Please try again.'))}},30000)})}
+window.addEventListener('message',async e=>{const d=e.data;if(!d||e.source!==window.parent)return;
+ if(PART==='entry'&&d.type==='earthstrology-cast-result'&&RW[d.id]){const w=RW[d.id];delete RW[d.id];d.ok?w.ok(d.label||''):w.no(new Error(d.error||'The chart could not be cast.'))}
+ if(PART==='chart'&&d.type==='earthstrology-cast-request'){let r;try{await cast(d.args||{});r={type:'earthstrology-cast-result',id:d.id,ok:true,label:LAST&&LAST.place?LAST.place.label:''}}
+  catch(err){r={type:'earthstrology-cast-result',id:d.id,ok:false,error:err&&err.message?err.message:String(err)}}
+  try{window.parent.postMessage(r,'*')}catch(x){}}});
 function setup(){const f=$('#cc-form');
+ {const rb=$('#cc-reloc-btn'),rp=$('#cc-reloc-panel'),ri=$('#cc-reloc-in'),rl=$('#cc-reloc-list'),here=$('#cc-here');let rlist=[],ract=-1;
+  const drop=()=>{rl.hidden=true;rl.innerHTML='';ri.setAttribute('aria-expanded','false');ract=-1};
+  const rclose=()=>{rp.hidden=true;rb.setAttribute('aria-expanded','false');drop();ri.value='';tellHeight()};
+  rb.addEventListener('click',()=>{if(rp.hidden){rp.hidden=false;rb.setAttribute('aria-expanded','true');tellHeight()}else rclose()});
+  const goTo=async pl=>{if(!pl)return;NOWPL=pl;rclose();try{await castNow();flash('The sky now over '+pl.label,4500)}catch(e){flash('That place could not be loaded. Please try another.')}};
+  ri.addEventListener('input',()=>{const q=ri.value.trim();if(q.length<2){drop();tellHeight();return}
+   const seen=new Set();rlist=GemBPlaces.suggest(q,6).map(toPlace).filter(p=>!seen.has(p.label)&&seen.add(p.label));
+   rl.innerHTML=rlist.map((p,i)=>`<li role="option" id="cc-ro${i}" data-i="${i}" aria-selected="false">${esc(p.label)}</li>`).join('');rl.hidden=!rlist.length;ri.setAttribute('aria-expanded',String(!!rlist.length));ract=-1;tellHeight()});
+  ri.addEventListener('keydown',e=>{const n=rl.children.length;
+   if((e.key==='ArrowDown'||e.key==='ArrowUp')&&n){e.preventDefault();ract=(ract+(e.key==='ArrowDown'?1:n-1))%n;[...rl.children].forEach((li,i)=>{li.classList.toggle('on',i===ract);li.setAttribute('aria-selected',String(i===ract))});ri.setAttribute('aria-activedescendant','cc-ro'+ract)}
+   else if(e.key==='Enter'){e.preventDefault();const pick=rlist[ract>=0?ract:0];if(pick)goTo(pick);else if(ri.value.trim())findPlace(ri.value).then(goTo).catch(err=>flash(err.message,5000))}
+   else if(e.key==='Escape')rclose()});
+  rl.addEventListener('mousedown',e=>e.preventDefault());
+  rl.addEventListener('click',e=>{const li=e.target.closest('[data-i]');if(li)goTo(rlist[+li.dataset.i])});
+  here.addEventListener('click',()=>{if(!navigator.geolocation){flash('Location is not available in this browser. Type a city instead.',5000);return}
+   here.textContent='Finding you…';here.disabled=true;const done=()=>{here.textContent='Use My Location';here.disabled=false};
+   navigator.geolocation.getCurrentPosition(pos=>{done();const la=pos.coords.latitude,lo=pos.coords.longitude;let tz='UTC';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){}
+     goTo({label:`Your Location (${Math.abs(la).toFixed(2)}° ${la<0?'S':'N'}, ${Math.abs(lo).toFixed(2)}° ${lo<0?'W':'E'})`,lat:la,lon:lo,tz})},
+    err=>{done();flash(err&&err.code===1?'Location was not shared. Type a city instead.':'Your location could not be found. Type a city instead.',5000)},{timeout:15000,maximumAge:600000})})}
+ {const en=$('.cc-entry'),ob=document.createElement('button');ob.type='button';ob.className='cc-open';ob.textContent=BTN||'Cast Your Chart';ob.setAttribute('aria-expanded','false');ob.setAttribute('aria-controls','cc-form');
+  en.insertBefore(ob,en.firstChild);en.classList.add('cc-tucked');
+  /* once a chart is cast the entry tucks away again and the button reads Cast Another (Gemini, Dec 8) */
+  retuck=()=>{en.classList.remove('cc-opening');en.classList.add('cc-tucked');ob.textContent='Cast Another';ob.setAttribute('aria-expanded','false');tellHeight()};
+  ob.addEventListener('click',()=>{en.classList.remove('cc-tucked');en.classList.add('cc-opening');ob.setAttribute('aria-expanded','true');const d=$('#cc-date');if(d)setTimeout(()=>d.focus({preventScroll:true}),300);tellHeight()})}
  $('#cc-hs').innerHTML=HS_LIST.map(([k,n])=>`<option value="${k}"${k===CFG.houses?' selected':''}>${esc(n)}</option>`).join('');
  const getPlace=placeBox(),unk=$('#cc-unknown'),tm=$('#cc-time');
  unk.addEventListener('change',()=>{tm.disabled=unk.checked;$('#cc-hs').disabled=unk.checked});
@@ -1476,12 +1577,22 @@ function setup(){const f=$('#cc-form');
   if(!unk.checked&&!time){msg('Please enter the birth time, or tick Birth Time Unknown.');tm.focus();return}
   if(!pl){msg('Please enter the birth place.');$('#cc-place').focus();return}
   const go=f.querySelector('.cc-go');go.disabled=true;go.textContent='Casting…';
-  try{await cast({name:$('#cc-name').value,date,time,unknownTime:unk.checked,place:pl,houses:$('#cc-hs').value});
-   $('#cc-place').value=LAST.place.label;
+  try{const args={name:$('#cc-name').value,date,time,unknownTime:unk.checked,place:pl,houses:$('#cc-hs').value};
+   if(PART==='entry'){const label=await remoteCast(args);if(label)$('#cc-place').value=label;retuck();return}
+   await cast(args);
+   $('#cc-place').value=LAST.place.label;retuck();
    if(!matchMedia('(min-width:780px)').matches)$('.cc-chart').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
   catch(err){msg(err.message||String(err))}finally{go.disabled=false;go.textContent='Cast My Chart'}});
  const cb=$('#cc-compass');cb.insertAdjacentHTML('afterbegin',window.EAChartIcons?EAChartIcons.ICON.compass:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".6"/><path d="M12 2.6 14.2 12h-4.4Z" fill="currentColor"/><path d="M12 21.4 9.8 12h4.4Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M2.6 12 12 10.3v3.4ZM21.4 12 12 10.3v3.4Z" fill="currentColor" opacity=".55"/></svg>');
- cb.addEventListener('click',()=>{if(!LAST)return;LAST.fn=!LAST.fn;render();flash(LAST.fn?'Facing North: east is on the right':'Facing South: east is on the left')});
+ cb.addEventListener('click',()=>{if(!LAST||FLIP)return;TAPPED.add(glowKey(LAST));cb.classList.remove('cc-glow');
+  const w=$('#cc-wheel'),north=!LAST.fn,sg=north?1:-1,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  flash(north?'Facing North: east is on the right':'Facing South: east is on the left',6000);
+  const go=()=>{LAST.fn=north;render()};if(calm||!w.animate){go();return}
+  /* the slow flip (Gemini, Dec 9): to Facing North the wheel turns left to right, back to Facing South it turns right to left */
+  FLIP=true;const P='perspective(1800px) ';
+  w.animate([{transform:P+'rotateY(0deg)'},{transform:P+`rotateY(${90*sg}deg)`}],{duration:1700,easing:'cubic-bezier(.45,0,.85,.6)',fill:'forwards'}).finished
+   .then(()=>{go();return w.animate([{transform:P+`rotateY(${-90*sg}deg)`},{transform:P+'rotateY(0deg)'}],{duration:1700,easing:'cubic-bezier(.15,.4,.55,1)',fill:'forwards'}).finished})
+   .catch(()=>{}).then(()=>{w.getAnimations().forEach(a=>a.cancel());FLIP=false})});
  const cam=$('#cc-camera'),menu=$('#cc-cam-menu');
  cam.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8.5a2 2 0 0 1 2-2h2.6l1.6-2.2h5.6l1.6 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.8"/><circle cx="17.6" cy="9.4" r=".6" fill="currentColor"/></svg>');
  const items=()=>[...menu.querySelectorAll('[role=menuitem]')];
@@ -1494,9 +1605,9 @@ function setup(){const f=$('#cc-form');
  const vw=$('#cc-views');if(vw){vw.innerHTML=VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="false">${n}</button>`).join('');
   vw.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view)})}
  if(window.EAWheel&&EAWheel.attach)EAWheel.attach($('.cc-stage'),{tap:aspTap,dbl:earthDbl});   /* as in Main: tap the aspect circle, double tap the center; pinch to zoom on touch screens */
- if(window.ResizeObserver)new ResizeObserver(tellHeight).observe(document.documentElement)}
+ if(window.ResizeObserver){const ro=new ResizeObserver(tellHeight);ro.observe(document.documentElement);if($('.cc'))ro.observe($('.cc'))}}
 /* inside an iframe the page tells the host its height, so the frame can grow with it (the snippet in SAVANNA.md listens) */
-function tellHeight(){try{if(window.parent!==window)window.parent.postMessage({type:'earthstrology-cast-chart-height',height:Math.ceil(document.documentElement.scrollHeight)},'*')}catch(e){}}
+function tellHeight(){try{if(window.parent!==window)window.parent.postMessage({type:'earthstrology-cast-chart-height',height:Math.ceil(PART&&$('.cc')?$('.cc').getBoundingClientRect().height+2:document.documentElement.scrollHeight)},'*')}catch(e){}}
 
 /* the clock chart: the sky right now over the visitor's place; it keeps time, redrawn once a minute while it shows and the page is visible */
 let NOWPL=null,TICK=0;
