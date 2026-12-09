@@ -63,7 +63,7 @@ body{container-type:inline-size}
 .cc-logo-gb{display:none}
 .cc-logo-spark{left:2.4%}
 /* planetary day and hour glyphs beside the spark, larger (Gemini, Dec 9) */
-.cc-dh{position:absolute;left:11%;bottom:2.6%;z-index:2;display:flex;gap:6px;color:#d9d6f2;pointer-events:none;filter:drop-shadow(0 0 3px #05060b)}
+.cc-dh{position:absolute;left:9.6%;bottom:2.6%;z-index:2;display:flex;gap:6px;color:#d9d6f2;pointer-events:none;filter:drop-shadow(0 0 3px #05060b)}
 .cc-dh svg{width:30px;height:30px;fill:none;stroke:currentColor}
 .cc-dh{pointer-events:auto;cursor:pointer;border-radius:8px;padding:2px 3px}.cc-dh:focus-visible{outline:1px solid var(--cc-gold)}
 .cc-ph{position:absolute;left:11%;bottom:calc(2.6% + 42px);z-index:5;padding:10px 14px 12px;border:1px solid #c9b27a99;border-radius:10px;background:#0b0f26f4;color:#e9e4f7;font-size:.86rem;box-shadow:0 8px 28px #000b;pointer-events:none;opacity:0;transition:opacity .9s ease;max-height:calc(97.4% - 52px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c9b27a66 transparent}
@@ -86,7 +86,7 @@ body{container-type:inline-size}
 .cc-icon{width:46px;height:46px;display:flex;align-items:center;justify-content:center;color:var(--cc-night-ink);background:#141a3acc;border:1px solid #c9b27a88;border-radius:50%;cursor:pointer;padding:0}
 .cc-icon:hover{border-color:var(--cc-gold);color:var(--cc-gold)}
 .cc-icon svg{width:26px;height:26px}
-.cc-compass{position:absolute;right:62px;top:8px}
+.cc-compass{position:absolute;left:8px;top:8px}   /* old rule back (Gemini, Dec 9): compass opposite the toggle; they swap Facing North */
 .cc-compass[aria-pressed=true]{color:#1d2027;background:var(--cc-gold);border-color:var(--cc-gold)}
 /* the compass glows slowly on a Southern Hemisphere chart until it is tapped (Gemini, Dec 9) */
 .cc-compass.cc-glow{animation:ccGlow 5.5s ease-in-out 1.5s infinite both}
@@ -111,7 +111,7 @@ body{container-type:inline-size}
    Its icon shows the style that comes next: crescent (Moon), 12-spoked wheel (Simple), Earth (Earthstrology) */
 .cc-style{position:absolute;right:8px;top:8px;z-index:2;transition:box-shadow 1.6s ease,background-color 1.6s ease,color 1.6s ease,border-color 1.6s ease}
 .cc-stage.cc-fn .cc-style{right:auto;left:8px}
-.cc-stage.cc-fn .cc-compass{right:auto;left:62px}
+.cc-stage.cc-fn .cc-compass{left:auto;right:8px}
 .cc-style.cc-lit{color:#1d2027;background:var(--cc-gold);border-color:var(--cc-gold);box-shadow:0 0 24px 8px #c8962eaa}
 .cc-compass,.cc-cam,.cc-logo{z-index:2}
 .cc-iris{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
@@ -123,8 +123,8 @@ body{container-type:inline-size}
 .cc-menu button:hover,.cc-menu button:focus-visible{background:#f1ead9}
 .cc-flash{position:absolute;left:50%;top:10px;transform:translateX(-50%);margin:0;padding:6px 12px;border-radius:8px;background:#141a3aee;color:var(--cc-night-ink);font-size:.88rem;pointer-events:none}
 .cc-flash:empty{display:none}
-@container (max-width:520px){.cc-flash{top:52px;font-size:.7rem;padding:4px 9px;white-space:nowrap}.cc-info{font-size:.7rem;line-height:1.25}.cc-sys{font-size:.64rem;margin-top:5px}.cc-head{padding:0 6px 4px;gap:6px}.cc-ph{font-size:.7rem;padding:7px 9px 8px;bottom:calc(2.6% + 28px)}.cc-ph-h{font-size:.95rem}.cc-ph svg{width:14px;height:14px}.cc-ph td{padding:1px 6px 1px 0}.cc-ph td:nth-child(3){padding-left:6px}.cc-dh{gap:3px}.cc-dh svg{width:19px;height:19px}.cc .cc-label b{font-size:1.2rem}.cc-style{right:3px;top:3px}.cc-stage.cc-fn .cc-style{left:3px}.cc-compass{right:47px}.cc-stage.cc-fn .cc-compass{right:auto;left:47px}.cc{padding:6px}.cc-chart{padding:12px 4px 8px}.cc-label{padding:0 8px 4px;font-size:.9rem}.cc-icon{width:40px;height:40px}.cc-icon svg{width:22px;height:22px}.cc-compass{top:3px}.cc-cam{right:3px;bottom:3px}}
-@container (max-width:420px){.cc-dh{left:10%;bottom:1.2%;gap:1px}.cc-dh svg{width:15px;height:15px}.cc-ph{font-size:.58rem;padding:5px 7px 6px;bottom:calc(1.2% + 20px);max-height:calc(98.8% - 28px);left:9%;line-height:1.15}.cc-ph-h{font-size:.8rem;margin-bottom:3px}.cc-ph svg{width:11px;height:11px;vertical-align:-2px}.cc-ph-h svg{width:15px;height:15px}.cc-ph th{font-size:.55rem;padding:0 5px 2px 0}.cc-ph td{padding:0 5px 0 0}.cc-ph td:nth-child(3){padding-left:5px}}
+@container (max-width:520px){.cc-flash{top:52px;font-size:.7rem;padding:4px 9px;white-space:nowrap}.cc-info{font-size:.7rem;line-height:1.25}.cc-sys{font-size:.64rem;margin-top:5px}.cc-head{padding:0 6px 4px;gap:6px}.cc-ph{font-size:.7rem;padding:7px 9px 8px;bottom:calc(2.6% + 28px)}.cc-ph-h{font-size:.95rem}.cc-ph svg{width:14px;height:14px}.cc-ph td{padding:1px 6px 1px 0}.cc-ph td:nth-child(3){padding-left:6px}.cc-dh{gap:3px}.cc-dh svg{width:19px;height:19px}.cc .cc-label b{font-size:1.2rem}.cc-style{right:3px;top:3px}.cc-stage.cc-fn .cc-style{left:3px}.cc-compass{left:3px}.cc-stage.cc-fn .cc-compass{left:auto;right:3px}.cc{padding:6px}.cc-chart{padding:12px 4px 8px}.cc-label{padding:0 8px 4px;font-size:.9rem}.cc-icon{width:35px;height:35px}.cc-icon svg{width:19px;height:19px}.cc-compass{top:3px}.cc-cam{right:3px;bottom:3px}}
+@container (max-width:420px){.cc-icon{width:30px;height:30px}.cc-icon svg{width:16px;height:16px}.cc-dh{left:8.4%;bottom:1.2%;gap:1px}.cc-dh svg{width:15px;height:15px}.cc-ph{font-size:.58rem;padding:5px 7px 6px;bottom:calc(1.2% + 20px);max-height:calc(98.8% - 28px);left:9%;line-height:1.15}.cc-ph-h{font-size:.8rem;margin-bottom:3px}.cc-ph svg{width:11px;height:11px;vertical-align:-2px}.cc-ph-h svg{width:15px;height:15px}.cc-ph th{font-size:.55rem;padding:0 5px 2px 0}.cc-ph td{padding:0 5px 0 0}.cc-ph td:nth-child(3){padding-left:5px}}
 .cc-hint{margin:8px 4px 0;font-size:.8rem;color:#a9a3c9;text-align:center}
 .cc-credit{margin:6px 4px 0;font-size:.78rem;color:#a9a3c9;text-align:right}
 .cc-credit a{color:inherit}
