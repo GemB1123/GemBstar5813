@@ -604,7 +604,7 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
  const CUSPL={},BENT={},AXW=opts.axisWidth||1.2;   /* angular cusp lines 1.2 (Gemini, Nov 24: 1.8 was too thick beside the 0.7 cusps) */
  if(cu){for(let i=1;i<=12;i++){const ax=(i===1||i===4||i===7||i===10)?(angles&&!cu.even&&!((i===1||i===7)&&cu.hideAS)&&!((i===4||i===10)&&cu.hideMC))||onAx(cu[i]):false,a=xy(cu[i],RP),b=xy(cu[i],RI),a0=xy(cu[i],R1);
    const lx=ax||opts.cuspsLikeAxes;   /* opts.cuspsLikeAxes (Simple, Gemini Dec 9): every house cusp drawn like the angles */
-   CUSPL[i]={a,b,ax,st:`stroke="${lx?T.axis:T.line}" stroke-width="${ax?AXW:lx?1.2:.7}"`};h+=`\u0001C${i}\u0001<line x1="${f(a0[0])}" y1="${f(a0[1])}" x2="${f(a[0])}" y2="${f(a[1])}" stroke="${lx?T.axis:T.line}" stroke-width="${ax?AXW:lx?1.2:.7}" opacity=".35"/>`;
+   CUSPL[i]={a,b,ax,st:`stroke="${lx?T.axis:T.line}" stroke-width="${ax?AXW:lx?.8:.7}"`};h+=`\u0001C${i}\u0001<line x1="${f(a0[0])}" y1="${f(a0[1])}" x2="${f(a[0])}" y2="${f(a[1])}" stroke="${lx?T.axis:T.line}" stroke-width="${ax?AXW:lx?.8:.7}" opacity=".35"/>`;
    /* cusp labels (Gemini, Nov 23: "Always deg on left, minutes on right"): Degree, Sign, Minutes read left to right on every cusp, as in
        AstroGold, whichever way the wheel turns (Facing North too). The 1st and 7th cusps (AS and DS) stack degree above, minutes below
        ("1st and 7th... degrees above, minutes below") */
