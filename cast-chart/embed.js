@@ -24,16 +24,19 @@
  var ASK={};
  /* desktop (Gemini, Dec 9): tell the chart how tall the window is, so the chart and its Geocentric · Tropical · Placidus line fit on screen */
  function desk(){return window.matchMedia&&matchMedia('(min-width:900px) and (pointer:fine)').matches}
- function view(f){try{f.contentWindow.postMessage({type:'earthstrology-host-view',vh:window.innerHeight,desk:desk()},'*')}catch(e){}}
+ /* height of menu bars pinned to the top of the host page (WordPress admin bar, Twenty Seventeen menu that sticks on scroll, any fixed/sticky header) so the glide stops below them (Gemini, Dec 9) */
+ function bar(){var h=0,a=document.getElementById('wpadminbar');if(a&&getComputedStyle(a).position==='fixed')h+=a.offsetHeight;
+  var n=document.querySelector('.navigation-top');if(n){h+=n.offsetHeight}else{var L=document.querySelectorAll('header,nav,.site-header,.elementor-sticky');for(var i=0;i<L.length;i++){var p=getComputedStyle(L[i]).position,r=L[i].getBoundingClientRect();if((p==='fixed'||p==='sticky')&&r.top<=h+2&&r.height<240){h=Math.max(h,r.bottom)}}}return h}
+ function view(f){try{f.contentWindow.postMessage({type:'earthstrology-host-view',vh:window.innerHeight-bar(),desk:desk()},'*')}catch(e){}}
  window.addEventListener('resize',function(){var L=frames();for(var i=0;i<L.length;i++)if(L[i].parentNode.getAttribute('data-part')!=='entry')view(L[i])});
  /* on desktop the page glides to The Sky Now once it is drawn, unless the visitor has already scrolled */
- function opening(f){if(!desk()||window.pageYOffset>40)return;setTimeout(function(){if(window.pageYOffset>40)return;var y=f.getBoundingClientRect().top+window.pageYOffset-8;
+ function opening(f){if(!desk()||window.pageYOffset>40)return;setTimeout(function(){if(window.pageYOffset>40)return;var y=f.getBoundingClientRect().top+window.pageYOffset-bar()-8;
   if(y>20)window.scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},900)}
  window.addEventListener('message',function(e){var d=e.data;if(!d||(ORIGIN!=='*'&&e.origin!==ORIGIN))return;
   if(d.type==='earthstrology-cast-chart-height'){var L=frames();for(var i=0;i<L.length;i++)if(L[i].contentWindow===e.source){var isEntry=L[i].parentNode.getAttribute('data-part')==='entry',min=isEntry?60:600;L[i].style.height=Math.max(min,d.height+4)+'px';
     if(!isEntry){view(L[i]);if(d.ready&&!L[i].getAttribute('data-cc-scrolled')){L[i].setAttribute('data-cc-scrolled','1');opening(L[i])}}}return}
   if(d.type==='earthstrology-cast-chart-scroll'){var Ls=frames();for(var k=0;k<Ls.length;k++)if(Ls[k].contentWindow===e.source){   /* after a cast, glide to the chart (Gemini, Dec 9) */
-    var y=Ls[k].getBoundingClientRect().top+window.pageYOffset+(+d.top||0)-12;window.scrollTo({top:Math.max(0,y),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}return}
+    var y=Ls[k].getBoundingClientRect().top+window.pageYOffset+(+d.top||0)-bar()-12;window.scrollTo({top:Math.max(0,y),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}return}
   if(d.type==='earthstrology-cast-request'){var C=frames('chart')[0];if(!C||!C.contentWindow){e.source.postMessage({type:'earthstrology-cast-result',id:d.id,ok:false,error:'The chart is still loading. Please try again.'},'*');return}
    ASK[d.id]=e.source;C.contentWindow.postMessage(d,'*');return}
   if(d.type==='earthstrology-cast-result'&&ASK[d.id]){var src=ASK[d.id];delete ASK[d.id];src.postMessage(d,'*');
