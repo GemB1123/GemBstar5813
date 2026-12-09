@@ -88,6 +88,13 @@ body{container-type:inline-size}
 .cc{grid-template-columns:minmax(0,1fr)!important}
 .cc-chart{order:-1;width:100%;max-width:820px;justify-self:center}
 .cc-entry{width:100%;max-width:560px;justify-self:center}
+/* No tap hints: visitors discover the center on their own (Gemini, Dec 8) */
+.cc-hint{display:none!important}
+/* Split embed parts */
+html[data-cc-part=entry] .cc-chart,html[data-cc-part=chart] .cc-entry{display:none!important}
+html[data-cc-part] .cc{padding:0;max-width:none}
+html[data-cc-part=chart] .cc-chart{max-width:none}
+html[data-cc-part=entry] .cc-entry{max-width:none}
 </style>
 </head><body>
 <main class="cc" id="cc">
@@ -1192,6 +1199,10 @@ const CFG=window.CC_CONFIG=Object.assign({
 const MODE=(()=>{let m=CFG.mode;try{m=m||new URLSearchParams(location.search).get('mode')}catch(e){}
  const sc=document.currentScript;m=m||(sc&&sc.dataset.mode)||document.documentElement.dataset.mode||'free';return String(m).toLowerCase()==='unlocked'?'unlocked':'free'})();
 document.documentElement.dataset.ccMode=MODE;
+/* Split embed (Gemini, Dec 8 2026): ?part=chart shows only the chart, ?part=entry only the data entry, so the host page can lay them out
+   (large chart left, entry and mailing list right). embed.js relays the entry's cast request to the chart frame and the answer back. */
+const PART=(()=>{try{const v=new URLSearchParams(location.search).get('part');return v==='chart'||v==='entry'?v:''}catch(e){return ''}})();
+if(PART)document.documentElement.dataset.ccPart=PART;
 const R=Math.PI/180,n360=x=>((x%360)+360)%360,wrap=x=>((x+540)%360)-180;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1468,6 +1479,17 @@ function placeBox(){const inp=$('#cc-place'),box=$('#cc-place-list');let list=[]
  inp.addEventListener('blur',()=>setTimeout(close,120));
  return ()=>pick&&pick.label===inp.value?pick:inp.value.trim()}
 function msg(t){$('#cc-msg').textContent=t||''}
+/* split embed: the entry frame asks the host to cast in the chart frame; the chart frame casts and answers */
+let RQ=0;const RW={};
+function remoteCast(args){return new Promise((ok,no)=>{const id='c'+(++RQ)+'-'+Date.now();RW[id]={ok,no};
+ const plain=JSON.parse(JSON.stringify(args));
+ try{window.parent.postMessage({type:'earthstrology-cast-request',id,args:plain},'*')}catch(e){delete RW[id];no(e);return}
+ setTimeout(()=>{if(RW[id]){delete RW[id];no(new Error('The chart did not answer. Please try again.'))}},30000)})}
+window.addEventListener('message',async e=>{const d=e.data;if(!d||e.source!==window.parent)return;
+ if(PART==='entry'&&d.type==='earthstrology-cast-result'&&RW[d.id]){const w=RW[d.id];delete RW[d.id];d.ok?w.ok(d.label||''):w.no(new Error(d.error||'The chart could not be cast.'))}
+ if(PART==='chart'&&d.type==='earthstrology-cast-request'){let r;try{await cast(d.args||{});r={type:'earthstrology-cast-result',id:d.id,ok:true,label:LAST&&LAST.place?LAST.place.label:''}}
+  catch(err){r={type:'earthstrology-cast-result',id:d.id,ok:false,error:err&&err.message?err.message:String(err)}}
+  try{window.parent.postMessage(r,'*')}catch(x){}}});
 function setup(){const f=$('#cc-form');
  $('#cc-hs').innerHTML=HS_LIST.map(([k,n])=>`<option value="${k}"${k===CFG.houses?' selected':''}>${esc(n)}</option>`).join('');
  const getPlace=placeBox(),unk=$('#cc-unknown'),tm=$('#cc-time');
@@ -1477,7 +1499,9 @@ function setup(){const f=$('#cc-form');
   if(!unk.checked&&!time){msg('Please enter the birth time, or tick Birth Time Unknown.');tm.focus();return}
   if(!pl){msg('Please enter the birth place.');$('#cc-place').focus();return}
   const go=f.querySelector('.cc-go');go.disabled=true;go.textContent='Casting…';
-  try{await cast({name:$('#cc-name').value,date,time,unknownTime:unk.checked,place:pl,houses:$('#cc-hs').value});
+  try{const args={name:$('#cc-name').value,date,time,unknownTime:unk.checked,place:pl,houses:$('#cc-hs').value};
+   if(PART==='entry'){const label=await remoteCast(args);if(label)$('#cc-place').value=label;return}
+   await cast(args);
    $('#cc-place').value=LAST.place.label;
    if(!matchMedia('(min-width:780px)').matches)$('.cc-chart').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
   catch(err){msg(err.message||String(err))}finally{go.disabled=false;go.textContent='Cast My Chart'}});
