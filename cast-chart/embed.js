@@ -16,7 +16,7 @@
  var ORIGIN;try{ORIGIN=new URL(BASE,location.href).origin}catch(e){ORIGIN='*'}
  function mount(el){if(el.getAttribute('data-cc-done'))return;el.setAttribute('data-cc-done','1');
   var unlocked=String(el.getAttribute('data-mode')||'').toLowerCase()==='unlocked',part=String(el.getAttribute('data-part')||'').toLowerCase(),f=document.createElement('iframe'),q=[];
-  if(unlocked)q.push('mode=unlocked');if(part==='chart'||part==='entry')q.push('part='+part);var btn=el.getAttribute('data-button');if(btn)q.push('button='+encodeURIComponent(btn));if(/^https?:\/\//i.test(el.getAttribute('data-cast-url')||''))q.push('cast=1');if(el.getAttribute('data-join'))q.push('join=1');
+  if(unlocked)q.push('mode=unlocked');if(part==='chart'||part==='entry')q.push('part='+part);var btn=el.getAttribute('data-button');if(btn)q.push('button='+encodeURIComponent(btn));if(/^https?:\/\//i.test(el.getAttribute('data-cast-url')||''))q.push('cast=1');if(OPENQ&&part!=='entry')q.push('open=1');if(el.getAttribute('data-join'))q.push('join=1');
   f.src=BASE+(q.length?'?'+q.join('&'):'');f.title=part==='entry'?'Cast Your Earthstrology Chart: birth data':'Cast Your Earthstrology Chart';f.setAttribute('allow','clipboard-write; geolocation; web-share');f.setAttribute('loading','lazy');
   f.style.cssText='width:100%;height:'+(part==='entry'?96:1100)+'px;border:0;display:block';el.innerHTML='';el.appendChild(f)}
  function all(){var L=document.querySelectorAll('.earthstrology-chart');for(var i=0;i<L.length;i++)mount(L[i])}
@@ -32,7 +32,8 @@
  /* the page glides to The Sky Now (desktop and phones) once it is drawn, unless the visitor has already scrolled */
  /* a refresh restores the old scroll spot, so only the visitor's own scrolling cancels the glide (Gemini, Dec 9) */
  var TOUCHED=false;['wheel','touchstart','keydown','mousedown'].forEach(function(t){window.addEventListener(t,function(){TOUCHED=true},{passive:true,once:true})});
- function opening(f){if(TOUCHED)return;   /* phones too (Gemini, Dec 9) */setTimeout(function(){if(TOUCHED)return;var y=f.getBoundingClientRect().top+window.pageYOffset-bar()-8;
+ var OPENQ=location.hash==='#cast';   /* came from the homepage Cast Your Chart button: the widget opens its entry window and glides there itself */
+ function opening(f){if(TOUCHED||OPENQ)return;   /* phones too (Gemini, Dec 9) */setTimeout(function(){if(TOUCHED)return;var y=f.getBoundingClientRect().top+window.pageYOffset-bar()-8;
   if(y<=20)return;var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!rm&&f.parentNode&&/^https?:\/\//i.test(f.parentNode.getAttribute('data-cast-url')||'')){slowTo(y,6000);return}   /* homepage: a very slow glide (Gemini, Dec 9) */
   window.scrollTo({top:y,behavior:rm?'auto':'smooth'})},900)}
@@ -43,7 +44,7 @@
     if(!isEntry){view(L[i]);if(d.ready&&!L[i].getAttribute('data-cc-scrolled')){L[i].setAttribute('data-cc-scrolled','1');opening(L[i])}}}return}
   /* homepage Cast Your Chart button and the Add Your Celestial Timings button (Gemini, Dec 9): the page's own attributes say where they go */
   if(d.type==='earthstrology-open-cast'||d.type==='earthstrology-join'){var Lx=frames();for(var x=0;x<Lx.length;x++)if(Lx[x].contentWindow===e.source){var host=Lx[x].parentNode;
-    if(d.type==='earthstrology-open-cast'){var u=host.getAttribute('data-cast-url')||'';if(/^https?:\/\//i.test(u))location.href=u}
+    if(d.type==='earthstrology-open-cast'){var u=host.getAttribute('data-cast-url')||'';if(/^https?:\/\//i.test(u))location.href=u.split('#')[0]+'#cast'}   /* #cast = arrive with the entry window open (Gemini, Dec 9) */
     else{var j=host.getAttribute('data-join')||'';if(j.charAt(0)==='#'){var t=document.querySelector(j);if(t){var ty=t.getBoundingClientRect().top+window.pageYOffset-bar()-16;window.scrollTo({top:Math.max(0,ty),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}else if(/^https?:\/\//i.test(j))location.href=j}}return}
   if(d.type==='earthstrology-cast-chart-scroll'){var Ls=frames();for(var k=0;k<Ls.length;k++)if(Ls[k].contentWindow===e.source){   /* after a cast, glide to the chart (Gemini, Dec 9) */
     var y=Ls[k].getBoundingClientRect().top+window.pageYOffset+(+d.top||0)-bar()-12;window.scrollTo({top:Math.max(0,y),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}return}

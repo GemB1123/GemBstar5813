@@ -1386,7 +1386,7 @@ document.documentElement.dataset.ccMode=MODE;
 const PART=(()=>{try{const v=new URLSearchParams(location.search).get('part');return v==='chart'||v==='entry'?v:''}catch(e){return ''}})();
 /* host flags (Gemini, Dec 9): cast=1 = The Sky Now only, with a Cast Your Chart button that takes the visitor to the host's Cast Your Chart page (homepage);
    join=1 = after a birth chart is cast, an Add Your Celestial Timings button scrolls the host page to its mailing list ask */
-const HOSTQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new Map()}})(),CASTLINK=HOSTQ.get('cast')==='1',JOINASK=HOSTQ.get('join')==='1';
+const HOSTQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new Map()}})(),CASTLINK=HOSTQ.get('cast')==='1',JOINASK=HOSTQ.get('join')==='1',OPENQ=HOSTQ.get('open')==='1';
 if(PART)document.documentElement.dataset.ccPart=PART;
 /* ?button= renames the tucked entry's button (the homepage says Cast Your Earthstrology Chart) */
 const BTN=(()=>{try{return (new URLSearchParams(location.search).get('button')||'').slice(0,40)}catch(e){return ''}})();
@@ -1763,6 +1763,9 @@ function setStyle(nx,lit){if(!LAST||nx===STYLE)return;const st=$('.cc-stage'),C=
   .then(()=>{render();ov.remove();if(IRIS===ov)IRIS=null}).catch(()=>{})}
 /* the opening clock chart steps through the styles (timing in cycleStart, Gemini Dec 9) */
 let CYC=0,CYC_N=0,CYC_ON=PART!=='entry';
+/* arriving from the homepage Cast Your Chart button (?open=1): no opening cycle, the entry window opens and the page glides to it (Gemini, Dec 9) */
+function openEntry(){const en=$('.cc-entry'),ob=$('.cc-open');if(!en||!ob)return;if(en.classList.contains('cc-tucked'))ob.click();
+ setTimeout(()=>{const r=en.getBoundingClientRect(),top=Math.max(0,r.top+window.scrollY);if(window.parent!==window){try{window.parent.postMessage({type:'earthstrology-cast-chart-scroll',top},'*')}catch(e){}}else en.scrollIntoView({behavior:'smooth',block:'start'})},700)}
 function cycleStop(){CYC_ON=false;clearInterval(CYC);CYC=0;INTRO.forEach(clearTimeout);INTRO=[]}
 /* opening sequence (Gemini, Dec 9): Earth, Moon, Simple, then on Simple the day/hour glyphs shimmer and the hours table wipes up out of them,
    then back to Earth, where it stays. Any tap stops it. */
@@ -2061,7 +2064,7 @@ function clock(){clearTimeout(TICK);const tick=()=>{if((SHOW==='now'||SHOW==='bi
  if(!clock.vis){clock.vis=1;document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})}}
 async function start(){setup();$('#cc-stars').innerHTML=starsSVG();if(LOGO.spark)$('#cc-logo-spark').src=LOGO.spark;$('#cc-wheel').innerHTML='<div class="cc-wait">Loading the sky…</div>';
  const tex=loadTextures();NOWPL=visitorPlace();HOMEPL=NOWPL;
- try{await tex;await castNow();clock();if(!CASTLINK)cycleStart();else cycleStop()}   /* homepage: stays on Earthstrology until the visitor taps the toggle (Gemini, Dec 9) */catch(e){$('#cc-wheel').innerHTML='<div class="cc-wait">Type your birth information to cast your chart.</div>'}}
+ try{await tex;await castNow();clock();if(OPENQ){cycleStop();openEntry()}else if(!CASTLINK)cycleStart();else cycleStop()}   /* homepage: stays on Earthstrology until the visitor taps the toggle (Gemini, Dec 9) */catch(e){$('#cc-wheel').innerHTML='<div class="cc-wait">Type your birth information to cast your chart.</div>'}}
 window.CastChart={mode:MODE,cast:o=>cast(o),imageCanvas,get last(){return LAST},ready:null};
 window.CastChart.ready=document.readyState==='loading'?new Promise(ok=>document.addEventListener('DOMContentLoaded',()=>start().then(ok))):start();
 })();
