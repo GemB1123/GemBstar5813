@@ -1456,7 +1456,7 @@ const STYLES=['earth','moon','simple'],STYLE_NAME={earth:'Earthstrology Chart',m
 let STYLE='earth';
 function styleSVG(C,T){return STYLE==='moon'?moonSVG(C):STYLE==='simple'?simpleSVG(C,T):wheelSVG(C,T)}
 /* Simple chart planet colors (Gemini, Dec 9): the Device planet colors, being dialed in; Nodes take the Moon's color */
-const SIMPLE_PC=Object.assign({},EAWheel.planetColors.dark,{Node:'url(#ccs-node)',SNode:'url(#ccs-node)'});   /* the Nodes: a Sun-to-Moon gradient, about 30% gold and 70% silver (Gemini, Dec 9) */
+const SIMPLE_PC=Object.assign({},EAWheel.planetColors.dark,{Node:'url(#ccs-node)',SNode:'url(#ccs-node)',Mars:'#e0786b',Venus:'#7fb89c'});   /* Mars in the fire signs' red, Venus in the earth signs' green (Gemini, Dec 9) */   /* the Nodes: a Sun-to-Moon gradient, about 30% gold and 70% silver (Gemini, Dec 9) */
 const SIMPLE_DEFS=`<defs><linearGradient id="ccs-node" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${EAWheel.planetColors.dark.Sun}"/><stop offset=".12" stop-color="${EAWheel.planetColors.dark.Sun}"/><stop offset=".42" stop-color="${EAWheel.planetColors.dark.Moon}"/><stop offset="1" stop-color="${EAWheel.planetColors.dark.Moon}"/></linearGradient></defs>`;
 function simpleSVG(C,T){const chart={pos:C.pos,ret:C.ret,cusps:C.cusps,label:C.title};
  if(T)chart.rings=[{pos:T.pos,ret:T.ret,planets:CFG.planets,label:'Transits',kind:'transit',color:'#d6dae2'}];
