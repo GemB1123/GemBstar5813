@@ -43,8 +43,8 @@ body{container-type:inline-size}
 .cc-stage{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;aspect-ratio:1;max-width:860px;margin:0 auto;background:#05060b;border:1px solid #232a4a;border-radius:4px;overflow:hidden}
 .cc-stars{position:absolute;inset:0;width:100%;height:100%}
 .cc-logo{position:absolute;bottom:2.2%;height:9%;width:auto;pointer-events:none}
-.cc-logo-gb{left:2.4%;height:6.5%}
-.cc-logo-spark{right:2.4%}
+.cc-logo-gb{display:none}
+.cc-logo-spark{left:2.4%}
 .cc-wheel{position:absolute;inset:1.5%}
 .cc-wheel svg{display:block;width:100%;height:100%}
 .cc-wheel .cc-wait{display:flex;align-items:center;justify-content:center;height:100%;color:#c9c3f5;text-align:center;padding:20px}
@@ -57,13 +57,13 @@ body{container-type:inline-size}
 .cc-compass.cc-glow{animation:ccGlow 5.5s ease-in-out 1.5s infinite both}
 @keyframes ccGlow{0%,100%{color:var(--cc-night-ink);border-color:#c9b27a88;box-shadow:0 0 0 0 #c8962e00}50%{color:var(--cc-gold);border-color:var(--cc-gold);box-shadow:0 0 22px 7px #c8962e99}}
 @media (prefers-reduced-motion:reduce){.cc-compass.cc-glow{animation:none;color:var(--cc-gold);border-color:var(--cc-gold);box-shadow:0 0 14px 4px #c8962e77}}
-.cc-cam{position:absolute;right:8px;top:8px}
-.cc-menu{position:absolute;right:0;top:54px;z-index:3;min-width:200px;display:flex;flex-direction:column;padding:6px;background:#fff;border:1px solid var(--cc-line);border-radius:10px;box-shadow:0 10px 28px #0006}
+.cc-cam{position:absolute;right:8px;bottom:8px}
+.cc-menu{position:absolute;right:0;bottom:54px;z-index:3;min-width:200px;display:flex;flex-direction:column;padding:6px;background:#fff;border:1px solid var(--cc-line);border-radius:10px;box-shadow:0 10px 28px #0006}
 .cc-menu button{font:inherit;text-align:left;color:var(--cc-ink);background:none;border:0;border-radius:7px;padding:10px 12px;min-height:44px;cursor:pointer}
 .cc-menu button:hover,.cc-menu button:focus-visible{background:#f1ead9}
 .cc-flash{position:absolute;left:50%;top:10px;transform:translateX(-50%);margin:0;padding:6px 12px;border-radius:8px;background:#141a3aee;color:var(--cc-night-ink);font-size:.88rem;pointer-events:none}
 .cc-flash:empty{display:none}
-@container (max-width:520px){.cc{padding:6px}.cc-chart{padding:12px 4px 8px}.cc-label{padding:0 8px 4px;font-size:.9rem}.cc-icon{width:40px;height:40px}.cc-icon svg{width:22px;height:22px}.cc-compass{left:3px;top:3px}.cc-cam{right:3px;top:3px}}
+@container (max-width:520px){.cc{padding:6px}.cc-chart{padding:12px 4px 8px}.cc-label{padding:0 8px 4px;font-size:.9rem}.cc-icon{width:40px;height:40px}.cc-icon svg{width:22px;height:22px}.cc-compass{left:3px;top:3px}.cc-cam{right:3px;bottom:3px}}
 .cc-hint{margin:8px 4px 0;font-size:.8rem;color:#a9a3c9;text-align:center}
 .cc-credit{margin:6px 4px 0;font-size:.78rem;color:#a9a3c9;text-align:right}
 .cc-credit a{color:inherit}
@@ -154,7 +154,6 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
   <div class="cc-stage">
    <svg id="cc-stars" class="cc-stars" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
    <div id="cc-wheel" class="cc-wheel"></div>
-   <img id="cc-logo-gb" class="cc-logo cc-logo-gb" alt="Gemini Brett">
    <img id="cc-logo-spark" class="cc-logo cc-logo-spark" alt="Earthstrology">
    <button type="button" id="cc-compass" class="cc-icon cc-compass" aria-pressed="false" hidden title="Facing North: mirror the chart so the east is on the right, as you see the sky facing the Sun in the Southern Hemisphere"><span class="cc-sr">Facing North</span></button>
    <div class="cc-cam">
@@ -1474,7 +1473,7 @@ async function imageCanvas(){const C=LAST;if(!C)throw new Error('Cast a chart fi
  if(T){g.fillStyle='#d6dae2';g.fillText(`Transits · ${T.when.date} · ${T.when.time} · ${T.place.label}`,pad,pad+lh*3.15)}
  drawSquare(g,0,top,S);g.drawImage(img,wo,top+wo,ws,ws);
  const put=(im,h,left)=>{if(!im)return;const w=h*im.naturalWidth/im.naturalHeight,y=top+S-S*.022-h;g.drawImage(im,left?S*.024:S-S*.024-w,y,w,h)};
- put(gb,S*.065,true);put(sp,S*.09,false);
+ put(sp,S*.09,true);
  g.fillStyle='#a9a3c9';g.font=F(400,Math.round(fs*.8));g.textAlign='right';g.fillText(CFG.footer,W-pad,top+S+Math.round(fs*.9));
  return cv}
 const fileName=ext=>`earthstrology-chart${LAST&&LAST.name?'-'+LAST.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):''}.${ext}`;
@@ -1574,7 +1573,7 @@ function nowParts(z){return Object.fromEntries(new Intl.DateTimeFormat('en-US',{
 async function castNow(){const p=nowParts(NOWPL.tz),fn=!!(NOWC&&NOWC.fn);
  const r=await cast({date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`,place:NOWPL,kind:'now',fn});return r}
 function clock(){clearInterval(TICK);TICK=setInterval(()=>{if((SHOW==='now'||SHOW==='bi')&&NOWPL&&!document.hidden)castNow().catch(()=>{})},60000)}
-async function start(){setup();$('#cc-stars').innerHTML=starsSVG();if(LOGO.gb)$('#cc-logo-gb').src=LOGO.gb;if(LOGO.spark)$('#cc-logo-spark').src=LOGO.spark;$('#cc-wheel').innerHTML='<div class="cc-wait">Loading the sky…</div>';
+async function start(){setup();$('#cc-stars').innerHTML=starsSVG();if(LOGO.spark)$('#cc-logo-spark').src=LOGO.spark;$('#cc-wheel').innerHTML='<div class="cc-wait">Loading the sky…</div>';
  const tex=loadTextures();NOWPL=visitorPlace();
  try{await tex;await castNow();clock()}catch(e){$('#cc-wheel').innerHTML='<div class="cc-wait">Type your birth information to cast your chart.</div>'}}
 window.CastChart={mode:MODE,cast:o=>cast(o),imageCanvas,get last(){return LAST},ready:null};
