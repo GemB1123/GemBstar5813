@@ -1457,7 +1457,7 @@ let STYLE='earth';
 function styleSVG(C,T){return STYLE==='moon'?moonSVG(C):STYLE==='simple'?simpleSVG(C,T):wheelSVG(C,T)}
 function simpleSVG(C,T){const chart={pos:C.pos,ret:C.ret,cusps:C.cusps,label:C.title};
  if(T)chart.rings=[{pos:T.pos,ret:T.ret,planets:CFG.planets,label:'Transits',kind:'transit',color:'#d6dae2'}];
- return EAWheel.svg(chart,{theme:'dark',planets:CFG.planets,planetColors:'gold',glyphScale:1.08,degOnly:true,houseNums:!!C.cusps,
+ return EAWheel.svg(chart,{theme:'dark',planets:CFG.planets,planetColors:'planet',glyphScale:1.08,degOnly:true,houseNums:!!C.cusps,
   ringStyle:C.cusps?'houses':'signs',cuspRing:'silver',ringAxes:false,cuspTextInk:'#ffffff',cuspRingW:28,cuspTextScale:1.06,cuspGap:1.3,eclIn:36,colors:{bg:SIMPLE_BG,band:'#05060b',house:'#05060b',inner:SIMPLE_BG,el:['#e0786b','#7fb89c','#e2bd78','#99a3f0'],cuspEl:['#e0786b','#7fb89c','#e2bd78','#99a3f0']},earth:false,latDots:false,eclMid:false,hubR:78,glyph,sign:agSvg,
   aspects:VIEW.set==='sym'?false:pp=>aspLines(pp),pictures:VIEW.set==='sym'?pp=>symPictures(pp):null,setLabel:SETN[VIEW.set],
   facingNorth:!!(C.fn&&facesNorth(C)),label:'Simple chart wheel, '+C.title})}
