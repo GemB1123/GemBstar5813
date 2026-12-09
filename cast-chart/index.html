@@ -1521,7 +1521,7 @@ const STYLE_ICON={moon:'<svg viewBox="-16 -16 32 32" aria-hidden="true" fill="no
 /* ---------- the square behind the wheel (Gemini, Dec 8): the Device's Stars background with the Stars slider all the way up
    (STARS_MAX 1200, the same seeded scatter as src/app.js starsHTML, sky color #05060b), a small gold Gemini Brett logo in the
    lower left corner and the Earthstrology spark in the lower right ---------- */
-const STARS_N=1200,STAR_BG='#05060b';
+const STARS_N=2600,STAR_BG='#05060b';   /* Gemini, Dec 9: more stars than the Device's slider maximum */
 function starList(){let s=11;const r=()=>{s=(s*16807)%2147483647;return s/2147483647},L=[];
  for(let i=0;i<STARS_N;i++){const x=r(),y=r(),z=r()<.15?2:1,c=r()<.3?'#cfd6ff':'#fff',o=.35+r()*.6;L.push({x,y,z,c,o})}return L}
 const STARS=starList();
