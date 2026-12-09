@@ -167,6 +167,7 @@ body{container-type:inline-size}
 /* Chart first (Gemini, Dec 8 2026): the chart on top, the data entry beneath, at every width */
 .cc{grid-template-columns:minmax(0,1fr)!important}
 .cc-chart{order:-1;width:100%;max-width:820px;justify-self:center}
+@media (min-width:900px) and (pointer:fine){.cc-chart{max-width:1100px}.cc-stage{max-width:1100px}}   /* larger on desktop, but never taller than the window (fitDesk) */
 .cc-entry{width:100%;max-width:560px;justify-self:center}
 /* No tap hints: visitors discover the center on their own (Gemini, Dec 8) */
 .cc-hint{display:none!important}
@@ -1631,7 +1632,7 @@ const STYLE_ICON={moon:'<svg viewBox="-16 -16 32 32" aria-hidden="true" fill="no
 /* ---------- the square behind the wheel (Gemini, Dec 8): the Device's Stars background with the Stars slider all the way up
    (STARS_MAX 1200, the same seeded scatter as src/app.js starsHTML, sky color #05060b), a small gold Gemini Brett logo in the
    lower left corner and the Earthstrology spark in the lower right ---------- */
-const STARS_N=4000,STAR_BG='#05060b';   /* Gemini, Dec 9: more stars than the Device's slider maximum */
+const STARS_N=2000,STAR_BG='#05060b';   /* Gemini, Dec 9: half of the earlier 4000, easier to read on phones */
 function starList(){let s=11;const r=()=>{s=(s*16807)%2147483647;return s/2147483647},L=[];
  for(let i=0;i<STARS_N;i++){const x=r(),y=r(),z=r()<.15?2:1,c=r()<.3?'#cfd6ff':'#fff',o=.35+r()*.6;L.push({x,y,z,c,o})}return L}
 const STARS=starList();
@@ -1735,7 +1736,7 @@ function hoursIntro(){clearInterval(CYC);CYC=0;const ok=()=>CYC_ON&&LAST&&LAST.k
  setTimeout(()=>{dh.classList.remove('cc-shim');if(!ok())return;if(!phShow(true)){done();return}setTimeout(()=>{if(ok())done()},6500)},2800)}
 function cycleStart(){if(!CYC_ON||CYC)return;CYC=setInterval(()=>{if(!CYC_ON||document.hidden||!LAST||LAST.kind!=='now'||FLIP)return;if(CYC_N>=2){CYC_N++;hoursIntro();return}setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],true);CYC_N++},9500)}
 function render(){const C=LAST;if(!C)return;const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();
- const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=true;   /* Gemini, Dec 9: AS triangle retired; the arrow on the AS line is enough */t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=false;syncSave();{const hm=LAST&&(LAST.kind==='now'?HOMEPL:LAST.home),hb=$('#cc-home');if(hb){hb.hidden=!hm||!LAST.place||hm.label===LAST.place.label;if(hm)hb.title='Back to '+hm.label}}   /* Relocate shows under every chart, birth charts too (Gemini, Dec 9) */fitTitle();requestAnimationFrame(fitTitle);tellHeight()}
+ const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=true;   /* Gemini, Dec 9: AS triangle retired; the arrow on the AS line is enough */t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=false;syncSave();fitDesk();{const hm=LAST&&(LAST.kind==='now'?HOMEPL:LAST.home),hb=$('#cc-home');if(hb){hb.hidden=!hm||!LAST.place||hm.label===LAST.place.label;if(hm)hb.title='Back to '+hm.label}}   /* Relocate shows under every chart, birth charts too (Gemini, Dec 9) */fitTitle();requestAnimationFrame(fitTitle);tellHeight()}
 /* the title keeps its size when it fits on one line; a name too long for one line drops to the date's size and wraps to two lines */
 function fitTitle(){const l=$('#cc-label'),b=l&&l.querySelector('b'),inf=$('#cc-info .cc-in-big');if(!b)return;l.classList.remove('cc-long');b.style.fontSize='';
  b.style.whiteSpace='nowrap';const need=b.getBoundingClientRect().width,have=l.getBoundingClientRect().width;b.style.whiteSpace='';   /* does the title fit on one line? (width test: works the same in Safari) */
@@ -1984,7 +1985,16 @@ function setup(){const f=$('#cc-form');
  if(window.EAWheel&&EAWheel.attach)EAWheel.attach($('.cc-stage'),{tap:aspTap,dbl:earthDbl});   /* as in Main: tap the aspect circle, double tap the center; pinch to zoom on touch screens */
  if(window.ResizeObserver){const ro=new ResizeObserver(tellHeight);ro.observe(document.body);if($('.cc'))ro.observe($('.cc'))}}
 /* inside an iframe the page tells the host its height, so the frame can grow with it (the snippet in SAVANNA.md listens) */
-function tellHeight(){try{if(window.parent!==window)window.parent.postMessage({type:'earthstrology-cast-chart-height',height:Math.ceil(PART&&$('.cc')?$('.cc').getBoundingClientRect().height+2:Math.max(document.body.getBoundingClientRect().height,$('.cc')?$('.cc').getBoundingClientRect().bottom+window.scrollY:0))},'*')}catch(e){}}
+/* desktop (Gemini, Dec 9): the chart square is sized so the title, the square and the Geocentric · Tropical · Placidus line fit in the window */
+let HOSTVH=0;function fitDesk(){const st=$('.cc-stage'),ch=$('.cc-chart');if(!st||!ch)return;const vh=HOSTVH||(window.parent===window?window.innerHeight:0);
+ if(!vh||!matchMedia('(min-width:900px) and (pointer:fine)').matches){st.style.maxWidth='';ch.style.maxWidth='';return}
+ const h=$('#cc-head'),sy=$('#cc-sys'),cs=getComputedStyle(ch),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),ph=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
+ const extra=(h?h.getBoundingClientRect().height:40)+(sy?sy.getBoundingClientRect().height+parseFloat(getComputedStyle(sy).marginTop):24)+pad+30,S=Math.max(440,Math.min(1100,Math.floor(vh-extra)));
+ st.style.maxWidth=S+'px';ch.style.maxWidth=(S+ph)+'px'}
+window.addEventListener('message',e=>{const d=e.data;if(d&&d.type==='earthstrology-host-view'&&e.source===window.parent){const v=+d.vh||0;if(v!==HOSTVH){HOSTVH=v;fitDesk();tellHeight()}}});
+window.addEventListener('resize',()=>{if(window.parent===window)fitDesk()});
+let SENTREADY=false;
+function tellHeight(){try{if(window.parent!==window)window.parent.postMessage({type:'earthstrology-cast-chart-height',ready:!!LAST&&(SENTREADY=true),height:Math.ceil(PART&&$('.cc')?$('.cc').getBoundingClientRect().height+2:Math.max(document.body.getBoundingClientRect().height,$('.cc')?$('.cc').getBoundingClientRect().bottom+window.scrollY:0))},'*')}catch(e){}}
 
 /* the clock chart: the sky right now over the visitor's place; it keeps time, redrawn once a minute while it shows and the page is visible */
 let NOWPL=null,TICK=0;
