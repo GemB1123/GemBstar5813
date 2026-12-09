@@ -130,6 +130,7 @@ body{container-type:inline-size}
 .cc-hint{margin:8px 4px 0;font-size:.8rem;color:#a9a3c9;text-align:center}
 .cc-credit{margin:6px 4px 0;font-size:.78rem;color:#a9a3c9;text-align:center}   /* centered (Gemini, Dec 9) */
 .cc-credit a{color:inherit}
+@container (max-width:520px){.cc-credit .cc-dot{display:none}.cc-credit a{display:block;width:max-content;margin:2px auto 0}}   /* phones: the link gets its own line, no dot (Gemini, Dec 9) */
 .cc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cc-img{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#000a;padding:14px}
 .cc-img[hidden]{display:none}
@@ -259,7 +260,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
   </div>
   <div id="cc-list" class="cc-sr"></div>
   <p class="cc-hint">Tap the center for Minor Aspects and Symmetry. Double tap it to change the Earth.</p>
-  <p class="cc-credit">Cast with The Earthstrology Device · <a href="https://geminibrett.com" target="_blank" rel="noopener">GeminiBrett.com</a></p>
+  <p class="cc-credit">Cast with The Earthstrology Device<span class="cc-dot"> · </span><a href="https://geminibrett.com" target="_blank" rel="noopener">GeminiBrett.com</a></p>
  </section>
 </main>
 <script>/* ---------- EA_JPL: the shared NASA JPL ephemeris (DE441) for every World and every app ----------
