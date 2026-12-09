@@ -1863,7 +1863,9 @@ function setup(){const f=$('#cc-form');
    if(PART==='entry'){const label=await remoteCast(args);if(label)$('#cc-place').value=label;retuck();return}
    await cast(args);
    $('#cc-place').value=LAST.place.label;retuck();
-   if(!matchMedia('(min-width:780px)').matches)$('.cc-chart').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+   const ch=$('.cc-chart')||$('#cc-head');   /* bring the new chart into view (Gemini, Dec 9): inside a frame, ask the host page to scroll there */
+   if(window.parent!==window){setTimeout(()=>{try{window.parent.postMessage({type:'earthstrology-cast-chart-scroll',top:Math.round(ch.getBoundingClientRect().top+window.scrollY)},'*')}catch(e){}},120)}
+   else if(!matchMedia('(min-width:780px)').matches)ch.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
   catch(err){msg(err.message||String(err))}finally{go.disabled=false;go.textContent='Cast My Chart'}});
  document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target&&(ev.target.id==='cc-logo-spark'||(ev.target.classList&&ev.target.classList.contains('cc-pl-t')))){ev.preventDefault();ev.target.click()}});
  document.addEventListener('click',ev=>{const pt=ev.target.closest('.cc-pl-t');if(pt){ev.stopPropagation();const full=pt.textContent===pt.dataset.s;pt.textContent=full?pt.dataset.f:pt.dataset.s;fitTitle();tellHeight();return}if(ev.target.closest('.cc-about a'))return;if(ev.target.closest('#cc-logo-spark')){ev.stopPropagation();phClose();cycleStop();const was=$('#cc-pop')&&!$('#cc-pop').hidden&&$('#cc-pop').classList.contains('cc-about');popClose();if(!was)aboutShow();return}const phO=phClose();if(ev.target.closest('#cc-dh')){ev.stopPropagation();popClose();cycleStop();if(!phO)phShow();return}const open=popClose();if(ev.target.closest('button,a,input,select,label,#cc-reloc'))return;if(!ev.target.closest('.cc-stage'))return;
