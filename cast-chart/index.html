@@ -250,6 +250,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
    <div class="cc-cam">
     <button type="button" id="cc-camera" class="cc-icon" aria-haspopup="menu" aria-expanded="false" aria-controls="cc-cam-menu" title="Save Or Copy This Chart"><span class="cc-sr">Save Or Copy This Chart</span></button>
     <div id="cc-cam-menu" class="cc-menu" role="menu" hidden>
+     <button type="button" role="menuitem" data-ex="share" hidden>Save To Photos</button>
      <button type="button" role="menuitem" data-ex="png">Save As PNG</button>
      <button type="button" role="menuitem" data-ex="jpeg">Save As JPEG</button>
      <button type="button" role="menuitem" data-ex="copy">Copy To Clipboard</button>
@@ -1785,6 +1786,9 @@ async function save(type){const cv=await imageCanvas(),u=cv.toDataURL(type==='jp
 function showImage(u,fn){let d=$('#cc-img');if(!d){d=document.createElement('div');d.id='cc-img';d.className='cc-img';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Your chart image');document.body.appendChild(d)}
  d.innerHTML=`<div class="cc-imgbox"><button type="button" class="cc-x" aria-label="Close">×</button><p>${esc(fn)}. If it did not download, press and hold the picture (or right-click it) and choose Save Image.</p><img src="${u}" alt="${esc(LAST.title)} chart wheel"></div>`;
  const back=document.activeElement,close=()=>{d.hidden=true;back&&back.focus&&back.focus()};d.hidden=false;const x=d.querySelector('.cc-x');x.onclick=close;d.onkeydown=e=>{if(e.key==='Escape')close()};d.onclick=e=>{if(e.target===d)close()};x.focus()}
+let PRE=null;
+async function sharePic(){const fn=fileName('png'),blob=await (PRE||imageCanvas().then(cv=>new Promise(ok=>cv.toBlob(ok,'image/png'))));PRE=null;if(!blob)throw new Error('no picture');
+ try{await navigator.share({files:[new File([blob],fn,{type:'image/png'})]})}catch(e){if(e&&e.name==='AbortError')return;showImage(URL.createObjectURL(blob),fn)}}
 async function copy(){const b=(async()=>{const cv=await imageCanvas();return await new Promise(ok=>cv.toBlob(ok,'image/png'))})();
  try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})])}catch(e){await navigator.clipboard.write([new ClipboardItem({'image/png':await b})])}flash('Copied. Paste it anywhere.')}
 let FT=0;function flash(t,ms){const f=$('#cc-flash');f.textContent=t;clearTimeout(FT);FT=setTimeout(()=>f.textContent='',ms||3200)}
@@ -1889,13 +1893,15 @@ function setup(){const f=$('#cc-form');
    .catch(()=>{}).then(()=>{[w,...icons].forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.style.transformOrigin=''});FLIP=false})});
  const cam=$('#cc-camera'),menu=$('#cc-cam-menu');
  cam.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8.5a2 2 0 0 1 2-2h2.6l1.6-2.2h5.6l1.6 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.8"/><circle cx="17.6" cy="9.4" r=".6" fill="currentColor"/></svg>');
- const items=()=>[...menu.querySelectorAll('[role=menuitem]')];
+ const items=()=>[...menu.querySelectorAll('[role=menuitem]:not([hidden])')];
+ /* phones: Save To Photos opens the share sheet (Save Image puts it in Photos); the picture is drawn as soon as the menu opens, so the tap can share it at once (Gemini, Dec 9) */
+ {const sh=menu.querySelector('[data-ex=share]');try{if(sh&&navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[new File([new Blob(['x'],{type:'image/png'})],'t.png',{type:'image/png'})]}))sh.hidden=false}catch(e){}}
  const open=on=>{menu.hidden=!on;cam.setAttribute('aria-expanded',String(on));if(on)items()[0].focus()};
- cam.addEventListener('click',()=>open(menu.hidden));
+ cam.addEventListener('click',()=>{const on=menu.hidden;if(on&&!menu.querySelector('[data-ex=share]').hidden)PRE=imageCanvas().then(cv=>new Promise(ok=>cv.toBlob(ok,'image/png'))).catch(()=>null);open(on)});
  menu.addEventListener('keydown',e=>{const L=items(),i=L.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();L[(i+1)%L.length].focus()}else if(e.key==='ArrowUp'){e.preventDefault();L[(i-1+L.length)%L.length].focus()}else if(e.key==='Escape'){open(false);cam.focus()}});
  document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.cc-cam'))open(false)});
  menu.addEventListener('click',async e=>{const b=e.target.closest('[data-ex]');if(!b)return;open(false);cam.focus();
-  try{if(b.dataset.ex==='copy')await copy();else await save(b.dataset.ex)}catch(err){flash(b.dataset.ex==='copy'?'This browser would not copy the picture. Try Save As PNG.':'The picture could not be made. '+(err.message||''))}});
+  try{if(b.dataset.ex==='copy')await copy();else if(b.dataset.ex==='share')await sharePic();else await save(b.dataset.ex)}catch(err){flash(b.dataset.ex==='copy'?'This browser would not copy the picture. Try Save As PNG.':'The picture could not be made. '+(err.message||''))}});
  const vw=$('#cc-views');if(vw){vw.innerHTML=VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="false">${n}</button>`).join('');
   vw.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view)})}
  if(window.EAWheel&&EAWheel.attach)EAWheel.attach($('.cc-stage'),{tap:aspTap,dbl:earthDbl});   /* as in Main: tap the aspect circle, double tap the center; pinch to zoom on touch screens */
