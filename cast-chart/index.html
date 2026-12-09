@@ -1588,7 +1588,7 @@ function moonSVG(C){const c=500,R0=470,R1=410,R2=278,R3=140,f1=v=>v.toFixed(1),f
   +`<path d="${dark}" fill="#05060b" fill-opacity=".9" filter="url(#ccm-soft)"${fn?` transform="translate(${2*c} 0) scale(-1 1)"`:''}/></g>`
   +`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#c9b27a" stroke-opacity=".5" stroke-width="1.5"/>`;
  /* the Device's Moon wheel (Gemini, Dec 9): the wheel shrinks a little and the other planets sit just outside the zodiac ring, each with a tick */
- const K=.84,RO=R0*K,OUT=['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto','Chiron'].filter(k=>isFinite(C.pos[k])).map(k=>({k,l:n360(C.pos[k]),d:n360(C.pos[k])}));
+ const K=.84,RO=R0*K,OUT=[/* Gemini, Dec 9: no planets on the web Moon chart */].filter(k=>isFinite(C.pos[k])).map(k=>({k,l:n360(C.pos[k]),d:n360(C.pos[k])}));
  OUT.sort((a,b)=>a.l-b.l);for(let it=0;it<60;it++){let moved=false;for(let i=0;i<OUT.length;i++){const a=OUT[i],b=OUT[(i+1)%OUT.length];if(OUT.length<2)break;const gap=n360(b.d-a.d);if(gap<6.4){a.d=n360(a.d-(6.4-gap)/2);b.d=n360(b.d+(6.4-gap)/2);moved=true}}if(!moved)break}
  const P=(l,r)=>{const a=A(l)*R;return [c+r*Math.cos(a),c-r*Math.sin(a)]};let o='';
  for(const x of OUT){const [t0,u0]=P(x.l,RO+1),[t1,u1]=P(x.l,RO+11),[gx,gy]=P(x.d,RO+40),col='#eef0f6';
