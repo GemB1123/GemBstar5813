@@ -1285,7 +1285,7 @@ async function findPlace(q){if(q&&typeof q==='object'&&q.lat!=null)return {label
    The Pacific zone keeps Oakland, Gemini's home. */
 function visitorPlace(){let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
  if(!tz||tz===CFG.home.tz||tz.indexOf('/')<0||/^Etc\//.test(tz))return CFG.home;
- const city=tz.split('/').pop().replace(/_/g,' ');let L=[];try{L=GemBPlaces.search(city,12).filter(p=>p.timezone===tz)}catch(e){}
+ const city=tz.split('/').pop().replace(/_/g,' ');let L=[];try{L=GemBPlaces.search(city,12).filter(p=>p.timezone===tz||p.timezone.split('/').pop()===tz.split('/').pop())}catch(e){}
  return L.length?toPlace(L[0]):CFG.home}
 
 /* ---------- positions (NASA JPL DE441 through EA_JPL; Chiron from JPL Horizons; True Node and True Lilith from the DE441 Moon) ---------- */
