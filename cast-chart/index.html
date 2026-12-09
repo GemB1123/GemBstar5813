@@ -1657,10 +1657,10 @@ function cycleStop(){CYC_ON=false;clearInterval(CYC);CYC=0}
 /* opening sequence (Gemini, Dec 9): Earth, Moon, Simple, then on Simple the day/hour glyphs shimmer and the hours table wipes up out of them,
    then back to Earth, where it stays. Any tap stops it. */
 function hoursIntro(){clearInterval(CYC);CYC=0;const ok=()=>CYC_ON&&LAST&&LAST.kind==='now'&&!document.hidden,dh=$('#cc-dh'),T=[];
- const done=()=>{if(CYC_ON){phClose();setTimeout(()=>{if(CYC_ON){setStyle('earth',true);cycleStop()}},1000)}};
+ const done=()=>{if(CYC_ON){setStyle('earth',true);cycleStop()}};   /* the table stays open through the iris to Earth (Gemini, Dec 9); a tap closes it */
  if(!ok()||!dh.innerHTML){done();return}
  dh.classList.remove('cc-shim');void dh.offsetWidth;dh.classList.add('cc-shim');
- setTimeout(()=>{dh.classList.remove('cc-shim');if(!ok())return;if(!phShow(true)){done();return}setTimeout(()=>{if(ok())done()},7400)},2800)}
+ setTimeout(()=>{dh.classList.remove('cc-shim');if(!ok())return;if(!phShow(true)){done();return}setTimeout(()=>{if(ok())done()},6500)},2800)}
 function cycleStart(){if(!CYC_ON||CYC)return;CYC=setInterval(()=>{if(!CYC_ON||document.hidden||!LAST||LAST.kind!=='now'||FLIP)return;if(CYC_N>=2){CYC_N++;hoursIntro();return}setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],true);CYC_N++},9500)}
 function render(){const C=LAST;if(!C)return;const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();
  const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=!(ok&&C.cusps&&STYLE!=='moon');t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=C.kind!=='now';tellHeight()}
