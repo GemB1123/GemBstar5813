@@ -42,14 +42,20 @@ body{container-type:inline-size}
 .cc-label{min-height:0}
 .cc-label.cc-fn-r{text-align:right}   /* title follows the data block to the right when the chart faces North (Gemini, Dec 9) */
 .cc-stage-wrap .cc-label b,.cc .cc-label b{font-size:1.4rem;letter-spacing:.01em}   /* bigger title (Gemini, Dec 9) */
-.cc-info .cc-in-big{font-size:1.32em;line-height:1.3}   /* date and place lines bigger; Geocentric, Tropical, houses stay small (Gemini, Dec 9) */
+   /* date and place lines bigger; Geocentric, Tropical, houses stay small (Gemini, Dec 9) */
 .cc-label b{color:var(--cc-gold);font-size:1.08rem;font-weight:650}
 .cc-label .cc-sub{color:#c9c3f5}
 /* chart data block in the square's upper-left corner (Gemini, Dec 9): date time + planetary day and hour glyphs, place, Geocentric, Tropical, houses */
-.cc-info{position:absolute;left:12px;top:10px;z-index:2;font-size:.74rem;line-height:1.32;color:#d9d6f2;pointer-events:none;text-shadow:0 0 4px #05060b,0 0 2px #05060b;transition:top 1.6s ease}
+/* Gemini, Dec 9 (mobile): the chart data sits in the heading row, on the side opposite the title; Geocentric, Tropical and houses go on a line under the chart */
+.cc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:0 4px 6px}
+.cc-head.cc-fn-r{flex-direction:row-reverse}
+.cc-head .cc-label{padding:0;min-height:0}
+.cc-info{font-size:.84rem;line-height:1.3;color:#d9d6f2;text-align:right;white-space:nowrap}
+.cc-head.cc-fn-r .cc-info{text-align:left}
+.cc-sys{text-align:center;font-size:.76rem;color:#b9b4dc;margin:7px 0 0;letter-spacing:.02em}
 .cc-info .cc-ig{width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;color:inherit;margin-left:.18em}   /* same color as the date and time (Gemini, Dec 9) */
 /* Gemini, Dec 9: the data block always sits on the Ascendant side; the compass sits beside the style toggle on the other side, and both swap with the block when the chart faces North */
-.cc-stage.cc-fn .cc-info{left:auto;right:12px;text-align:right}
+
 .cc-info .cc-in-name{color:var(--cc-gold);font-weight:650;font-size:1.12em}.cc-info .cc-in-tr{color:#d6dae2}
 .cc-stage{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;aspect-ratio:1;max-width:860px;margin:0 auto;background:#05060b;border:1px solid #232a4a;border-radius:4px;overflow:hidden}
 .cc-stars{position:absolute;inset:0;width:100%;height:100%}
@@ -57,10 +63,11 @@ body{container-type:inline-size}
 .cc-logo-gb{display:none}
 .cc-logo-spark{left:2.4%}
 /* planetary day and hour glyphs beside the spark, larger (Gemini, Dec 9) */
-.cc-dh{position:absolute;left:11%;bottom:2.6%;z-index:2;display:flex;gap:6px;color:#d9d6f2;pointer-events:none;filter:drop-shadow(0 0 3px #05060b)}
+.cc-dh{position:absolute;left:9.6%;bottom:2.6%;z-index:2;display:flex;gap:6px;color:#d9d6f2;pointer-events:none;filter:drop-shadow(0 0 3px #05060b)}
 .cc-dh svg{width:30px;height:30px;fill:none;stroke:currentColor}
 .cc-dh{pointer-events:auto;cursor:pointer;border-radius:8px;padding:2px 3px}.cc-dh:focus-visible{outline:1px solid var(--cc-gold)}
-.cc-ph{position:absolute;left:11%;bottom:calc(2.6% + 42px);z-index:5;padding:10px 14px 12px;border:1px solid #c9b27a99;border-radius:10px;background:#0b0f26f4;color:#e9e4f7;font-size:.86rem;box-shadow:0 8px 28px #000b;pointer-events:none;opacity:0;transition:opacity .9s ease}
+.cc-ph{position:absolute;left:11%;bottom:calc(2.6% + 42px);z-index:5;padding:10px 14px 12px;border:1px solid #c9b27a99;border-radius:10px;background:#0b0f26f4;color:#e9e4f7;font-size:.86rem;box-shadow:0 8px 28px #000b;pointer-events:none;opacity:0;transition:opacity .9s ease;max-height:calc(97.4% - 52px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c9b27a66 transparent}
+.cc-ph.cc-on{pointer-events:auto}   /* scrollable when it doesn't fit (Gemini, Dec 9); a tap anywhere, inside too, still closes it */
 .cc-ph.cc-on{opacity:1}
 /* intro: the table wipes up out of the day/hour glyphs (Gemini, Dec 9) */
 .cc-ph.cc-wipe{opacity:1;clip-path:circle(0% at 0% 100%);transition:clip-path 1.9s cubic-bezier(.4,0,.2,1),opacity .9s ease}
@@ -79,7 +86,7 @@ body{container-type:inline-size}
 .cc-icon{width:46px;height:46px;display:flex;align-items:center;justify-content:center;color:var(--cc-night-ink);background:#141a3acc;border:1px solid #c9b27a88;border-radius:50%;cursor:pointer;padding:0}
 .cc-icon:hover{border-color:var(--cc-gold);color:var(--cc-gold)}
 .cc-icon svg{width:26px;height:26px}
-.cc-compass{position:absolute;right:62px;top:8px}
+.cc-compass{position:absolute;left:8px;top:8px}   /* old rule back (Gemini, Dec 9): compass opposite the toggle; they swap Facing North */
 .cc-compass[aria-pressed=true]{color:#1d2027;background:var(--cc-gold);border-color:var(--cc-gold)}
 /* the compass glows slowly on a Southern Hemisphere chart until it is tapped (Gemini, Dec 9) */
 .cc-compass.cc-glow{animation:ccGlow 5.5s ease-in-out 1.5s infinite both}
@@ -104,7 +111,7 @@ body{container-type:inline-size}
    Its icon shows the style that comes next: crescent (Moon), 12-spoked wheel (Simple), Earth (Earthstrology) */
 .cc-style{position:absolute;right:8px;top:8px;z-index:2;transition:box-shadow 1.6s ease,background-color 1.6s ease,color 1.6s ease,border-color 1.6s ease}
 .cc-stage.cc-fn .cc-style{right:auto;left:8px}
-.cc-stage.cc-fn .cc-compass{right:auto;left:62px}
+.cc-stage.cc-fn .cc-compass{left:auto;right:8px}
 .cc-style.cc-lit{color:#1d2027;background:var(--cc-gold);border-color:var(--cc-gold);box-shadow:0 0 24px 8px #c8962eaa}
 .cc-compass,.cc-cam,.cc-logo{z-index:2}
 .cc-iris{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
@@ -116,7 +123,8 @@ body{container-type:inline-size}
 .cc-menu button:hover,.cc-menu button:focus-visible{background:#f1ead9}
 .cc-flash{position:absolute;left:50%;top:10px;transform:translateX(-50%);margin:0;padding:6px 12px;border-radius:8px;background:#141a3aee;color:var(--cc-night-ink);font-size:.88rem;pointer-events:none}
 .cc-flash:empty{display:none}
-@container (max-width:520px){.cc-flash{top:52px;font-size:.7rem;padding:4px 9px;white-space:nowrap}.cc-info{line-height:1.2}.cc-info .cc-in-big{font-size:1.12em;line-height:1.22}.cc-ph{font-size:.7rem;padding:7px 9px 8px;bottom:calc(2.6% + 28px)}.cc-ph-h{font-size:.95rem}.cc-ph svg{width:14px;height:14px}.cc-ph td{padding:1px 6px 1px 0}.cc-ph td:nth-child(3){padding-left:6px}.cc-dh{gap:3px}.cc-dh svg{width:19px;height:19px}.cc .cc-label b{font-size:1.2rem}.cc-info{left:5px;top:4px;font-size:.54rem}.cc-stage.cc-fn .cc-info{right:5px}.cc-style{right:3px;top:3px}.cc-stage.cc-fn .cc-style{left:3px}.cc-compass{right:47px}.cc-stage.cc-fn .cc-compass{right:auto;left:47px}.cc{padding:6px}.cc-chart{padding:12px 4px 8px}.cc-label{padding:0 8px 4px;font-size:.9rem}.cc-icon{width:40px;height:40px}.cc-icon svg{width:22px;height:22px}.cc-compass{top:3px}.cc-cam{right:3px;bottom:3px}}
+@container (max-width:520px){.cc-flash{top:52px;font-size:.7rem;padding:4px 9px;white-space:nowrap}.cc-info{font-size:.7rem;line-height:1.25}.cc-sys{font-size:.64rem;margin-top:5px}.cc-head{padding:0 6px 4px;gap:6px}.cc-ph{font-size:.7rem;padding:7px 9px 8px;bottom:calc(2.6% + 28px)}.cc-ph-h{font-size:.95rem}.cc-ph svg{width:14px;height:14px}.cc-ph td{padding:1px 6px 1px 0}.cc-ph td:nth-child(3){padding-left:6px}.cc-dh{gap:3px}.cc-dh svg{width:19px;height:19px}.cc .cc-label b{font-size:1.2rem}.cc-style{right:3px;top:3px}.cc-stage.cc-fn .cc-style{left:3px}.cc-compass{left:3px}.cc-stage.cc-fn .cc-compass{left:auto;right:3px}.cc{padding:6px}.cc-chart{padding:12px 4px 8px}.cc-label{padding:0 8px 4px;font-size:.9rem}.cc-icon{width:35px;height:35px}.cc-icon svg{width:19px;height:19px}.cc-compass{top:3px}.cc-cam{right:3px;bottom:3px}}
+@container (max-width:420px){.cc-icon{width:30px;height:30px}.cc-icon svg{width:16px;height:16px}.cc-dh{left:8.4%;bottom:1.2%;gap:1px}.cc-dh svg{width:15px;height:15px}.cc-ph{font-size:.58rem;padding:5px 7px 6px;bottom:calc(1.2% + 20px);max-height:calc(98.8% - 28px);left:9%;line-height:1.15}.cc-ph-h{font-size:.8rem;margin-bottom:3px}.cc-ph svg{width:11px;height:11px;vertical-align:-2px}.cc-ph-h svg{width:15px;height:15px}.cc-ph th{font-size:.55rem;padding:0 5px 2px 0}.cc-ph td{padding:0 5px 0 0}.cc-ph td:nth-child(3){padding-left:5px}}
 .cc-hint{margin:8px 4px 0;font-size:.8rem;color:#a9a3c9;text-align:center}
 .cc-credit{margin:6px 4px 0;font-size:.78rem;color:#a9a3c9;text-align:right}
 .cc-credit a{color:inherit}
@@ -217,7 +225,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
   </form>
  </section>
  <section class="cc-chart" aria-label="Your chart">
-  <div id="cc-label" class="cc-label" aria-live="polite"></div>
+  <div id="cc-head" class="cc-head"><div id="cc-label" class="cc-label" aria-live="polite"></div><div id="cc-info" class="cc-info"></div></div>
   <div class="cc-stage">
    <svg id="cc-stars" class="cc-stars" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
    <div id="cc-wheel" class="cc-wheel"></div>
@@ -226,7 +234,6 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
    <div id="cc-ph" class="cc-ph" role="dialog" aria-label="Planetary hours" hidden></div>
    <button type="button" id="cc-style" class="cc-icon cc-style" title="Chart Style"><span class="cc-sr">Chart Style</span></button>
    <div id="cc-pop" class="cc-pop" role="status" aria-live="polite" hidden></div>
-   <div id="cc-info" class="cc-info"></div>
    <i id="cc-as" class="cc-as" hidden aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 3 17.5 16.5H2.5Z" fill="#f1db9c" stroke="#05060b" stroke-width="1.2" stroke-linejoin="round"/></svg></i>
    <button type="button" id="cc-compass" class="cc-icon cc-compass" aria-pressed="false" hidden title="Facing North: mirror the chart so the east is on the right, as you see the sky facing the Sun in the Southern Hemisphere"><span class="cc-sr">Facing North</span></button>
    <div class="cc-cam">
@@ -240,6 +247,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
    <p id="cc-flash" class="cc-flash" role="status"></p>
   </div>
   <div id="cc-views" class="cc-views" role="group" aria-label="Chart View" hidden></div>
+  <div id="cc-sys" class="cc-sys"></div>
   <div id="cc-reloc" class="cc-reloc" hidden>
    <button type="button" id="cc-reloc-btn" class="cc-reloc-btn" aria-expanded="false" aria-controls="cc-reloc-panel">Relocate</button>
    <div id="cc-reloc-panel" class="cc-reloc-panel" hidden>
@@ -1624,13 +1632,14 @@ function phTable(C){const ph=C.ph;if(!ph||!ph.next)return '';const tz=C.place.tz
  return `<div class="cc-ph-h">${g(ph.day)} ${DAYNAME[ph.day]}</div><table><thead><tr><th>Day</th><th>Time</th><th>Night</th><th>Time</th></tr></thead><tbody>${r}</tbody></table>`}
 let PHT=null;
 function phClose(){const p=$('#cc-ph');if(!p||p.hidden)return false;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');clearTimeout(PHT);PHT=setTimeout(()=>{p.hidden=true},900);return true}
-function phShow(wipe){const C=LAST,p=$('#cc-ph');if(!C||!p)return false;const h=phTable(C);if(!h)return false;clearTimeout(PHT);p.innerHTML=h;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');if(wipe)p.classList.add('cc-wipe');p.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('cc-on',...(wipe?['cc-wipe-in']:[]))));return true}
+function phShow(wipe){const C=LAST,p=$('#cc-ph');if(!C||!p)return false;const h=phTable(C);if(!h)return false;clearTimeout(PHT);p.innerHTML=h;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');if(wipe)p.classList.add('cc-wipe');p.hidden=false;p.scrollTop=0;{const n=p.querySelector('.cc-now');if(n&&p.scrollHeight>p.clientHeight)p.scrollTop=Math.max(0,n.offsetTop-p.clientHeight/2)}requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('cc-on',...(wipe?['cc-wipe-in']:[]))));return true}
 function dhHTML(C){if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=C.ph;if(!ph)return '';
  const g=(k,t)=>`<svg viewBox="-15 -15 30 30" role="img" aria-label="${t}"><title>${t}</title>${glyph(k)||''}</svg>`;return g(ph.day,'Day of '+ph.day)+g(ph.hour,'Hour of '+ph.hour)}
+function sysHTML(C){return ['Geocentric','Tropical'].concat(C.cusps&&STYLE!=='moon'?[esc(HS_NAME[C.hs]||'')]:[]).join(' · ')}   /* no houses on the Moon chart (Gemini, Dec 9) */
 function infoHTML(C){const tz=C.place.tz||'UTC',d=new Date(C.ms),F=o=>{try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(d)}catch(e){return new Intl.DateTimeFormat('en-US',o).format(d)}};
  if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=C.ph,g=(k,t)=>`<svg class="cc-ig" viewBox="-15 -15 30 30" role="img" aria-label="${t}"><title>${t}</title>${glyph(k)||''}</svg>`;
  const L=['<span class="cc-in-big">'+esc(F({month:'numeric',day:'numeric',year:'2-digit'}))+(C.unknown?'':' '+esc(F({hour:'numeric',minute:'2-digit'})))+'</span>',
-  '<span class="cc-in-big">'+esc(C.place.short||C.place.label.replace(/, ([A-Z][A-Za-z .,]+)$/,(m,st)=>US_ST[st]?', '+US_ST[st]:m))+'</span>','Geocentric','Tropical'];if(C.cusps&&STYLE!=='moon')L.push(esc(HS_NAME[C.hs]||''));
+  '<span class="cc-in-big">'+esc(C.place.short||C.place.label.replace(/, ([A-Z][A-Za-z .,]+)$/,(m,st)=>US_ST[st]?', '+US_ST[st]:m))+'</span>'];
  {const T=typeof TR==='function'?TR():null;if(T){const dT=new Date(T.ms),tzT=T.place.tz||'UTC';let t='';try{t=new Intl.DateTimeFormat('en-US',{timeZone:tzT,month:'numeric',day:'numeric',year:'2-digit',hour:'numeric',minute:'2-digit'}).format(dT).replace(',','')}catch(e){}L.push('<span class="cc-in-tr">Transits '+esc(t)+'</span>')}}   /* no houses line on the Moon chart (Gemini, Dec 9) */return L.join('<br>')}
 function labelHTML(C,T){const hs=C.cusps?(HS_NAME[C.hs]||'')+' Houses':'';   /* only the title shows (Gemini, Dec 9); date, place and houses are in the data block, and repeated here for screen readers */
  return `<b>${esc(C.title)}</b><span class="cc-sr">, ${esc(C.when.date)}${C.when.time?' '+esc(C.when.time):''}, ${esc(C.place.label)}${hs?', '+esc(hs):''}${C.fn&&facesNorth(C)?', Facing North':''}${T?', with Transits '+esc(T.when.date)+' '+esc(T.when.time):''}</span>`}
@@ -1639,13 +1648,13 @@ const PNAME={Node:'North Node',SNode:'South Node',Lilith:'True Lilith'};
 function dms(l){const m=Math.round(n360(l)*60)%21600;return `${Math.floor(m/60)%30}° ${SIGNS[Math.floor(m/1800)]} ${String(m%60).padStart(2,'0')}′`}
 function listHTML(C){const L=CFG.planets.filter(k=>C.pos[k]!=null).map(k=>`<li>${PNAME[k]||k} ${dms(C.pos[k])}${C.ret[k]?', retrograde':''}</li>`);
  if(C.cusps)L.push(`<li>Ascendant ${dms(C.cusps.asc)}</li>`,`<li>Midheaven ${dms(C.cusps.mc)}</li>`);return `<h2>Positions</h2><ul>${L.join('')}</ul>`}
-function stageStyle(C){const st=$('.cc-stage');STYLES.forEach(x=>st.classList.toggle('cc-st-'+x,x===STYLE));st.classList.toggle('cc-fn',!!(C&&C.fn&&facesNorth(C)));$('#cc-label').classList.toggle('cc-fn-r',!!(C&&C.fn&&facesNorth(C)));
+function stageStyle(C){const st=$('.cc-stage');STYLES.forEach(x=>st.classList.toggle('cc-st-'+x,x===STYLE));st.classList.toggle('cc-fn',!!(C&&C.fn&&facesNorth(C)));$('#cc-head').classList.toggle('cc-fn-r',!!(C&&C.fn&&facesNorth(C)));
  const b=$('#cc-style'),nx=STYLES[(STYLES.indexOf(STYLE)+1)%3];if(b.dataset.icon!==nx){b.dataset.icon=nx;b.innerHTML=STYLE_ICON[nx]+`<span class="cc-sr">Chart Style: show the ${STYLE_NAME[nx]}</span>`}b.title=STYLE_NAME[STYLE]+': tap for the '+STYLE_NAME[nx]}
 /* step to a style with a 1 second iris: the new picture opens from the center over the old one */
 let IRIS=null;
 function setStyle(nx,lit){if(!LAST||nx===STYLE)return;const st=$('.cc-stage'),C=LAST,T=TR(),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const b=$('#cc-style');if(lit){b.classList.add('cc-lit');setTimeout(()=>b.classList.remove('cc-lit'),2300)}
- STYLE=nx;$('#cc-info').innerHTML=infoHTML(C);$('#cc-dh').innerHTML=dhHTML(C);if(calm||!Element.prototype.animate){render();return}
+ STYLE=nx;$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);if(calm||!Element.prototype.animate){render();return}
  if(IRIS){IRIS.remove();IRIS=null}const ov=document.createElement('div');ov.className='cc-iris';
  ov.style.background=STAR_BG;ov.innerHTML=$('#cc-stars').outerHTML.replace('id="cc-stars"','')+`<div class="cc-in">${styleSVG(C,T)}</div>`;
  st.insertBefore(ov,$('#cc-wheel').nextSibling);IRIS=ov;
@@ -1663,7 +1672,7 @@ function hoursIntro(){clearInterval(CYC);CYC=0;const ok=()=>CYC_ON&&LAST&&LAST.k
  setTimeout(()=>{dh.classList.remove('cc-shim');if(!ok())return;if(!phShow(true)){done();return}setTimeout(()=>{if(ok())done()},6500)},2800)}
 function cycleStart(){if(!CYC_ON||CYC)return;CYC=setInterval(()=>{if(!CYC_ON||document.hidden||!LAST||LAST.kind!=='now'||FLIP)return;if(CYC_N>=2){CYC_N++;hoursIntro();return}setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],true);CYC_N++},9500)}
 function render(){const C=LAST;if(!C)return;const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();
- const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=!(ok&&C.cusps&&STYLE!=='moon');t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=C.kind!=='now';tellHeight()}
+ const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=!(ok&&C.cusps&&STYLE!=='moon');t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=C.kind!=='now';tellHeight()}
 /* ---------- tap for details (Gemini, Dec 9): planets and points in every style, and the tide pointers on the Moon chart ---------- */
 const POPEL=['#e0786b','#7fb89c','#e2bd78','#99a3f0'],LOTNAME={Fortune:'Part of Fortune',Spirit:'Part of Spirit'};
 function oblq(jd){const t=(jd-2451545)/36525;return 23.4392911-0.0130042*t}
