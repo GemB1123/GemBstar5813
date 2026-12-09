@@ -218,6 +218,13 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 .cc-recent li.cc-cur:hover{background:none}.cc-recent li.cc-cur svg{width:11px;height:15px;flex:0 0 auto}
 .cc-recent li.cc-none{color:#8b8fa6;cursor:default}.cc-recent li.cc-none:hover{background:none}
 @media (prefers-reduced-motion:reduce){.cc-recent{animation:none}}
+/* Saved Charts (Gemini, Dec 9): up to five birth charts kept in this browser for now (accounts come later) */
+.cc-saves{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.cc-saved{max-width:520px}.cc-saved li{display:flex;align-items:center;gap:10px}.cc-saved li span{flex:1 1 auto;min-width:0}
+.cc-saved li small{color:#9aa0b8;font-size:.82em;margin-left:6px}
+.cc-saved .cc-x{flex:0 0 auto;width:32px;height:32px;border-radius:16px;border:1px solid #3a3e52;background:none;color:#9aa0b8;font:inherit;font-size:1rem;line-height:1;cursor:pointer;transition:color 1.2s ease,border-color 1.2s ease}
+.cc-saved .cc-x:hover{color:var(--cc-gold);border-color:var(--cc-gold)}
+#cc-save.cc-on{color:var(--cc-gold);border-color:var(--cc-gold)}
 </style>
 </head><body>
 <main class="cc" id="cc">
@@ -278,6 +285,8 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
     <button type="button" id="cc-recent-btn" class="cc-here" aria-expanded="false" aria-controls="cc-recent">Recent Places</button>
     <ul id="cc-recent" class="cc-reloc-list cc-recent" hidden></ul>
    </div>
+   <div class="cc-saves"><button type="button" id="cc-save" class="cc-here" hidden>Save Chart</button><button type="button" id="cc-saved-btn" class="cc-here" aria-expanded="false" aria-controls="cc-saved">Saved Charts</button></div>
+   <ul id="cc-saved" class="cc-reloc-list cc-recent cc-saved" hidden></ul>
   </div>
   <div id="cc-list" class="cc-sr"></div>
   <p class="cc-hint">Tap the center for Minor Aspects and Symmetry. Double tap it to change the Earth.</p>
@@ -1631,6 +1640,12 @@ function rememberPlace(p){if(!p||!p.label||/^Your Location/.test(p.label))return
  if(k){k.n=(k.n||1)+1;k.t=Date.now()}else a.push({label:p.label,short:p.short,lat:p.lat,lon:p.lon,tz:p.tz,n:1,t:Date.now()});
  a.sort((x,y)=>y.t-x.t);localStorage.setItem(RKEY,JSON.stringify(a.slice(0,24)))}catch(e){}}
 let HOMEPL=null;
+const SKEY='earthstrology-saved-charts',SMAX=5;
+function savedCharts(){try{const a=JSON.parse(localStorage.getItem(SKEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.place&&isFinite(x.ms)):[]}catch(e){return []}}
+function putSaved(a){try{localStorage.setItem(SKEY,JSON.stringify(a.slice(0,SMAX)));return true}catch(e){return false}}
+const savedKey=C=>C?(C.name||'')+'|'+C.ms:'';
+function syncSave(){const b=$('#cc-save');if(!b)return;const on=!!(LAST&&LAST.kind==='birth');b.hidden=!on;if(!on)return;const k=savedKey(LAST),is=savedCharts().some(x=>x.k===k);
+ b.classList.toggle('cc-on',is);b.textContent=is?'★ Saved':'☆ Save Chart';b.setAttribute('aria-pressed',String(is))}
 async function cast(o){o=o||{};let place=await findPlace(o.place);if(o.relocated)place=Object.assign({},place,{reloc:true});   /* cast({...,relocated:true}) marks a relocated birth chart */
  const m=/^(\d{3,4})-(\d{1,2})-(\d{1,2})$/.exec(String(o.date||''));if(!m)throw new Error('Please enter the birth date.');
  const y=+m[1],mo=+m[2],d=+m[3],unknown=!!o.unknownTime||!o.time;let h=12,mi=0;
@@ -1711,7 +1726,7 @@ function hoursIntro(){clearInterval(CYC);CYC=0;const ok=()=>CYC_ON&&LAST&&LAST.k
  setTimeout(()=>{dh.classList.remove('cc-shim');if(!ok())return;if(!phShow(true)){done();return}setTimeout(()=>{if(ok())done()},6500)},2800)}
 function cycleStart(){if(!CYC_ON||CYC)return;CYC=setInterval(()=>{if(!CYC_ON||document.hidden||!LAST||LAST.kind!=='now'||FLIP)return;if(CYC_N>=2){CYC_N++;hoursIntro();return}setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],true);CYC_N++},9500)}
 function render(){const C=LAST;if(!C)return;const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();
- const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=true;   /* Gemini, Dec 9: AS triangle retired; the arrow on the AS line is enough */t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=false;{const hm=LAST&&(LAST.kind==='now'?HOMEPL:LAST.home),hb=$('#cc-home');if(hb){hb.hidden=!hm||!LAST.place||hm.label===LAST.place.label;if(hm)hb.title='Back to '+hm.label}}   /* Relocate shows under every chart, birth charts too (Gemini, Dec 9) */fitTitle();requestAnimationFrame(fitTitle);tellHeight()}
+ const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=true;   /* Gemini, Dec 9: AS triangle retired; the arrow on the AS line is enough */t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=false;syncSave();{const hm=LAST&&(LAST.kind==='now'?HOMEPL:LAST.home),hb=$('#cc-home');if(hb){hb.hidden=!hm||!LAST.place||hm.label===LAST.place.label;if(hm)hb.title='Back to '+hm.label}}   /* Relocate shows under every chart, birth charts too (Gemini, Dec 9) */fitTitle();requestAnimationFrame(fitTitle);tellHeight()}
 /* the title keeps its size when it fits on one line; a name too long for one line drops to the date's size and wraps to two lines */
 function fitTitle(){const l=$('#cc-label'),b=l&&l.querySelector('b'),inf=$('#cc-info .cc-in-big');if(!b)return;l.classList.remove('cc-long');b.style.fontSize='';
  b.style.whiteSpace='nowrap';const need=b.getBoundingClientRect().width,have=l.getBoundingClientRect().width;b.style.whiteSpace='';   /* does the title fit on one line? (width test: works the same in Safari) */
@@ -1880,6 +1895,23 @@ function setup(){const f=$('#cc-form');
    rec.innerHTML=(rshow.length?rshow.map((p,i)=>`<li role="option" data-r="${i}">${esc(p.label)}</li>`).join(''):'<li class="cc-none">Places you relocate to will show here.</li>')
     +(cur?`<li class="cc-cur" aria-current="true">${pinSVG}<span>${esc(cur)}</span></li>`:'');
    rec.hidden=false;recB.setAttribute('aria-expanded','true');tellHeight()});
+  const sv=$('#cc-save'),svB=$('#cc-saved-btn'),svL=$('#cc-saved');
+  const dt=ms=>{try{return new Date(ms).toLocaleDateString('en-US',{year:'2-digit',month:'numeric',day:'numeric',timeZone:'UTC'})}catch(e){return ''}};
+  const drawSaved=()=>{const a=savedCharts();svL.innerHTML=a.length?a.map((x,i)=>`<li role="option" data-s="${i}"><span>${esc(x.name||'Birth Chart')}<small>${esc(x.d||'')}</small></span><button type="button" class="cc-x" data-del="${i}" aria-label="Remove ${esc(x.name||'chart')}">×</button></li>`).join(''):'<li class="cc-none">Tap Save Chart under a birth chart to keep it here (up to five).</li>';tellHeight()};
+  sv.addEventListener('click',()=>{const C=LAST;if(!C||C.kind!=='birth')return;const k=savedKey(C);let a=savedCharts();
+   if(a.some(x=>x.k===k)){putSaved(a.filter(x=>x.k!==k));flash('Removed from Saved Charts',3200)}
+   else{if(a.length>=SMAX){flash('Five charts are saved. Remove one in Saved Charts first.',5000);svL.hidden=false;svB.setAttribute('aria-expanded','true');drawSaved();return}
+    const hm=C.home||C.place,q=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:hm.tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(C.ms)).map(x=>[x.type,x.value]));
+    a.unshift({k,name:C.name,ms:C.ms,unknown:C.unknown,houses:C.hs||$('#cc-hs').value,place:{label:hm.label,short:hm.short,lat:hm.lat,lon:hm.lon,tz:hm.tz},d:`${+q.month}/${+q.day}/${q.year.slice(-2)}`});
+    flash(putSaved(a)?'Saved in this browser':'This browser would not save it.',3200)}
+   syncSave();if(!svL.hidden)drawSaved()});
+  svB.addEventListener('click',()=>{if(!svL.hidden){svL.hidden=true;svB.setAttribute('aria-expanded','false');tellHeight();return}drawSaved();svL.hidden=false;svB.setAttribute('aria-expanded','true');tellHeight()});
+  svL.addEventListener('click',async e=>{const del=e.target.closest('[data-del]');const a=savedCharts();
+   if(del){e.stopPropagation();a.splice(+del.dataset.del,1);putSaved(a);drawSaved();syncSave();return}
+   const li=e.target.closest('[data-s]');if(!li)return;const x=a[+li.dataset.s];if(!x)return;svL.hidden=true;svB.setAttribute('aria-expanded','false');
+   try{const q=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:x.place.tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(x.ms)).map(p=>[p.type,p.value]));
+    await cast({name:x.name,date:`${q.year}-${q.month}-${q.day}`,time:x.unknown?'':`${q.hour}:${q.minute}`,unknownTime:x.unknown,place:x.place,houses:x.houses});if(typeof retuck==='function')retuck()}
+   catch(err){flash('That chart could not be opened.',4000)}});
   rec.addEventListener('click',e=>{const li=e.target.closest('[data-r]');if(!li)return;rec.hidden=true;recB.setAttribute('aria-expanded','false');goTo(rshow[+li.dataset.r])});
   here.addEventListener('click',()=>{if(!navigator.geolocation){flash('Location is not available in this browser. Type a city instead.',5000);return}
    here.textContent='Finding you…';here.disabled=true;const done=()=>{here.textContent='Use My Location';here.disabled=false};
