@@ -240,6 +240,13 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 /* Moon phase during the Facing North flip (Gemini, Dec 9): Safari drops the soft blur filter inside a 3D turn, so a plain copy of the shadow shows only while the wheel turns */
 .ccm-hard{opacity:0}.cc-flipping .ccm-hard{opacity:1}
 .cc-clk{font-variant-numeric:tabular-nums}
+/* Add Your Celestial Timings (Gemini, Dec 9): its own line above the buttons, gold, after a birth chart is cast */
+.cc-join{color:#05060b;background:#c8962e;border-color:#c8962e;font-weight:650;animation:ccReveal 1.8s cubic-bezier(.22,.61,.36,1) both}
+.cc-join:hover{color:#05060b;filter:brightness(1.1);border-color:#c8962e}
+.cc-joinrow{text-align:center;margin:14px 4px 0}.cc-joinrow:has(>[hidden]){display:none}
+/* homepage (cast=1): The Sky Now only; Cast Your Chart goes to the Cast Your Chart page, and there are no saved charts here */
+.cc-castlink .cc-cast-row{display:inline-block!important}
+.cc-castlink .cc-saves,.cc-castlink #cc-saved,.cc-castlink #cc-saved-btn{display:none!important}
 /* Saved Charts (Gemini, Dec 9): up to five birth charts kept in this browser for now (accounts come later) */
 .cc-saves{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .cc-saved{max-width:520px}.cc-saved li{display:flex;align-items:center;gap:10px}.cc-saved li span{flex:1 1 auto;min-width:0}
@@ -300,6 +307,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
   </div>
   <div id="cc-views" class="cc-views" role="group" aria-label="Chart View" hidden></div>
   <div id="cc-sys" class="cc-sys"></div>
+  <div class="cc-joinrow"><button type="button" id="cc-join" class="cc-here cc-join" hidden>Add Your Celestial Timings</button></div>
   <div id="cc-reloc" class="cc-reloc" hidden>
    <button type="button" id="cc-reloc-btn" class="cc-reloc-btn" aria-expanded="false" aria-controls="cc-reloc-panel">Relocate</button>
    <div id="cc-reloc-panel" class="cc-reloc-panel" hidden>
@@ -1376,6 +1384,9 @@ document.documentElement.dataset.ccMode=MODE;
 /* Split embed (Gemini, Dec 8 2026): ?part=chart shows only the chart, ?part=entry only the data entry, so the host page can lay them out
    (large chart left, entry and mailing list right). embed.js relays the entry's cast request to the chart frame and the answer back. */
 const PART=(()=>{try{const v=new URLSearchParams(location.search).get('part');return v==='chart'||v==='entry'?v:''}catch(e){return ''}})();
+/* host flags (Gemini, Dec 9): cast=1 = The Sky Now only, with a Cast Your Chart button that takes the visitor to the host's Cast Your Chart page (homepage);
+   join=1 = after a birth chart is cast, an Add Your Celestial Timings button scrolls the host page to its mailing list ask */
+const HOSTQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new Map()}})(),CASTLINK=HOSTQ.get('cast')==='1',JOINASK=HOSTQ.get('join')==='1';
 if(PART)document.documentElement.dataset.ccPart=PART;
 /* ?button= renames the tucked entry's button (the homepage says Cast Your Earthstrology Chart) */
 const BTN=(()=>{try{return (new URLSearchParams(location.search).get('button')||'').slice(0,40)}catch(e){return ''}})();
@@ -1759,7 +1770,7 @@ function cycleStart(){if(!CYC_ON||INTRO.length)return;const HOLD=3000,IR=1500,S=
  introStep(S+3000,()=>{setStyle('earth',true);CYC_ON=false;INTRO=[]})}
 function introSnap(){if(!CYC_ON||!INTRO.length)return false;cycleStop();phClose();if(IRIS){IRIS.remove();IRIS=null}
  if(STYLE!=='earth'&&LAST){STYLE='earth';$('#cc-info').innerHTML=infoHTML(LAST);$('#cc-sys').innerHTML=sysHTML(LAST);$('#cc-dh').innerHTML=dhHTML(LAST);render()}return true}
-function render(){const C=LAST;if(!C)return;const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();
+function render(){const C=LAST;if(!C)return;{const jb=$('#cc-join');if(jb)jb.hidden=!(JOINASK&&C.kind!=='now')}const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();
  const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=true;   /* Gemini, Dec 9: AS triangle retired; the arrow on the AS line is enough */t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=false;syncSave();fitDesk();{const hm=LAST&&(LAST.kind==='now'?HOMEPL:LAST.home),hb=$('#cc-home');if(hb){hb.hidden=!hm||!LAST.place||hm.label===LAST.place.label;if(hm)hb.title='Back to '+hm.label}}   /* Relocate shows under every chart, birth charts too (Gemini, Dec 9) */fitTitle();requestAnimationFrame(fitTitle);tellHeight()}
 /* the title keeps its size when it fits on one line; a name too long for one line drops to the date's size and wraps to two lines */
 function fitTitle(){const l=$('#cc-label'),b=l&&l.querySelector('b'),inf=$('#cc-info .cc-in-big');if(!b)return;l.classList.remove('cc-long');b.style.fontSize='';
@@ -1956,7 +1967,9 @@ function setup(){const f=$('#cc-form');
   en.insertBefore(ob,en.firstChild);en.classList.add('cc-tucked');
   /* once a chart is cast the entry tucks away again and the button reads Cast Another (Gemini, Dec 8) */
   retuck=()=>{const cl=$('#cc-clear');if(cl)cl.hidden=false;en.classList.remove('cc-opening');en.classList.add('cc-tucked');ob.textContent='Cast Another';ob.setAttribute('aria-expanded','false');tellHeight()};
-  {const cr=$('#cc-cast-row');if(cr&&PART!=='chart'){cr.hidden=false;document.body.classList.add('cc-rowdesk');
+  {const cr=$('#cc-cast-row');if(cr&&CASTLINK){cr.hidden=false;document.body.classList.add('cc-rowdesk','cc-castlink');cr.addEventListener('click',()=>{try{window.parent.postMessage({type:'earthstrology-open-cast'},'*')}catch(e){}})}}
+  {const jb=$('#cc-join');if(jb&&JOINASK)jb.addEventListener('click',()=>{try{window.parent.postMessage({type:'earthstrology-join'},'*')}catch(e){}})}
+  {const cr=$('#cc-cast-row');if(cr&&PART!=='chart'&&!CASTLINK){cr.hidden=false;document.body.classList.add('cc-rowdesk');
    cr.addEventListener('click',()=>{ob.click();setTimeout(()=>{const r=en.getBoundingClientRect();if(window.parent!==window)try{window.parent.postMessage({type:'earthstrology-cast-chart-scroll',top:Math.max(0,r.top+window.scrollY)},'*')}catch(e){}else en.scrollIntoView({behavior:'smooth',block:'start'})},120)});
    new MutationObserver(()=>{cr.textContent=ob.textContent}).observe(ob,{childList:true})}}
   ob.addEventListener('click',()=>{en.classList.remove('cc-tucked');en.classList.add('cc-opening');ob.setAttribute('aria-expanded','true');const d=$('#cc-date');if(d)setTimeout(()=>d.focus({preventScroll:true}),300);tellHeight()})}
