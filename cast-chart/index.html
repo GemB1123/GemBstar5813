@@ -53,6 +53,10 @@ body{container-type:inline-size}
 .cc-icon svg{width:26px;height:26px}
 .cc-compass{position:absolute;left:8px;top:8px}
 .cc-compass[aria-pressed=true]{color:#1d2027;background:var(--cc-gold);border-color:var(--cc-gold)}
+/* the compass glows slowly on a Southern Hemisphere chart until it is tapped (Gemini, Dec 9) */
+.cc-compass.cc-glow{animation:ccGlow 5.5s ease-in-out 1.5s infinite both}
+@keyframes ccGlow{0%,100%{color:var(--cc-night-ink);border-color:#c9b27a88;box-shadow:0 0 0 0 #c8962e00}50%{color:var(--cc-gold);border-color:var(--cc-gold);box-shadow:0 0 22px 7px #c8962e99}}
+@media (prefers-reduced-motion:reduce){.cc-compass.cc-glow{animation:none;color:var(--cc-gold);border-color:var(--cc-gold);box-shadow:0 0 14px 4px #c8962e77}}
 .cc-cam{position:absolute;right:8px;top:8px}
 .cc-menu{position:absolute;right:0;top:54px;z-index:3;min-width:200px;display:flex;flex-direction:column;padding:6px;background:#fff;border:1px solid var(--cc-line);border-radius:10px;box-shadow:0 10px 28px #0006}
 .cc-menu button{font:inherit;text-align:left;color:var(--cc-ink);background:none;border:0;border-radius:7px;padding:10px 12px;min-height:44px;cursor:pointer}
@@ -1438,7 +1442,11 @@ function dms(l){const m=Math.round(n360(l)*60)%21600;return `${Math.floor(m/60)%
 function listHTML(C){const L=CFG.planets.filter(k=>C.pos[k]!=null).map(k=>`<li>${PNAME[k]||k} ${dms(C.pos[k])}${C.ret[k]?', retrograde':''}</li>`);
  if(C.cusps)L.push(`<li>Ascendant ${dms(C.cusps.asc)}</li>`,`<li>Midheaven ${dms(C.cusps.mc)}</li>`);return `<h2>Positions</h2><ul>${L.join('')}</ul>`}
 function render(){const C=LAST;if(!C)return;const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=wheelSVG(C,T);$('#cc-label').innerHTML=labelHTML(C,T);views();
- const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));tellHeight()}
+ const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));tellHeight()}
+/* Southern Hemisphere (Gemini, Dec 9): charts still open Facing South (east on the left, as people down under are used to); the compass
+   slowly glows to invite a tap, until it is tapped for that chart (the clock chart counts as one chart per place) */
+const TAPPED=new Set();let FLIP=false;
+function glowKey(C){return C.kind==='now'?'now:'+C.place.label:'c'+C.id}
 
 /* ---------- Unlocked mode views (Gemini, Dec 8): Birth Chart, Transits Biwheel, Today's Transits; changes fade slowly and gently ---------- */
 const VIEWS=[['birth','Birth Chart'],['bi','Transits Biwheel'],['now','Today’s Transits']];
@@ -1480,7 +1488,7 @@ function showImage(u,fn){let d=$('#cc-img');if(!d){d=document.createElement('div
  const back=document.activeElement,close=()=>{d.hidden=true;back&&back.focus&&back.focus()};d.hidden=false;const x=d.querySelector('.cc-x');x.onclick=close;d.onkeydown=e=>{if(e.key==='Escape')close()};d.onclick=e=>{if(e.target===d)close()};x.focus()}
 async function copy(){const b=(async()=>{const cv=await imageCanvas();return await new Promise(ok=>cv.toBlob(ok,'image/png'))})();
  try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})])}catch(e){await navigator.clipboard.write([new ClipboardItem({'image/png':await b})])}flash('Copied. Paste it anywhere.')}
-let FT=0;function flash(t){const f=$('#cc-flash');f.textContent=t;clearTimeout(FT);FT=setTimeout(()=>f.textContent='',3200)}
+let FT=0;function flash(t,ms){const f=$('#cc-flash');f.textContent=t;clearTimeout(FT);FT=setTimeout(()=>f.textContent='',ms||3200)}
 
 /* ---------- the form ---------- */
 function placeBox(){const inp=$('#cc-place'),box=$('#cc-place-list');let list=[],act=-1,pick=null;
@@ -1535,7 +1543,15 @@ function setup(){const f=$('#cc-form');
    if(!matchMedia('(min-width:780px)').matches)$('.cc-chart').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
   catch(err){msg(err.message||String(err))}finally{go.disabled=false;go.textContent='Cast My Chart'}});
  const cb=$('#cc-compass');cb.insertAdjacentHTML('afterbegin',window.EAChartIcons?EAChartIcons.ICON.compass:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".6"/><path d="M12 2.6 14.2 12h-4.4Z" fill="currentColor"/><path d="M12 21.4 9.8 12h4.4Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M2.6 12 12 10.3v3.4ZM21.4 12 12 10.3v3.4Z" fill="currentColor" opacity=".55"/></svg>');
- cb.addEventListener('click',()=>{if(!LAST)return;LAST.fn=!LAST.fn;render();flash(LAST.fn?'Facing North: east is on the right':'Facing South: east is on the left')});
+ cb.addEventListener('click',()=>{if(!LAST||FLIP)return;TAPPED.add(glowKey(LAST));cb.classList.remove('cc-glow');
+  const w=$('#cc-wheel'),north=!LAST.fn,sg=north?1:-1,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  flash(north?'Facing North: east is on the right':'Facing South: east is on the left',6000);
+  const go=()=>{LAST.fn=north;render()};if(calm||!w.animate){go();return}
+  /* the slow flip (Gemini, Dec 9): to Facing North the wheel turns left to right, back to Facing South it turns right to left */
+  FLIP=true;const P='perspective(1800px) ';
+  w.animate([{transform:P+'rotateY(0deg)'},{transform:P+`rotateY(${90*sg}deg)`}],{duration:1700,easing:'cubic-bezier(.45,0,.85,.6)',fill:'forwards'}).finished
+   .then(()=>{go();return w.animate([{transform:P+`rotateY(${-90*sg}deg)`},{transform:P+'rotateY(0deg)'}],{duration:1700,easing:'cubic-bezier(.15,.4,.55,1)',fill:'forwards'}).finished})
+   .catch(()=>{}).then(()=>{w.getAnimations().forEach(a=>a.cancel());FLIP=false})});
  const cam=$('#cc-camera'),menu=$('#cc-cam-menu');
  cam.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8.5a2 2 0 0 1 2-2h2.6l1.6-2.2h5.6l1.6 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.8"/><circle cx="17.6" cy="9.4" r=".6" fill="currentColor"/></svg>');
  const items=()=>[...menu.querySelectorAll('[role=menuitem]')];
