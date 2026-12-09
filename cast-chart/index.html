@@ -1586,7 +1586,9 @@ function moonSVG(C){const c=500,R0=470,R1=410,R2=278,R3=140,f1=v=>v.toFixed(1),f
  const ra=R2+34,[ax0,ay0]=pt(sl,ra),[ax1,ay1]=pt(ml,ra);
  s+=`<path d="M${f1(ax0)} ${f1(ay0)}A${ra} ${ra} 0 ${e>180?1:0} ${s0} ${f1(ax1)} ${f1(ay1)}" fill="none" stroke="#f1db9c" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
  for(const [l,col] of [[sl,'#e8c46a'],[ml,'#d3d7df']]){const [x0,y0]=pt(l,R3),[x1,y1]=pt(l,R1);s+=`<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(x1)}" y2="${f1(y1)}" stroke="${col}" stroke-width="2" stroke-dasharray="6 6" opacity=".7"/>`}
- if(C.cusps)for(let h=1;h<=12;h++){const a=C.cusps[h],b=C.cusps[h%12+1],[x,y]=pt(a+n360(b-a)/2,R2+24);s+=`<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" dominant-baseline="central" font-size="17" fill="#8a93b8">${h}</text>`}
+ /* Gemini, Dec 9: no house numbers on the Moon chart; the horizon is drawn instead, with an arrow at the AS like the other charts */
+ if(C.cusps){const as=C.cusps.asc,hz='#efe3c2';for(const l of [as,as+180]){const [x0,y0]=pt(l,R1),[x1,y1]=pt(l,R2);s+=`<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(x1)}" y2="${f1(y1)}" stroke="${hz}" stroke-width="3" stroke-linecap="round"/>`}
+  const [tx,ty]=pt(as,R1-2),[bx,by]=pt(as,R1-40),ux=(tx-bx)/38,uy=(ty-by)/38,w=15;s+=`<path d="M${f1(tx)} ${f1(ty)}L${f1(bx-uy*w)} ${f1(by+ux*w)}L${f1(bx+uy*w)} ${f1(by-ux*w)}Z" fill="${hz}"><title>Ascendant ${dms(as)}</title></path>`}
  const B=[['Sun',sl,'#e8c46a'],['Moon',ml,'#e9edf5'],['Node',C.pos.Node,'#eceef2'],['SNode',C.pos.SNode!=null?C.pos.SNode:n360(C.pos.Node+180),'#eceef2'],['Lilith',C.pos.Lilith,'#e8c46a']].filter(b=>isFinite(b[1]));
  /* Part of Fortune and Part of Spirit (Gemini, Dec 9): by day Fortune = AS + Moon - Sun, Spirit = AS + Sun - Moon; reversed by night */
  if(C.cusps){const L=lots(C);B.push(['Fortune',L.Fortune,'#d9c48c'],['Spirit',L.Spirit,'#d9c48c'])}
