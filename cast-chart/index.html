@@ -1492,7 +1492,7 @@ function moonSVG(C){const c=500,R0=470,R1=410,R2=278,R3=140,f1=v=>v.toFixed(1),f
   +`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#c9b27a" stroke-opacity=".5" stroke-width="1.5"/>`;
  return s+'</svg>'}
 /* the toggle's icon shows the style that comes next */
-const STYLE_ICON={moon:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10.2" opacity=".7"/><path d="M14.6 5.6a6.6 6.6 0 1 0 0 12.8 5.4 5.4 0 0 1 0-12.8Z" fill="currentColor" stroke="none"/></svg>',
+const STYLE_ICON={moon:'<svg viewBox="-16 -16 32 32" aria-hidden="true" fill="none" stroke="currentColor"><circle r="14.4" stroke-width="1.4" opacity=".7"/><g transform="scale(.78)" stroke-linejoin="round">'+glyph('Moon')+'</g></svg>',
  simple:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="10.2"/><circle cx="12" cy="12" r="2.6"/>'+Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,c=Math.cos(a),n=Math.sin(a);return `<line x1="${(12+2.6*c).toFixed(2)}" y1="${(12+2.6*n).toFixed(2)}" x2="${(12+10.2*c).toFixed(2)}" y2="${(12+10.2*n).toFixed(2)}"/>`}).join('')+'</svg>',
  earth:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10.2"/><path d="M6.2 7.4c1.6.3 2.4 1.5 2 2.9-.3 1.1.9 1.6 1.8 2.2.8.6.4 1.9-.2 2.6M14.8 4.2c-.6 1.1-.1 2.1 1.1 2.4 1.3.3 1.6 1.6.9 2.5-.8 1-.2 2.2 1 2.4 1.1.2 2.1-.4 2.8-1.2M13.6 19.6c.3-1.3 1.4-1.9 2.5-1.6" stroke-linecap="round"/></svg>'};
 
@@ -1536,17 +1536,17 @@ function stageStyle(C){const st=$('.cc-stage');STYLES.forEach(x=>st.classList.to
 /* step to a style with a 1 second iris: the new picture opens from the center over the old one */
 let IRIS=null;
 function setStyle(nx,lit){if(!LAST||nx===STYLE)return;const st=$('.cc-stage'),C=LAST,T=TR(),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const b=$('#cc-style');if(lit){b.classList.add('cc-lit');setTimeout(()=>b.classList.remove('cc-lit'),1700)}
+ const b=$('#cc-style');if(lit){b.classList.add('cc-lit');setTimeout(()=>b.classList.remove('cc-lit'),2300)}
  STYLE=nx;if(calm||!Element.prototype.animate){render();return}
  if(IRIS){IRIS.remove();IRIS=null}const ov=document.createElement('div');ov.className='cc-iris';
  ov.style.background=nx==='simple'?SIMPLE_BG:STAR_BG;ov.innerHTML=(nx==='simple'?'':$('#cc-stars').outerHTML.replace('id="cc-stars"',''))+`<div class="cc-in">${styleSVG(C,T)}</div>`;
  st.insertBefore(ov,$('#cc-wheel').nextSibling);IRIS=ov;
- ov.animate([{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(72% at 50% 50%)'}],{duration:1000,easing:'cubic-bezier(.45,0,.25,1)'}).finished
+ ov.animate([{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(72% at 50% 50%)'}],{duration:1500,easing:'cubic-bezier(.45,0,.25,1)'}).finished
   .then(()=>{render();ov.remove();if(IRIS===ov)IRIS=null}).catch(()=>{})}
-/* the opening clock chart steps through the styles every 6 seconds, until the toggle is tapped or a chart is cast */
-let CYC=0,CYC_ON=PART!=='entry';
+/* the opening clock chart steps through the styles every 8 seconds (1.5-second iris), three changes ending back on Earthstrology, unless the toggle is tapped or a chart is cast first (Gemini, Dec 9) */
+let CYC=0,CYC_N=0,CYC_ON=PART!=='entry';
 function cycleStop(){CYC_ON=false;clearInterval(CYC);CYC=0}
-function cycleStart(){if(!CYC_ON||CYC)return;CYC=setInterval(()=>{if(!CYC_ON||document.hidden||!LAST||LAST.kind!=='now'||FLIP)return;setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],true)},7000)}
+function cycleStart(){if(!CYC_ON||CYC)return;CYC=setInterval(()=>{if(!CYC_ON||document.hidden||!LAST||LAST.kind!=='now'||FLIP)return;setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],true);if(++CYC_N>=3)cycleStop()},9500)}
 function render(){const C=LAST;if(!C)return;const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();
  const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));$('#cc-reloc').hidden=C.kind!=='now';tellHeight()}
 /* Southern Hemisphere (Gemini, Dec 9): charts still open Facing South (east on the left, as people down under are used to); the compass
