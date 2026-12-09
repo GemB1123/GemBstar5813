@@ -116,7 +116,11 @@ body{container-type:inline-size}
 .cc-pop .cc-dec{color:#c9c3f5;font-size:.86rem}
 @keyframes ccGlow{0%,100%{color:var(--cc-night-ink);border-color:#c9b27a88;box-shadow:0 0 0 0 #c8962e00}50%{color:var(--cc-gold);border-color:var(--cc-gold);box-shadow:0 0 22px 7px #c8962e99}}
 @media (prefers-reduced-motion:reduce){.cc-compass.cc-glow{animation:none;color:var(--cc-gold);border-color:var(--cc-gold);box-shadow:0 0 14px 4px #c8962e77}}
-.cc-cam{position:absolute;right:8px;bottom:8px}
+.cc-cam{position:absolute;right:8px;bottom:8px;display:flex;align-items:flex-end;gap:8px}
+/* save star beside the camera (Gemini, Dec 9): birth charts only; gold and filled once saved */
+.cc-star svg{width:58%;height:58%}.cc-star[hidden]{display:none}
+.cc-star.cc-on{color:var(--cc-gold);border-color:var(--cc-gold)}.cc-star.cc-on path{fill:currentColor}
+.cc-star path{transition:fill 1.2s ease}
 /* chart style toggle (Gemini, Dec 9): upper right, above the Descendant; it trades corners with the compass on a Facing North chart.
    Its icon shows the style that comes next: crescent (Moon), 12-spoked wheel (Simple), Earth (Earthstrology) */
 .cc-style{position:absolute;right:8px;top:8px;z-index:2;transition:box-shadow 1.6s ease,background-color 1.6s ease,color 1.6s ease,border-color 1.6s ease}
@@ -224,7 +228,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 .cc-saved li small{color:#9aa0b8;font-size:.82em;margin-left:6px}
 .cc-saved .cc-x{flex:0 0 auto;width:32px;height:32px;border-radius:16px;border:1px solid #3a3e52;background:none;color:#9aa0b8;font:inherit;font-size:1rem;line-height:1;cursor:pointer;transition:color 1.2s ease,border-color 1.2s ease}
 .cc-saved .cc-x:hover{color:var(--cc-gold);border-color:var(--cc-gold)}
-#cc-save.cc-on{color:var(--cc-gold);border-color:var(--cc-gold)}
+
 </style>
 </head><body>
 <main class="cc" id="cc">
@@ -264,6 +268,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
    <i id="cc-as" class="cc-as" hidden aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 3 17.5 16.5H2.5Z" fill="#f1db9c" stroke="#05060b" stroke-width="1.2" stroke-linejoin="round"/></svg></i>
    <button type="button" id="cc-compass" class="cc-icon cc-compass" aria-pressed="false" hidden title="Facing North: mirror the chart so the east is on the right, as you see the sky facing the Sun in the Southern Hemisphere"><span class="cc-sr">Facing North</span></button>
    <div class="cc-cam">
+    <button type="button" id="cc-save" class="cc-icon cc-star" hidden aria-pressed="false" title="Save This Chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6.1L12 16.8l-5.4 3 1.2-6.1-4.5-4.2 6.1-.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="cc-sr">Save This Chart</span></button>
     <button type="button" id="cc-camera" class="cc-icon" aria-haspopup="menu" aria-expanded="false" aria-controls="cc-cam-menu" title="Save Or Copy This Chart"><span class="cc-sr">Save Or Copy This Chart</span></button>
     <div id="cc-cam-menu" class="cc-menu" role="menu" hidden>
      <button type="button" role="menuitem" data-ex="share" hidden>Save To Photos</button>
@@ -285,7 +290,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
     <button type="button" id="cc-recent-btn" class="cc-here" aria-expanded="false" aria-controls="cc-recent">Recent Places</button>
     <ul id="cc-recent" class="cc-reloc-list cc-recent" hidden></ul>
    </div>
-   <div class="cc-saves"><button type="button" id="cc-save" class="cc-here" hidden>Save Chart</button><button type="button" id="cc-saved-btn" class="cc-here" aria-expanded="false" aria-controls="cc-saved">Saved Charts</button></div>
+   <div class="cc-saves"><button type="button" id="cc-saved-btn" class="cc-here" aria-expanded="false" aria-controls="cc-saved">Saved Charts</button></div>
    <ul id="cc-saved" class="cc-reloc-list cc-recent cc-saved" hidden></ul>
   </div>
   <div id="cc-list" class="cc-sr"></div>
@@ -1645,7 +1650,7 @@ function savedCharts(){try{const a=JSON.parse(localStorage.getItem(SKEY)||'[]');
 function putSaved(a){try{localStorage.setItem(SKEY,JSON.stringify(a.slice(0,SMAX)));return true}catch(e){return false}}
 const savedKey=C=>C?(C.name||'')+'|'+C.ms:'';
 function syncSave(){const b=$('#cc-save');if(!b)return;const on=!!(LAST&&LAST.kind==='birth');b.hidden=!on;if(!on)return;const k=savedKey(LAST),is=savedCharts().some(x=>x.k===k);
- b.classList.toggle('cc-on',is);b.textContent=is?'★ Saved':'☆ Save Chart';b.setAttribute('aria-pressed',String(is))}
+ b.classList.toggle('cc-on',is);b.title=is?'Saved (tap to remove)':'Save This Chart';b.setAttribute('aria-pressed',String(is))}
 async function cast(o){o=o||{};let place=await findPlace(o.place);if(o.relocated)place=Object.assign({},place,{reloc:true});   /* cast({...,relocated:true}) marks a relocated birth chart */
  const m=/^(\d{3,4})-(\d{1,2})-(\d{1,2})$/.exec(String(o.date||''));if(!m)throw new Error('Please enter the birth date.');
  const y=+m[1],mo=+m[2],d=+m[3],unknown=!!o.unknownTime||!o.time;let h=12,mi=0;
@@ -1897,7 +1902,7 @@ function setup(){const f=$('#cc-form');
    rec.hidden=false;recB.setAttribute('aria-expanded','true');tellHeight()});
   const sv=$('#cc-save'),svB=$('#cc-saved-btn'),svL=$('#cc-saved');
   const dt=ms=>{try{return new Date(ms).toLocaleDateString('en-US',{year:'2-digit',month:'numeric',day:'numeric',timeZone:'UTC'})}catch(e){return ''}};
-  const drawSaved=()=>{const a=savedCharts();svL.innerHTML=a.length?a.map((x,i)=>`<li role="option" data-s="${i}"><span>${esc(x.name||'Birth Chart')}<small>${esc(x.d||'')}</small></span><button type="button" class="cc-x" data-del="${i}" aria-label="Remove ${esc(x.name||'chart')}">×</button></li>`).join(''):'<li class="cc-none">Tap Save Chart under a birth chart to keep it here (up to five).</li>';tellHeight()};
+  const drawSaved=()=>{const a=savedCharts();svL.innerHTML=a.length?a.map((x,i)=>`<li role="option" data-s="${i}"><span>${esc(x.name||'Birth Chart')}<small>${esc(x.d||'')}</small></span><button type="button" class="cc-x" data-del="${i}" aria-label="Remove ${esc(x.name||'chart')}">×</button></li>`).join(''):'<li class="cc-none">Tap the star beside the camera on a birth chart to keep it here (up to five).</li>';tellHeight()};
   sv.addEventListener('click',()=>{const C=LAST;if(!C||C.kind!=='birth')return;const k=savedKey(C);let a=savedCharts();
    if(a.some(x=>x.k===k)){putSaved(a.filter(x=>x.k!==k));flash('Removed from Saved Charts',3200)}
    else{if(a.length>=SMAX){flash('Five charts are saved. Remove one in Saved Charts first.',5000);svL.hidden=false;svB.setAttribute('aria-expanded','true');drawSaved();return}
