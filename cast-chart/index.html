@@ -1725,14 +1725,21 @@ function phTable(C){const ph=C.ph;if(!ph||!ph.next)return '';const tz=C.place.tz
   r+=`<tr><td class="${ph.k===i?'cc-now':''}">${g(a)}</td><td class="${ph.k===i?'cc-now':''}">${pad(tm(ph.rise+i*dl))}</td><td class="${ph.k===12+i?'cc-now':''}">${g(b)}</td><td class="${ph.k===12+i?'cc-now':''}">${pad(tm(ph.set+i*nl))}</td></tr>`}
  return `<div class="cc-ph-h">${g(ph.day)} ${DAYNAME[ph.day]}</div><table><thead><tr><th colspan="2">Sunrise</th><th colspan="2">Sunset</th></tr></thead><tbody>${r}</tbody></table>`}
 let PHT=null;
+/* the iris back to Earth erases the hours table as its circle grows over it (same 1.5 s, same easing as setStyle's iris) */
+function phIris(){const p=$('#cc-ph'),st=$('.cc-stage');if(!p||p.hidden||!st)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){phClose();return}
+ const sr=st.getBoundingClientRect(),pr=p.getBoundingClientRect(),cx=sr.left+sr.width/2-pr.left,cy=sr.top+sr.height/2-pr.top,R=.72*Math.hypot(sr.width,sr.height)/Math.SQRT2;
+ const bz=(t,a,b)=>3*a*t*(1-t)*(1-t)+3*b*t*t*(1-t)+t*t*t,ease=x=>{let lo=0,hi=1;for(let k=0;k<24;k++){const m=(lo+hi)/2;bz(m,.45,.25)<x?lo=m:hi=m}return bz((lo+hi)/2,0,1)};
+ let t0=0;clearTimeout(PHT);p.style.transition='none';const step=t=>{if(!t0)t0=t;const k=Math.min(1,(t-t0)/1500),r=Math.max(.01,R*ease(k));
+  p.style.clipPath=`path(evenodd,"M-9999,-9999H9999V9999H-9999Z M${cx-r},${cy}a${r},${r} 0 1 0 ${2*r},0a${r},${r} 0 1 0 ${-2*r},0Z")`;
+  if(k<1)requestAnimationFrame(step);else{p.hidden=true;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');p.style.clipPath='';p.style.transition=''}};requestAnimationFrame(step)}
 function phClose(){const p=$('#cc-ph');if(!p||p.hidden)return false;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');clearTimeout(PHT);PHT=setTimeout(()=>{p.hidden=true},900);return true}
-function phShow(wipe){const C=LAST,p=$('#cc-ph');if(!C||!p)return false;const h=phTable(C);if(!h)return false;clearTimeout(PHT);p.innerHTML=h;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');if(wipe)p.classList.add('cc-wipe');p.hidden=false;p.scrollTop=0;{const n=p.querySelector('.cc-now');if(n&&p.scrollHeight>p.clientHeight)p.scrollTop=Math.max(0,n.offsetTop-p.clientHeight/2)}requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('cc-on',...(wipe?['cc-wipe-in']:[]))));return true}
+function phShow(wipe){const C=LAST,p=$('#cc-ph');if(!C||!p)return false;const h=phTable(C);if(!h)return false;clearTimeout(PHT);p.innerHTML=h;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');if(wipe)p.classList.add('cc-wipe');p.style.clipPath='';p.hidden=false;p.scrollTop=0;{const n=p.querySelector('.cc-now');if(n&&p.scrollHeight>p.clientHeight)p.scrollTop=Math.max(0,n.offsetTop-p.clientHeight/2)}requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('cc-on',...(wipe?['cc-wipe-in']:[]))));return true}
 function dhHTML(C){if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=C.ph;if(!ph)return '';
  const g=(k,t)=>`<svg viewBox="-15 -15 30 30" role="img" aria-label="${t}"><title>${t}</title>${glyph(k)||''}</svg>`;return g(ph.day,'Day of '+ph.day)+g(ph.hour,'Hour of '+ph.hour)}
 function sysHTML(C){return ['Geocentric','Tropical'].concat(C.cusps&&STYLE!=='moon'?[esc(HS_NAME[C.hs]||'')]:[]).join(' · ')}   /* no houses on the Moon chart (Gemini, Dec 9) */
 function infoHTML(C){const tz=C.place.tz||'UTC',d=new Date(C.ms),F=o=>{try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(d)}catch(e){return new Intl.DateTimeFormat('en-US',o).format(d)}};
  if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=C.ph,g=(k,t)=>`<svg class="cc-ig" viewBox="-15 -15 30 30" role="img" aria-label="${t}"><title>${t}</title>${glyph(k)||''}</svg>`;
- const L=['<span class="cc-in-big">'+esc(F({month:'numeric',day:'numeric',year:'2-digit'}))+(C.unknown?'':' '+(C.kind==='now'?'<span class="cc-clk" data-tz="'+esc(tz)+'">'+esc((()=>{try{return new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',second:'2-digit'}).format(new Date())}catch(e){return ''}})())+'</span>':esc(F({hour:'numeric',minute:'2-digit'}))))+'</span>',
+ const L=['<span class="cc-in-big">'+esc(F({month:'numeric',day:'numeric',year:'2-digit'}))+(C.unknown?'':' '+(C.kind==='now'?'<span class="cc-clk" data-tz="'+esc(tz)+'">'+esc((()=>{try{return new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'}).format(new Date())}catch(e){return ''}})())+'</span>':esc(F({hour:'numeric',minute:'2-digit'}))))+'</span>',
   '<span class="cc-in-big'+(C.place.reloc?' cc-reloc-pl':'')+'"'+(C.place.reloc?' title="Relocated chart"':'')+'>'+(C.place.reloc?'<svg class="cc-pin" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15.2C6 15.2 1.2 9.6 1.2 6a4.8 4.8 0 0 1 9.6 0c0 3.6-4.8 9.2-4.8 9.2Z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1.7" fill="currentColor"/></svg><span class="cc-sr">Relocated: </span>':'')+plTap(C.place.short||C.place.label.replace(/, ([A-Z][A-Za-z .,]+)$/,(m,st)=>US_ST[st]?', '+US_ST[st]:m),C.place.label)+'</span>'];
  {const T=typeof TR==='function'?TR():null;if(T){const dT=new Date(T.ms),tzT=T.place.tz||'UTC';let t='';try{t=new Intl.DateTimeFormat('en-US',{timeZone:tzT,month:'numeric',day:'numeric',year:'2-digit',hour:'numeric',minute:'2-digit'}).format(dT).replace(',','')}catch(e){}L.push('<span class="cc-in-tr">Transits '+esc(t)+'</span>')}}   /* no houses line on the Moon chart (Gemini, Dec 9) */return L.join('<br>')}
 function labelHTML(C,T){const hs=C.cusps?(HS_NAME[C.hs]||'')+' Houses':'';   /* only the title shows (Gemini, Dec 9); date, place and houses are in the data block, and repeated here for screen readers */
@@ -1761,13 +1768,15 @@ function cycleStop(){CYC_ON=false;clearInterval(CYC);CYC=0;INTRO.forEach(clearTi
    then back to Earth, where it stays. Any tap stops it. */
 let INTRO=[];
 /* opening sequence, retimed (Gemini, Dec 9): Earth 3 s, iris to Moon, Moon 3 s, iris to Simple; 1 s into Simple the hours table pops up,
-   and 3 s into Simple the iris returns to Earth, where it stays (the table stays open until a tap). A tap anywhere during it snaps to Earth. */
+   and 3 s into Simple the iris returns to Earth, where it stays (the table stays open until a tap). A tap anywhere during it snaps to Earth.
+   Slowed (Gemini, Dec 9 1:20 PM): 5 s per style; the table opens 2 s into Simple; 5 s into Simple the iris returns to Earth and wipes the table away with it
+   (the growing circle erases the table where it passes; no separate fade). */
 function introStep(ms,fn){INTRO.push(setTimeout(()=>{if(!CYC_ON||document.hidden||!LAST||LAST.kind!=='now'||FLIP){cycleStop();return}fn()},ms))}
-function cycleStart(){if(!CYC_ON||INTRO.length)return;const HOLD=3000,IR=1500,S=HOLD+IR+HOLD+IR;
+function cycleStart(){if(!CYC_ON||INTRO.length)return;const HOLD=5000,IR=1500,S=HOLD+IR+HOLD+IR;
  introStep(HOLD,()=>setStyle('moon',true));
  introStep(HOLD+IR+HOLD,()=>setStyle('simple',true));
- introStep(S+1000,()=>{phShow(true)});
- introStep(S+3000,()=>{setStyle('earth',true);CYC_ON=false;INTRO=[]})}
+ introStep(S+2000,()=>{phShow(true)});
+ introStep(S+HOLD,()=>{setStyle('earth',true);phIris();CYC_ON=false;INTRO=[]})}
 function introSnap(){if(!CYC_ON||!INTRO.length)return false;cycleStop();phClose();if(IRIS){IRIS.remove();IRIS=null}
  if(STYLE!=='earth'&&LAST){STYLE='earth';$('#cc-info').innerHTML=infoHTML(LAST);$('#cc-sys').innerHTML=sysHTML(LAST);$('#cc-dh').innerHTML=dhHTML(LAST);render()}return true}
 function render(){const C=LAST;if(!C)return;{const jb=$('#cc-join');if(jb)jb.hidden=!(JOINASK&&C.kind!=='now')}const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();
@@ -2046,7 +2055,8 @@ async function castNow(){const p=nowParts(NOWPL.tz),fn=!!(NOWC&&NOWC.fn);
  const r=await cast({date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`,place:NOWPL,kind:'now',fn});return r}
 /* The Sky Now as a real clock (Gemini, Dec 9): it re-casts right as each minute turns, so it matches the phone's clock, and catches up at once when the page comes back into view. All on the device: no internet use. */
 /* the seconds tick on The Sky Now's time every second (Gemini, Dec 9); only the time text changes, the chart itself redraws each minute */
-setInterval(()=>{if(document.hidden)return;const now=new Date();document.querySelectorAll('.cc-clk').forEach(el=>{try{el.textContent=new Intl.DateTimeFormat('en-US',{timeZone:el.dataset.tz,hour:'numeric',minute:'2-digit',second:'2-digit'}).format(now)}catch(e){}})},1000);
+/* Gemini, Dec 9 1:21 PM: no seconds on the clock (a ticking second felt like a rush); the minute still turns right on time */
+setInterval(()=>{if(document.hidden)return;const now=new Date();document.querySelectorAll('.cc-clk').forEach(el=>{try{el.textContent=new Intl.DateTimeFormat('en-US',{timeZone:el.dataset.tz,hour:'numeric',minute:'2-digit'}).format(now)}catch(e){}})},1000);
 function clock(){clearTimeout(TICK);const tick=()=>{if((SHOW==='now'||SHOW==='bi')&&NOWPL&&!document.hidden)castNow().catch(()=>{})},next=()=>{TICK=setTimeout(()=>{tick();next()},60000-Date.now()%60000+150)};next();
  if(!clock.vis){clock.vis=1;document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})}}
 async function start(){setup();$('#cc-stars').innerHTML=starsSVG();if(LOGO.spark)$('#cc-logo-spark').src=LOGO.spark;$('#cc-wheel').innerHTML='<div class="cc-wait">Loading the sky…</div>';
