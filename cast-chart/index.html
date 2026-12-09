@@ -1596,7 +1596,7 @@ function drawSquare(g,x0,y0,S,bg){g.fillStyle=bg||STAR_BG;g.fillRect(x0,y0,S,S);
 /* ---------- casting ---------- */
 let LAST=null,CID=0,BIRTH=null,NOWC=null,SHOW='now';
 const TR=()=>SHOW==='bi'&&NOWC&&BIRTH?NOWC:null;   /* the transits ring, when the biwheel shows */
-async function cast(o){o=o||{};const place=await findPlace(o.place);
+async function cast(o){o=o||{};let place=await findPlace(o.place);if(o.relocated)place=Object.assign({},place,{reloc:true});   /* cast({...,relocated:true}) marks a relocated birth chart */
  const m=/^(\d{3,4})-(\d{1,2})-(\d{1,2})$/.exec(String(o.date||''));if(!m)throw new Error('Please enter the birth date.');
  const y=+m[1],mo=+m[2],d=+m[3],unknown=!!o.unknownTime||!o.time;let h=12,mi=0;
  if(!unknown){const t=/^(\d{1,2}):(\d{2})/.exec(o.time);if(!t)throw new Error('Please enter the birth time, or tick Birth Time Unknown.');h=+t[1];mi=+t[2]}
