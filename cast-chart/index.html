@@ -234,6 +234,11 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
  .cc-rowdesk .cc-reloc>.cc-reloc-panel,.cc-rowdesk .cc-reloc>#cc-saved{order:2;flex:0 0 100%;max-width:520px;margin-left:auto;margin-right:auto}
  .cc-rowdesk .cc-cast-row{display:inline-block}
  .cc-rowdesk .cc-entry.cc-tucked{display:none}}
+/* Clear Info (Gemini, Dec 9): after a cast, Cast Another keeps the last birth data for quick fixes; Clear Info empties the fields for a new person */
+.cc-clear{display:block;margin:0 0 4px auto;min-height:36px;padding:0 16px;font:inherit;font-size:.88rem;letter-spacing:.03em;color:#e8d9b0;background:none;border:1px solid #c9b27a99;border-radius:18px;cursor:pointer;transition:color 1.2s ease,border-color 1.2s ease}
+.cc-clear:hover{color:var(--cc-gold);border-color:var(--cc-gold)}
+/* Moon phase during the Facing North flip (Gemini, Dec 9): Safari drops the soft blur filter inside a 3D turn, so a plain copy of the shadow shows only while the wheel turns */
+.ccm-hard{opacity:0}.cc-flipping .ccm-hard{opacity:1}
 /* Saved Charts (Gemini, Dec 9): up to five birth charts kept in this browser for now (accounts come later) */
 .cc-saves{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .cc-saved{max-width:520px}.cc-saved li{display:flex;align-items:center;gap:10px}.cc-saved li span{flex:1 1 auto;min-width:0}
@@ -247,6 +252,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
  <section class="cc-entry" aria-labelledby="cc-title">
   <h1 id="cc-title" class="cc-title">Cast Your Earthstrology Chart</h1>
   <form id="cc-form" class="cc-form" autocomplete="off" novalidate>
+   <button type="button" id="cc-clear" class="cc-clear" hidden>Clear Info</button>
    <label class="cc-f" for="cc-name">Name <span class="cc-opt">(optional)</span></label>
    <input id="cc-name" maxlength="60" autocomplete="off">
    <div class="cc-row2">
@@ -1616,7 +1622,7 @@ function moonSVG(C){const c=500,R0=470,R1=410,R2=278,R3=140,f1=v=>v.toFixed(1),f
  const disc=(cx,cy,r,ph,id)=>`<clipPath id="${id}"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${r}"/></clipPath><g clip-path="url(#${id})"><image href="${MOON_FACE}" x="${f1(cx-r)}" y="${f1(cy-r)}" width="${2*r}" height="${2*r}"/><path d="${darkP(cx,cy,r,ph)}" fill="#05060b" fill-opacity=".9"${fn?` transform="translate(${f1(2*cx)} 0) scale(-1 1)"`:''}/></g>`;
  const r=126,dark=darkP(c,c,r,e);
  s+=`<circle cx="${c}" cy="${c}" r="${R3}" fill="#05060b"/><g clip-path="url(#ccm-face)"><image href="${MOON_FACE}" x="${c-r}" y="${c-r}" width="${2*r}" height="${2*r}"/>`
-  +`<path d="${dark}" fill="#05060b" fill-opacity=".9" filter="url(#ccm-soft)"${fn?` transform="translate(${2*c} 0) scale(-1 1)"`:''}/></g>`
+  +`<path class="ccm-hard" d="${dark}" fill="#05060b" fill-opacity=".9"${fn?` transform="translate(${2*c} 0) scale(-1 1)"`:''}/>`+`<path d="${dark}" fill="#05060b" fill-opacity=".9" filter="url(#ccm-soft)"${fn?` transform="translate(${2*c} 0) scale(-1 1)"`:''}/></g>`
   +`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#c9b27a" stroke-opacity=".5" stroke-width="1.5"/>`;
  /* the Device's Moon wheel (Gemini, Dec 9): the wheel shrinks a little and the other planets sit just outside the zodiac ring, each with a tick */
  const K=.84,RO=R0*K,OUT=[/* Gemini, Dec 9: no planets on the web Moon chart */].filter(k=>isFinite(C.pos[k])).map(k=>({k,l:n360(C.pos[k]),d:n360(C.pos[k])}));
@@ -1943,7 +1949,7 @@ function setup(){const f=$('#cc-form');
  {const en=$('.cc-entry'),ob=document.createElement('button');ob.type='button';ob.className='cc-open';ob.textContent=BTN||'Cast Your Chart';ob.setAttribute('aria-expanded','false');ob.setAttribute('aria-controls','cc-form');
   en.insertBefore(ob,en.firstChild);en.classList.add('cc-tucked');
   /* once a chart is cast the entry tucks away again and the button reads Cast Another (Gemini, Dec 8) */
-  retuck=()=>{en.classList.remove('cc-opening');en.classList.add('cc-tucked');ob.textContent='Cast Another';ob.setAttribute('aria-expanded','false');tellHeight()};
+  retuck=()=>{const cl=$('#cc-clear');if(cl)cl.hidden=false;en.classList.remove('cc-opening');en.classList.add('cc-tucked');ob.textContent='Cast Another';ob.setAttribute('aria-expanded','false');tellHeight()};
   {const cr=$('#cc-cast-row');if(cr&&PART!=='chart'){cr.hidden=false;document.body.classList.add('cc-rowdesk');
    cr.addEventListener('click',()=>{ob.click();setTimeout(()=>{const r=en.getBoundingClientRect();if(window.parent!==window)try{window.parent.postMessage({type:'earthstrology-cast-chart-scroll',top:Math.max(0,r.top+window.scrollY)},'*')}catch(e){}else en.scrollIntoView({behavior:'smooth',block:'start'})},120)});
    new MutationObserver(()=>{cr.textContent=ob.textContent}).observe(ob,{childList:true})}}
@@ -1951,6 +1957,8 @@ function setup(){const f=$('#cc-form');
  $('#cc-hs').innerHTML=HS_LIST.map(([k,n])=>`<option value="${k}"${k===CFG.houses?' selected':''}>${esc(n)}</option>`).join('');
  const getPlace=placeBox(),unk=$('#cc-unknown'),tm=$('#cc-time');
  unk.addEventListener('change',()=>{tm.disabled=unk.checked;$('#cc-hs').disabled=unk.checked});
+ $('#cc-clear').addEventListener('click',()=>{for(const id of ['#cc-name','#cc-date','#cc-time'])$(id).value='';unk.checked=false;tm.disabled=false;$('#cc-hs').disabled=false;
+  const pl=$('#cc-place');pl.value='';pl.dispatchEvent(new Event('input'));msg('');$('#cc-name').focus({preventScroll:true})});
  f.addEventListener('submit',async e=>{e.preventDefault();msg('');const date=$('#cc-date').value,time=tm.value,pl=getPlace();
   if(!date){msg('Please enter the birth date.');$('#cc-date').focus();return}
   if(!unk.checked&&!time){msg('Please enter the birth time, or tick Birth Time Unknown.');tm.focus();return}
@@ -1975,7 +1983,7 @@ function setup(){const f=$('#cc-form');
   flash(north?'Facing North: east is on the right':'Facing South: east is on the left',6000);
   const go=()=>{LAST.fn=north;render()};if(calm||!w.animate){go();return}
   /* the slow flip (Gemini, Dec 9): to Facing North the wheel turns left to right, back to Facing South it turns right to left */
-  FLIP=true;const P='perspective(1800px) ';
+  FLIP=true;const P='perspective(1800px) ';$('.cc-stage').classList.add('cc-flipping');   /* the Moon keeps its phase while it turns (Gemini, Dec 9) */
   /* the compass and style toggle turn with the wheel, about the same center line (Gemini, Dec 9) */
   const icons=[cb,$('#cc-style')].filter(Boolean),st=$('.cc-stage'),
    spin=(el,a,b,ease)=>{const sr=st.getBoundingClientRect(),r=el.getBoundingClientRect();el.style.transformOrigin=(sr.left+sr.width/2-r.left)+'px 50%';
@@ -1983,7 +1991,7 @@ function setup(){const f=$('#cc-form');
    E1='cubic-bezier(.45,0,.85,.6)',E2='cubic-bezier(.15,.4,.55,1)';
   Promise.all([w,...icons].map(el=>spin(el,0,90*sg,E1)))
    .then(()=>{go();return Promise.all([w,...icons].map(el=>spin(el,-90*sg,0,E2)))})
-   .catch(()=>{}).then(()=>{[w,...icons].forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.style.transformOrigin=''});FLIP=false})});
+   .catch(()=>{}).then(()=>{[w,...icons].forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.style.transformOrigin=''});$('.cc-stage').classList.remove('cc-flipping');FLIP=false})});
  const cam=$('#cc-camera'),menu=$('#cc-cam-menu');
  cam.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8.5a2 2 0 0 1 2-2h2.6l1.6-2.2h5.6l1.6 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.8"/><circle cx="17.6" cy="9.4" r=".6" fill="currentColor"/></svg>');
  const items=()=>[...menu.querySelectorAll('[role=menuitem]:not([hidden])')];
