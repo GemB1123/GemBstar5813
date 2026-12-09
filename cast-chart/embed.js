@@ -26,13 +26,13 @@
  function desk(){return window.matchMedia&&matchMedia('(min-width:900px) and (pointer:fine)').matches}
  /* height of menu bars pinned to the top of the host page (WordPress admin bar, Twenty Seventeen menu that sticks on scroll, any fixed/sticky header) so the glide stops below them (Gemini, Dec 9) */
  function bar(){var h=0,a=document.getElementById('wpadminbar');if(a&&getComputedStyle(a).position==='fixed')h+=a.offsetHeight;
-  var n=document.querySelector('.navigation-top');if(n){h+=n.offsetHeight}else{var L=document.querySelectorAll('header,nav,.site-header,.elementor-sticky');for(var i=0;i<L.length;i++){var p=getComputedStyle(L[i]).position,r=L[i].getBoundingClientRect();if((p==='fixed'||p==='sticky')&&r.top<=h+2&&r.height<240){h=Math.max(h,r.bottom)}}}return h}
+  var n=document.querySelector('.navigation-top');if(n){if(window.matchMedia&&matchMedia('(min-width:48em)').matches)h+=n.offsetHeight}   /* Twenty Seventeen pins its menu only on wider screens */else{var L=document.querySelectorAll('header,nav,.site-header,.elementor-sticky');for(var i=0;i<L.length;i++){var p=getComputedStyle(L[i]).position,r=L[i].getBoundingClientRect();if((p==='fixed'||p==='sticky')&&r.top<=h+2&&r.height<240){h=Math.max(h,r.bottom)}}}return h}
  function view(f){try{f.contentWindow.postMessage({type:'earthstrology-host-view',vh:window.innerHeight-bar(),desk:desk()},'*')}catch(e){}}
  window.addEventListener('resize',function(){var L=frames();for(var i=0;i<L.length;i++)if(L[i].parentNode.getAttribute('data-part')!=='entry')view(L[i])});
- /* on desktop the page glides to The Sky Now once it is drawn, unless the visitor has already scrolled */
+ /* the page glides to The Sky Now (desktop and phones) once it is drawn, unless the visitor has already scrolled */
  /* a refresh restores the old scroll spot, so only the visitor's own scrolling cancels the glide (Gemini, Dec 9) */
  var TOUCHED=false;['wheel','touchstart','keydown','mousedown'].forEach(function(t){window.addEventListener(t,function(){TOUCHED=true},{passive:true,once:true})});
- function opening(f){if(!desk()||TOUCHED)return;setTimeout(function(){if(TOUCHED)return;var y=f.getBoundingClientRect().top+window.pageYOffset-bar()-8;
+ function opening(f){if(TOUCHED)return;   /* phones too (Gemini, Dec 9) */setTimeout(function(){if(TOUCHED)return;var y=f.getBoundingClientRect().top+window.pageYOffset-bar()-8;
   if(y>20)window.scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},900)}
  window.addEventListener('message',function(e){var d=e.data;if(!d||(ORIGIN!=='*'&&e.origin!==ORIGIN))return;
   if(d.type==='earthstrology-cast-chart-height'){var L=frames();for(var i=0;i<L.length;i++)if(L[i].contentWindow===e.source){var isEntry=L[i].parentNode.getAttribute('data-part')==='entry',min=isEntry?60:600;L[i].style.height=Math.max(min,d.height+4)+'px';
