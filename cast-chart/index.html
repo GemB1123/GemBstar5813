@@ -1839,9 +1839,9 @@ function setup(){const f=$('#cc-form');
  const vw=$('#cc-views');if(vw){vw.innerHTML=VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="false">${n}</button>`).join('');
   vw.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view)})}
  if(window.EAWheel&&EAWheel.attach)EAWheel.attach($('.cc-stage'),{tap:aspTap,dbl:earthDbl});   /* as in Main: tap the aspect circle, double tap the center; pinch to zoom on touch screens */
- if(window.ResizeObserver){const ro=new ResizeObserver(tellHeight);ro.observe(document.documentElement);if($('.cc'))ro.observe($('.cc'))}}
+ if(window.ResizeObserver){const ro=new ResizeObserver(tellHeight);ro.observe(document.body);if($('.cc'))ro.observe($('.cc'))}}
 /* inside an iframe the page tells the host its height, so the frame can grow with it (the snippet in SAVANNA.md listens) */
-function tellHeight(){try{if(window.parent!==window)window.parent.postMessage({type:'earthstrology-cast-chart-height',height:Math.ceil(PART&&$('.cc')?$('.cc').getBoundingClientRect().height+2:document.documentElement.scrollHeight)},'*')}catch(e){}}
+function tellHeight(){try{if(window.parent!==window)window.parent.postMessage({type:'earthstrology-cast-chart-height',height:Math.ceil(PART&&$('.cc')?$('.cc').getBoundingClientRect().height+2:Math.max(document.body.getBoundingClientRect().height,$('.cc')?$('.cc').getBoundingClientRect().bottom+window.scrollY:0))},'*')}catch(e){}}
 
 /* the clock chart: the sky right now over the visitor's place; it keeps time, redrawn once a minute while it shows and the page is visible */
 let NOWPL=null,TICK=0;
