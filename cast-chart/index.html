@@ -239,6 +239,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 .cc-clear:hover{color:var(--cc-gold);border-color:var(--cc-gold)}
 /* Moon phase during the Facing North flip (Gemini, Dec 9): Safari drops the soft blur filter inside a 3D turn, so a plain copy of the shadow shows only while the wheel turns */
 .ccm-hard{opacity:0}.cc-flipping .ccm-hard{opacity:1}
+.cc-clk{font-variant-numeric:tabular-nums}
 /* Saved Charts (Gemini, Dec 9): up to five birth charts kept in this browser for now (accounts come later) */
 .cc-saves{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .cc-saved{max-width:520px}.cc-saved li{display:flex;align-items:center;gap:10px}.cc-saved li span{flex:1 1 auto;min-width:0}
@@ -1720,7 +1721,7 @@ function dhHTML(C){if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=
 function sysHTML(C){return ['Geocentric','Tropical'].concat(C.cusps&&STYLE!=='moon'?[esc(HS_NAME[C.hs]||'')]:[]).join(' · ')}   /* no houses on the Moon chart (Gemini, Dec 9) */
 function infoHTML(C){const tz=C.place.tz||'UTC',d=new Date(C.ms),F=o=>{try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(d)}catch(e){return new Intl.DateTimeFormat('en-US',o).format(d)}};
  if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=C.ph,g=(k,t)=>`<svg class="cc-ig" viewBox="-15 -15 30 30" role="img" aria-label="${t}"><title>${t}</title>${glyph(k)||''}</svg>`;
- const L=['<span class="cc-in-big">'+esc(F({month:'numeric',day:'numeric',year:'2-digit'}))+(C.unknown?'':' '+esc(F({hour:'numeric',minute:'2-digit'})))+'</span>',
+ const L=['<span class="cc-in-big">'+esc(F({month:'numeric',day:'numeric',year:'2-digit'}))+(C.unknown?'':' '+(C.kind==='now'?'<span class="cc-clk" data-tz="'+esc(tz)+'">'+esc((()=>{try{return new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',second:'2-digit'}).format(new Date())}catch(e){return ''}})())+'</span>':esc(F({hour:'numeric',minute:'2-digit'}))))+'</span>',
   '<span class="cc-in-big'+(C.place.reloc?' cc-reloc-pl':'')+'"'+(C.place.reloc?' title="Relocated chart"':'')+'>'+(C.place.reloc?'<svg class="cc-pin" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15.2C6 15.2 1.2 9.6 1.2 6a4.8 4.8 0 0 1 9.6 0c0 3.6-4.8 9.2-4.8 9.2Z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1.7" fill="currentColor"/></svg><span class="cc-sr">Relocated: </span>':'')+plTap(C.place.short||C.place.label.replace(/, ([A-Z][A-Za-z .,]+)$/,(m,st)=>US_ST[st]?', '+US_ST[st]:m),C.place.label)+'</span>'];
  {const T=typeof TR==='function'?TR():null;if(T){const dT=new Date(T.ms),tzT=T.place.tz||'UTC';let t='';try{t=new Intl.DateTimeFormat('en-US',{timeZone:tzT,month:'numeric',day:'numeric',year:'2-digit',hour:'numeric',minute:'2-digit'}).format(dT).replace(',','')}catch(e){}L.push('<span class="cc-in-tr">Transits '+esc(t)+'</span>')}}   /* no houses line on the Moon chart (Gemini, Dec 9) */return L.join('<br>')}
 function labelHTML(C,T){const hs=C.cusps?(HS_NAME[C.hs]||'')+' Houses':'';   /* only the title shows (Gemini, Dec 9); date, place and houses are in the data block, and repeated here for screen readers */
@@ -2030,7 +2031,11 @@ let NOWPL=null,TICK=0;
 function nowParts(z){return Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]))}
 async function castNow(){const p=nowParts(NOWPL.tz),fn=!!(NOWC&&NOWC.fn);
  const r=await cast({date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`,place:NOWPL,kind:'now',fn});return r}
-function clock(){clearInterval(TICK);TICK=setInterval(()=>{if((SHOW==='now'||SHOW==='bi')&&NOWPL&&!document.hidden)castNow().catch(()=>{})},60000)}
+/* The Sky Now as a real clock (Gemini, Dec 9): it re-casts right as each minute turns, so it matches the phone's clock, and catches up at once when the page comes back into view. All on the device: no internet use. */
+/* the seconds tick on The Sky Now's time every second (Gemini, Dec 9); only the time text changes, the chart itself redraws each minute */
+setInterval(()=>{if(document.hidden)return;const now=new Date();document.querySelectorAll('.cc-clk').forEach(el=>{try{el.textContent=new Intl.DateTimeFormat('en-US',{timeZone:el.dataset.tz,hour:'numeric',minute:'2-digit',second:'2-digit'}).format(now)}catch(e){}})},1000);
+function clock(){clearTimeout(TICK);const tick=()=>{if((SHOW==='now'||SHOW==='bi')&&NOWPL&&!document.hidden)castNow().catch(()=>{})},next=()=>{TICK=setTimeout(()=>{tick();next()},60000-Date.now()%60000+150)};next();
+ if(!clock.vis){clock.vis=1;document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})}}
 async function start(){setup();$('#cc-stars').innerHTML=starsSVG();if(LOGO.spark)$('#cc-logo-spark').src=LOGO.spark;$('#cc-wheel').innerHTML='<div class="cc-wait">Loading the sky…</div>';
  const tex=loadTextures();NOWPL=visitorPlace();HOMEPL=NOWPL;
  try{await tex;await castNow();clock();cycleStart()}catch(e){$('#cc-wheel').innerHTML='<div class="cc-wait">Type your birth information to cast your chart.</div>'}}
