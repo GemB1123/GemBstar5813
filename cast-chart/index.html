@@ -1596,7 +1596,7 @@ function oblq(jd){const t=(jd-2451545)/36525;return 23.4392911-0.0130042*t}
 function declOf(lon,lat,jd){const e=oblq(jd)*R,l=lon*R,b=(lat||0)*R;return Math.asin(Math.sin(b)*Math.cos(e)+Math.cos(b)*Math.sin(e)*Math.sin(l))/R}
 function lonHTML(l){const m=Math.round(n360(l)*60)%21600,si=Math.floor(m/1800);
  return `<span class="cc-lon">${Math.floor(m/60)%30}°<svg viewBox="-11 -11 22 22" aria-hidden="true">${agSvg(si,0,0,19,POPEL[si%4])}</svg>${String(m%60).padStart(2,'0')}′<span class="cc-sr"> ${SIGNS[si]}</span></span>`}
-function decHTML(d){const m=Math.round(Math.abs(d)*60);return `<span class="cc-dec">Declination ${Math.floor(m/60)}° ${String(m%60).padStart(2,'0')}′ ${d<0?'S':'N'}</span>`}
+function decHTML(d){const m=Math.round(Math.abs(d)*60);return `<span class="cc-dec">${Math.floor(m/60)}°${String(m%60).padStart(2,'0')}′ ${d<0?'S':'N'}</span>`}
 let POPT=0;
 function popClose(){const p=$('#cc-pop');if(!p||p.hidden)return false;p.classList.remove('cc-on');clearTimeout(POPT);POPT=setTimeout(()=>{p.hidden=true},700);return true}
 function popAt(ev){const w=$('#cc-wheel'),st=$('.cc-stage');if(!w||!LAST)return null;const L=[...w.querySelectorAll('[data-pl],[data-tide]')];if(!L.length)return null;
