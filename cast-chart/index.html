@@ -1566,7 +1566,7 @@ const hexMix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=
 /* the Lots, by day and by night (the Sun above the horizon = day) */
 function lots(C){const a=C.cusps.asc,sn=C.pos.Sun,mn=C.pos.Moon,day=n360(sn-a)>180;
  return {Fortune:n360(day?a+mn-sn:a+sn-mn),Spirit:n360(day?a+sn-mn:a+mn-sn),day}}
-const LOTG={Fortune:'<circle r="10.5" stroke-width="2"/><path d="M-7.4 -7.4 7.4 7.4M7.4 -7.4 -7.4 7.4" stroke-width="2"/>',Spirit:'<circle r="10.5" stroke-width="2"/><path d="M0 -10.5V10.5M-10.5 0H10.5" stroke-width="2"/>'};
+const LOTG={Fortune:'<circle r="10.5" stroke-width="2"/><path d="M-7.4 -7.4 7.4 7.4M7.4 -7.4 -7.4 7.4" stroke-width="2"/>',Spirit:'<ellipse rx="9" ry="9.6" stroke-width="2"/><path d="M0 -13.5V13.5" stroke-width="2"/>'};
 function moonSVG(C){const c=500,R0=470,R1=410,R2=278,R3=140,f1=v=>v.toFixed(1),fn=!!(C.fn&&facesNorth(C)),rot=C.cusps?n360(C.cusps.asc):n360(C.pos.Sun+90),s0=fn?1:0;   /* AS on the left like the other charts (Sun on top only without a birth time) */
  const A=l=>fn?rot-l:180+l-rot,pt=(l,r)=>{const a=A(l)*R;return [c+r*Math.cos(a),c-r*Math.sin(a)]};
  const wedge=(a0,a1,ra,rb)=>{const [x0,y0]=pt(a0,ra),[x1,y1]=pt(a1,ra),[x2,y2]=pt(a1,rb),[x3,y3]=pt(a0,rb);
