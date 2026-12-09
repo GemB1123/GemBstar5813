@@ -1742,17 +1742,22 @@ function setStyle(nx,lit){if(!LAST||nx===STYLE)return;const st=$('.cc-stage'),C=
  st.insertBefore(ov,$('#cc-wheel').nextSibling);IRIS=ov;
  ov.animate([{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(72% at 50% 50%)'}],{duration:1500,easing:'cubic-bezier(.45,0,.25,1)'}).finished
   .then(()=>{render();ov.remove();if(IRIS===ov)IRIS=null}).catch(()=>{})}
-/* the opening clock chart steps through the styles every 8 seconds (1.5-second iris), three changes ending back on Earthstrology, unless the toggle is tapped or a chart is cast first (Gemini, Dec 9) */
+/* the opening clock chart steps through the styles (timing in cycleStart, Gemini Dec 9) */
 let CYC=0,CYC_N=0,CYC_ON=PART!=='entry';
-function cycleStop(){CYC_ON=false;clearInterval(CYC);CYC=0}
+function cycleStop(){CYC_ON=false;clearInterval(CYC);CYC=0;INTRO.forEach(clearTimeout);INTRO=[]}
 /* opening sequence (Gemini, Dec 9): Earth, Moon, Simple, then on Simple the day/hour glyphs shimmer and the hours table wipes up out of them,
    then back to Earth, where it stays. Any tap stops it. */
-function hoursIntro(){clearInterval(CYC);CYC=0;const ok=()=>CYC_ON&&LAST&&LAST.kind==='now'&&!document.hidden,dh=$('#cc-dh'),T=[];
- const done=()=>{if(CYC_ON){setStyle('earth',true);cycleStop()}};   /* the table stays open through the iris to Earth (Gemini, Dec 9); a tap closes it */
- if(!ok()||!dh.innerHTML){done();return}
- dh.classList.remove('cc-shim');void dh.offsetWidth;dh.classList.add('cc-shim');
- setTimeout(()=>{dh.classList.remove('cc-shim');if(!ok())return;if(!phShow(true)){done();return}setTimeout(()=>{if(ok())done()},6500)},2800)}
-function cycleStart(){if(!CYC_ON||CYC)return;CYC=setInterval(()=>{if(!CYC_ON||document.hidden||!LAST||LAST.kind!=='now'||FLIP)return;if(CYC_N>=2){CYC_N++;hoursIntro();return}setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],true);CYC_N++},9500)}
+let INTRO=[];
+/* opening sequence, retimed (Gemini, Dec 9): Earth 3 s, iris to Moon, Moon 3 s, iris to Simple; 1 s into Simple the hours table pops up,
+   and 3 s into Simple the iris returns to Earth, where it stays (the table stays open until a tap). A tap anywhere during it snaps to Earth. */
+function introStep(ms,fn){INTRO.push(setTimeout(()=>{if(!CYC_ON||document.hidden||!LAST||LAST.kind!=='now'||FLIP){cycleStop();return}fn()},ms))}
+function cycleStart(){if(!CYC_ON||INTRO.length)return;const HOLD=3000,IR=1500,S=HOLD+IR+HOLD+IR;
+ introStep(HOLD,()=>setStyle('moon',true));
+ introStep(HOLD+IR+HOLD,()=>setStyle('simple',true));
+ introStep(S+1000,()=>{phShow(true)});
+ introStep(S+3000,()=>{setStyle('earth',true);CYC_ON=false;INTRO=[]})}
+function introSnap(){if(!CYC_ON||!INTRO.length)return false;cycleStop();phClose();if(IRIS){IRIS.remove();IRIS=null}
+ if(STYLE!=='earth'&&LAST){STYLE='earth';$('#cc-info').innerHTML=infoHTML(LAST);$('#cc-sys').innerHTML=sysHTML(LAST);$('#cc-dh').innerHTML=dhHTML(LAST);render()}return true}
 function render(){const C=LAST;if(!C)return;const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();
  const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=true;   /* Gemini, Dec 9: AS triangle retired; the arrow on the AS line is enough */t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=false;syncSave();fitDesk();{const hm=LAST&&(LAST.kind==='now'?HOMEPL:LAST.home),hb=$('#cc-home');if(hb){hb.hidden=!hm||!LAST.place||hm.label===LAST.place.label;if(hm)hb.title='Back to '+hm.label}}   /* Relocate shows under every chart, birth charts too (Gemini, Dec 9) */fitTitle();requestAnimationFrame(fitTitle);tellHeight()}
 /* the title keeps its size when it fits on one line; a name too long for one line drops to the date's size and wraps to two lines */
@@ -1973,6 +1978,7 @@ function setup(){const f=$('#cc-form');
    else if(!matchMedia('(min-width:780px)').matches)ch.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
   catch(err){msg(err.message||String(err))}finally{go.disabled=false;go.textContent='Cast My Chart'}});
  document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target&&(ev.target.id==='cc-logo-spark'||(ev.target.classList&&ev.target.classList.contains('cc-pl-t')))){ev.preventDefault();ev.target.click()}});
+ document.addEventListener('click',ev=>{if(introSnap()&&ev.target.closest('.cc-stage')){ev.stopPropagation();ev.preventDefault()}},true);   /* a tap during the opening snaps to Earth (Gemini, Dec 9) */
  document.addEventListener('click',ev=>{const pt=ev.target.closest('.cc-pl-t');if(pt){ev.stopPropagation();const full=pt.textContent===pt.dataset.s;pt.textContent=full?pt.dataset.f:pt.dataset.s;fitTitle();tellHeight();return}if(ev.target.closest('.cc-about a'))return;if(ev.target.closest('#cc-logo-spark')){ev.stopPropagation();phClose();cycleStop();const was=$('#cc-pop')&&!$('#cc-pop').hidden&&$('#cc-pop').classList.contains('cc-about');popClose();if(!was)aboutShow();return}const phO=phClose();if(ev.target.closest('#cc-dh')){ev.stopPropagation();popClose();cycleStop();if(!phO)phShow();return}const open=popClose();if(ev.target.closest('button,a,input,select,label,#cc-reloc'))return;if(!ev.target.closest('.cc-stage'))return;
   const el=popAt(ev);if(el){ev.stopPropagation();cycleStop();popShow(el,ev)}},true);
  $('#cc-dh').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!phClose())phShow()}else if(e.key==='Escape')phClose()});
