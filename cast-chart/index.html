@@ -59,8 +59,14 @@ body{container-type:inline-size}
 .cc-dh{position:absolute;left:11%;bottom:2.6%;z-index:2;display:flex;gap:6px;color:#d9d6f2;pointer-events:none;filter:drop-shadow(0 0 3px #05060b)}
 .cc-dh svg{width:30px;height:30px;fill:none;stroke:currentColor}
 .cc-dh{pointer-events:auto;cursor:pointer;border-radius:8px;padding:2px 3px}.cc-dh:focus-visible{outline:1px solid var(--cc-gold)}
-.cc-ph{position:absolute;left:2.4%;bottom:13.5%;z-index:5;padding:10px 14px 12px;border:1px solid #c9b27a99;border-radius:10px;background:#0b0f26f4;color:#e9e4f7;font-size:.86rem;box-shadow:0 8px 28px #000b;pointer-events:none;opacity:0;transition:opacity .9s ease}
+.cc-ph{position:absolute;left:11%;bottom:calc(2.6% + 42px);z-index:5;padding:10px 14px 12px;border:1px solid #c9b27a99;border-radius:10px;background:#0b0f26f4;color:#e9e4f7;font-size:.86rem;box-shadow:0 8px 28px #000b;pointer-events:none;opacity:0;transition:opacity .9s ease}
 .cc-ph.cc-on{opacity:1}
+/* intro: the table wipes up out of the day/hour glyphs (Gemini, Dec 9) */
+.cc-ph.cc-wipe{opacity:1;clip-path:circle(0% at 0% 100%);transition:clip-path 1.9s cubic-bezier(.4,0,.2,1),opacity .9s ease}
+.cc-ph.cc-wipe.cc-wipe-in{clip-path:circle(160% at 0% 100%)}
+.cc-dh.cc-shim{animation:ccShim 2.6s ease-in-out both}
+@keyframes ccShim{0%,100%{color:#d9d6f2;filter:drop-shadow(0 0 3px #05060b)}50%{color:var(--cc-gold);filter:drop-shadow(0 0 10px #e8c56acc)}}
+@media (prefers-reduced-motion:reduce){.cc-dh.cc-shim{animation:none}.cc-ph.cc-wipe{clip-path:none}}
 .cc-ph-h{font-size:1.15rem;font-weight:650;color:var(--cc-gold);margin-bottom:6px;display:flex;align-items:center;gap:6px}
 .cc-ph svg{width:18px;height:18px;fill:none;stroke:currentColor;vertical-align:-4px}.cc-ph-h svg{width:24px;height:24px}
 .cc-ph table{border-collapse:collapse}.cc-ph th{font-weight:600;font-size:.78rem;color:#b9b4dc;text-align:left;padding:0 10px 4px 0}
@@ -109,7 +115,7 @@ body{container-type:inline-size}
 .cc-menu button:hover,.cc-menu button:focus-visible{background:#f1ead9}
 .cc-flash{position:absolute;left:50%;top:10px;transform:translateX(-50%);margin:0;padding:6px 12px;border-radius:8px;background:#141a3aee;color:var(--cc-night-ink);font-size:.88rem;pointer-events:none}
 .cc-flash:empty{display:none}
-@container (max-width:520px){.cc-ph{font-size:.7rem;padding:7px 9px 8px;bottom:12%}.cc-ph-h{font-size:.95rem}.cc-ph svg{width:14px;height:14px}.cc-ph td{padding:1px 6px 1px 0}.cc-ph td:nth-child(3){padding-left:6px}.cc-dh{gap:3px}.cc-dh svg{width:19px;height:19px}.cc .cc-label b{font-size:1.2rem}.cc-info{left:5px;top:4px;font-size:.6rem}.cc-stage.cc-fn .cc-info{right:5px}.cc-style{right:3px;top:3px}.cc-stage.cc-fn .cc-style{left:3px}.cc-compass{right:47px}.cc-stage.cc-fn .cc-compass{right:auto;left:47px}.cc{padding:6px}.cc-chart{padding:12px 4px 8px}.cc-label{padding:0 8px 4px;font-size:.9rem}.cc-icon{width:40px;height:40px}.cc-icon svg{width:22px;height:22px}.cc-compass{top:3px}.cc-cam{right:3px;bottom:3px}}
+@container (max-width:520px){.cc-flash{top:52px;font-size:.7rem;padding:4px 9px;white-space:nowrap}.cc-info{line-height:1.2}.cc-info .cc-in-big{font-size:1.12em;line-height:1.22}.cc-ph{font-size:.7rem;padding:7px 9px 8px;bottom:calc(2.6% + 28px)}.cc-ph-h{font-size:.95rem}.cc-ph svg{width:14px;height:14px}.cc-ph td{padding:1px 6px 1px 0}.cc-ph td:nth-child(3){padding-left:6px}.cc-dh{gap:3px}.cc-dh svg{width:19px;height:19px}.cc .cc-label b{font-size:1.2rem}.cc-info{left:5px;top:4px;font-size:.54rem}.cc-stage.cc-fn .cc-info{right:5px}.cc-style{right:3px;top:3px}.cc-stage.cc-fn .cc-style{left:3px}.cc-compass{right:47px}.cc-stage.cc-fn .cc-compass{right:auto;left:47px}.cc{padding:6px}.cc-chart{padding:12px 4px 8px}.cc-label{padding:0 8px 4px;font-size:.9rem}.cc-icon{width:40px;height:40px}.cc-icon svg{width:22px;height:22px}.cc-compass{top:3px}.cc-cam{right:3px;bottom:3px}}
 .cc-hint{margin:8px 4px 0;font-size:.8rem;color:#a9a3c9;text-align:center}
 .cc-credit{margin:6px 4px 0;font-size:.78rem;color:#a9a3c9;text-align:right}
 .cc-credit a{color:inherit}
@@ -1616,8 +1622,8 @@ function phTable(C){const ph=C.ph;if(!ph||!ph.next)return '';const tz=C.place.tz
   r+=`<tr><td class="${ph.k===i?'cc-now':''}">${g(a)}</td><td class="${ph.k===i?'cc-now':''}">${tm(ph.rise+i*dl)}</td><td class="${ph.k===12+i?'cc-now':''}">${g(b)}</td><td class="${ph.k===12+i?'cc-now':''}">${tm(ph.set+i*nl)}</td></tr>`}
  return `<div class="cc-ph-h">${g(ph.day)} ${DAYNAME[ph.day]}</div><table><thead><tr><th>Day</th><th>Time</th><th>Night</th><th>Time</th></tr></thead><tbody>${r}</tbody></table>`}
 let PHT=null;
-function phClose(){const p=$('#cc-ph');if(!p||p.hidden)return false;p.classList.remove('cc-on');clearTimeout(PHT);PHT=setTimeout(()=>{p.hidden=true},900);return true}
-function phShow(){const C=LAST,p=$('#cc-ph');if(!C||!p)return;const h=phTable(C);if(!h)return;clearTimeout(PHT);p.innerHTML=h;p.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('cc-on')))}
+function phClose(){const p=$('#cc-ph');if(!p||p.hidden)return false;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');clearTimeout(PHT);PHT=setTimeout(()=>{p.hidden=true},900);return true}
+function phShow(wipe){const C=LAST,p=$('#cc-ph');if(!C||!p)return false;const h=phTable(C);if(!h)return false;clearTimeout(PHT);p.innerHTML=h;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');if(wipe)p.classList.add('cc-wipe');p.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('cc-on',...(wipe?['cc-wipe-in']:[]))));return true}
 function dhHTML(C){if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=C.ph;if(!ph)return '';
  const g=(k,t)=>`<svg viewBox="-15 -15 30 30" role="img" aria-label="${t}"><title>${t}</title>${glyph(k)||''}</svg>`;return g(ph.day,'Day of '+ph.day)+g(ph.hour,'Hour of '+ph.hour)}
 function infoHTML(C){const tz=C.place.tz||'UTC',d=new Date(C.ms),F=o=>{try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(d)}catch(e){return new Intl.DateTimeFormat('en-US',o).format(d)}};
@@ -1647,7 +1653,14 @@ function setStyle(nx,lit){if(!LAST||nx===STYLE)return;const st=$('.cc-stage'),C=
 /* the opening clock chart steps through the styles every 8 seconds (1.5-second iris), three changes ending back on Earthstrology, unless the toggle is tapped or a chart is cast first (Gemini, Dec 9) */
 let CYC=0,CYC_N=0,CYC_ON=PART!=='entry';
 function cycleStop(){CYC_ON=false;clearInterval(CYC);CYC=0}
-function cycleStart(){if(!CYC_ON||CYC)return;CYC=setInterval(()=>{if(!CYC_ON||document.hidden||!LAST||LAST.kind!=='now'||FLIP)return;setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],true);if(++CYC_N>=3)cycleStop()},9500)}
+/* opening sequence (Gemini, Dec 9): Earth, Moon, Simple, then on Simple the day/hour glyphs shimmer and the hours table wipes up out of them,
+   then back to Earth, where it stays. Any tap stops it. */
+function hoursIntro(){clearInterval(CYC);CYC=0;const ok=()=>CYC_ON&&LAST&&LAST.kind==='now'&&!document.hidden,dh=$('#cc-dh'),T=[];
+ const done=()=>{if(CYC_ON){phClose();setTimeout(()=>{if(CYC_ON){setStyle('earth',true);cycleStop()}},1000)}};
+ if(!ok()||!dh.innerHTML){done();return}
+ dh.classList.remove('cc-shim');void dh.offsetWidth;dh.classList.add('cc-shim');
+ setTimeout(()=>{dh.classList.remove('cc-shim');if(!ok())return;if(!phShow(true)){done();return}setTimeout(()=>{if(ok())done()},7400)},2800)}
+function cycleStart(){if(!CYC_ON||CYC)return;CYC=setInterval(()=>{if(!CYC_ON||document.hidden||!LAST||LAST.kind!=='now'||FLIP)return;if(CYC_N>=2){CYC_N++;hoursIntro();return}setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],true);CYC_N++},9500)}
 function render(){const C=LAST;if(!C)return;const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();
  const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=!(ok&&C.cusps&&STYLE!=='moon');t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=C.kind!=='now';tellHeight()}
 /* ---------- tap for details (Gemini, Dec 9): planets and points in every style, and the tide pointers on the Moon chart ---------- */
