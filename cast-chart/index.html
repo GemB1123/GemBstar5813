@@ -254,6 +254,14 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 .cc-saved .cc-x{flex:0 0 auto;width:32px;height:32px;border-radius:16px;border:1px solid #3a3e52;background:none;color:#9aa0b8;font:inherit;font-size:1rem;line-height:1;cursor:pointer;transition:color 1.2s ease,border-color 1.2s ease}
 .cc-saved .cc-x:hover{color:var(--cc-gold);border-color:var(--cc-gold)}
 
+/* Teacher mode (?teacher=1): black, edge to edge, chart centered and as large as the screen allows */
+html.cc-teach,html.cc-teach body{background:#000}
+.cc-teach .cc{max-width:none;padding:0;gap:28px}
+.cc-teach .cc-chart{max-width:none!important;width:100%;border-radius:0;background:#000;padding-left:0;padding-right:0;box-sizing:border-box}
+.cc-teach .cc-stage{border:0;border-radius:0}
+.cc-teach .cc-hint{display:none}
+.cc-teach .cc-reloc{margin-top:40px}
+
 </style>
 </head><body>
 <main class="cc" id="cc">
@@ -1387,6 +1395,9 @@ const PART=(()=>{try{const v=new URLSearchParams(location.search).get('part');re
 /* host flags (Gemini, Dec 9): cast=1 = The Sky Now only, with a Cast Your Chart button that takes the visitor to the host's Cast Your Chart page (homepage);
    join=1 = after a birth chart is cast, an Add Your Celestial Timings button scrolls the host page to its mailing list ask */
 const HOSTQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new Map()}})(),CASTLINK=HOSTQ.get('cast')==='1',JOINASK=HOSTQ.get('join')==='1',OPENQ=HOSTQ.get('open')==='1';
+/* Teacher mode (Gemini, Dec 9), for screen recordings: open the widget page with ?teacher=1. Black page, the chart fills the screen,
+   centered with its title and systems line; Relocate, Cast and the rest sit below it, a scroll away. No opening cycle. */
+const TEACH=HOSTQ.get('teacher')==='1';if(TEACH)document.documentElement.classList.add('cc-teach');
 if(PART)document.documentElement.dataset.ccPart=PART;
 /* ?button= renames the tucked entry's button (the homepage says Cast Your Earthstrology Chart) */
 const BTN=(()=>{try{return (new URLSearchParams(location.search).get('button')||'').slice(0,40)}catch(e){return ''}})();
@@ -2041,7 +2052,10 @@ function setup(){const f=$('#cc-form');
  if(window.ResizeObserver){const ro=new ResizeObserver(tellHeight);ro.observe(document.body);if($('.cc'))ro.observe($('.cc'))}}
 /* inside an iframe the page tells the host its height, so the frame can grow with it (the snippet in SAVANNA.md listens) */
 /* desktop (Gemini, Dec 9): the chart square is sized so the title, the square and the Geocentric · Tropical · Placidus line fit in the window */
-let HOSTVH=0;function fitDesk(){const st=$('.cc-stage'),ch=$('.cc-chart');if(!st||!ch)return;const vh=HOSTVH||(window.parent===window?window.innerHeight:0);
+function fitTeach(st,ch){const h=$('#cc-head'),sy=$('#cc-sys'),W=window.innerWidth,H=window.innerHeight,
+ hh=h?h.getBoundingClientRect().height:40,sh=sy?sy.getBoundingClientRect().height+parseFloat(getComputedStyle(sy).marginTop):20,S=Math.floor(Math.min(W,H-hh-sh-16));
+ st.style.maxWidth=S+'px';ch.style.maxWidth='none';if(h){h.style.maxWidth=S+'px';h.style.margin='0 auto'}ch.style.paddingTop=Math.max(0,Math.floor((H-S-hh-sh)/2))+'px'}
+let HOSTVH=0;function fitDesk(){const st=$('.cc-stage'),ch=$('.cc-chart');if(!st||!ch)return;if(TEACH){fitTeach(st,ch);return}const vh=HOSTVH||(window.parent===window?window.innerHeight:0);
  if(!vh||!matchMedia('(min-width:900px) and (pointer:fine)').matches){st.style.maxWidth='';ch.style.maxWidth='';return}
  const h=$('#cc-head'),sy=$('#cc-sys'),cs=getComputedStyle(ch),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),ph=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
  const extra=(h?h.getBoundingClientRect().height:40)+(sy?sy.getBoundingClientRect().height+parseFloat(getComputedStyle(sy).marginTop):24)+pad+30,S=Math.max(440,Math.floor(0.85*Math.min(1100,vh-extra)));   /* Gemini, Dec 9: 85% of the window fit */
@@ -2064,7 +2078,7 @@ function clock(){clearTimeout(TICK);const tick=()=>{if((SHOW==='now'||SHOW==='bi
  if(!clock.vis){clock.vis=1;document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})}}
 async function start(){setup();$('#cc-stars').innerHTML=starsSVG();if(LOGO.spark)$('#cc-logo-spark').src=LOGO.spark;$('#cc-wheel').innerHTML='<div class="cc-wait">Loading the sky…</div>';
  const tex=loadTextures();NOWPL=visitorPlace();HOMEPL=NOWPL;
- try{await tex;await castNow();clock();if(OPENQ){cycleStop();openEntry()}else if(!CASTLINK)cycleStart();else cycleStop()}   /* homepage: stays on Earthstrology until the visitor taps the toggle (Gemini, Dec 9) */catch(e){$('#cc-wheel').innerHTML='<div class="cc-wait">Type your birth information to cast your chart.</div>'}}
+ try{await tex;await castNow();clock();if(OPENQ){cycleStop();openEntry()}else if(!CASTLINK&&!TEACH)cycleStart();else cycleStop()}   /* homepage: stays on Earthstrology until the visitor taps the toggle (Gemini, Dec 9) */catch(e){$('#cc-wheel').innerHTML='<div class="cc-wait">Type your birth information to cast your chart.</div>'}}
 window.CastChart={mode:MODE,cast:o=>cast(o),imageCanvas,get last(){return LAST},ready:null};
 window.CastChart.ready=document.readyState==='loading'?new Promise(ok=>document.addEventListener('DOMContentLoaded',()=>start().then(ok))):start();
 })();
