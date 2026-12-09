@@ -1754,14 +1754,14 @@ async function imageCanvas(){const C=LAST;if(!C)throw new Error('Cast a chart fi
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(m.replace('<svg','<svg fill="none" stroke="#d9d6f2" width="120" height="120"'))});
  const [img,sp,...dh]=await Promise.all([loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)),loadImg(LOGO.spark).catch(()=>null),...dhSrc.map(u=>loadImg(u).catch(()=>null))]);
  /* measure the heading: the title keeps its size on one line, or drops to 80% on two lines when the block leaves too little room */
- const mc=document.createElement('canvas').getContext('2d'),ifs=Math.round(fs*1.05),ilh=Math.round(ifs*1.3),pinW=Math.round(ifs*.95);
+ const mc=document.createElement('canvas').getContext('2d'),ifs=Math.round(W*.031),ilh=Math.round(ifs*1.3),pinW=Math.round(ifs*.95);
  mc.font=F(400,ifs);const iw=Math.max(0,...info.map(l=>mc.measureText(l.t).width+(l.reloc?pinW:0)));
- const room=W-pad*2-iw-Math.round(fs*1.2);let tfs=Math.round(fs*1.7);mc.font=F(650,tfs);let tl=[C.title];
+ const room=W-pad*2-iw-Math.round(fs*1.2);let tfs=Math.round(W*.053);mc.font=F(650,tfs);let tl=[C.title];
  if(mc.measureText(C.title).width>room){tfs=Math.round(tfs*.8);mc.font=F(650,tfs);const wd=C.title.split(' ');let a='',lines=[];
   for(const w of wd){const t=a?a+' '+w:w;if(a&&mc.measureText(t).width>room){lines.push(a);a=w}else a=t}if(a)lines.push(a);
   tl=lines.length>2?[lines[0],lines.slice(1).join(' ')]:lines}
  const tlh=Math.round(tfs*1.2),headH=Math.max(tl.length*tlh,info.length*ilh),top=pad+headH+Math.round(fs*.9);
- const foot=Math.round(fs*4.2),H=top+S+foot;
+ const foot=Math.round(fs*4.8),H=top+S+foot;
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle=STAR_BG;g.fillRect(0,0,W,H);
  g.textBaseline='alphabetic';const base=pad+headH;
  g.fillStyle='#f5c35c';g.font=F(650,tfs);tl.forEach((l,i)=>g.fillText(l,pad,base-(tl.length-1-i)*tlh-Math.round(tfs*.18)));
@@ -1773,8 +1773,8 @@ async function imageCanvas(){const C=LAST;if(!C)throw new Error('Cast a chart fi
  drawSquare(g,0,top,S);g.drawImage(img,wo,top+wo,ws,ws);
  let sx=S*.024,sh=S*.09,sw=0;if(sp){sw=sh*sp.naturalWidth/sp.naturalHeight;g.drawImage(sp,sx,top+S-S*.022-sh,sw,sh)}
  const dz=Math.round(S*.042);let dx=sx+sw+S*.03;dh.forEach(im=>{if(!im)return;g.drawImage(im,dx,top+S-S*.026-dz,dz,dz);dx+=dz+S*.008});
- g.textAlign='center';g.fillStyle='#bdb8de';g.font=F(400,Math.round(fs*.9));g.textBaseline='top';g.fillText(sys,W/2,top+S+Math.round(fs*.75));
- g.fillStyle='#a9a3c9';g.font=F(400,Math.round(fs*.8));g.fillText(CFG.footer,W/2,top+S+Math.round(fs*2.45));g.textAlign='left';
+ g.textAlign='center';g.fillStyle='#bdb8de';g.font=F(400,Math.round(W*.026));g.textBaseline='top';g.fillText(sys,W/2,top+S+Math.round(fs*.75));
+ g.fillStyle='#a9a3c9';g.font=F(400,Math.round(W*.026));g.fillText(CFG.footer,W/2,top+S+Math.round(fs*2.6));g.textAlign='left';
  return cv}
 const fileName=ext=>`earthstrology-chart${LAST&&LAST.name?'-'+LAST.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):''}.${ext}`;
 let DL=null;if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});   /* the Claude artifact viewer (the Sandbox): saves go through its downloads capability */
