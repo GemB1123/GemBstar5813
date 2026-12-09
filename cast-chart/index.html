@@ -167,7 +167,7 @@ body{container-type:inline-size}
 /* Chart first (Gemini, Dec 8 2026): the chart on top, the data entry beneath, at every width */
 .cc{grid-template-columns:minmax(0,1fr)!important}
 .cc-chart{order:-1;width:100%;max-width:820px;justify-self:center}
-@media (min-width:900px) and (pointer:fine){.cc-chart{max-width:1100px}.cc-stage{max-width:1100px}}   /* larger on desktop, but never taller than the window (fitDesk) */
+@media (min-width:900px) and (pointer:fine){.cc-chart{max-width:935px}.cc-stage{max-width:935px}}   /* larger on desktop, but never taller than the window (fitDesk) */
 .cc-entry{width:100%;max-width:560px;justify-self:center}
 /* No tap hints: visitors discover the center on their own (Gemini, Dec 8) */
 .cc-hint{display:none!important}
@@ -1989,7 +1989,7 @@ function setup(){const f=$('#cc-form');
 let HOSTVH=0;function fitDesk(){const st=$('.cc-stage'),ch=$('.cc-chart');if(!st||!ch)return;const vh=HOSTVH||(window.parent===window?window.innerHeight:0);
  if(!vh||!matchMedia('(min-width:900px) and (pointer:fine)').matches){st.style.maxWidth='';ch.style.maxWidth='';return}
  const h=$('#cc-head'),sy=$('#cc-sys'),cs=getComputedStyle(ch),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),ph=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
- const extra=(h?h.getBoundingClientRect().height:40)+(sy?sy.getBoundingClientRect().height+parseFloat(getComputedStyle(sy).marginTop):24)+pad+30,S=Math.max(440,Math.min(1100,Math.floor(vh-extra)));
+ const extra=(h?h.getBoundingClientRect().height:40)+(sy?sy.getBoundingClientRect().height+parseFloat(getComputedStyle(sy).marginTop):24)+pad+30,S=Math.max(440,Math.floor(0.85*Math.min(1100,vh-extra)));   /* Gemini, Dec 9: 85% of the window fit */
  st.style.maxWidth=S+'px';ch.style.maxWidth=(S+ph)+'px'}
 window.addEventListener('message',e=>{const d=e.data;if(d&&d.type==='earthstrology-host-view'&&e.source===window.parent){const v=+d.vh||0;if(v!==HOSTVH){HOSTVH=v;fitDesk();tellHeight()}}});
 window.addEventListener('resize',()=>{if(window.parent===window)fitDesk()});
