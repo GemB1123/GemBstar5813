@@ -223,6 +223,16 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 .cc-recent li.cc-cur:hover{background:none}.cc-recent li.cc-cur svg{width:11px;height:15px;flex:0 0 auto}
 .cc-recent li.cc-none{color:#8b8fa6;cursor:default}.cc-recent li.cc-none:hover{background:none}
 @media (prefers-reduced-motion:reduce){.cc-recent{animation:none}}
+/* desktop (Gemini, Dec 9): Relocate, Cast Your Chart and Saved Charts side by side under the chart; their panels open below the row */
+.cc-cast-row{color:#05060b;background:#c8962e;border-color:#c8962e;font-weight:650}
+.cc-cast-row:hover{color:#05060b;filter:brightness(1.1);border-color:#c8962e}
+.cc-rowdesk .cc-cast-row{display:none}
+@media (min-width:900px) and (pointer:fine){
+ .cc-rowdesk .cc-reloc{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:14px}
+ .cc-rowdesk .cc-reloc>.cc-reloc-btn,.cc-rowdesk .cc-reloc>.cc-cast-row,.cc-rowdesk .cc-reloc>.cc-saves{order:1}
+ .cc-rowdesk .cc-reloc>.cc-reloc-panel,.cc-rowdesk .cc-reloc>#cc-saved{order:2;flex:0 0 100%;max-width:520px;margin-left:auto;margin-right:auto}
+ .cc-rowdesk .cc-cast-row{display:inline-block}
+ .cc-rowdesk .cc-entry.cc-tucked{display:none}}
 /* Saved Charts (Gemini, Dec 9): up to five birth charts kept in this browser for now (accounts come later) */
 .cc-saves{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .cc-saved{max-width:520px}.cc-saved li{display:flex;align-items:center;gap:10px}.cc-saved li span{flex:1 1 auto;min-width:0}
@@ -291,6 +301,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
     <button type="button" id="cc-recent-btn" class="cc-here" aria-expanded="false" aria-controls="cc-recent">Recent Places</button>
     <ul id="cc-recent" class="cc-reloc-list cc-recent" hidden></ul>
    </div>
+   <button type="button" id="cc-cast-row" class="cc-here cc-cast-row" hidden>Cast Your Chart</button>
    <div class="cc-saves"><button type="button" id="cc-saved-btn" class="cc-here" aria-expanded="false" aria-controls="cc-saved">Saved Charts</button></div>
    <ul id="cc-saved" class="cc-reloc-list cc-recent cc-saved" hidden></ul>
   </div>
@@ -1932,6 +1943,9 @@ function setup(){const f=$('#cc-form');
   en.insertBefore(ob,en.firstChild);en.classList.add('cc-tucked');
   /* once a chart is cast the entry tucks away again and the button reads Cast Another (Gemini, Dec 8) */
   retuck=()=>{en.classList.remove('cc-opening');en.classList.add('cc-tucked');ob.textContent='Cast Another';ob.setAttribute('aria-expanded','false');tellHeight()};
+  {const cr=$('#cc-cast-row');if(cr&&PART!=='chart'){cr.hidden=false;document.body.classList.add('cc-rowdesk');
+   cr.addEventListener('click',()=>{ob.click();setTimeout(()=>{const r=en.getBoundingClientRect();if(window.parent!==window)try{window.parent.postMessage({type:'earthstrology-cast-chart-scroll',top:Math.max(0,r.top+window.scrollY)},'*')}catch(e){}else en.scrollIntoView({behavior:'smooth',block:'start'})},120)});
+   new MutationObserver(()=>{cr.textContent=ob.textContent}).observe(ob,{childList:true})}}
   ob.addEventListener('click',()=>{en.classList.remove('cc-tucked');en.classList.add('cc-opening');ob.setAttribute('aria-expanded','true');const d=$('#cc-date');if(d)setTimeout(()=>d.focus({preventScroll:true}),300);tellHeight()})}
  $('#cc-hs').innerHTML=HS_LIST.map(([k,n])=>`<option value="${k}"${k===CFG.houses?' selected':''}>${esc(n)}</option>`).join('');
  const getPlace=placeBox(),unk=$('#cc-unknown'),tm=$('#cc-time');
