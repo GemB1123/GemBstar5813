@@ -42,7 +42,7 @@ body{container-type:inline-size}
 .cc-label .cc-sub{color:#c9c3f5}
 /* chart data block in the square's upper-left corner (Gemini, Dec 9): date time + planetary day and hour glyphs, place, Geocentric, Tropical, houses */
 .cc-info{position:absolute;left:12px;top:10px;z-index:2;font-size:.74rem;line-height:1.32;color:#d9d6f2;pointer-events:none;text-shadow:0 0 4px #05060b,0 0 2px #05060b;transition:top 1.6s ease}
-.cc-info .cc-ig{width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:var(--cc-gold);color:var(--cc-gold);margin-left:.18em}
+.cc-info .cc-ig{width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;color:inherit;margin-left:.18em}   /* same color as the date and time (Gemini, Dec 9) */
 .cc-stage.cc-south .cc-info{top:60px}
 .cc-stage.cc-st-moon .cc-info{top:13%}   /* Moon style: under the phase strip */
 .cc-stage{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;aspect-ratio:1;max-width:860px;margin:0 auto;background:#05060b;border:1px solid #232a4a;border-radius:4px;overflow:hidden}
@@ -1590,7 +1590,7 @@ function planHour(C){try{const {jd,lat,lon}=C,p=sunEvent(jd,lat,lon,-1),n=p&&sun
 function infoHTML(C){const tz=C.place.tz||'UTC',d=new Date(C.ms),F=o=>{try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(d)}catch(e){return new Intl.DateTimeFormat('en-US',o).format(d)}};
  if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=C.ph,g=(k,t)=>`<svg class="cc-ig" viewBox="-15 -15 30 30" role="img" aria-label="${t}"><title>${t}</title>${glyph(k)||''}</svg>`;
  const L=[esc(F({month:'numeric',day:'numeric',year:'2-digit'}))+(C.unknown?'':' '+esc(F({hour:'numeric',minute:'2-digit'})))+(ph?' '+g(ph.day,'Day of '+ph.day)+g(ph.hour,'Hour of '+ph.hour):''),
-  esc(C.place.short||C.place.label.replace(/, ([A-Z][A-Za-z .,]+)$/,(m,st)=>US_ST[st]?', '+US_ST[st]:m)),'Geocentric','Tropical'];if(C.cusps)L.push(esc(HS_NAME[C.hs]||''));return L.join('<br>')}
+  esc(C.place.short||C.place.label.replace(/, ([A-Z][A-Za-z .,]+)$/,(m,st)=>US_ST[st]?', '+US_ST[st]:m)),'Geocentric','Tropical'];if(C.cusps&&STYLE!=='moon')L.push(esc(HS_NAME[C.hs]||''));   /* no houses line on the Moon chart (Gemini, Dec 9) */return L.join('<br>')}
 function labelHTML(C,T){const hs=C.cusps?(HS_NAME[C.hs]||'')+' Houses'+(C.polar?' (Whole Sign near the poles)':''):'';
  return `${T?'<i class="cc-dot cc-gold" aria-hidden="true"></i>':''}<b>${esc(C.title)}</b><br>${esc(C.when.date)}${C.when.time?' · '+esc(C.when.time):''}<br><span class="cc-sub">${esc(C.place.label)}${hs?' · '+esc(hs):''}${C.fn&&facesNorth(C)?' · Facing North':''}</span>${T?`<br><span class="cc-tr"><i class="cc-dot cc-silver" aria-hidden="true"></i>Transits · ${esc(T.when.date)} · ${esc(T.when.time)} · ${esc(T.place.label)}</span>`:''}`}
 /* for screen readers: the positions as a list (the wheel itself is a picture) */
@@ -1604,7 +1604,7 @@ function stageStyle(C){const st=$('.cc-stage');STYLES.forEach(x=>st.classList.to
 let IRIS=null;
 function setStyle(nx,lit){if(!LAST||nx===STYLE)return;const st=$('.cc-stage'),C=LAST,T=TR(),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const b=$('#cc-style');if(lit){b.classList.add('cc-lit');setTimeout(()=>b.classList.remove('cc-lit'),2300)}
- STYLE=nx;if(calm||!Element.prototype.animate){render();return}
+ STYLE=nx;$('#cc-info').innerHTML=infoHTML(C);if(calm||!Element.prototype.animate){render();return}
  if(IRIS){IRIS.remove();IRIS=null}const ov=document.createElement('div');ov.className='cc-iris';
  ov.style.background=STAR_BG;ov.innerHTML=$('#cc-stars').outerHTML.replace('id="cc-stars"','')+`<div class="cc-in">${styleSVG(C,T)}</div>`;
  st.insertBefore(ov,$('#cc-wheel').nextSibling);IRIS=ov;
