@@ -742,7 +742,7 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
     textured, sunlit planet inside a soft golden disc; halo is the glow color (gold, or silver for transits on two planet rings) */
  const LIT=(c,t)=>{const m=/^#([0-9a-f]{6})$/i.exec(String(c));if(!m)return c;const n=parseInt(m[1],16),q=x=>Math.round(x+(255-x)*t);return '#'+[n>>16,n>>8&255,n&255].map(v=>q(v).toString(16).padStart(2,'0')).join('')};   /* a lighter tint of an aspect color: highlighted aspects glow brighter (Gemini, Nov 29) */
  const TBALL=(k,ri,d,halo,tit)=>{const p=opts.ballPic&&opts.ballPic(k,ri);if(!p||!p.url)return null;const r=3.3,e=r*(p.ext||1),X=f(d[0]),Y=f(d[1]);
-  return `<circle cx="${X}" cy="${Y}" r="7.4" fill="${halo}" opacity=".22"/><circle cx="${X}" cy="${Y}" r="5.2" fill="${halo}" opacity=".38"/><image href="${p.url}" data-ph="1" x="${f(d[0]-e)}" y="${f(d[1]-e)}" width="${f(2*e)}" height="${f(2*e)}"/><circle cx="${X}" cy="${Y}" r="${f(r+.35)}" fill="none" stroke="${halo}" stroke-width=".6" opacity=".9"><title>${tit}</title></circle>`};
+  return `<circle cx="${X}" cy="${Y}" r="7.4" fill="${halo}" opacity=".22"/><circle cx="${X}" cy="${Y}" r="5.2" fill="${halo}" opacity=".38"/><image href="${p.url}" data-ph="1"${p.flip?` transform="matrix(-1 0 0 1 ${f(2*d[0])} 0)"`:''} x="${f(d[0]-e)}" y="${f(d[1]-e)}" width="${f(2*e)}" height="${f(2*e)}"/><circle cx="${X}" cy="${Y}" r="${f(r+.35)}" fill="none" stroke="${halo}" stroke-width=".6" opacity=".9"><title>${tit}</title></circle>`};
  const BALLS=[],R2P=RING2&&opts.ring2Style==='planet',pcK=k=>(C.pl&&C.pl[k])||T.pl[k]||T.gold;
  const RCOL=T.ringCols||[];
  /* hover: name, degree minute second, sign, retrograde, and declination when the app gives it (Gemini, Nov 16) */
@@ -1569,7 +1569,7 @@ function wheelSVG(C,T){const sg=C.lat<0?-1:1,look=window.EALook?EALook.wheelOpts
   sky:(R0,E,room)=>skySVG(C,R0,E,room),
   latShift:(k,e)=>(C.lat_[k]||0)*LAT_K*e/259*sg,
   moonPath:(l,e)=>{const b=Math.asin(Math.sin(5.145*R)*Math.sin((l-C.pos.Node)*R))/R;return b*LAT_K*e/259*sg},
-  ballPic:(k,ri)=>ballPic(ri&&T?T:C,k),
+  ballPic:(k,ri)=>{const p=ballPic(ri&&T?T:C,k);return p&&C.lat<0&&!(C.fn&&facesNorth(C))?Object.assign({},p,{flip:true}):p},   /* southern phases in BOTH facings (Gemini, Dec 9): Facing North gets them from mirror(), Facing South flips each ball here */
   earth:VIEW.earth==='none'?false:VIEW.earth,earthSVG:r=>earthSVG(C,r),
   glyph,sign:agSvg,
   aspects:VIEW.set==='sym'?false:pp=>aspLines(pp),pictures:VIEW.set==='sym'?pp=>symPictures(pp):null,setLabel:SETN[VIEW.set],
@@ -1633,9 +1633,9 @@ function moonSVG(C){const c=500,R0=470,R1=410,R2=278,R3=140,f1=v=>v.toFixed(1),f
   s+=`<line x1="${f1(t0)}" y1="${f1(u0)}" x2="${f1(t1)}" y2="${f1(u1)}" stroke="${b[2]}" stroke-width="3" stroke-linecap="round"/><circle cx="${f1(x)}" cy="${f1(y)}" r="27" fill="#0b0f26" fill-opacity=".75"/>`
    +`<g data-pl="${b[0]}" data-lon="${n360(b[1]).toFixed(4)}" transform="translate(${f1(x)} ${f1(y)}) scale(1.45)" fill="none" stroke="${b[2]}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" color="${b[2]}">${glyph(b[0])||LOTG[b[0]]||''}</g>`
    +`<title>${PNAME[b[0]]||b[0]} ${dms(b[1])}</title>`});
- /* the Moon's face, lit for the phase: waxing lit on the right as seen facing south, on the left Facing North */
+ /* the Moon's face, lit for the phase: waxing lit on the right on northern charts, on the left on every southern chart in both facings (Gemini, Dec 9: phases as seen from the chart's hemisphere) */
  const darkP=(cx,cy,r,e)=>{const rx=f1(Math.abs(Math.cos(e*R))*r);return e<180?`M${f1(cx)} ${f1(cy-r)}A${r} ${r} 0 0 0 ${f1(cx)} ${f1(cy+r)}A${rx} ${r} 0 0 ${e<90?0:1} ${f1(cx)} ${f1(cy-r)}Z`:`M${f1(cx)} ${f1(cy-r)}A${r} ${r} 0 0 1 ${f1(cx)} ${f1(cy+r)}A${rx} ${r} 0 0 ${e<270?0:1} ${f1(cx)} ${f1(cy-r)}Z`};
- const disc=(cx,cy,r,ph,id)=>`<clipPath id="${id}"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${r}"/></clipPath><g clip-path="url(#${id})"><image href="${MOON_FACE}" x="${f1(cx-r)}" y="${f1(cy-r)}" width="${2*r}" height="${2*r}"/><path d="${darkP(cx,cy,r,ph)}" fill="#05060b" fill-opacity=".9"${fn?` transform="translate(${f1(2*cx)} 0) scale(-1 1)"`:''}/></g>`;
+ const disc=(cx,cy,r,ph,id)=>`<clipPath id="${id}"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${r}"/></clipPath><g clip-path="url(#${id})"><image href="${MOON_FACE}" x="${f1(cx-r)}" y="${f1(cy-r)}" width="${2*r}" height="${2*r}"/><path d="${darkP(cx,cy,r,ph)}" fill="#05060b" fill-opacity=".9"${C.lat<0?` transform="translate(${f1(2*cx)} 0) scale(-1 1)"`:''}/></g>`;
  const r=126,dark=darkP(c,c,r,e);
  s+=`<circle cx="${c}" cy="${c}" r="${R3}" fill="#05060b"/><g clip-path="url(#ccm-face)"><image href="${MOON_FACE}" x="${c-r}" y="${c-r}" width="${2*r}" height="${2*r}"/>`
   +`<path class="ccm-hard" d="${dark}" fill="#05060b" fill-opacity=".9"${fn?` transform="translate(${2*c} 0) scale(-1 1)"`:''}/>`+`<path d="${dark}" fill="#05060b" fill-opacity=".9" filter="url(#ccm-soft)"${fn?` transform="translate(${2*c} 0) scale(-1 1)"`:''}/></g>`
