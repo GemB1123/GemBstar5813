@@ -174,7 +174,7 @@ body{container-type:inline-size}
 .cc-views[hidden]{display:none!important}
 .cc-views button{min-height:44px;padding:0 14px;font:inherit;font-size:.9rem;color:#e8e3ff;background:#141a33;border:1px solid #4a5277;border-radius:22px;cursor:pointer}
 .cc-views button[aria-pressed=true]{color:#1a1405;background:var(--cc-gold);border-color:var(--cc-gold);font-weight:650}
-.cc-dayrow{display:inline-flex;align-items:center;gap:6px}.cc-views .cc-dayb{min-width:44px;padding:0 12px;font-size:1rem;font-weight:650;letter-spacing:.04em;line-height:1;color:var(--cc-gold);white-space:nowrap}
+.cc-dayrow{display:inline-flex;align-items:center;gap:6px}.cc-views .cc-dayb{min-width:44px;padding:0 12px;font-size:.95rem;font-weight:650;letter-spacing:.02em;line-height:1;color:var(--cc-gold);white-space:nowrap;display:inline-flex;align-items:center;gap:.3em}.cc-dayb .cc-ar{font-size:1.9em;font-weight:400;line-height:.6;margin-top:-.12em}
 .cc-views button:focus-visible{outline:2px solid var(--cc-gold);outline-offset:2px}
 .cc-dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;margin-right:.4em;vertical-align:.06em}
 .cc-gold{background:#f5c35c}.cc-silver{background:#d6dae2}
@@ -2215,7 +2215,7 @@ function setup(){const f=$('#cc-form');
  menu.addEventListener('click',async e=>{const b=e.target.closest('[data-ex]');if(!b)return;open(false);cam.focus();
   try{if(b.dataset.ex==='copy')await copy();else if(b.dataset.ex==='share')await sharePic();else await save(b.dataset.ex)}catch(err){flash(b.dataset.ex==='copy'?'This browser would not copy the picture. Try Save As PNG.':'The picture could not be made. '+(err.message||''))}});
  const vw=$('#cc-views');if(vw){vw.innerHTML=VIEWS.map(([k,n])=>{const b=`<button type="button" data-view="${k}" aria-pressed="false">${n}</button>`;   /* day back / day forward beside Today's Transits (Gemini, Dec 10) */
-   return k==='now'?`<span class="cc-dayrow"><button type="button" class="cc-dayb" data-day="-1" aria-label="Previous day">‹ D</button>${b}<button type="button" class="cc-dayb" data-day="1" aria-label="Next day">D ›</button></span>`:b}).join('');
+   return k==='now'?`<span class="cc-dayrow"><button type="button" class="cc-dayb" data-day="-1" aria-label="Previous day"><span class="cc-ar" aria-hidden="true">‹</span> Day</button>${b}<button type="button" class="cc-dayb" data-day="1" aria-label="Next day">Day <span class="cc-ar" aria-hidden="true">›</span></button></span>`:b}).join('');
   vw.addEventListener('click',e=>{const d=e.target.closest('[data-day],[data-now]');if(d){e.stopPropagation();hourGo(d.dataset.now?null:(NOWAT||Date.now())+864e5*+d.dataset.day,true);return}const b=e.target.closest('[data-view]');if(!b)return;if(b.dataset.view==='now'&&NOWAT){hourGo(null);if(SHOW!=='now')show('now');return}show(b.dataset.view)})}   /* Today's Transits doubles as Now (Gemini, Dec 10) */
  if(window.EAWheel&&EAWheel.attach)EAWheel.attach($('.cc-stage'),{tap:aspTap,dbl:earthDbl});   /* as in Main: tap the aspect circle, double tap the center; pinch to zoom on touch screens */
  if(window.ResizeObserver){const ro=new ResizeObserver(tellHeight);ro.observe(document.body);if($('.cc'))ro.observe($('.cc'))}}
