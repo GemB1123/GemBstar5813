@@ -16,7 +16,7 @@
  var ORIGIN;try{ORIGIN=new URL(BASE,location.href).origin}catch(e){ORIGIN='*'}
  function mount(el){if(el.getAttribute('data-cc-done'))return;el.setAttribute('data-cc-done','1');
   var unlocked=String(el.getAttribute('data-mode')||'').toLowerCase()==='unlocked',part=String(el.getAttribute('data-part')||'').toLowerCase(),f=document.createElement('iframe'),q=[];
-  if(unlocked)q.push('mode=unlocked');if(part==='chart'||part==='entry')q.push('part='+part);var btn=el.getAttribute('data-button');if(btn)q.push('button='+encodeURIComponent(btn));if(/^https?:\/\//i.test(el.getAttribute('data-cast-url')||''))q.push('cast=1');if(OPENQ&&part!=='entry')q.push('open=1');if(el.getAttribute('data-join'))q.push('join=1');
+  if(unlocked)q.push('mode=unlocked');if(part==='chart'||part==='entry')q.push('part='+part);var btn=el.getAttribute('data-button');if(btn)q.push('button='+encodeURIComponent(btn));if(/^https?:\/\//i.test(el.getAttribute('data-cast-url')||''))q.push('cast=1');if(OPENQ&&part!=='entry')q.push('open=1');if(el.getAttribute('data-view')==='bi')q.push('view=bi');if(el.getAttribute('data-join'))q.push('join=1');
   f.src=BASE+(q.length?'?'+q.join('&'):'');f.title=part==='entry'?'Cast Your Earthstrology Chart: birth data':'Cast Your Earthstrology Chart';f.setAttribute('allow','clipboard-write; geolocation; web-share');f.setAttribute('loading','lazy');
   f.style.cssText='width:100%;height:'+(part==='entry'?96:1100)+'px;border:0;display:block';el.innerHTML='';el.appendChild(f)}
  function all(){var L=document.querySelectorAll('.earthstrology-chart');for(var i=0;i<L.length;i++)mount(L[i])}

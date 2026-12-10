@@ -1388,6 +1388,8 @@ const PART=(()=>{try{const v=new URLSearchParams(location.search).get('part');re
 /* host flags (Gemini, Dec 9): cast=1 = The Sky Now only, with a Cast Your Chart button that takes the visitor to the host's Cast Your Chart page (homepage);
    join=1 = after a birth chart is cast, an Add Your Celestial Timings button scrolls the host page to its mailing list ask */
 const HOSTQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new Map()}})(),CASTLINK=HOSTQ.get('cast')==='1',JOINASK=HOSTQ.get('join')==='1',OPENQ=HOSTQ.get('open')==='1';
+/* ?view=bi (embed data-view="bi"): in unlocked mode a cast lands on the Transits Biwheel (Gemini, Dec 9, Celestial Timings page) */
+const AUTOBI=HOSTQ.get('view')==='bi';
 if(PART)document.documentElement.dataset.ccPart=PART;
 /* ?button= renames the tucked entry's button (the homepage says Cast Your Earthstrology Chart) */
 const BTN=(()=>{try{return (new URLSearchParams(location.search).get('button')||'').slice(0,40)}catch(e){return ''}})();
@@ -1702,7 +1704,7 @@ async function cast(o){o=o||{};let place=await findPlace(o.place);if(o.relocated
  C.rot=cusps?cusps[1]:0;C.title=C.kind==='now'?(MODE==='unlocked'?'Today’s Transits':'The Sky Now'):(C.name||'Birth Chart');
  const w=fmtWhen(ms,place.tz,unknown&&C.kind!=='now');C.when=w;
  if(C.kind==='now'){NOWC=C;if(SHOW==='now'){LAST=C;render()}else if(SHOW==='bi')render()}
- else{cycleStop();STYLE='earth';BIRTH=C;LAST=C;show(MODE==='unlocked'&&SHOW==='bi'?'bi':'birth',true)}return {name:C.name,place:place.label,houses:C.hs,positions:C.pos,retrograde:C.ret,cusps:cusps?cusps.slice(1):null,asc:cusps?cusps.asc:null,mc:cusps?cusps.mc:null}}
+ else{cycleStop();STYLE='earth';BIRTH=C;LAST=C;show(MODE==='unlocked'&&(SHOW==='bi'||AUTOBI)?'bi':'birth',true)}return {name:C.name,place:place.label,houses:C.hs,positions:C.pos,retrograde:C.ret,cusps:cusps?cusps.slice(1):null,asc:cusps?cusps.asc:null,mc:cusps?cusps.mc:null}}
 /* planetary day and hour (Gemini, Dec 9): the day runs sunrise to sunrise and takes the ruler of the weekday it rose on; day hours are
    sunrise to sunset / 12, night hours sunset to sunrise / 12, stepping down the Chaldean order from the day ruler */
 const CHALD=['Saturn','Jupiter','Mars','Sun','Venus','Mercury','Moon'],DAYR=['Moon','Mars','Mercury','Jupiter','Venus','Saturn','Sun'];   /* DAYR[0] = Monday */
