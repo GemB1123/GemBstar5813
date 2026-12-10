@@ -254,6 +254,30 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 .cc-saved .cc-x{flex:0 0 auto;width:32px;height:32px;border-radius:16px;border:1px solid #3a3e52;background:none;color:#9aa0b8;font:inherit;font-size:1rem;line-height:1;cursor:pointer;transition:color 1.2s ease,border-color 1.2s ease}
 .cc-saved .cc-x:hover{color:var(--cc-gold);border-color:var(--cc-gold)}
 
+/* ASPECT GRID + STRONGEST TRANSITS (Gemini, Dec 9; Your Transits page, unlocked mode): desktop = chart left, grid right from the start;
+   phones = chart, then Strongest Transits, then the grid fit to the width. Everything fades in slowly. */
+.cc-ag[hidden]{display:none!important}
+.cc-ag{margin:20px auto 6px;max-width:600px;padding:0 8px;color:#e8e3ff;opacity:0;transform:translateY(12px);transition:opacity 1.8s ease,transform 1.8s cubic-bezier(.22,.61,.36,1)}
+.cc-ag.cc-in{opacity:1;transform:none}
+.cc-ag h2{font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cc-gold);text-align:center;margin:0 0 4px;font-weight:650}
+.cc-ag-sub{text-align:center;font-size:.86rem;color:#b9b4dc;margin:0 0 10px}
+.cc-ag-grid svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.cc-ag-grid .agc{cursor:pointer}
+.cc-ag-grid .agc rect.agb{transition:fill-opacity .9s ease}
+.cc-ag-grid .ag-hl rect{transition:opacity .9s ease}
+.cc-ag-cap{min-height:1.6em;text-align:center;font-size:.92rem;margin:10px 0 0;color:#f3e7c4;transition:opacity .9s ease}
+.cc-st-box{margin:0 0 22px}
+.cc-st{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.cc-st button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 14px;font:inherit;font-size:.95rem;color:#f3e7c4;background:#141a33;border:1px solid #4a5277;border-radius:22px;cursor:pointer;text-align:left;transition:background .9s ease,border-color .9s ease}
+.cc-st button[aria-pressed=true]{background:#2a2618;border-color:var(--cc-gold)}
+.cc-st .cc-st-o{font-variant-numeric:tabular-nums;color:#b9b4dc;font-size:.84rem;white-space:nowrap}
+.cc-st i{font-style:normal;display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:8px;vertical-align:.05em}
+#cc-wheel .cc-hlov{animation:ccHl 1.2s ease both}
+@keyframes ccHl{from{opacity:0}to{opacity:1}}
+@media (min-width:900px) and (pointer:fine){
+ .cc-chart.cc-agon{display:grid;grid-template-columns:var(--cc-lw,600px) minmax(320px,1fr);column-gap:30px;align-items:start;max-width:none}
+ .cc-chart.cc-agon>.cc-left{grid-column:1;min-width:0}
+ .cc-chart.cc-agon>.cc-ag{grid-column:2;margin:34px 0 0;max-width:620px;width:100%;justify-self:center}}
 </style>
 </head><body>
 <main class="cc" id="cc">
@@ -321,6 +345,12 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
    <div class="cc-saves"><button type="button" id="cc-saved-btn" class="cc-here" aria-expanded="false" aria-controls="cc-saved">Saved Charts</button></div>
    <ul id="cc-saved" class="cc-reloc-list cc-recent cc-saved" hidden></ul>
   </div>
+  <section id="cc-ag" class="cc-ag" aria-label="Aspect Grid" hidden>
+   <div id="cc-st-box" class="cc-st-box" hidden><h2>Strongest Transits</h2><ol id="cc-st" class="cc-st"></ol></div>
+   <h2>Aspect Grid</h2><p id="cc-ag-sub" class="cc-ag-sub"></p>
+   <div id="cc-ag-grid" class="cc-ag-grid"></div>
+   <p id="cc-ag-cap" class="cc-ag-cap" aria-live="polite"></p>
+  </section>
   <div id="cc-list" class="cc-sr"></div>
   <p class="cc-hint">Tap the center for Minor Aspects and Symmetry. Double tap it to change the Earth.</p>
   <p class="cc-credit">Cast with The Earthstrology Device<span class="cc-dot"> · </span><a href="https://geminibrett.com" target="_blank" rel="noopener">GeminiBrett.com</a></p>
@@ -1786,7 +1816,7 @@ function cycleStart(){if(!CYC_ON||INTRO.length)return;const HOLD=5000,IR=1500,S=
  introStep(S+HOLD,()=>{setStyle('earth',true);phIris();CYC_ON=false;INTRO=[]})}
 function introSnap(){if(!CYC_ON||!INTRO.length)return false;cycleStop();phClose();if(IRIS){IRIS.remove();IRIS=null}
  if(STYLE!=='earth'&&LAST){STYLE='earth';$('#cc-info').innerHTML=infoHTML(LAST);$('#cc-sys').innerHTML=sysHTML(LAST);$('#cc-dh').innerHTML=dhHTML(LAST);render()}return true}
-function render(){const C=LAST;if(!C)return;{const jb=$('#cc-join');if(jb)jb.hidden=!(JOINASK&&C.kind!=='now')}const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();
+function render(){const C=LAST;if(!C)return;{const jb=$('#cc-join');if(jb)jb.hidden=!(JOINASK&&C.kind!=='now')}const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();agRender(C,T);
  const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=true;   /* Gemini, Dec 9: AS triangle retired; the arrow on the AS line is enough */t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=false;syncSave();fitDesk();{const hm=LAST&&(LAST.kind==='now'?HOMEPL:LAST.home),hb=$('#cc-home');if(hb){hb.hidden=!hm||!LAST.place||hm.label===LAST.place.label;if(hm)hb.title='Back to '+hm.label}}   /* Relocate shows under every chart, birth charts too (Gemini, Dec 9) */fitTitle();requestAnimationFrame(fitTitle);tellHeight()}
 /* the title keeps its size when it fits on one line; a name too long for one line drops to the date's size and wraps to two lines */
 function fitTitle(){const l=$('#cc-label'),b=l&&l.querySelector('b'),inf=$('#cc-info .cc-in-big');if(!b)return;l.classList.remove('cc-long');b.style.fontSize='';
@@ -1834,6 +1864,82 @@ function show(view,fresh){const w=$('#cc-wheel'),calm=matchMedia('(prefers-reduc
  const go=()=>{SHOW=view;LAST=view==='now'?NOWC:BIRTH;render();w.classList.remove('cc-out')};
  if(!fresh&&view===SHOW)return;if(calm||!LAST){go();return}
  clearTimeout(FADE);w.classList.add('cc-out');FADE=setTimeout(go,700)}
+
+/* ---------- ASPECT GRID + STRONGEST TRANSITS (Gemini, Dec 9, after the Solar Return kit's grid; Your Transits page = unlocked mode) ----------
+   One chart (The Sky Now, Today's Transits, or the birth chart alone): the classic triangle, every planet, Chiron, Lilith, the North Node and
+   the AS and MC, Device major orbs. Transits Biwheel: transiting planets across the top (silver), birth planets with the AS and MC down the side
+   (gold), orbs 5° (sextile 3°) as in the Solar Return kit. Hover or tap a cell to light its row and column and draw the aspect on the wheel;
+   tap again to let go. Strongest Transits = Gemini's Strong Transits rules (clients/strong-transits-rules.md): a planet back on itself, then an outer
+   planet square or opposite itself, then Pluto, Neptune, Uranus, Saturn, Jupiter to the Sun, Moon, Mercury, Venus, Mars, AS or MC, then the rest;
+   hard aspects before soft, then the slower outer planet, then the tighter orb. The transiting Moon is left out of the list (it moves too fast). */
+const AG_ON=MODE==='unlocked',AGC={0:'#e3b546',60:'#7f88e6',120:'#7f88e6',90:'#d9665a',180:'#d9665a'},AGN={0:'Conjunct',60:'Sextile',90:'Square',120:'Trine',180:'Opposite'},AGX={0:5,60:3,90:5,120:5,180:5};
+const AG_GLY={0:'<circle cx="-2" cy="2.5" r="4.2"/><path d="M1 -0.6L6.5 -7"/>',60:'<path d="M0 -7V7M-6.1 -3.5L6.1 3.5M-6.1 3.5L6.1 -3.5"/>',
+ 90:'<rect x="-5.5" y="-5.5" width="11" height="11"/>',120:'<path d="M0 -6.5L6.5 5H-6.5Z"/>',180:'<circle cx="-4" cy="4" r="2.8"/><circle cx="4" cy="-4" r="2.8"/><path d="M-2 2L2 -2"/>'};
+const AGO=['Pluto','Neptune','Uranus','Saturn','Jupiter'],AGI=['Sun','Moon','Mercury','Venus','Mars','AS','MC'];
+const agNm=k=>({AS:'Ascendant',MC:'Midheaven',Node:'North Node'})[k]||k,agOrb=o=>`${Math.floor(o)}°${String(Math.floor(o%1*60)).padStart(2,'0')}′`;
+let AGSEL=null,AGKEY='',AGD=null;
+/* desktop: everything but the grid goes into a left column (.cc-left) so the grid sits on the right; phones keep one column */
+if(AG_ON){const c=$('.cc-chart'),mq=matchMedia('(min-width:900px) and (pointer:fine)');
+ const lay=()=>{let L=c.querySelector(':scope>.cc-left');const ag=$('#cc-ag');
+  if(mq.matches&&!L){L=document.createElement('div');L.className='cc-left';[...c.children].forEach(x=>{if(x!==ag)L.appendChild(x)});c.insertBefore(L,ag)}
+  else if(!mq.matches&&L){const ls=$('#cc-list');[...L.children].forEach(x=>{if(x===ls||x.classList.contains('cc-hint')||x.classList.contains('cc-credit'))c.appendChild(x);else c.insertBefore(x,ag)});L.remove()}};
+ if(c){c.classList.add('cc-agon');lay();mq.addEventListener&&mq.addEventListener('change',()=>{lay();fitDesk();tellHeight()})}}
+function agPts(C,ang){const L=CFG.planets.filter(k=>k!=='SNode'&&C.pos[k]!=null),p={};L.forEach(k=>p[k]=C.pos[k]);
+ if(ang&&C.cusps){p.AS=C.cusps.asc!=null?C.cusps.asc:C.cusps[1];p.MC=C.cusps.mc!=null?C.cusps.mc:C.cusps[10];L.push('AS','MC')}return {L,p}}
+function agFind(a,b,one){const d=Math.abs(n360(a-b+180)-180);let best=null;
+ for(const ang of [0,60,90,120,180]){const orb=one?((EAWheel.ASPECTS.find(x=>x.angle===ang)||{}).orb||8):AGX[ang],e=Math.abs(d-ang);if(e<=orb&&(!best||e<best.o))best={a:ang,o:e,mx:orb}}return best}
+const agRet=k=>({Sun:'Solar Return',Node:'Nodal Return',Moon:'Lunar Return'})[k]||k+' Return';
+function agStrong(N,Tr){const A=[];
+ for(const k of Tr.L){if(k==='Moon')continue;for(const t of N.L){const b=agFind(Tr.p[k],N.p[t]);if(!b)continue;
+  const self=k===t&&b.a===0,oi=AGO.indexOf(k),ii=AGI.indexOf(t),tier=self?0:k===t&&oi>=0&&(b.a===90||b.a===180)?1:oi>=0&&ii>=0?2:3;
+  A.push({pk:k+'|'+t,k,t,b,txt:self?agRet(k):`${agNm(k)} ${AGN[b.a]} ${agNm(t)}`,long:`Transiting ${agNm(k)} ${AGN[b.a]} natal ${agNm(t)}`,key:[tier,b.a%180===0||b.a===90?0:1,tier===1||tier===2?oi:0,b.o]})}}
+ A.sort((x,y)=>{for(let i=0;i<4;i++)if(x.key[i]!==y.key[i])return x.key[i]-y.key[i];return 0});return A.slice(0,4)}
+function agGlyph(k,x,y,col,sc){if(k==='AS'||k==='MC')return `<text x="${x}" y="${y+1}" text-anchor="middle" dominant-baseline="central" font-size="${14*sc}" font-weight="700" fill="${col}" font-family="Inter,system-ui,sans-serif">${k}</text>`;
+ const g=glyph(k);return g?`<g transform="translate(${x} ${y}) scale(${.9*sc})" fill="none" stroke="${col}" color="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${g}</g>`:`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${11*sc}" fill="${col}">${k.slice(0,2)}</text>`}
+function agCell(x,y,s,b,pk,la,lb,txt,pin){const c=AGC[b.a],t=Math.max(0,1-b.o/b.mx);
+ return `<g class="agc" data-pk="${pk}" data-la="${la.toFixed(4)}" data-lb="${lb.toFixed(4)}" data-col="${c}" data-t="${esc(txt)}" data-o="${agOrb(b.o)}" role="button" tabindex="0" aria-label="${esc(txt)}, orb ${agOrb(b.o)}">`
+  +`<rect class="agb" x="${x}" y="${y}" width="${s}" height="${s}" fill="${c}" fill-opacity="${(.09+.18*t).toFixed(3)}" stroke="#2a3350"/>`
+  +`<g transform="translate(${x+s/2} ${y+s*.38}) scale(1.15)" fill="none" stroke="${c}" stroke-width="${(1+1.6*t).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round">${AG_GLY[b.a]}</g>`
+  +`<text x="${x+s/2}" y="${y+s*.86}" text-anchor="middle" font-size="10" fill="#ffffff" opacity=".9">${agOrb(b.o)}</text>`
+  +(pin?`<rect x="${x+1.3}" y="${y+1.3}" width="${s-2.6}" height="${s-2.6}" fill="none" stroke="#f5c35c" stroke-width="2" pointer-events="none"/>`:'')+'</g>'}
+function agSVG(C,T){const s=44,line='#2a3350',hb='#1b2340',gold='#f5c35c',silver='#d9dde6';let h,W,H,cells={},strong=[];
+ if(T){const N=agPts(BIRTH,true),Tr=agPts(T,false);strong=agStrong(N,Tr);const pins=new Set(strong.map(a=>a.pk));W=(Tr.L.length+1)*s;H=(N.L.length+1)*s;
+  h=`<rect x="0" y="0" width="${s}" height="${s}" fill="#10162b" stroke="${line}"/><text x="${s*.6}" y="${s*.32}" text-anchor="middle" font-size="7" fill="${silver}" font-weight="700" letter-spacing=".04em">TRANSITS</text><text x="${s*.4}" y="${s*.8}" text-anchor="middle" font-size="7" fill="${gold}" font-weight="700" letter-spacing=".04em">NATAL</text>`;
+  Tr.L.forEach((k,j)=>{const x=(j+1)*s;h+=`<rect x="${x}" y="0" width="${s}" height="${s}" fill="${hb}" stroke="${line}"/>${agGlyph(k,x+s/2,s/2,silver,1)}`});
+  N.L.forEach((t,i)=>{const y=(i+1)*s;h+=`<rect x="0" y="${y}" width="${s}" height="${s}" fill="${hb}" stroke="${line}"/>${agGlyph(t,s/2,y+s/2,gold,1)}`;
+   Tr.L.forEach((k,j)=>{const x=(j+1)*s,b=agFind(Tr.p[k],N.p[t]),pk=k+'|'+t;
+    if(!b){h+=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#0b1022" fill-opacity=".6" stroke="${line}"/>`;return}
+    const self=k===t&&b.a===0,txt=self?agRet(k):`Transiting ${agNm(k)} ${AGN[b.a]} natal ${agNm(t)}`;cells[pk]={r:i,c:j};h+=agCell(x,y,s,b,pk,Tr.p[k],N.p[t],txt,pins.has(pk))})})}
+ else{const N=agPts(C,true),L=N.L,n=L.length;W=n*s;H=n*s;h='';
+  L.slice(0,n-1).forEach((k,j)=>{const x=(j+1)*s;h+=`<rect x="${x}" y="0" width="${s}" height="${s}" fill="${hb}" stroke="${line}"/>${agGlyph(k,x+s/2,s/2,gold,1)}`});
+  L.slice(1).forEach((t,ii)=>{const i=ii+1,y=i*s;h+=`<rect x="0" y="${y}" width="${s}" height="${s}" fill="${hb}" stroke="${line}"/>${agGlyph(t,s/2,y+s/2,gold,1)}`;
+   for(let j=0;j<i;j++){const k=L[j],x=(j+1)*s,b=(k==='AS'&&t==='MC')?null:agFind(N.p[k],N.p[t],true),pk=k+'|'+t;
+    if(!b){h+=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#0b1022" fill-opacity=".6" stroke="${line}"/>`;continue}
+    cells[pk]={r:i-1,c:j};h+=agCell(x,y,s,b,pk,N.p[k],N.p[t],`${agNm(k)} ${AGN[b.a]} ${agNm(t)}`,false)}})}
+ return {svg:`<svg viewBox="-1 -1 ${W+2} ${H+2}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Aspect Grid" style="font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums">${h}<g class="ag-hl" pointer-events="none"></g></svg>`,strong,cells,s}}
+function agRender(C,T){const box=$('#cc-ag');if(!box)return;if(!AG_ON||!C){box.hidden=true;return}
+ const key=(T?'bi':C.kind==='now'?'now':'one')+'|'+C.id,fresh=key!==AGKEY;if(fresh){AGSEL=null;AGKEY=key}
+ const d=agSVG(C,T);AGD=d;box.hidden=false;$('#cc-ag-grid').innerHTML=d.svg;
+ $('#cc-ag-sub').textContent=T?`Transits to ${BIRTH.title}`:C.kind==='now'?(C.title+(C.place?' · '+C.place.label:'')):C.title;
+ const sb=$('#cc-st-box');sb.hidden=!T||!d.strong.length;$('#cc-st').innerHTML=d.strong.map(a=>`<li><button type="button" data-pk="${a.pk}" aria-pressed="false" title="${esc(a.long)}"><span><i style="background:${AGC[a.b.a]}"></i>${esc(a.txt)}</span><span class="cc-st-o">${agOrb(a.b.o)}</span></button></li>`).join('');
+ if(AGSEL&&!d.cells[AGSEL])AGSEL=null;agShow(AGSEL);
+ if(fresh){box.classList.remove('cc-in');requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('cc-in')))}else box.classList.add('cc-in')}
+/* light a cell: its row and column in the grid, the aspect on the wheel, and the words under the grid */
+function agShow(pk){const g=$('#cc-ag-grid svg'),hl=g&&g.querySelector('.ag-hl'),cap=$('#cc-ag-cap');document.querySelectorAll('#cc-st button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pk===AGSEL)));
+ const old=$('#cc-wheel .cc-hlov');if(old)old.remove();if(!hl)return;const cel=pk&&AGD&&AGD.cells[pk],el=pk&&g.querySelector(`.agc[data-pk="${pk}"]`);
+ if(!cel||!el){hl.innerHTML='';if(cap)cap.textContent=AGD&&AGD.strong.length?'Tap a transit or a square to see it on the chart.':'Tap a square to see that aspect on the chart.';return}
+ const s=AGD.s,x=(cel.c+1)*s,y=(cel.r+1)*s,a='fill="#ffd98a" fill-opacity=".1" stroke="#ffd98a" stroke-opacity=".55"';
+ hl.innerHTML=`<rect x="${x}" y="0" width="${s}" height="${y+s}" ${a}/><rect x="0" y="${y}" width="${x+s}" height="${s}" ${a}/><rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#ffd98a" fill-opacity=".2" stroke="#ffd98a" stroke-width="2.4"/>`;
+ if(cap)cap.textContent=`${el.dataset.t} · orb ${el.dataset.o}`;
+ const w=$('#cc-wheel g[data-eaw="asp"]'),ci=w&&w.querySelector('circle');if(!ci||!LAST)return;const r=+ci.getAttribute('r')-2,rot=LAST.rot||0,col=el.dataset.col;
+ const xy=l=>{const t=(180+l-rot)*R;return [(r*Math.cos(t)).toFixed(2),(-r*Math.sin(t)).toFixed(2)]},p=xy(+el.dataset.la),q=xy(+el.dataset.lb);
+ w.insertAdjacentHTML('beforeend',`<g class="cc-hlov" pointer-events="none"><line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#ffe9a8" stroke-width="6" stroke-opacity=".3" stroke-linecap="round"/><line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>${[p,q].map(z=>`<circle cx="${z[0]}" cy="${z[1]}" r="3.6" fill="${col}" stroke="#ffe9a8" stroke-width="1.1"/>`).join('')}</g>`)}
+if(AG_ON){const gr=$('#cc-ag-grid'),st=$('#cc-st');
+ gr.addEventListener('click',e=>{const c=e.target.closest('.agc');if(!c)return;AGSEL=AGSEL===c.dataset.pk?null:c.dataset.pk;agShow(AGSEL)});
+ gr.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('.agc');if(!c)return;e.preventDefault();AGSEL=AGSEL===c.dataset.pk?null:c.dataset.pk;agShow(AGSEL)});
+ gr.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest('.agc');if(c)agShow(c.dataset.pk)});
+ gr.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')agShow(AGSEL)});
+ st.addEventListener('click',e=>{const b=e.target.closest('button[data-pk]');if(!b)return;AGSEL=AGSEL===b.dataset.pk?null:b.dataset.pk;agShow(AGSEL)})}
 
 /* ---------- the camera: Save As PNG, Save As JPEG, Copy To Clipboard (the chart and its label, never the buttons) ---------- */
 function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
@@ -2046,9 +2152,10 @@ function setup(){const f=$('#cc-form');
 /* inside an iframe the page tells the host its height, so the frame can grow with it (the snippet in SAVANNA.md listens) */
 /* desktop (Gemini, Dec 9): the chart square is sized so the title, the square and the Geocentric · Tropical · Placidus line fit in the window */
 let HOSTVH=0;function fitDesk(){const st=$('.cc-stage'),ch=$('.cc-chart');if(!st||!ch)return;const vh=HOSTVH||(window.parent===window?window.innerHeight:0);
- if(!vh||!matchMedia('(min-width:900px) and (pointer:fine)').matches){st.style.maxWidth='';ch.style.maxWidth='';return}
+ if(!vh||!matchMedia('(min-width:900px) and (pointer:fine)').matches){st.style.maxWidth='';ch.style.maxWidth='';ch.style.removeProperty('--cc-lw');return}
  const h=$('#cc-head'),sy=$('#cc-sys'),cs=getComputedStyle(ch),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),ph=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
  const extra=(h?h.getBoundingClientRect().height:40)+(sy?sy.getBoundingClientRect().height+parseFloat(getComputedStyle(sy).marginTop):24)+pad+30,S=Math.max(440,Math.floor(0.85*Math.min(1100,vh-extra)));   /* Gemini, Dec 9: 85% of the window fit */
+ if(AG_ON){const W=Math.max(0,($('.cc')||document.body).clientWidth-ph-30-340);const S2=Math.max(380,Math.min(S,W));st.style.maxWidth=S2+'px';ch.style.maxWidth='none';ch.style.setProperty('--cc-lw',S2+'px');return}   /* chart left, grid right (Gemini, Dec 9) */
  st.style.maxWidth=S+'px';ch.style.maxWidth=(S+ph)+'px'}
 window.addEventListener('message',e=>{const d=e.data;if(d&&d.type==='earthstrology-host-view'&&e.source===window.parent){const v=+d.vh||0;if(v!==HOSTVH){HOSTVH=v;fitDesk();tellHeight()}}});
 window.addEventListener('resize',()=>{if(window.parent===window)fitDesk()});
