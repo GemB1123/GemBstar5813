@@ -240,7 +240,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 /* Moon phase during the Facing North flip (Gemini, Dec 9): Safari drops the soft blur filter inside a 3D turn, so a plain copy of the shadow shows only while the wheel turns */
 .ccm-hard{opacity:0}.cc-flipping .ccm-hard{opacity:1}
 .cc-clk{font-variant-numeric:tabular-nums}
-/* Add Your Transits (Gemini, Dec 9): its own line above the buttons, gold, after a birth chart is cast */
+/* Add Your Astro Activations (Gemini, Dec 9): its own line above the buttons, gold, after a birth chart is cast */
 .cc-join{color:#05060b;background:#c8962e;border-color:#c8962e;font-weight:650;animation:ccReveal 1.8s cubic-bezier(.22,.61,.36,1) both}
 .cc-join:hover{color:#05060b;filter:brightness(1.1);border-color:#c8962e}
 .cc-joinrow{text-align:center;margin:14px 4px 0}.cc-joinrow:has(>[hidden]){display:none}
@@ -307,7 +307,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
   </div>
   <div id="cc-views" class="cc-views" role="group" aria-label="Chart View" hidden></div>
   <div id="cc-sys" class="cc-sys"></div>
-  <div class="cc-joinrow"><button type="button" id="cc-join" class="cc-here cc-join" hidden>Add Your Transits</button></div>
+  <div class="cc-joinrow"><button type="button" id="cc-join" class="cc-here cc-join" hidden>Add Your Astro Activations</button></div>
   <div id="cc-reloc" class="cc-reloc" hidden>
    <button type="button" id="cc-reloc-btn" class="cc-reloc-btn" aria-expanded="false" aria-controls="cc-reloc-panel">Relocate</button>
    <div id="cc-reloc-panel" class="cc-reloc-panel" hidden>
@@ -1386,9 +1386,9 @@ document.documentElement.dataset.ccMode=MODE;
    (large chart left, entry and mailing list right). embed.js relays the entry's cast request to the chart frame and the answer back. */
 const PART=(()=>{try{const v=new URLSearchParams(location.search).get('part');return v==='chart'||v==='entry'?v:''}catch(e){return ''}})();
 /* host flags (Gemini, Dec 9): cast=1 = The Sky Now only, with a Cast Your Chart button that takes the visitor to the host's Cast Your Chart page (homepage);
-   join=1 = after a birth chart is cast, an Add Your Transits button scrolls the host page to its mailing list ask */
+   join=1 = after a birth chart is cast, an Add Your Astro Activations button scrolls the host page to its mailing list ask */
 const HOSTQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new Map()}})(),CASTLINK=HOSTQ.get('cast')==='1',JOINASK=HOSTQ.get('join')==='1',OPENQ=HOSTQ.get('open')==='1';
-/* ?view=bi (embed data-view="bi"): in unlocked mode a cast lands on the Transits Biwheel (Gemini, Dec 9, Your Transits page) */
+/* ?view=bi (embed data-view="bi"): in unlocked mode a cast lands on the Transits Biwheel (Gemini, Dec 9, Astro Activations page) */
 const AUTOBI=HOSTQ.get('view')==='bi';
 if(PART)document.documentElement.dataset.ccPart=PART;
 /* ?button= renames the tucked entry's button (the homepage says Cast Your Earthstrology Chart) */

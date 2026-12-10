@@ -42,7 +42,7 @@
  window.addEventListener('message',function(e){var d=e.data;if(!d||(ORIGIN!=='*'&&e.origin!==ORIGIN))return;
   if(d.type==='earthstrology-cast-chart-height'){var L=frames();for(var i=0;i<L.length;i++)if(L[i].contentWindow===e.source){var isEntry=L[i].parentNode.getAttribute('data-part')==='entry',min=isEntry?60:600;L[i].style.height=Math.max(min,d.height+4)+'px';
     if(!isEntry){view(L[i]);if(d.ready&&!L[i].getAttribute('data-cc-scrolled')){L[i].setAttribute('data-cc-scrolled','1');opening(L[i])}}}return}
-  /* homepage Cast Your Chart button and the Add Your Transits button (Gemini, Dec 9): the page's own attributes say where they go */
+  /* homepage Cast Your Chart button and the Add Your Astro Activations button (Gemini, Dec 9): the page's own attributes say where they go */
   if(d.type==='earthstrology-open-cast'||d.type==='earthstrology-join'){var Lx=frames();for(var x=0;x<Lx.length;x++)if(Lx[x].contentWindow===e.source){var host=Lx[x].parentNode;
     if(d.type==='earthstrology-open-cast'){var u=host.getAttribute('data-cast-url')||'';if(/^https?:\/\//i.test(u))location.href=u.split('#')[0]+'#cast'}   /* #cast = arrive with the entry window open (Gemini, Dec 9) */
     else{var j=host.getAttribute('data-join')||'';if(j.charAt(0)==='#'){var t=document.querySelector(j);if(t){var ty=t.getBoundingClientRect().top+window.pageYOffset-bar()-16;window.scrollTo({top:Math.max(0,ty),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}else if(/^https?:\/\//i.test(j))location.href=j}}return}
