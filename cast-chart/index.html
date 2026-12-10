@@ -1741,8 +1741,9 @@ async function cast(o){o=o||{};let place=await findPlace(o.place);if(o.relocated
  C.home=o.home||(place.reloc?null:place);if(C.kind==='birth'&&!o.relocated)rememberPlace(place);   /* home = where a chart was first cast */
  C.rot=cusps?cusps[1]:0;C.title=C.kind==='now'?(MODE==='unlocked'?'Today’s Transits':'The Sky Now'):(C.name||'Birth Chart');
  const w=fmtWhen(ms,place.tz,unknown&&C.kind!=='now');C.when=w;
- if(C.kind==='now'){NOWC=C;if(SHOW==='now'){LAST=C;render()}else if(SHOW==='bi')render()}
- else{cycleStop();STYLE='earth';BIRTH=C;LAST=C;show(MODE==='unlocked'&&(SHOW==='bi'||AUTOBI)?'bi':'birth',true)}return {name:C.name,place:place.label,houses:C.hs,positions:C.pos,retrograde:C.ret,cusps:cusps?cusps.slice(1):null,asc:cusps?cusps.asc:null,mc:cusps?cusps.mc:null}}
+ if(C.kind==='now'){NOWC=C;if(o.quiet){}else if(SHOW==='now'){LAST=C;render()}else if(SHOW==='bi')render()}
+ else{if(MODE==='unlocked'&&!o.relocated){NOWPL=Object.assign({},C.home||place,{reloc:false});HOMEPL=NOWPL;try{await castNow(true)}catch(e){}}   /* transits are cast for the birthplace (Gemini, Dec 10); Relocate moves them */
+  cycleStop();STYLE='earth';BIRTH=C;LAST=C;show(MODE==='unlocked'&&(SHOW==='bi'||AUTOBI)?'bi':'birth',true)}return {name:C.name,place:place.label,houses:C.hs,positions:C.pos,retrograde:C.ret,cusps:cusps?cusps.slice(1):null,asc:cusps?cusps.asc:null,mc:cusps?cusps.mc:null}}
 /* planetary day and hour (Gemini, Dec 9): the day runs sunrise to sunrise and takes the ruler of the weekday it rose on; day hours are
    sunrise to sunset / 12, night hours sunset to sunrise / 12, stepping down the Chaldean order from the day ruler */
 const CHALD=['Saturn','Jupiter','Mars','Sun','Venus','Mercury','Moon'],DAYR=['Moon','Mars','Mercury','Jupiter','Venus','Saturn','Sun'];   /* DAYR[0] = Monday */
@@ -1826,7 +1827,7 @@ function cycleStart(){if(!CYC_ON||INTRO.length)return;const HOLD=5000,IR=1500,S=
 function introSnap(){if(!CYC_ON||!INTRO.length)return false;cycleStop();phClose();if(IRIS){IRIS.remove();IRIS=null}
  if(STYLE!=='earth'&&LAST){STYLE='earth';$('#cc-info').innerHTML=infoHTML(LAST);$('#cc-sys').innerHTML=sysHTML(LAST);$('#cc-dh').innerHTML=dhHTML(LAST);render()}return true}
 function render(){const C=LAST;if(!C)return;{const jb=$('#cc-join');if(jb)jb.hidden=!(JOINASK&&C.kind!=='now')}const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();agRender(C,T);
- const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=true;   /* Gemini, Dec 9: AS triangle retired; the arrow on the AS line is enough */t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=false;syncSave();fitDesk();{const hm=LAST&&(LAST.kind==='now'?HOMEPL:LAST.home),hb=$('#cc-home');if(hb){hb.hidden=!hm||!LAST.place||hm.label===LAST.place.label;if(hm)hb.title='Back to '+hm.label}}   /* Relocate shows under every chart, birth charts too (Gemini, Dec 9) */fitTitle();requestAnimationFrame(fitTitle);tellHeight()}
+ const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=true;   /* Gemini, Dec 9: AS triangle retired; the arrow on the AS line is enough */t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=false;syncSave();fitDesk();{const bi=SHOW==='bi'&&NOWC,hm=LAST&&(LAST.kind==='now'||bi?HOMEPL:LAST.home),cp=bi?NOWC.place:LAST&&LAST.place,hb=$('#cc-home');if(hb){hb.hidden=!hm||!cp||hm.label===cp.label;if(hm)hb.title='Back to '+hm.label}}   /* Relocate shows under every chart, birth charts too (Gemini, Dec 9) */fitTitle();requestAnimationFrame(fitTitle);tellHeight()}
 /* the title keeps its size when it fits on one line; a name too long for one line drops to the date's size and wraps to two lines */
 function fitTitle(){const l=$('#cc-label'),b=l&&l.querySelector('b'),inf=$('#cc-info .cc-in-big');if(!b)return;l.classList.remove('cc-long');b.style.fontSize='';
  b.style.whiteSpace='nowrap';const need=b.getBoundingClientRect().width,have=l.getBoundingClientRect().width;b.style.whiteSpace='';   /* does the title fit on one line? (width test: works the same in Safari) */
@@ -2064,12 +2065,13 @@ function setup(){const f=$('#cc-form');
   const rclose=()=>{rp.hidden=true;rb.setAttribute('aria-expanded','false');drop();ri.value='';const r=$('#cc-recent');if(r){r.hidden=true;$('#cc-recent-btn').setAttribute('aria-expanded','false')}tellHeight()};
   rb.addEventListener('click',()=>{if(rp.hidden){rp.hidden=false;rb.setAttribute('aria-expanded','true');tellHeight()}else rclose()});
   const goTo=async(pl,moved=true)=>{if(!pl)return;
-   if(LAST&&LAST.kind==='birth'){const B=LAST;rclose();   /* a birth chart relocates: the same moment, cast for the new place */
+   if(LAST&&LAST.kind==='birth'&&SHOW!=='bi'){const B=LAST;rclose();   /* on the transits biwheel Relocate moves the transits instead (Gemini, Dec 10) */
+   /* a birth chart relocates: the same moment, cast for the new place */
     try{const q=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:pl.tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(B.ms)).map(x=>[x.type,x.value]));
      const hm=B.home||B.place,back=moved==='home';if(!back)rememberPlace(pl);
      await cast({name:B.name,date:`${q.year}-${q.month}-${q.day}`,time:`${q.hour}:${q.minute}`,unknownTime:B.unknown,place:pl,houses:$('#cc-hs').value,relocated:!back,home:hm,fn:B.fn});flash((back?'Back home in ':'Relocated to ')+pl.label,4500)}
     catch(e){flash('That place could not be loaded. Please try another.')}return}
-   if(moved===true)rememberPlace(pl);NOWPL=Object.assign({},pl,{reloc:moved===true});rclose();try{await castNow();flash('The sky now over '+pl.label,4500)}catch(e){flash('That place could not be loaded. Please try another.')}};
+   if(moved===true)rememberPlace(pl);NOWPL=Object.assign({},pl,{reloc:moved===true});rclose();try{await castNow();flash((SHOW==='bi'?(moved==='home'?'Transits back home in ':'Transits for '):'The sky now over ')+pl.label,4500)}catch(e){flash('That place could not be loaded. Please try another.')}};
   ri.addEventListener('input',()=>{const q=ri.value.trim();if(q.length<2){drop();tellHeight();return}
    const seen=new Set();rlist=GemBPlaces.suggest(q,6).map(toPlace).filter(p=>!seen.has(p.label)&&seen.add(p.label));
    rl.innerHTML=rlist.map((p,i)=>`<li role="option" id="cc-ro${i}" data-i="${i}" aria-selected="false">${esc(p.label)}</li>`).join('');rl.hidden=!rlist.length;ri.setAttribute('aria-expanded',String(!!rlist.length));ract=-1;tellHeight()});
@@ -2080,10 +2082,10 @@ function setup(){const f=$('#cc-form');
   rl.addEventListener('mousedown',e=>e.preventDefault());
   rl.addEventListener('click',e=>{const li=e.target.closest('[data-i]');if(li)goTo(rlist[+li.dataset.i])});
   const home=$('#cc-home'),recB=$('#cc-recent-btn'),rec=$('#cc-recent');let rshow=[];
-  home.addEventListener('click',()=>{const hm=LAST&&(LAST.kind==='now'?HOMEPL:LAST.home);if(hm)goTo(Object.assign({},hm,{reloc:false}),'home')});
+  home.addEventListener('click',()=>{const hm=LAST&&(LAST.kind==='now'||SHOW==='bi'?HOMEPL:LAST.home);if(hm)goTo(Object.assign({},hm,{reloc:false}),'home')});
   const pinSVG='<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15.2C6 15.2 1.2 9.6 1.2 6a4.8 4.8 0 0 1 9.6 0c0 3.6-4.8 9.2-4.8 9.2Z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1.7" fill="currentColor"/></svg>';
   recB.addEventListener('click',()=>{if(!rec.hidden){rec.hidden=true;recB.setAttribute('aria-expanded','false');tellHeight();return}
-   const cur=LAST&&LAST.place&&LAST.place.label;
+   const cp=SHOW==='bi'&&NOWC?NOWC.place:LAST&&LAST.place,cur=cp&&cp.label;
    rshow=recentPlaces().filter(x=>x.label!==cur).slice(0,6).sort((a,b)=>(b.n||1)-(a.n||1)||b.t-a.t);   /* six most recent, most used first */
    rec.innerHTML=(rshow.length?rshow.map((p,i)=>`<li role="option" data-r="${i}">${esc(p.label)}</li>`).join(''):'<li class="cc-none">Places you relocate to will show here.</li>')
     +(cur?`<li class="cc-cur" aria-current="true">${pinSVG}<span>${esc(cur)}</span></li>`:'');
@@ -2191,8 +2193,8 @@ function tellHeight(){try{if(window.parent!==window)window.parent.postMessage({t
 /* the clock chart: the sky right now over the visitor's place; it keeps time, redrawn once a minute while it shows and the page is visible */
 let NOWPL=null,TICK=0;
 function nowParts(z){return Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]))}
-async function castNow(){const p=nowParts(NOWPL.tz),fn=!!(NOWC&&NOWC.fn);
- const r=await cast({date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`,place:NOWPL,kind:'now',fn});return r}
+async function castNow(quiet){const p=nowParts(NOWPL.tz),fn=!!(NOWC&&NOWC.fn);
+ const r=await cast({date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`,place:NOWPL,kind:'now',fn,quiet:!!quiet});return r}
 /* The Sky Now as a real clock (Gemini, Dec 9): it re-casts right as each minute turns, so it matches the phone's clock, and catches up at once when the page comes back into view. All on the device: no internet use. */
 /* the seconds tick on The Sky Now's time every second (Gemini, Dec 9); only the time text changes, the chart itself redraws each minute */
 /* Gemini, Dec 9 1:21 PM: no seconds on the clock (a ticking second felt like a rush); the minute still turns right on time */
