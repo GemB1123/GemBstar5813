@@ -56,9 +56,16 @@ body{container-type:inline-size}
 .cc-info .cc-pl-t{cursor:pointer}   /* a relocated sky is called out: gold place with a small pin (Gemini, Dec 9) */
 .cc-info .cc-pin{width:.72em;height:.96em;vertical-align:-.1em;margin-right:.28em}
 .cc-sys{text-align:center;font-size:.76rem;color:#b9b4dc;margin:7px 0 0;letter-spacing:.02em}
-.cc-info .cc-ig{width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;color:inherit;margin-left:.18em}   /* same color as the date and time (Gemini, Dec 9) */
+.cc-sysb{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted #c9b27a99;text-underline-offset:3px}.cc-sysb:hover,.cc-sysb[aria-expanded=true]{color:var(--cc-gold)}
+.cc-sysmenu{position:absolute;z-index:9;display:flex;flex-direction:column;min-width:12em;padding:6px;border:1px solid #c9b27a99;border-radius:10px;background:#0b0f26f6;box-shadow:0 8px 28px #000b}.cc-sysmenu[hidden]{display:none}
+.cc-sysmenu button{font:inherit;font-size:.82rem;text-align:left;color:#e9e4f7;background:none;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}.cc-sysmenu button:hover{background:#ffffff12}.cc-sysmenu button.cc-on{color:var(--cc-gold)}
+.cc-info .cc-ig,.cc-label .cc-ig{width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;color:inherit;margin-left:.18em}   /* same color as the date and time (Gemini, Dec 9) */
 /* Gemini, Dec 9: the data block always sits on the Ascendant side; the compass sits beside the style toggle on the other side, and both swap with the block when the chart faces North */
 
+.cc-head:has(.cc-in-ttl){align-items:flex-start}.cc-head:has(.cc-in-ttl) .cc-label b{display:block;line-height:1.2}
+.cc-label .cc-lb-sub{display:block;font-size:.84rem;line-height:1.3;color:#d9d6f2;white-space:nowrap;margin-top:2px}.cc-info .cc-in-moved{color:var(--cc-gold);animation:ccDateLit 1.8s ease-out both}
+@keyframes ccDateLit{0%{text-shadow:0 0 14px #f5c35ccc}100%{text-shadow:0 0 4px #c8962e55}}
+.cc-info .cc-in-ttl{display:block;color:var(--cc-gold);font-weight:650;letter-spacing:.01em;line-height:1.2}
 .cc-info .cc-in-name{color:var(--cc-gold);font-weight:650;font-size:1.12em}.cc-info .cc-in-tr{color:#d6dae2}
 .cc-stage{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;aspect-ratio:1;max-width:860px;margin:0 auto;background:#05060b;border:1px solid #232a4a;border-radius:4px;overflow:hidden}
 .cc-stars{position:absolute;inset:0;width:100%;height:100%}
@@ -75,10 +82,16 @@ body{container-type:inline-size}
 .cc-ph{position:absolute;left:11%;bottom:calc(2.6% + 42px);z-index:5;padding:10px 14px 12px;border:1px solid #c9b27a99;border-radius:10px;background:#0b0f26f4;color:#e9e4f7;font-size:.86rem;box-shadow:0 8px 28px #000b;pointer-events:none;opacity:0;transition:opacity .9s ease;max-height:calc(97.4% - 52px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c9b27a66 transparent}
 .cc-ph.cc-on{pointer-events:auto}   /* scrollable when it doesn't fit (Gemini, Dec 9); a tap anywhere, inside too, still closes it */
 .cc-ph.cc-on{opacity:1}
+.cc-ph td[data-ms]{cursor:pointer}.cc-ph td[data-ms]:hover{color:var(--cc-gold)}
+.cc-ph-day{font:inherit;font-size:1.2em;line-height:1;padding:0 .45em;border:0;background:transparent;color:var(--cc-gold);cursor:pointer}.cc-ph-date{text-align:center;font-size:.85em;opacity:.8;margin:-.2em 0 .3em}
+.cc-ph-nowb{margin-left:.7em;font:inherit;font-size:.7em;padding:.15em .8em;border-radius:999px;border:1px solid var(--cc-gold);background:transparent;color:var(--cc-gold);cursor:pointer;box-shadow:0 0 10px #c8962e66;vertical-align:middle}
 /* intro: the table wipes up out of the day/hour glyphs (Gemini, Dec 9) */
 .cc-ph.cc-wipe{opacity:1;clip-path:circle(0% at 0% 100%);transition:clip-path 1.9s cubic-bezier(.4,0,.2,1),opacity .9s ease}
 .cc-ph.cc-wipe.cc-wipe-in{clip-path:circle(160% at 0% 100%)}
 .cc-dh.cc-shim{animation:ccShim 2.6s ease-in-out both}
+/* after a day step the day/hour glyphs light up slowly, until they are tapped or the chart returns to now (Gemini, Dec 10) */
+.cc-dh.cc-dhlit{color:var(--cc-gold);animation:ccDhLit 4.5s ease-in-out infinite both}
+@keyframes ccDhLit{0%,100%{filter:drop-shadow(0 0 3px #05060b) drop-shadow(0 0 2px #c8962e44)}50%{filter:drop-shadow(0 0 3px #05060b) drop-shadow(0 0 10px #f5c35ccc)}}
 @keyframes ccShim{0%,100%{color:#d9d6f2;filter:drop-shadow(0 0 3px #05060b)}50%{color:var(--cc-gold);filter:drop-shadow(0 0 10px #e8c56acc)}}
 @media (prefers-reduced-motion:reduce){.cc-dh.cc-shim{animation:none}.cc-ph.cc-wipe{clip-path:none}}
 .cc-ph-h{font-size:1.15rem;font-weight:650;color:var(--cc-gold);margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:6px}
@@ -100,6 +113,8 @@ body{container-type:inline-size}
 .cc-compass[aria-pressed=true]{color:var(--cc-gold);border-color:var(--cc-gold)}   /* Facing North: the compass itself turns gold, not the whole circle (Gemini, Dec 9) */
 /* the compass glows slowly on a Southern Hemisphere chart until it is tapped (Gemini, Dec 9) */
 .cc-compass.cc-glow{animation:ccGlow 5.5s ease-in-out 1.5s infinite both}
+/* the biwheel's Earth / Simple toggle glows slowly the same way until it is tapped (Gemini, Dec 10) */
+.cc-style.cc-glow:not(.cc-lit){animation:ccGlow 5.5s ease-in-out 1.5s infinite both}
 /* southern charts (Gemini, Dec 9): a small gold upward triangle on the bezel at the AS, breathing slowly with the compass until it is tapped */
 .cc-as{position:absolute;top:50%;left:3.3%;width:3.2%;max-width:22px;min-width:11px;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;opacity:.8;transition:opacity 1.6s}
 .cc-as svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 3px #000c)}
@@ -137,8 +152,10 @@ body{container-type:inline-size}
 .cc-menu button:hover,.cc-menu button:focus-visible{background:#f1ead9}
 .cc-flash{position:absolute;left:50%;top:10px;transform:translateX(-50%);margin:0;padding:6px 12px;border-radius:8px;background:#141a3aee;color:var(--cc-night-ink);font-size:.88rem;pointer-events:none}
 .cc-flash:empty{display:none}
-@container (max-width:520px){.cc-flash{top:52px;font-size:.7rem;padding:4px 9px;white-space:nowrap}.cc-info{font-size:.7rem;line-height:1.25}.cc-sys{font-size:.64rem;margin-top:5px}.cc-head{padding:0 6px 4px;gap:6px}.cc-ph{font-size:.7rem;padding:7px 9px 8px;bottom:calc(2.6% + 28px)}.cc-ph-h{font-size:.95rem}.cc-ph svg{width:14px;height:14px}.cc-ph td{padding:1px 6px 1px 0}.cc-ph td:nth-child(3){padding-left:6px}.cc-dh{gap:3px}.cc-dh svg{width:19px;height:19px}.cc .cc-label b{font-size:1.2rem}.cc-style{right:3px;top:3px}.cc-stage.cc-fn .cc-style{left:3px}.cc-compass{left:3px}.cc-stage.cc-fn .cc-compass{left:auto;right:3px}.cc{padding:6px}.cc-chart{padding:12px 4px 8px}.cc-label{padding:0 8px 4px;font-size:.9rem}.cc-icon{width:35px;height:35px}.cc-icon svg{width:19px;height:19px}.cc-compass{top:3px}.cc-cam{right:3px;bottom:3px}}
+@container (max-width:520px){.cc-flash{top:52px;font-size:.7rem;padding:4px 9px;white-space:nowrap}.cc-info,.cc-label .cc-lb-sub{font-size:.7rem;line-height:1.25}.cc-sys{font-size:.64rem;margin-top:5px}.cc-head{padding:0 6px 4px;gap:6px}.cc-ph{font-size:.7rem;padding:7px 9px 8px;bottom:calc(2.6% + 28px)}.cc-ph-h{font-size:.95rem}.cc-ph svg{width:14px;height:14px}.cc-ph td{padding:1px 6px 1px 0}.cc-ph td:nth-child(3){padding-left:6px}.cc-dh{gap:3px}.cc-dh svg{width:19px;height:19px}.cc .cc-label b{font-size:1.2rem}.cc-style{right:3px;top:3px}.cc-stage.cc-fn .cc-style{left:3px}.cc-compass{left:3px}.cc-stage.cc-fn .cc-compass{left:auto;right:3px}.cc{padding:6px}.cc-chart{padding:12px 4px 8px}.cc-label{padding:0 8px 4px;font-size:.9rem}.cc-icon{width:35px;height:35px}.cc-icon svg{width:19px;height:19px}.cc-compass{top:3px}.cc-cam{right:3px;bottom:3px}}
+@container (max-width:520px){.cc{padding:6px 0}.cc-chart{padding-left:0;padding-right:0;border-radius:0}.cc-stage{border-left:0;border-right:0;border-radius:0}.cc-head{padding-left:10px;padding-right:10px}.cc-entry{width:calc(100% - 16px)}}   /* phones (Gemini, Dec 9): the square runs to the screen edges */
 @container (max-width:420px){.cc-icon{width:30px;height:30px}.cc-icon svg{width:16px;height:16px}.cc-dh{left:8.4%;bottom:1.2%;gap:1px}.cc-dh svg{width:15px;height:15px}.cc-ph{font-size:.58rem;padding:5px 7px 6px;bottom:calc(1.2% + 20px);max-height:calc(98.8% - 28px);left:9%;line-height:1.15}.cc-ph-h{font-size:.8rem;margin-bottom:3px}.cc-ph svg{width:11px;height:11px;vertical-align:-2px}.cc-ph-h svg{width:15px;height:15px}.cc-ph th{font-size:.55rem;padding:0 5px 2px 0}.cc-ph td{padding:0 5px 0 0}.cc-ph td:nth-child(3){padding-left:5px}}
+@container (max-width:520px){.cc-ph{font-size:3.9cqw;line-height:1.24;padding:2.2cqw 3.2cqw 2.6cqw;left:5.5%;bottom:calc(1.2% + 6.2cqw);max-height:calc(98% - 6.2cqw)}.cc-ph-h{font-size:5.2cqw;margin-bottom:1.4cqw;gap:1.6cqw}.cc-ph svg{width:4.3cqw;height:4.3cqw;vertical-align:-.9cqw}.cc-ph-h svg{width:5.8cqw;height:5.8cqw}.cc-ph th{font-size:3.4cqw;padding:0 2.6cqw 1cqw 0}.cc-ph td{padding:.25cqw 2.6cqw .25cqw 0}.cc-ph td:nth-child(3){padding-left:2.6cqw}}   /* phones (Gemini, Dec 10): the hours table grows to nearly the height of the chart */
 .cc-hint{margin:8px 4px 0;font-size:.8rem;color:#a9a3c9;text-align:center}
 .cc-credit{margin:6px 4px 0;font-size:.78rem;color:#a9a3c9;text-align:center}   /* centered (Gemini, Dec 9) */
 .cc-credit a{color:inherit}
@@ -159,6 +176,7 @@ body{container-type:inline-size}
 .cc-views[hidden]{display:none!important}
 .cc-views button{min-height:44px;padding:0 14px;font:inherit;font-size:.9rem;color:#e8e3ff;background:#141a33;border:1px solid #4a5277;border-radius:22px;cursor:pointer}
 .cc-views button[aria-pressed=true]{color:#1a1405;background:var(--cc-gold);border-color:var(--cc-gold);font-weight:650}
+.cc-dayrow{display:inline-flex;align-items:center;gap:6px}.cc-views .cc-dayb{min-width:44px;padding:0 12px;font-size:.95rem;font-weight:650;letter-spacing:.02em;line-height:1;color:var(--cc-gold);white-space:nowrap;display:inline-flex;align-items:center;gap:.3em}.cc-dayb .cc-ar{font-size:1.9em;font-weight:400;line-height:.6;margin-top:-.12em}
 .cc-views button:focus-visible{outline:2px solid var(--cc-gold);outline-offset:2px}
 .cc-dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;margin-right:.4em;vertical-align:.06em}
 .cc-gold{background:#f5c35c}.cc-silver{background:#d6dae2}
@@ -167,7 +185,7 @@ body{container-type:inline-size}
 /* Chart first (Gemini, Dec 8 2026): the chart on top, the data entry beneath, at every width */
 .cc{grid-template-columns:minmax(0,1fr)!important}
 .cc-chart{order:-1;width:100%;max-width:820px;justify-self:center}
-@media (min-width:900px) and (pointer:fine){.cc-chart{max-width:1100px}.cc-stage{max-width:1100px}}   /* larger on desktop, but never taller than the window (fitDesk) */
+@media (min-width:900px) and (pointer:fine){.cc-chart{max-width:935px}.cc-stage{max-width:935px}}   /* larger on desktop, but never taller than the window (fitDesk) */
 .cc-entry{width:100%;max-width:560px;justify-self:center}
 /* No tap hints: visitors discover the center on their own (Gemini, Dec 8) */
 .cc-hint{display:none!important}
@@ -202,7 +220,8 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 .cc-form input[type=date],.cc-form input[type=time]{-webkit-appearance:none;appearance:none;display:block}
 /* Relocate (Gemini, Dec 9): the clock chart opens for the visitor's time-zone city without asking; Relocate offers Use My Location
    (the browser asks permission only then) or any city */
-.cc-reloc{display:flex;flex-direction:column;align-items:center;gap:10px;margin:12px 4px 0}
+.cc-reloc{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:12px 4px 0}   /* Relocate and Favorites on one line at every width (Gemini, Dec 10); their panels open below */
+.cc-reloc>.cc-reloc-btn,.cc-reloc>.cc-cast-row,.cc-reloc>.cc-saves{order:1}.cc-reloc>.cc-reloc-panel,.cc-reloc>#cc-saved{order:2;flex:0 0 100%;max-width:520px;margin-left:auto;margin-right:auto}
 .cc-reloc[hidden],.cc-reloc-panel[hidden],.cc-reloc-list[hidden]{display:none!important}
 .cc-reloc-btn,.cc-here{min-height:44px;padding:0 22px;font:inherit;font-size:.95rem;letter-spacing:.03em;color:#e8d9b0;background:#141a33;border:1px solid #c9b27a99;border-radius:22px;cursor:pointer;transition:border-color 1.2s ease,color 1.2s ease}
 .cc-reloc-btn:hover,.cc-here:hover,.cc-reloc-btn[aria-expanded=true]{color:var(--cc-gold);border-color:var(--cc-gold)}
@@ -223,6 +242,29 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 .cc-recent li.cc-cur:hover{background:none}.cc-recent li.cc-cur svg{width:11px;height:15px;flex:0 0 auto}
 .cc-recent li.cc-none{color:#8b8fa6;cursor:default}.cc-recent li.cc-none:hover{background:none}
 @media (prefers-reduced-motion:reduce){.cc-recent{animation:none}}
+/* desktop (Gemini, Dec 9): Relocate, Cast Your Chart and Saved Charts side by side under the chart; their panels open below the row */
+.cc-cast-row{color:#05060b;background:#c8962e;border-color:#c8962e;font-weight:650}
+.cc-cast-row:hover{color:#05060b;filter:brightness(1.1);border-color:#c8962e}
+.cc-rowdesk .cc-cast-row{display:none}
+@media (min-width:900px) and (pointer:fine){
+ .cc-rowdesk .cc-reloc{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:14px}
+ .cc-rowdesk .cc-reloc>.cc-reloc-btn,.cc-rowdesk .cc-reloc>.cc-cast-row,.cc-rowdesk .cc-reloc>.cc-saves{order:1}
+ .cc-rowdesk .cc-reloc>.cc-reloc-panel,.cc-rowdesk .cc-reloc>#cc-saved{order:2;flex:0 0 100%;max-width:520px;margin-left:auto;margin-right:auto}
+ .cc-rowdesk .cc-cast-row{display:inline-block}
+ .cc-rowdesk .cc-entry.cc-tucked{display:none}}
+/* Clear Info (Gemini, Dec 9): after a cast, Cast Another keeps the last birth data for quick fixes; Clear Info empties the fields for a new person */
+.cc-clear{display:block;margin:0 0 4px auto;min-height:36px;padding:0 16px;font:inherit;font-size:.88rem;letter-spacing:.03em;color:#e8d9b0;background:none;border:1px solid #c9b27a99;border-radius:18px;cursor:pointer;transition:color 1.2s ease,border-color 1.2s ease}
+.cc-clear:hover{color:var(--cc-gold);border-color:var(--cc-gold)}
+/* Moon phase during the Facing North flip (Gemini, Dec 9): Safari drops the soft blur filter inside a 3D turn, so a plain copy of the shadow shows only while the wheel turns */
+.ccm-hard{opacity:0}.cc-flipping .ccm-hard{opacity:1}
+.cc-clk{font-variant-numeric:tabular-nums}
+/* Add Your Transits (Gemini, Dec 9): its own line above the buttons, gold, after a birth chart is cast */
+.cc-join{color:#05060b;background:#c8962e;border-color:#c8962e;font-weight:650;animation:ccReveal 1.8s cubic-bezier(.22,.61,.36,1) both}
+.cc-join:hover{color:#05060b;filter:brightness(1.1);border-color:#c8962e}
+.cc-joinrow{text-align:center;margin:14px 4px 0}.cc-joinrow:has(>[hidden]){display:none}
+/* homepage (cast=1): The Sky Now only; Cast Your Chart goes to the Cast Your Chart page, and there are no saved charts here */
+.cc-castlink .cc-cast-row{display:inline-block!important}
+.cc-castlink .cc-saves,.cc-castlink #cc-saved,.cc-castlink #cc-saved-btn{display:none!important}
 /* Saved Charts (Gemini, Dec 9): up to five birth charts kept in this browser for now (accounts come later) */
 .cc-saves{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .cc-saved{max-width:520px}.cc-saved li{display:flex;align-items:center;gap:10px}.cc-saved li span{flex:1 1 auto;min-width:0}
@@ -230,12 +272,42 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 .cc-saved .cc-x{flex:0 0 auto;width:32px;height:32px;border-radius:16px;border:1px solid #3a3e52;background:none;color:#9aa0b8;font:inherit;font-size:1rem;line-height:1;cursor:pointer;transition:color 1.2s ease,border-color 1.2s ease}
 .cc-saved .cc-x:hover{color:var(--cc-gold);border-color:var(--cc-gold)}
 
+/* ASPECT GRID + STRONGEST TRANSITS (Gemini, Dec 9; Your Transits page, unlocked mode): desktop = chart left, grid right from the start;
+   phones = chart, then Strongest Transits, then the grid fit to the width. Everything fades in slowly. */
+.cc-ag[hidden]{display:none!important}
+.cc-ag{margin:20px auto 6px;max-width:600px;padding:0 8px;color:#e8e3ff;opacity:0;transform:translateY(12px);transition:opacity 1.8s ease,transform 1.8s cubic-bezier(.22,.61,.36,1)}
+.cc-ag.cc-in{opacity:1;transform:none}
+.cc-ag h2{font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cc-gold);text-align:center;margin:0 0 4px;font-weight:650}
+.cc-ag-sub{text-align:center;font-size:.86rem;color:#b9b4dc;margin:0 0 10px}
+.cc-ag-grid svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.cc-ag-grid .agc{cursor:pointer}
+.cc-ag-grid .agc rect.agb{transition:fill-opacity .9s ease}
+.cc-ag-grid .ag-hl rect{transition:opacity .9s ease}
+.cc-ag-cap{min-height:1.6em;text-align:center;font-size:.92rem;margin:10px 0 0;color:#f3e7c4;transition:opacity .9s ease}
+.cc-st-box{margin:0 0 22px}
+.cc-st{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.cc-st button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 14px;font:inherit;font-size:.95rem;color:#f3e7c4;background:#141a33;border:1px solid #4a5277;border-radius:22px;cursor:pointer;text-align:left;transition:background .9s ease,border-color .9s ease}
+.cc-st button[aria-pressed=true]{background:#2a2618;border-color:var(--cc-gold)}
+.cc-st .cc-st-o{font-variant-numeric:tabular-nums;color:#b9b4dc;font-size:.84rem;white-space:nowrap}
+.cc-st i{font-style:normal;display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:8px;vertical-align:.05em}
+#cc-wheel .cc-hlov{animation:ccHl 1.2s ease both}
+#cc-wheel g[data-eaw="asp"]>line,#cc-wheel g[data-eaw="asp"]>path{transition:opacity 1.2s ease}
+#cc-wheel.cc-agdim g[data-eaw="asp"]>line,#cc-wheel.cc-agdim g[data-eaw="asp"]>path{opacity:.1!important}
+.cc-ag-t{position:relative}
+.cc-agreset{position:absolute;right:2px;top:50%;transform:translateY(-50%);min-height:38px;padding:0 18px;font:inherit;font-size:.92rem;font-weight:600;color:#f3e7c4;background:#141a33;border:1.5px solid var(--cc-gold);border-radius:19px;box-shadow:0 0 10px #f5c35c55,inset 0 0 6px #f5c35c22;cursor:pointer;animation:ccHl 1.2s ease both;transition:box-shadow .9s ease}
+.cc-agreset[hidden]{display:none}.cc-agreset:hover{box-shadow:0 0 16px #f5c35c88,inset 0 0 8px #f5c35c33}   /* Reset sits just right of "Aspect Grid" (Gemini, Dec 10) */
+@keyframes ccHl{from{opacity:0}to{opacity:1}}
+@media (min-width:900px) and (pointer:fine){
+ .cc-chart.cc-agon{display:grid;grid-template-columns:var(--cc-lw,600px) minmax(320px,1fr);column-gap:30px;align-items:start;max-width:none}
+ .cc-chart.cc-agon>.cc-left{grid-column:1;min-width:0}
+ .cc-chart.cc-agon>.cc-ag{grid-column:2;margin:34px 0 0;max-width:620px;width:100%;justify-self:center}}
 </style>
 </head><body>
 <main class="cc" id="cc">
  <section class="cc-entry" aria-labelledby="cc-title">
   <h1 id="cc-title" class="cc-title">Cast Your Earthstrology Chart</h1>
   <form id="cc-form" class="cc-form" autocomplete="off" novalidate>
+   <button type="button" id="cc-clear" class="cc-clear" hidden>Clear Info</button>
    <label class="cc-f" for="cc-name">Name <span class="cc-opt">(optional)</span></label>
    <input id="cc-name" maxlength="60" autocomplete="off">
    <div class="cc-row2">
@@ -280,8 +352,10 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
    </div>
    <p id="cc-flash" class="cc-flash" role="status"></p>
   </div>
-  <div id="cc-views" class="cc-views" role="group" aria-label="Chart View" hidden></div>
   <div id="cc-sys" class="cc-sys"></div>
+  <div id="cc-sysmenu" class="cc-sysmenu" role="menu" hidden></div>
+  <div id="cc-views" class="cc-views" role="group" aria-label="Chart View" hidden></div>
+  <div class="cc-joinrow"><button type="button" id="cc-join" class="cc-here cc-join" hidden>Add Your Transits</button></div>
   <div id="cc-reloc" class="cc-reloc" hidden>
    <button type="button" id="cc-reloc-btn" class="cc-reloc-btn" aria-expanded="false" aria-controls="cc-reloc-panel">Relocate</button>
    <div id="cc-reloc-panel" class="cc-reloc-panel" hidden>
@@ -291,9 +365,16 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
     <button type="button" id="cc-recent-btn" class="cc-here" aria-expanded="false" aria-controls="cc-recent">Recent Places</button>
     <ul id="cc-recent" class="cc-reloc-list cc-recent" hidden></ul>
    </div>
-   <div class="cc-saves"><button type="button" id="cc-saved-btn" class="cc-here" aria-expanded="false" aria-controls="cc-saved">Saved Charts</button></div>
+   <button type="button" id="cc-cast-row" class="cc-here cc-cast-row" hidden>Cast Your Chart</button>
+   <div class="cc-saves"><button type="button" id="cc-saved-btn" class="cc-here" aria-expanded="false" aria-controls="cc-saved">Favorites</button></div>
    <ul id="cc-saved" class="cc-reloc-list cc-recent cc-saved" hidden></ul>
   </div>
+  <section id="cc-ag" class="cc-ag" aria-label="Aspect Grid" hidden>
+   <div id="cc-st-box" class="cc-st-box" hidden><h2>Strongest Transits</h2><ol id="cc-st" class="cc-st"></ol></div>
+   <div class="cc-ag-t"><h2>Aspect Grid</h2><p id="cc-ag-sub" class="cc-ag-sub"></p><button type="button" id="cc-agreset" class="cc-agreset" hidden>Reset</button></div>
+   <div id="cc-ag-grid" class="cc-ag-grid"></div>
+   <p id="cc-ag-cap" class="cc-ag-cap" aria-live="polite"></p>
+  </section>
   <div id="cc-list" class="cc-sr"></div>
   <p class="cc-hint">Tap the center for Minor Aspects and Symmetry. Double tap it to change the Earth.</p>
   <p class="cc-credit">Cast with The Earthstrology Device<span class="cc-dot"> · </span><a href="https://geminibrett.com" target="_blank" rel="noopener">GeminiBrett.com</a></p>
@@ -593,11 +674,12 @@ function svg(chart,opts){const u='w'+(++UID).toString(36),o=svg0(chart,opts).rep
 /* Facing North (Gemini, Nov 22, global, for southern-hemisphere charts): in the south the Sun and Moon arc across the northern sky, so
    someone facing them sees the east on the right with the Midheaven overhead. opts.facingNorth mirrors the whole wheel left to right
    about its center (Ascendant on the right); words, degree numbers, planet glyphs and sign images are turned back so they still read.
+   Planet balls (data-ph) are NOT turned back: their sunlit phases mirror with the sky, as seen facing North (Gemini, Dec 9).
    The app shows the tick box only for southern places and remembers it (after the Moon app's mirrorSVG, PR #136). */
 function mirror(o){const m=o.match(/^<svg[^>]*>/);if(!m)return o;let b=o.slice(m[0].length,o.lastIndexOf('</svg>'));
  b=b.replace(/<g transform="translate\(([-\d.]+) ([-\d.]+)\)( scale\([-\d.]+\))?"/g,(q,x,y,sc)=>`<g transform="translate(${x} ${y})${sc||''} scale(-1 1)"`);
  b=b.replace(/<text([^>]*?) x="([-\d.]+)"([^>]*)>/g,(q,a,x,c)=>{if(/transform=/.test(a+c))return q;const sw=t=>t.replace(/text-anchor="(start|end)"/,(z,v)=>`text-anchor="${v==='start'?'end':'start'}"`);return `<text${sw(a)} x="${x}"${sw(c)} transform="matrix(-1 0 0 1 ${(2*x).toFixed(2)} 0)">`});
- b=b.replace(/<image([^>]*?) x="([-\d.]+)"([^>]*?) width="([-\d.]+)"/g,(q,a,x,c,w)=>/transform=/.test(a+c)?q:`<image${a} x="${x}"${c} width="${w}" transform="matrix(-1 0 0 1 ${(2*x+ +w).toFixed(2)} 0)"`);
+ b=b.replace(/<image([^>]*?) x="([-\d.]+)"([^>]*?) width="([-\d.]+)"/g,(q,a,x,c,w)=>/transform=|data-ph=/.test(a+c)?q:`<image${a} x="${x}"${c} width="${w}" transform="matrix(-1 0 0 1 ${(2*x+ +w).toFixed(2)} 0)"`);
  return m[0]+'<g transform="scale(-1 1)">'+b+'</g></svg>'}
 function svg0(chart,opts){opts=opts||{};const T0=THEMES[opts.theme]||THEMES.light,C=opts.colors||{},T=Object.assign({},T0,C,{el:T0.el.map((c,i)=>(C.el&&C.el[i])||c)}),P=chart.pos||{},RX=chart.ret||{},cu=chart.cusps||null;
  const mix=(c,w,k)=>'#'+[1,3,5].map(j=>Math.round(parseInt(c.slice(j,j+2),16)*(1-k)+w*k).toString(16).padStart(2,'0')).join('');
@@ -714,7 +796,7 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
     textured, sunlit planet inside a soft golden disc; halo is the glow color (gold, or silver for transits on two planet rings) */
  const LIT=(c,t)=>{const m=/^#([0-9a-f]{6})$/i.exec(String(c));if(!m)return c;const n=parseInt(m[1],16),q=x=>Math.round(x+(255-x)*t);return '#'+[n>>16,n>>8&255,n&255].map(v=>q(v).toString(16).padStart(2,'0')).join('')};   /* a lighter tint of an aspect color: highlighted aspects glow brighter (Gemini, Nov 29) */
  const TBALL=(k,ri,d,halo,tit)=>{const p=opts.ballPic&&opts.ballPic(k,ri);if(!p||!p.url)return null;const r=3.3,e=r*(p.ext||1),X=f(d[0]),Y=f(d[1]);
-  return `<circle cx="${X}" cy="${Y}" r="7.4" fill="${halo}" opacity=".22"/><circle cx="${X}" cy="${Y}" r="5.2" fill="${halo}" opacity=".38"/><image href="${p.url}" x="${f(d[0]-e)}" y="${f(d[1]-e)}" width="${f(2*e)}" height="${f(2*e)}"/><circle cx="${X}" cy="${Y}" r="${f(r+.35)}" fill="none" stroke="${halo}" stroke-width=".6" opacity=".9"><title>${tit}</title></circle>`};
+  return `<circle cx="${X}" cy="${Y}" r="7.4" fill="${halo}" opacity=".22"/><circle cx="${X}" cy="${Y}" r="5.2" fill="${halo}" opacity=".38"/><image href="${p.url}" data-ph="1"${p.flip?` transform="matrix(-1 0 0 1 ${f(2*d[0])} 0)"`:''} x="${f(d[0]-e)}" y="${f(d[1]-e)}" width="${f(2*e)}" height="${f(2*e)}"/><circle cx="${X}" cy="${Y}" r="${f(r+.35)}" fill="none" stroke="${halo}" stroke-width=".6" opacity=".9"><title>${tit}</title></circle>`};
  const BALLS=[],R2P=RING2&&opts.ring2Style==='planet',pcK=k=>(C.pl&&C.pl[k])||T.pl[k]||T.gold;
  const RCOL=T.ringCols||[];
  /* hover: name, degree minute second, sign, retrograde, and declination when the app gives it (Gemini, Nov 16) */
@@ -878,8 +960,8 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
      const need=(gs*.5+R.ds*xk*1.3+gs*.5)/R.g*57.3,ds=list.filter(y=>y!==x).map(y=>((y.d-x.d+540)%360)-180),nx=Math.min(360,...ds.filter(v=>v>=0)),pv=Math.min(360,...ds.filter(v=>v<0).map(v=>-v)),side=nx>=need?1:pv>=need?-1:0;
      if(side){const a=at(x,R.g),b=xy(x.d+side,R.g),c0=xy(x.d,R.g),tx0=b[0]-c0[0],ty0=b[1]-c0[1],L=Math.hypot(tx0,ty0)||1,o=gs*.5+R.ds*xk*.62;d=[a[0]+tx0/L*o,a[1]+ty0/L*o]}}   /* degree only rounds: 30 minutes or more goes up (Gemini, Nov 24), held at 29 so it never reads as the next sign */h+=txd(T,opts,Math.min(29,q.d+(q.m>=30?1:0))+'°',d[0],d[1],R.ds*xk,rx?T.ret:ink,700,1)}
    else if(mode==='full'){const d=at(x,R.d+SD),s2=at(x,R.s+SD),m=at(x,R.m+SD);h+=txd(T,opts,q.d+'°',d[0],d[1],R.ds*xk,rx?T.ret:ink,700,1)+sgb(q.s,s2[0],s2[1],R.ss*xk,scol(q.s)||c)+tx(String(q.m).padStart(2,'0')+'′',m[0],m[1],R.ms*xk,rx?T.ret:T.soft,500)}
-   else if(mode==='bi'||mode==='compact'){const d=at(x,R.d+SD),s2=at(x,R.s+SD);h+=txd(T,opts,q.d+'°',d[0],d[1],R.ds*xk,rx?T.ret:ink,700,1)+sgb(q.s,s2[0],s2[1],R.ss*xk,scol(q.s)||c)}
-   else if(mode==='tri'){const d=xy(x.d,R.d);h+=txd(T,opts,q.d+'°',d[0],d[1],R.ds*xk,rx?T.ret:ink,700,1)}
+   else if(mode==='bi'||mode==='compact'){const d=at(x,R.d+SD),s2=at(x,R.s+SD);h+=txd(T,opts,Math.min(29,q.d+(q.m>=30?1:0))+'°',d[0],d[1],R.ds*xk,rx?T.ret:ink,700,1)+sgb(q.s,s2[0],s2[1],R.ss*xk,scol(q.s)||c)}
+   else if(mode==='tri'){const d=xy(x.d,R.d);h+=txd(T,opts,Math.min(29,q.d+(q.m>=30?1:0))+'°',d[0],d[1],R.ds*xk,rx?T.ret:ink,700,1)}
    else if(rx){const d=xy(x.d,R.g-12);h+=tx('℞',d[0],d[1],7,T.ret,700)}
    h+='</g>'});return list};
  rings.forEach((r,i)=>{const t=RP-H*(rings.length-1-i);h+=`<circle r="${f(t-H)}" fill="none" stroke="${T.line}" stroke-width=".6"/>`;band(r.pos,r.ret||{},t,ringCol(r,i,opts.theme,RCOL)||T.soft,false,i+1)});
@@ -1357,6 +1439,11 @@ document.documentElement.dataset.ccMode=MODE;
 /* Split embed (Gemini, Dec 8 2026): ?part=chart shows only the chart, ?part=entry only the data entry, so the host page can lay them out
    (large chart left, entry and mailing list right). embed.js relays the entry's cast request to the chart frame and the answer back. */
 const PART=(()=>{try{const v=new URLSearchParams(location.search).get('part');return v==='chart'||v==='entry'?v:''}catch(e){return ''}})();
+/* host flags (Gemini, Dec 9): cast=1 = The Sky Now only, with a Cast Your Chart button that takes the visitor to the host's Cast Your Chart page (homepage);
+   join=1 = after a birth chart is cast, an Add Your Transits button scrolls the host page to its mailing list ask */
+const HOSTQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new Map()}})(),CASTLINK=HOSTQ.get('cast')==='1',JOINASK=HOSTQ.get('join')==='1',OPENQ=HOSTQ.get('open')==='1';
+/* ?view=bi (embed data-view="bi"): in unlocked mode a cast lands on the Transits Biwheel (Gemini, Dec 9, Your Transits page) */
+const AUTOBI=HOSTQ.get('view')==='bi';
 if(PART)document.documentElement.dataset.ccPart=PART;
 /* ?button= renames the tucked entry's button (the homepage says Cast Your Earthstrology Chart) */
 const BTN=(()=>{try{return (new URLSearchParams(location.search).get('button')||'').slice(0,40)}catch(e){return ''}})();
@@ -1425,7 +1512,13 @@ function placidus(jd,lat,lon){const th=n360(EA_JPL.gast(jd)+lon),f=EA_JPL.frame(
  const c=new Array(13).fill(0);c[1]=asc;c[10]=mc;c[11]=cusp(1/3,false);c[12]=cusp(2/3,false);c[2]=cusp(1/3,true);c[3]=cusp(2/3,true);
  c[4]=n360(mc+180);c[7]=n360(asc+180);c[5]=n360(c[11]+180);c[6]=n360(c[12]+180);c[8]=n360(c[2]+180);c[9]=n360(c[3]+180);return {c,eps}}
 const HS_LIST=window.CC_HS?CC_HS.list:[['placidus','Placidus'],['whole','Whole Sign']],HS_NAME=Object.fromEntries(HS_LIST);
-function houses(jd,lat,lon,sys,sun,moon){sys=HS_NAME[sys]?sys:'placidus';const P=placidus(jd,lat,lon),p=P.c,quad=/^(placidus|regio|alcabitius|campanus|koch|porphyry)$/.test(sys);let polar=false;
+/* ZODIAC (Gemini, Dec 10): Tropical or sidereal. A sidereal chart subtracts the ayanamsha from every longitude (planets, cusps, AS, MC);
+   the sky, the Earth and Facing North add it back, so the stars stay where they really are. Values at J2000 (Swiss Ephemeris) + precession. */
+const ZODS=[['tropical','Tropical'],['fagan','Sidereal · Fagan-Bradley'],['lahiri','Sidereal · Lahiri'],['raman','Sidereal · Raman'],['krishnamurti','Sidereal · Krishnamurti (KP)']],
+ ZOD_NAME=Object.fromEntries(ZODS),AYA0={lahiri:23.857092,fagan:24.740300,krishnamurti:23.760240,raman:22.410791},ZKEY='earthstrology-zodiac';
+let ZOD=(()=>{try{const z=localStorage.getItem(ZKEY);return AYA0[z]?z:'tropical'}catch(e){return 'tropical'}})();
+function ayanamsha(jd,z){const a=AYA0[z||ZOD];if(a==null)return 0;const T=(jd-2451545)/36525;return a+(5028.796195*T+1.1054348*T*T)/3600}
+function houses(jd,lat,lon,sys,sun,moon,aya){aya=aya||0;sys=HS_NAME[sys]?sys:'placidus';const P=placidus(jd,lat,lon),p=P.c.map((v,i)=>i?n360(v-aya):v),quad=/^(placidus|regio|alcabitius|campanus|koch|porphyry)$/.test(sys);let polar=false;
  if(Math.abs(lat)>=66&&quad){sys='whole';polar=true}   /* the quadrant systems have no answer near the poles */
  let c=sys==='placidus'?p.slice():window.CC_HS?CC_HS.sys(p.slice(),sys,sun,moon):p.slice();const keep={noAngles:c.noAngles,even:c.even};
  c=Array.from(c,(v,i)=>i?arcmin(v||0):0);Object.assign(c,keep);c.asc=arcmin(p[1]);c.mc=arcmin(p[10]);
@@ -1434,8 +1527,8 @@ function houses(jd,lat,lon,sys,sun,moon){sys=HS_NAME[sys]?sys:'placidus';const P
 /* FACING NORTH ONLY WHERE IT APPLIES (Gemini, Dec 8, global): a southern chart gets the compass when its Midheaven culminates north
    of the zenith, that is when the MC's declination is north of the latitude; in the southern tropics an MC south of the zenith gets none.
    Leo's shared EAWheel.facesNorth(lat, mc) is used when the wheel has it (Main PR #369); untimed charts keep the option. */
-function facesNorth(C){if(window.EAWheel&&typeof EAWheel.facesNorth==='function')return !!EAWheel.facesNorth(C.lat,C.cusps?C.cusps.mc:null);
- if(!(C.lat<0))return false;if(!C.cusps)return true;const eps=C.cusps.eps||23.4393*R,dec=Math.asin(Math.sin(eps)*Math.sin(C.cusps.mc*R))/R;return dec>C.lat}
+function facesNorth(C){if(window.EAWheel&&typeof EAWheel.facesNorth==='function')return !!EAWheel.facesNorth(C.lat,C.cusps?n360(C.cusps.mc+(C.aya||0)):null);
+ if(!(C.lat<0))return false;if(!C.cusps)return true;const eps=C.cusps.eps||23.4393*R,dec=Math.asin(Math.sin(eps)*Math.sin((C.cusps.mc+(C.aya||0))*R))/R;return dec>C.lat}
 
 /* ---------- glyphs: Ana's sign glyphs as vectors (the Device's agSvg) and the Device planet glyphs (PLG) ---------- */
 function agSvg(i,x,y,sz,col){const D=window.APP_GLYD;if(!D||!D[i])return `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${sz}" fill="${col}">${'♈♉♊♋♌♍♎♏♐♑♒♓'[i]}︎</text>`;
@@ -1461,7 +1554,7 @@ function ballPic(C,k){if(!PT.ready||!window.CC_PP)return null;const PP=CC_PP.PP;
    south ecliptic pole, 914 wide, centered 452,450, ecliptic at radius 278.8, longitude running from the left), turned with the wheel.
    Southern charts turn the sky over with the Earth (Gemini, Nov 21, global: src/skyflip.js). ---------- */
 let MW2=null;
-function skySVG(C,R0,E,room){const rot=C.rot;if(room===false)return `<circle r="${E.toFixed(1)}" fill="none" stroke="#e3b546" stroke-width=".9" stroke-opacity=".85"/>`;
+function skySVG(C,R0,E,room){const rot=C.rot+(C.aya||0);if(room===false)return `<circle r="${E.toFixed(1)}" fill="none" stroke="#e3b546" stroke-width=".9" stroke-opacity=".85"/>`;
  const K=window.APP_SKY;if(!K)return '';const south=C.lat<0&&window.EASkyFlip,k=E/278.8;
  let mw=K.MW,st=K.STARS,co=K.LINES;
  if(south){st=EASkyFlip.stars(K);co=EASkyFlip.lines(K);mw=MW2||EASkyFlip.milkyWay(K,u=>{if(u){MW2=u;if(LAST&&LAST.lat<0)render()}})||''}
@@ -1489,7 +1582,7 @@ function earthImage(F,gm,sunL,sx,sy){const tex=earthTex(),TW=720,TH=360,n=300,C=
  ctx.putImageData(img,0,0);return cv.toDataURL('image/png')}
 function earthProj(F,lat,lon,Rd,any){const la=lat*R,dl=(lon-F.lon0)*R,cl=Math.cos(la),sa=Math.sin(la),c1=cl*Math.cos(dl),c2=cl*Math.sin(dl);
  const x=c1*F.ux+c2*F.ex+sa*F.ax,y=c1*F.uy+c2*F.ey+sa*F.ay,z=c1*F.uz+c2*F.ez+sa*F.az;const hid=F.south?z>=1e-3:z<=-1e-3;if(hid&&!any)return null;return [x*Rd,y*Rd,!hid]}
-function earthSVG(C,r){if(C.earthKey!==r.toFixed(2)||!C.earthImg){const gm=n360(EA_JPL.gast(C.jd)),sunL=C.pos.Sun,a=(270-(sunL-C.rot))*R,F=earthFrame(C.rot,gm,C.lat<0);
+function earthSVG(C,r){if(C.earthKey!==r.toFixed(2)||!C.earthImg){const gm=n360(EA_JPL.gast(C.jd)),A=C.aya||0,sunL=C.pos.Sun+A,a=(270-(sunL-C.rot-A))*R,F=earthFrame(C.rot+A,gm,C.lat<0);
   C.earthF={F,gm,sunL,sx:Math.sin(a),sy:-Math.cos(a)};C.earthImg=earthImage(F,gm,sunL,Math.sin(a),-Math.cos(a));C.earthKey=r.toFixed(2)}
  const {F,gm,sunL,sx,sy}=C.earthF,u='cc'+(++EU),k=r/66,sz=2*r/.98;
  const dot=(q,col,core,rr,gl,id)=>q?`<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity=".9"/><stop offset=".35" stop-color="${col}" stop-opacity=".45"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(gl*k).toFixed(2)}" fill="url(#${id})"/><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(rr*k).toFixed(2)}" fill="${core}"/>`:'';
@@ -1508,7 +1601,7 @@ function earthSVG(C,r){if(C.earthKey!==r.toFixed(2)||!C.earthImg){const gm=n360(
    (Gemini, Dec 8: Large Earth and Major Aspects to start). Main's aspect table (ASPG) and default orbs, no extra orb for the lights.
    Aspects run among the planets, Chiron, the North Node, and the true AS and MC; the South Node mirrors the North and Lilith is a point,
    so neither draws lines. ---------- */
-const VIEW={set:'major',earth:'large'},SETS=['major','harmo','sym'],SETN={major:'Major Aspects',harmo:'Minor Aspects',sym:'Symmetry'},EARTHS=['large','none','small'];
+const VIEW={set:'major',earth:'large',searth:'small'},SETS=['major','harmo','sym'],SETN={major:'Major Aspects',harmo:'Minor Aspects',sym:'Symmetry'},EARTHS=['large','none','small'];
 const X=window.CC_ASP;
 const setOn=A=>A.t===1||(VIEW.set==='harmo'&&((A.t===2&&(A.k==='ssx'||A.k==='qnx'))||A.t===3));
 function aspLines(pp){if(!X)return EAWheel.findAspects(pp);const L=Object.keys(pp).filter(k=>k!=='SNode'&&k!=='Lilith'),out=[];
@@ -1519,7 +1612,8 @@ function aspLines(pp){if(!X)return EAWheel.findAspects(pp);const L=Object.keys(p
 function symPictures(pp){if(!X)return [];const p={},L=[];for(const k of ['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto','Node','AS','MC'])if(pp[k]!=null){p[k]=pp[k];L.push(k)}
  const B={p,L},mids=X.harmMidpts(B),out=[];for(const C of L)for(const q of X.harmBranches(B,C,X.D,X.orb,mids))out.push({a:q.a,b:q.b,c:q.c,harmonic:q.fn,color:X.webFam(q.fn)[0],arm:q.arm,fit:q.fit});return out}
 function aspTap(){VIEW.set=SETS[(SETS.indexOf(VIEW.set)+1)%SETS.length];render();flash(SETN[VIEW.set])}
-function earthDbl(){VIEW.earth=EARTHS[(EARTHS.indexOf(VIEW.earth)+1)%EARTHS.length];if(LAST)LAST.earthKey=null;render();flash({large:'Large Earth',none:'No Earth',small:'Small Earth'}[VIEW.earth])}
+/* Simple keeps its own Earth size (Gemini, Dec 9): double tap the center for Small > Large > No Earth; starts Small */
+function earthDbl(){if(STYLE==='moon')return;const k=STYLE==='simple'?'searth':'earth';VIEW[k]=EARTHS[(EARTHS.indexOf(VIEW[k])+1)%EARTHS.length];if(LAST)LAST.earthKey=null;render();flash({large:'Large Earth',none:'No Earth',small:'Small Earth'}[VIEW[k]])}
 
 /* ---------- the wheel: the shared Simple Wheel in the default Chart Look, fixed (Gemini, Dec 8: no options to change) ---------- */
 const LAT_K=4.196;   /* the star picture runs evenly in latitude, about 4.2 per degree on the Device's 259 ecliptic (src/app.js latR) */
@@ -1535,7 +1629,7 @@ function wheelSVG(C,T){const sg=C.lat<0?-1:1,look=window.EALook?EALook.wheelOpts
   sky:(R0,E,room)=>skySVG(C,R0,E,room),
   latShift:(k,e)=>(C.lat_[k]||0)*LAT_K*e/259*sg,
   moonPath:(l,e)=>{const b=Math.asin(Math.sin(5.145*R)*Math.sin((l-C.pos.Node)*R))/R;return b*LAT_K*e/259*sg},
-  ballPic:(k,ri)=>ballPic(ri&&T?T:C,k),
+  ballPic:(k,ri)=>{const p=ballPic(ri&&T?T:C,k);return p&&C.lat<0&&!(C.fn&&facesNorth(C))?Object.assign({},p,{flip:true}):p},   /* southern phases in BOTH facings (Gemini, Dec 9): Facing North gets them from mirror(), Facing South flips each ball here */
   earth:VIEW.earth==='none'?false:VIEW.earth,earthSVG:r=>earthSVG(C,r),
   glyph,sign:agSvg,
   aspects:VIEW.set==='sym'?false:pp=>aspLines(pp),pictures:VIEW.set==='sym'?pp=>symPictures(pp):null,setLabel:SETN[VIEW.set],
@@ -1547,7 +1641,8 @@ function wheelSVG(C,T){const sg=C.lat<0?-1:1,look=window.EALook?EALook.wheelOpts
    (blue background, gold glyphs, no stars, constellations, ecliptic, latitude, or Moon's path: just the house cusps ring, no signs ring).
    The opening clock chart steps through the three every 6 seconds with a 1 second iris until the toggle is tapped or a chart is cast;
    a cast chart always lands on Earthstrology. ---------- */
-const STYLES=['earth','moon','simple'],STYLE_NAME={earth:'Earthstrology Chart',moon:'Moon Chart',simple:'Simple Chart'},SIMPLE_BG='#13214f';
+const STYLES=['earth','moon','simple'],STY=()=>SHOW==='bi'?['earth','simple']:STYLES,nextStyle=()=>{const a=STY();return a[(a.indexOf(STYLE)+1)%a.length]};let STAP=false;   /* biwheels: Earth and Simple only, no Moon chart (Gemini, Dec 10) */
+const STYLE_NAME={earth:'Earthstrology Chart',moon:'Moon Chart',simple:'Simple Chart'},SIMPLE_BG='#13214f';
 let STYLE='earth';
 function styleSVG(C,T){return STYLE==='moon'?moonSVG(C):STYLE==='simple'?simpleSVG(C,T):wheelSVG(C,T)}
 /* Simple chart planet colors, final (Gemini, Dec 9) */
@@ -1558,7 +1653,7 @@ const SIMPLE_PC=Object.assign({},EAWheel.planetColors.dark,{Node:EAWheel.planetC
 function simpleSVG(C,T){const chart={pos:C.pos,ret:C.ret,cusps:C.cusps,label:C.title};
  if(T)chart.rings=[{pos:T.pos,ret:T.ret,planets:CFG.planets,label:'Transits',kind:'transit',color:'#d6dae2'}];
  return EAWheel.svg(chart,{theme:'dark',planets:CFG.planets,planetColors:SIMPLE_PC,glyphScale:1.08,degOnly:true,houseNums:!!C.cusps,
-  ringStyle:C.cusps?'houses':'signs',cuspRing:'silver',ringAxes:false,ringTicks:false,cuspsLikeAxes:true,axisWidth:1.8,cuspTextInk:'#ffffff',cuspRingW:28,cuspTextScale:1.06,cuspGap:1.3,eclIn:36,colors:{bg:SIMPLE_BG,band:SIMPLE_BG,house:SIMPLE_BG,inner:SIMPLE_BG,el:['#e0786b','#7fb89c','#e2bd78','#99a3f0'],cuspEl:['#e0786b','#7fb89c','#e2bd78','#99a3f0']},earth:false,latDots:false,eclMid:false,hubR:78,plutoAnchor:false,glyph,sign:agSvg,
+  ringStyle:C.cusps?'houses':'signs',cuspRing:'silver',ringAxes:false,ringTicks:false,cuspsLikeAxes:true,axisWidth:1.8,cuspTextInk:'#ffffff',cuspRingW:28,cuspTextScale:1.06,cuspGap:1.3,eclIn:36,colors:{bg:SIMPLE_BG,band:SIMPLE_BG,house:SIMPLE_BG,inner:SIMPLE_BG,el:['#e0786b','#7fb89c','#e2bd78','#99a3f0'],cuspEl:['#e0786b','#7fb89c','#e2bd78','#99a3f0']},earth:VIEW.searth==='none'?false:VIEW.searth,earthSVG:r=>earthSVG(C,r),   /* Gemini, Dec 9: small Earthstrology Earth at the center of Simple */latDots:false,eclMid:false,hubR:78,plutoAnchor:false,glyph,sign:agSvg,
   aspects:VIEW.set==='sym'?false:pp=>aspLines(pp),pictures:VIEW.set==='sym'?pp=>symPictures(pp):null,setLabel:SETN[VIEW.set],
   facingNorth:!!(C.fn&&facesNorth(C)),label:'Simple chart wheel, '+C.title})}
 const MOON_FACE='data:image/jpeg;base64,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';
@@ -1599,12 +1694,12 @@ function moonSVG(C){const c=500,R0=470,R1=410,R2=278,R3=140,f1=v=>v.toFixed(1),f
   s+=`<line x1="${f1(t0)}" y1="${f1(u0)}" x2="${f1(t1)}" y2="${f1(u1)}" stroke="${b[2]}" stroke-width="3" stroke-linecap="round"/><circle cx="${f1(x)}" cy="${f1(y)}" r="27" fill="#0b0f26" fill-opacity=".75"/>`
    +`<g data-pl="${b[0]}" data-lon="${n360(b[1]).toFixed(4)}" transform="translate(${f1(x)} ${f1(y)}) scale(1.45)" fill="none" stroke="${b[2]}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" color="${b[2]}">${glyph(b[0])||LOTG[b[0]]||''}</g>`
    +`<title>${PNAME[b[0]]||b[0]} ${dms(b[1])}</title>`});
- /* the Moon's face, lit for the phase: waxing lit on the right as seen facing south, on the left Facing North */
+ /* the Moon's face, lit for the phase: waxing lit on the right on northern charts, on the left on every southern chart in both facings (Gemini, Dec 9: phases as seen from the chart's hemisphere) */
  const darkP=(cx,cy,r,e)=>{const rx=f1(Math.abs(Math.cos(e*R))*r);return e<180?`M${f1(cx)} ${f1(cy-r)}A${r} ${r} 0 0 0 ${f1(cx)} ${f1(cy+r)}A${rx} ${r} 0 0 ${e<90?0:1} ${f1(cx)} ${f1(cy-r)}Z`:`M${f1(cx)} ${f1(cy-r)}A${r} ${r} 0 0 1 ${f1(cx)} ${f1(cy+r)}A${rx} ${r} 0 0 ${e<270?0:1} ${f1(cx)} ${f1(cy-r)}Z`};
- const disc=(cx,cy,r,ph,id)=>`<clipPath id="${id}"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${r}"/></clipPath><g clip-path="url(#${id})"><image href="${MOON_FACE}" x="${f1(cx-r)}" y="${f1(cy-r)}" width="${2*r}" height="${2*r}"/><path d="${darkP(cx,cy,r,ph)}" fill="#05060b" fill-opacity=".9"${fn?` transform="translate(${f1(2*cx)} 0) scale(-1 1)"`:''}/></g>`;
+ const disc=(cx,cy,r,ph,id)=>`<clipPath id="${id}"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${r}"/></clipPath><g clip-path="url(#${id})"><image href="${MOON_FACE}" x="${f1(cx-r)}" y="${f1(cy-r)}" width="${2*r}" height="${2*r}"/><path d="${darkP(cx,cy,r,ph)}" fill="#05060b" fill-opacity=".9"${C.lat<0?` transform="translate(${f1(2*cx)} 0) scale(-1 1)"`:''}/></g>`;
  const r=126,dark=darkP(c,c,r,e);
  s+=`<circle cx="${c}" cy="${c}" r="${R3}" fill="#05060b"/><g clip-path="url(#ccm-face)"><image href="${MOON_FACE}" x="${c-r}" y="${c-r}" width="${2*r}" height="${2*r}"/>`
-  +`<path d="${dark}" fill="#05060b" fill-opacity=".9" filter="url(#ccm-soft)"${fn?` transform="translate(${2*c} 0) scale(-1 1)"`:''}/></g>`
+  +`<path class="ccm-hard" d="${dark}" fill="#05060b" fill-opacity=".9"${fn?` transform="translate(${2*c} 0) scale(-1 1)"`:''}/>`+`<path d="${dark}" fill="#05060b" fill-opacity=".9" filter="url(#ccm-soft)"${fn?` transform="translate(${2*c} 0) scale(-1 1)"`:''}/></g>`
   +`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#c9b27a" stroke-opacity=".5" stroke-width="1.5"/>`;
  /* the Device's Moon wheel (Gemini, Dec 9): the wheel shrinks a little and the other planets sit just outside the zodiac ring, each with a tick */
  const K=.84,RO=R0*K,OUT=[/* Gemini, Dec 9: no planets on the web Moon chart */].filter(k=>isFinite(C.pos[k])).map(k=>({k,l:n360(C.pos[k]),d:n360(C.pos[k])}));
@@ -1655,7 +1750,7 @@ function savedCharts(){try{const a=JSON.parse(localStorage.getItem(SKEY)||'[]');
 function putSaved(a){try{localStorage.setItem(SKEY,JSON.stringify(a.slice(0,SMAX)));return true}catch(e){return false}}
 const savedKey=C=>C?(C.name||'')+'|'+C.ms:'';
 function syncSave(){const b=$('#cc-save');if(!b)return;const on=!!(LAST&&LAST.kind==='birth');b.hidden=!on;if(!on)return;const k=savedKey(LAST),is=savedCharts().some(x=>x.k===k);
- b.classList.toggle('cc-on',is);b.title=is?'Saved (tap to remove)':'Save This Chart';b.setAttribute('aria-pressed',String(is))}
+ b.classList.toggle('cc-on',is);b.title=is?'In Favorites (tap to remove)':'Add to Favorites';b.setAttribute('aria-pressed',String(is))}
 async function cast(o){o=o||{};let place=await findPlace(o.place);if(o.relocated)place=Object.assign({},place,{reloc:true});   /* cast({...,relocated:true}) marks a relocated birth chart */
  const m=/^(\d{3,4})-(\d{1,2})-(\d{1,2})$/.exec(String(o.date||''));if(!m)throw new Error('Please enter the birth date.');
  const y=+m[1],mo=+m[2],d=+m[3],unknown=!!o.unknownTime||!o.time;let h=12,mi=0;
@@ -1663,14 +1758,15 @@ async function cast(o){o=o||{};let place=await findPlace(o.place);if(o.relocated
  if(y<1800||y>2149)throw new Error('Please enter a birth year from 1800 to 2149.');
  const ms=localToMs(y,mo,d,h,mi,place.tz),jd=jdOf(ms);
  try{await need(jd)}catch(e){throw new Error('The planet positions could not be loaded. Please check the internet connection and try again.')}
- const ch=chartAt(jd),cusps=unknown?null:houses(jd,place.lat,place.lon,o.houses||CFG.houses,ch.pos.Sun,ch.pos.Moon);
+ const ch=chartAt(jd),aya=ayanamsha(jd);if(aya)for(const k in ch.pos)ch.pos[k]=arcmin(n360(ch.pos[k]-aya));const cusps=unknown?null:houses(jd,place.lat,place.lon,o.houses||CFG.houses,ch.pos.Sun,ch.pos.Moon,aya);
  const C={id:++CID,name:String(o.name||'').trim().slice(0,60),ms,jd,lat:place.lat,lon:place.lon,place,unknown,cusps,pos:ch.pos,ret:ch.ret,lat_:ch.lat,body:ch.body,
-  hs:cusps?cusps.sys:null,polar:cusps&&cusps.polar,kind:o.kind||'birth',fn:!!o.fn};
+  hs:cusps?cusps.sys:null,polar:cusps&&cusps.polar,kind:o.kind||'birth',fn:!!o.fn,aya,zod:ZOD,hsIn:o.houses||CFG.houses};
  C.home=o.home||(place.reloc?null:place);if(C.kind==='birth'&&!o.relocated)rememberPlace(place);   /* home = where a chart was first cast */
  C.rot=cusps?cusps[1]:0;C.title=C.kind==='now'?(MODE==='unlocked'?'Today’s Transits':'The Sky Now'):(C.name||'Birth Chart');
  const w=fmtWhen(ms,place.tz,unknown&&C.kind!=='now');C.when=w;
- if(C.kind==='now'){NOWC=C;if(SHOW==='now'){LAST=C;render()}else if(SHOW==='bi')render()}
- else{cycleStop();STYLE='earth';BIRTH=C;LAST=C;show(MODE==='unlocked'&&SHOW==='bi'?'bi':'birth',true)}return {name:C.name,place:place.label,houses:C.hs,positions:C.pos,retrograde:C.ret,cusps:cusps?cusps.slice(1):null,asc:cusps?cusps.asc:null,mc:cusps?cusps.mc:null}}
+ if(C.kind==='now'){NOWC=C;if(o.quiet){}else if(SHOW==='now'){LAST=C;render()}else if(SHOW==='bi')render()}
+ else{   /* transits stay at the visitor's location (Gemini, Dec 10, back from the birthplace; PR 385's Relocate still moves them) */
+  cycleStop();if(!o.keepNow)STYLE='earth';BIRTH=C;LAST=C;show(MODE==='unlocked'&&(SHOW==='bi'||AUTOBI)?'bi':'birth',true)}return {name:C.name,place:place.label,houses:C.hs,positions:C.pos,retrograde:C.ret,cusps:cusps?cusps.slice(1):null,asc:cusps?cusps.asc:null,mc:cusps?cusps.mc:null}}
 /* planetary day and hour (Gemini, Dec 9): the day runs sunrise to sunrise and takes the ruler of the weekday it rose on; day hours are
    sunrise to sunset / 12, night hours sunset to sunrise / 12, stepping down the Chaldean order from the day ruler */
 const CHALD=['Saturn','Jupiter','Mars','Sun','Venus','Mercury','Moon'],DAYR=['Moon','Mars','Mercury','Jupiter','Venus','Saturn','Sun'];   /* DAYR[0] = Monday */
@@ -1688,32 +1784,58 @@ function planHour(C){try{const {jd,lat,lon}=C,p=sunEvent(jd,lat,lon,-1),n=p&&sun
 /* tap the day/hour glyphs: a table of the day's planetary hours (Gemini, Dec 9) */
 const DAYNAME={Sun:'Sunday',Moon:'Monday',Mars:'Tuesday',Mercury:'Wednesday',Jupiter:'Thursday',Venus:'Friday',Saturn:'Saturday'};
 function phTable(C){const ph=C.ph;if(!ph||!ph.next)return '';const tz=C.place.tz||'UTC',ms=jd=>(jd-2440587.5)*864e5,
- tm=jd=>{const o={hour:'numeric',minute:'2-digit'};try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(new Date(ms(jd)))}catch(e){return new Intl.DateTimeFormat('en-US',o).format(new Date(ms(jd)))}},
+ up=jd=>Math.ceil(ms(jd)/6e4)*6e4,   /* hour starts round UP to the minute, so a tapped hour's chart lands inside it and shows the same time */
+ tm=jd=>{const o={hour:'numeric',minute:'2-digit'};try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(new Date(up(jd)))}catch(e){return new Intl.DateTimeFormat('en-US',o).format(new Date(up(jd)))}},
  pad=t=>/^\d:/.test(t)?'<span class="cc-pad" aria-hidden="true">0</span>'+t:t,   /* a hidden 0 lines 1:23 up with 12:25 (Gemini, Dec 9) */
  g=k=>`<svg viewBox="-15 -15 30 30" role="img" aria-label="${k}"><title>${k}</title>${glyph(k)||''}</svg>`,d0=CHALD.indexOf(ph.day),dl=(ph.set-ph.rise)/12,nl=(ph.next-ph.set)/12;
- let r='';for(let i=0;i<12;i++){const a=CHALD[(d0+i)%7],b=CHALD[(d0+12+i)%7];
-  r+=`<tr><td class="${ph.k===i?'cc-now':''}">${g(a)}</td><td class="${ph.k===i?'cc-now':''}">${pad(tm(ph.rise+i*dl))}</td><td class="${ph.k===12+i?'cc-now':''}">${g(b)}</td><td class="${ph.k===12+i?'cc-now':''}">${pad(tm(ph.set+i*nl))}</td></tr>`}
- return `<div class="cc-ph-h">${g(ph.day)} ${DAYNAME[ph.day]}</div><table><thead><tr><th colspan="2">Sunrise</th><th colspan="2">Sunset</th></tr></thead><tbody>${r}</tbody></table>`}
+ const go=C.kind==='now',at=jd=>go?` data-ms="${up(jd)}"`:'';   /* tap an hour: the transits jump to its start (Gemini, Dec 10) */
+ let r='';for(let i=0;i<12;i++){const a=CHALD[(d0+i)%7],b=CHALD[(d0+12+i)%7],A=at(ph.rise+i*dl),B=at(ph.set+i*nl);
+  r+=`<tr><td class="${ph.k===i?'cc-now':''}"${A}>${g(a)}</td><td class="${ph.k===i?'cc-now':''}"${A}>${pad(tm(ph.rise+i*dl))}</td><td class="${ph.k===12+i?'cc-now':''}"${B}>${g(b)}</td><td class="${ph.k===12+i?'cc-now':''}"${B}>${pad(tm(ph.set+i*nl))}</td></tr>`}
+ return `<div class="cc-ph-h">${go?'<button type="button" class="cc-ph-day" data-day="-1" aria-label="Previous day">‹</button>':''}${g(ph.day)} ${DAYNAME[ph.day]}${go?'<button type="button" class="cc-ph-day" data-day="1" aria-label="Next day">›</button>':''}${go&&NOWAT?'<button type="button" class="cc-ph-nowb" data-now="1">Now</button>':''}</div>${go&&NOWAT?'<div class="cc-ph-date">'+esc(new Intl.DateTimeFormat('en-US',{timeZone:tz,month:'long',day:'numeric',year:'numeric'}).format(new Date(C.ms)))+'</div>':''}<table><thead><tr><th colspan="2">Sunrise</th><th colspan="2">Sunset</th></tr></thead><tbody>${r}</tbody></table>`}
 let PHT=null;
+/* the iris back to Earth erases the hours table as its circle grows over it (same 1.5 s, same easing as setStyle's iris) */
+function phIris(){const p=$('#cc-ph'),st=$('.cc-stage');if(!p||p.hidden||!st)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){phClose();return}
+ const sr=st.getBoundingClientRect(),pr=p.getBoundingClientRect(),cx=sr.left+sr.width/2-pr.left,cy=sr.top+sr.height/2-pr.top,R=.72*Math.hypot(sr.width,sr.height)/Math.SQRT2;
+ const bz=(t,a,b)=>3*a*t*(1-t)*(1-t)+3*b*t*t*(1-t)+t*t*t,ease=x=>{let lo=0,hi=1;for(let k=0;k<24;k++){const m=(lo+hi)/2;bz(m,.45,.25)<x?lo=m:hi=m}return bz((lo+hi)/2,0,1)};
+ let t0=0;clearTimeout(PHT);p.style.transition='none';const step=t=>{if(!t0)t0=t;const k=Math.min(1,(t-t0)/1500),r=Math.max(.01,R*ease(k));
+  p.style.clipPath=`path(evenodd,"M-9999,-9999H9999V9999H-9999Z M${cx-r},${cy}a${r},${r} 0 1 0 ${2*r},0a${r},${r} 0 1 0 ${-2*r},0Z")`;
+  if(k<1)requestAnimationFrame(step);else{p.hidden=true;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');p.style.clipPath='';p.style.transition=''}};requestAnimationFrame(step)}
+async function hourGo(ms,day){NOWAT=ms;{const dh=$('#cc-dh');if(dh)dh.classList.toggle('cc-dhlit',!!(day&&ms))}try{await castNow()}catch(e){return}const p=$('#cc-ph'),C=TR()||LAST;if(p&&!p.hidden&&C){const st=p.scrollTop;p.innerHTML=phTable(C);p.scrollTop=st}}
+ /* no flash: it covered the chart while stepping (Gemini, Dec 10); the transits date turns gold instead */
 function phClose(){const p=$('#cc-ph');if(!p||p.hidden)return false;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');clearTimeout(PHT);PHT=setTimeout(()=>{p.hidden=true},900);return true}
-function phShow(wipe){const C=LAST,p=$('#cc-ph');if(!C||!p)return false;const h=phTable(C);if(!h)return false;clearTimeout(PHT);p.innerHTML=h;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');if(wipe)p.classList.add('cc-wipe');p.hidden=false;p.scrollTop=0;{const n=p.querySelector('.cc-now');if(n&&p.scrollHeight>p.clientHeight)p.scrollTop=Math.max(0,n.offsetTop-p.clientHeight/2)}requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('cc-on',...(wipe?['cc-wipe-in']:[]))));return true}
-function dhHTML(C){if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=C.ph;if(!ph)return '';
+function phShow(wipe){const C=TR()||LAST,p=$('#cc-ph');if(!C||!p)return false;const h=phTable(C);if(!h)return false;clearTimeout(PHT);p.innerHTML=h;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');if(wipe)p.classList.add('cc-wipe');p.style.clipPath='';p.hidden=false;p.scrollTop=0;{const n=p.querySelector('.cc-now');if(n&&p.scrollHeight>p.clientHeight)p.scrollTop=Math.max(0,n.offsetTop-p.clientHeight/2)}requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('cc-on',...(wipe?['cc-wipe-in']:[]))));return true}
+/* biwheel (Gemini, Dec 10): planetary hours matter most for transits, so the glyphs by the spark and the hours table follow the transits;
+   the natal day/hour glyphs sit beside the birth date in the left block */
+function dhHTML(C){C=TR()||C;if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=C.ph;if(!ph)return '';
  const g=(k,t)=>`<svg viewBox="-15 -15 30 30" role="img" aria-label="${t}"><title>${t}</title>${glyph(k)||''}</svg>`;return g(ph.day,'Day of '+ph.day)+g(ph.hour,'Hour of '+ph.hour)}
-function sysHTML(C){return ['Geocentric','Tropical'].concat(C.cusps&&STYLE!=='moon'?[esc(HS_NAME[C.hs]||'')]:[]).join(' · ')}   /* no houses on the Moon chart (Gemini, Dec 9) */
-function infoHTML(C){const tz=C.place.tz||'UTC',d=new Date(C.ms),F=o=>{try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(d)}catch(e){return new Intl.DateTimeFormat('en-US',o).format(d)}};
+function sysHTML(C){const z=ZOD_NAME[C.zod||'tropical']||'Tropical',b=(k,t)=>`<button type="button" class="cc-sysb" data-sys="${k}" aria-haspopup="menu" aria-expanded="false">${esc(t)}</button>`;   /* Tropical and the house system open menus (Gemini, Dec 10) */
+ return ['Geocentric',b('zod',z)].concat(C.cusps&&STYLE!=='moon'?[b('hs',HS_NAME[C.hs]||'')]:[]).join(' · ')}
+function sysMenu(btn){const m=$('#cc-sysmenu');if(!m)return;const k=btn.dataset.sys,open=!m.hidden&&m.dataset.k===k;sysClose();if(open)return;
+ const cur=k==='zod'?(LAST&&LAST.zod)||ZOD:(LAST&&LAST.hsIn)||CFG.houses,list=k==='zod'?ZODS:HS_LIST;
+ m.innerHTML=list.map(([v,n])=>`<button type="button" role="menuitemradio" aria-checked="${v===cur}" data-v="${v}"${v===cur?' class="cc-on"':''}>${esc(n)}</button>`).join('');
+ m.dataset.k=k;m.hidden=false;btn.setAttribute('aria-expanded','true');const sy=$('#cc-sys'),br=btn.getBoundingClientRect(),pr=sy.offsetParent?sy.offsetParent.getBoundingClientRect():{left:0,top:0};
+ m.style.top=(br.bottom-pr.top+4)+'px';m.style.left=Math.max(4,Math.min(br.left-pr.left+br.width/2-m.offsetWidth/2,(sy.offsetParent?sy.offsetParent.clientWidth:innerWidth)-m.offsetWidth-4))+'px';tellHeight()}
+function sysClose(){const m=$('#cc-sysmenu');if(m&&!m.hidden){m.hidden=true;document.querySelectorAll('.cc-sysb').forEach(b=>b.setAttribute('aria-expanded','false'));tellHeight()}}
+async function sysPick(k,v){sysClose();if(k==='zod'){ZOD=v;try{localStorage.setItem(ZKEY,v)}catch(e){}}else{CFG.houses=v;const h=$('#cc-hs');if(h)h.value=v}
+ try{if(BIRTH&&SHOW!=='now'){const B=BIRTH,pl=B.place,q=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:pl.tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(B.ms)).map(x=>[x.type,x.value]));
+   if(NOWPL)await castNow(true);await cast({name:B.name,date:`${q.year}-${q.month}-${q.day}`,time:`${q.hour}:${q.minute}`,unknownTime:B.unknown,place:pl,houses:CFG.houses,relocated:!!pl.reloc,home:B.home,fn:B.fn,keepNow:true})}
+  else if(NOWPL)await castNow()}catch(e){flash('The chart could not be recast. Please try again.')}
+ flash(k==='zod'?(ZOD_NAME[v]||v):(HS_NAME[v]||v)+' Houses',3500)}   /* no houses on the Moon chart (Gemini, Dec 9) */
+function infoHTML(C,noT,y4,dh){if(!noT){const T=typeof TR==='function'?TR():null;if(T)return '<b class="cc-in-ttl">Transits</b>'+infoHTML(T,true,true)}   /* biwheel (Gemini, Dec 10): the right block is the transits: Transits, date and time, place; the natal block moves under the name on the left */
+ const tz=C.place.tz||'UTC',d=new Date(C.ms),F=o=>{try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(d)}catch(e){return new Intl.DateTimeFormat('en-US',o).format(d)}};
  if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=C.ph,g=(k,t)=>`<svg class="cc-ig" viewBox="-15 -15 30 30" role="img" aria-label="${t}"><title>${t}</title>${glyph(k)||''}</svg>`;
- const L=['<span class="cc-in-big">'+esc(F({month:'numeric',day:'numeric',year:'2-digit'}))+(C.unknown?'':' '+esc(F({hour:'numeric',minute:'2-digit'})))+'</span>',
+ const L=['<span class="cc-in-big'+(C.kind==='now'&&NOWAT?' cc-in-moved':'')+'">'+esc(F({month:'numeric',day:'numeric',year:y4?'numeric':'2-digit'}))+(C.unknown?'':' '+(C.kind==='now'&&!NOWAT?'<span class="cc-clk" data-tz="'+esc(tz)+'">'+esc((()=>{try{return new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'}).format(new Date())}catch(e){return ''}})())+'</span>':esc(F({hour:'numeric',minute:'2-digit'}))))+(dh&&ph?g(ph.day,'Day of '+ph.day)+g(ph.hour,'Hour of '+ph.hour):'')+'</span>',
   '<span class="cc-in-big'+(C.place.reloc?' cc-reloc-pl':'')+'"'+(C.place.reloc?' title="Relocated chart"':'')+'>'+(C.place.reloc?'<svg class="cc-pin" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15.2C6 15.2 1.2 9.6 1.2 6a4.8 4.8 0 0 1 9.6 0c0 3.6-4.8 9.2-4.8 9.2Z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1.7" fill="currentColor"/></svg><span class="cc-sr">Relocated: </span>':'')+plTap(C.place.short||C.place.label.replace(/, ([A-Z][A-Za-z .,]+)$/,(m,st)=>US_ST[st]?', '+US_ST[st]:m),C.place.label)+'</span>'];
- {const T=typeof TR==='function'?TR():null;if(T){const dT=new Date(T.ms),tzT=T.place.tz||'UTC';let t='';try{t=new Intl.DateTimeFormat('en-US',{timeZone:tzT,month:'numeric',day:'numeric',year:'2-digit',hour:'numeric',minute:'2-digit'}).format(dT).replace(',','')}catch(e){}L.push('<span class="cc-in-tr">Transits '+esc(t)+'</span>')}}   /* no houses line on the Moon chart (Gemini, Dec 9) */return L.join('<br>')}
+    /* no houses line on the Moon chart (Gemini, Dec 9) */return L.join('<br>')}
 function labelHTML(C,T){const hs=C.cusps?(HS_NAME[C.hs]||'')+' Houses':'';   /* only the title shows (Gemini, Dec 9); date, place and houses are in the data block, and repeated here for screen readers */
- return `<b>${esc(C.title).replace(/-/g,'\u2011')}</b><span class="cc-sr">, ${esc(C.when.date)}${C.when.time?' '+esc(C.when.time):''}, ${esc(C.place.label)}${hs?', '+esc(hs):''}${C.fn&&facesNorth(C)?', Facing North':''}${T?', with Transits '+esc(T.when.date)+' '+esc(T.when.time):''}</span>`}
+ return `<b>${esc(C.title).replace(/-/g,'\u2011')}</b>${T?'<span class="cc-lb-sub" aria-hidden="true">'+infoHTML(C,true,true,true)+'</span>':''}<span class="cc-sr">, ${esc(C.when.date)}${C.when.time?' '+esc(C.when.time):''}, ${esc(C.place.label)}${hs?', '+esc(hs):''}${C.fn&&facesNorth(C)?', Facing North':''}${T?', with Transits '+esc(T.when.date)+' '+esc(T.when.time):''}</span>`}
 /* for screen readers: the positions as a list (the wheel itself is a picture) */
 const PNAME={Node:'North Node',SNode:'South Node',Lilith:'True Lilith'};
 function dms(l){const m=Math.round(n360(l)*60)%21600;return `${Math.floor(m/60)%30}° ${SIGNS[Math.floor(m/1800)]} ${String(m%60).padStart(2,'0')}′`}
 function listHTML(C){const L=CFG.planets.filter(k=>C.pos[k]!=null).map(k=>`<li>${PNAME[k]||k} ${dms(C.pos[k])}${C.ret[k]?', retrograde':''}</li>`);
  if(C.cusps)L.push(`<li>Ascendant ${dms(C.cusps.asc)}</li>`,`<li>Midheaven ${dms(C.cusps.mc)}</li>`);return `<h2>Positions</h2><ul>${L.join('')}</ul>`}
 function stageStyle(C){const st=$('.cc-stage');STYLES.forEach(x=>st.classList.toggle('cc-st-'+x,x===STYLE));st.classList.toggle('cc-fn',!!(C&&C.fn&&facesNorth(C)));
- const b=$('#cc-style'),nx=STYLES[(STYLES.indexOf(STYLE)+1)%3];if(b.dataset.icon!==nx){b.dataset.icon=nx;b.innerHTML=STYLE_ICON[nx]+`<span class="cc-sr">Chart Style: show the ${STYLE_NAME[nx]}</span>`}b.title=STYLE_NAME[STYLE]+': tap for the '+STYLE_NAME[nx]}
+ const b=$('#cc-style'),nx=nextStyle();b.classList.toggle('cc-glow',!STAP&&(SHOW==='bi'||!CASTLINK));   /* glows slowly until tapped: the biwheel and the Cast Your Chart page (Gemini, Dec 10); not the homepage */if(b.dataset.icon!==nx){b.dataset.icon=nx;b.innerHTML=STYLE_ICON[nx]+`<span class="cc-sr">Chart Style: show the ${STYLE_NAME[nx]}</span>`}b.title=STYLE_NAME[STYLE]+': tap for the '+STYLE_NAME[nx]}
 /* step to a style with a 1 second iris: the new picture opens from the center over the old one */
 let IRIS=null;
 function setStyle(nx,lit){if(!LAST||nx===STYLE)return;const st=$('.cc-stage'),C=LAST,T=TR(),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1724,23 +1846,33 @@ function setStyle(nx,lit){if(!LAST||nx===STYLE)return;const st=$('.cc-stage'),C=
  st.insertBefore(ov,$('#cc-wheel').nextSibling);IRIS=ov;
  ov.animate([{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(72% at 50% 50%)'}],{duration:1500,easing:'cubic-bezier(.45,0,.25,1)'}).finished
   .then(()=>{render();ov.remove();if(IRIS===ov)IRIS=null}).catch(()=>{})}
-/* the opening clock chart steps through the styles every 8 seconds (1.5-second iris), three changes ending back on Earthstrology, unless the toggle is tapped or a chart is cast first (Gemini, Dec 9) */
+/* the opening clock chart steps through the styles (timing in cycleStart, Gemini Dec 9) */
 let CYC=0,CYC_N=0,CYC_ON=PART!=='entry';
-function cycleStop(){CYC_ON=false;clearInterval(CYC);CYC=0}
+/* arriving from the homepage Cast Your Chart button (?open=1): no opening cycle, the entry window opens and the page glides to it (Gemini, Dec 9) */
+function openEntry(){const en=$('.cc-entry'),ob=$('.cc-open');if(!en||!ob)return;if(en.classList.contains('cc-tucked'))ob.click();
+ setTimeout(()=>{const r=en.getBoundingClientRect(),top=Math.max(0,r.top+window.scrollY);if(window.parent!==window){try{window.parent.postMessage({type:'earthstrology-cast-chart-scroll',top},'*')}catch(e){}}else en.scrollIntoView({behavior:'smooth',block:'start'})},700)}
+function cycleStop(){CYC_ON=false;clearInterval(CYC);CYC=0;INTRO.forEach(clearTimeout);INTRO=[]}
 /* opening sequence (Gemini, Dec 9): Earth, Moon, Simple, then on Simple the day/hour glyphs shimmer and the hours table wipes up out of them,
    then back to Earth, where it stays. Any tap stops it. */
-function hoursIntro(){clearInterval(CYC);CYC=0;const ok=()=>CYC_ON&&LAST&&LAST.kind==='now'&&!document.hidden,dh=$('#cc-dh'),T=[];
- const done=()=>{if(CYC_ON){setStyle('earth',true);cycleStop()}};   /* the table stays open through the iris to Earth (Gemini, Dec 9); a tap closes it */
- if(!ok()||!dh.innerHTML){done();return}
- dh.classList.remove('cc-shim');void dh.offsetWidth;dh.classList.add('cc-shim');
- setTimeout(()=>{dh.classList.remove('cc-shim');if(!ok())return;if(!phShow(true)){done();return}setTimeout(()=>{if(ok())done()},6500)},2800)}
-function cycleStart(){if(!CYC_ON||CYC)return;CYC=setInterval(()=>{if(!CYC_ON||document.hidden||!LAST||LAST.kind!=='now'||FLIP)return;if(CYC_N>=2){CYC_N++;hoursIntro();return}setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],true);CYC_N++},9500)}
-function render(){const C=LAST;if(!C)return;const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();
- const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=true;   /* Gemini, Dec 9: AS triangle retired; the arrow on the AS line is enough */t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=false;syncSave();fitDesk();{const hm=LAST&&(LAST.kind==='now'?HOMEPL:LAST.home),hb=$('#cc-home');if(hb){hb.hidden=!hm||!LAST.place||hm.label===LAST.place.label;if(hm)hb.title='Back to '+hm.label}}   /* Relocate shows under every chart, birth charts too (Gemini, Dec 9) */fitTitle();requestAnimationFrame(fitTitle);tellHeight()}
+let INTRO=[];
+/* opening sequence, retimed (Gemini, Dec 9): Earth 3 s, iris to Moon, Moon 3 s, iris to Simple; 1 s into Simple the hours table pops up,
+   and 3 s into Simple the iris returns to Earth, where it stays (the table stays open until a tap). A tap anywhere during it snaps to Earth.
+   Slowed (Gemini, Dec 9 1:20 PM): 5 s per style; the table opens 2 s into Simple; 5 s into Simple the iris returns to Earth and wipes the table away with it
+   (the growing circle erases the table where it passes; no separate fade). */
+function introStep(ms,fn){INTRO.push(setTimeout(()=>{if(!CYC_ON||document.hidden||!LAST||LAST.kind!=='now'||FLIP){cycleStop();return}fn()},ms))}
+function cycleStart(){if(!CYC_ON||INTRO.length)return;const HOLD=5000,IR=1500,S=HOLD+IR+HOLD+IR;
+ introStep(HOLD,()=>setStyle('moon',true));
+ introStep(HOLD+IR+HOLD,()=>setStyle('simple',true));
+ introStep(S+2000,()=>{phShow(true)});
+ introStep(S+HOLD,()=>{setStyle('earth',true);phIris();CYC_ON=false;INTRO=[]})}
+function introSnap(){if(!CYC_ON||!INTRO.length)return false;cycleStop();phClose();if(IRIS){IRIS.remove();IRIS=null}
+ if(STYLE!=='earth'&&LAST){STYLE='earth';$('#cc-info').innerHTML=infoHTML(LAST);$('#cc-sys').innerHTML=sysHTML(LAST);$('#cc-dh').innerHTML=dhHTML(LAST);render()}return true}
+function render(){const C=LAST;if(!C)return;if(SHOW==='bi'&&STYLE==='moon')STYLE='earth';{const jb=$('#cc-join');if(jb)jb.hidden=!(JOINASK&&C.kind!=='now')}const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();agRender(C,T);
+ const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=true;   /* Gemini, Dec 9: AS triangle retired; the arrow on the AS line is enough */t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=false;syncSave();fitDesk();{const bi=SHOW==='bi'&&NOWC,hm=LAST&&(LAST.kind==='now'||bi?HOMEPL:LAST.home),cp=bi?NOWC.place:LAST&&LAST.place,hb=$('#cc-home');if(hb){hb.hidden=!hm||!cp||hm.label===cp.label;if(hm)hb.title='Back to '+hm.label}}   /* Relocate shows under every chart, birth charts too (Gemini, Dec 9) */fitTitle();requestAnimationFrame(fitTitle);tellHeight()}
 /* the title keeps its size when it fits on one line; a name too long for one line drops to the date's size and wraps to two lines */
 function fitTitle(){const l=$('#cc-label'),b=l&&l.querySelector('b'),inf=$('#cc-info .cc-in-big');if(!b)return;l.classList.remove('cc-long');b.style.fontSize='';
  b.style.whiteSpace='nowrap';const need=b.getBoundingClientRect().width,have=l.getBoundingClientRect().width;b.style.whiteSpace='';   /* does the title fit on one line? (width test: works the same in Safari) */
- if(need>have+1&&inf){l.classList.add('cc-long');b.style.fontSize=Math.max(parseFloat(getComputedStyle(inf).fontSize),parseFloat(getComputedStyle(b).fontSize)*.8)+'px'}}   /* two lines, a bit smaller than the one-line size (Gemini, Dec 9) */
+ if(need>have+1&&inf){l.classList.add('cc-long');b.style.fontSize=Math.max(parseFloat(getComputedStyle(inf).fontSize),parseFloat(getComputedStyle(b).fontSize)*.8)+'px'}{const tt=$('#cc-info .cc-in-ttl');if(tt)tt.style.fontSize=getComputedStyle(b).fontSize}}   /* two lines, a bit smaller than the one-line size (Gemini, Dec 9) */
 if(window.ResizeObserver&&$('#cc-head')){let hw=0;new ResizeObserver(e=>{const w=Math.round(e[0].contentRect.width);if(w!==hw){hw=w;fitTitle()}}).observe($('#cc-head'))}   /* re-fit when the heading's width settles */
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitTitle());
 addEventListener('resize',()=>{clearTimeout(fitTitle.t);fitTitle.t=setTimeout(()=>{fitTitle();tellHeight()},200)});
@@ -1784,6 +1916,95 @@ function show(view,fresh){const w=$('#cc-wheel'),calm=matchMedia('(prefers-reduc
  if(!fresh&&view===SHOW)return;if(calm||!LAST){go();return}
  clearTimeout(FADE);w.classList.add('cc-out');FADE=setTimeout(go,700)}
 
+/* ---------- ASPECT GRID + STRONGEST TRANSITS (Gemini, Dec 9, after the Solar Return kit's grid; Your Transits page = unlocked mode) ----------
+   One chart (The Sky Now, Today's Transits, or the birth chart alone): the classic triangle, every planet, Chiron, Lilith, the North Node and
+   the AS and MC, Device major orbs. Transits Biwheel: transiting planets across the top (silver), birth planets with the AS and MC down the side
+   (gold), orbs 5° (sextile 3°) as in the Solar Return kit. Hover or tap a cell to light its row and column and draw the aspect on the wheel;
+   tap again to let go. Strongest Transits = Gemini's Strong Transits rules (clients/strong-transits-rules.md): a planet back on itself, then an outer
+   planet square or opposite itself, then Pluto, Neptune, Uranus, Saturn, Jupiter to the Sun, Moon, Mercury, Venus, Mars, AS or MC, then the rest;
+   hard aspects before soft, then the slower outer planet, then the tighter orb. The transiting Moon is left out of the list (it moves too fast). */
+const AG_ON=MODE==='unlocked',AGC={0:'#e3b546',60:'#7f88e6',120:'#7f88e6',90:'#d9665a',180:'#d9665a'},AGN={0:'Conjunct',60:'Sextile',90:'Square',120:'Trine',180:'Opposite'},AGX={0:5,60:3,90:5,120:5,180:5};
+const AG_GLY={0:'<circle cx="-2" cy="2.5" r="4.2"/><path d="M1 -0.6L6.5 -7"/>',60:'<path d="M0 -7V7M-6.1 -3.5L6.1 3.5M-6.1 3.5L6.1 -3.5"/>',
+ 90:'<rect x="-5.5" y="-5.5" width="11" height="11"/>',120:'<path d="M0 -6.5L6.5 5H-6.5Z"/>',180:'<circle cx="-4" cy="4" r="2.8"/><circle cx="4" cy="-4" r="2.8"/><path d="M-2 2L2 -2"/>'};
+const AGO=['Pluto','Neptune','Uranus','Saturn','Jupiter'],AGI=['Sun','Moon','Mercury','Venus','Mars','AS','MC'];
+const agNm=k=>({AS:'Ascendant',MC:'Midheaven',Node:'North Node'})[k]||k,agOrb=o=>`${Math.floor(o)}°${String(Math.floor(o%1*60)).padStart(2,'0')}′`;
+let AGSEL=[],AGHOV=null,AGKEY='',AGD=null;const AG_MAX=6;   /* up to six aspects lit at once, each grid square a toggle (Gemini, Dec 10) */
+/* desktop: everything but the grid goes into a left column (.cc-left) so the grid sits on the right; phones keep one column */
+if(AG_ON){const c=$('.cc-chart'),mq=matchMedia('(min-width:900px) and (pointer:fine)');
+ const lay=()=>{let L=c.querySelector(':scope>.cc-left');const ag=$('#cc-ag');
+  if(mq.matches&&!L){L=document.createElement('div');L.className='cc-left';[...c.children].forEach(x=>{if(x!==ag)L.appendChild(x)});c.insertBefore(L,ag)}
+  else if(!mq.matches&&L){const ls=$('#cc-list');[...L.children].forEach(x=>{if(x===ls||x.classList.contains('cc-hint')||x.classList.contains('cc-credit'))c.appendChild(x);else c.insertBefore(x,ag)});L.remove()}};
+ if(c){c.classList.add('cc-agon');lay();mq.addEventListener&&mq.addEventListener('change',()=>{lay();fitDesk();tellHeight()})}}
+function agPts(C,ang){const L=CFG.planets.filter(k=>k!=='SNode'&&C.pos[k]!=null),p={};L.forEach(k=>p[k]=C.pos[k]);
+ if(ang&&C.cusps){p.AS=C.cusps.asc!=null?C.cusps.asc:C.cusps[1];p.MC=C.cusps.mc!=null?C.cusps.mc:C.cusps[10];L.push('AS','MC')}return {L,p}}
+function agFind(a,b,one){const d=Math.abs(n360(a-b+180)-180);let best=null;
+ for(const ang of [0,60,90,120,180]){const orb=one?((EAWheel.ASPECTS.find(x=>x.angle===ang)||{}).orb||8):AGX[ang],e=Math.abs(d-ang);if(e<=orb&&(!best||e<best.o))best={a:ang,o:e,mx:orb}}return best}
+const agRet=k=>({Sun:'Solar Return',Node:'Nodal Return',Moon:'Lunar Return'})[k]||k+' Return';
+function agStrong(N,Tr){const A=[];
+ for(const k of Tr.L){if(k==='Moon')continue;for(const t of N.L){const b=agFind(Tr.p[k],N.p[t]);if(!b)continue;
+  const self=k===t&&b.a===0,oi=AGO.indexOf(k),ii=AGI.indexOf(t),tier=self?0:k===t&&oi>=0&&(b.a===90||b.a===180)?1:oi>=0&&ii>=0?2:3;
+  A.push({pk:k+'|'+t,k,t,b,txt:self?agRet(k):`${agNm(k)} ${AGN[b.a]} ${agNm(t)}`,long:`Transiting ${agNm(k)} ${AGN[b.a]} natal ${agNm(t)}`,key:[tier,b.a%180===0||b.a===90?0:1,tier===1||tier===2?oi:0,b.o]})}}
+ A.sort((x,y)=>{for(let i=0;i<4;i++)if(x.key[i]!==y.key[i])return x.key[i]-y.key[i];return 0});return A.slice(0,4)}
+function agGlyph(k,x,y,col,sc){if(k==='AS'||k==='MC')return `<text x="${x}" y="${y+1}" text-anchor="middle" dominant-baseline="central" font-size="${14*sc}" font-weight="700" fill="${col}" font-family="Inter,system-ui,sans-serif">${k}</text>`;
+ const g=glyph(k);return g?`<g transform="translate(${x} ${y}) scale(${.9*sc})" fill="none" stroke="${col}" color="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${g}</g>`:`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${11*sc}" fill="${col}">${k.slice(0,2)}</text>`}
+function agCell(x,y,s,b,pk,la,lb,txt,pin){const c=AGC[b.a],t=Math.max(0,1-b.o/b.mx);
+ return `<g class="agc" data-pk="${pk}" data-la="${la.toFixed(4)}" data-lb="${lb.toFixed(4)}" data-col="${c}" data-t="${esc(txt)}" data-o="${agOrb(b.o)}" role="button" tabindex="0" aria-label="${esc(txt)}, orb ${agOrb(b.o)}">`
+  +`<rect class="agb" x="${x}" y="${y}" width="${s}" height="${s}" fill="${c}" fill-opacity="${(.09+.18*t).toFixed(3)}" stroke="#2a3350"/>`
+  +`<g transform="translate(${x+s/2} ${y+s*.38}) scale(1.15)" fill="none" stroke="${c}" stroke-width="${(1+1.6*t).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round">${AG_GLY[b.a]}</g>`
+  +`<text x="${x+s/2}" y="${y+s*.86}" text-anchor="middle" font-size="10" fill="#ffffff" opacity=".9">${agOrb(b.o)}</text>`
+  +(pin?`<rect x="${x+1.3}" y="${y+1.3}" width="${s-2.6}" height="${s-2.6}" fill="none" stroke="#f5c35c" stroke-width="2" pointer-events="none"/>`:'')+'</g>'}
+function agSVG(C,T){const s=44,line='#2a3350',hb='#1b2340',gold='#f5c35c',silver='#d9dde6';let h,W,H,cells={},strong=[];
+ if(T){const N=agPts(BIRTH,true),Tr=agPts(T,false);strong=agStrong(N,Tr);const pins=new Set(strong.map(a=>a.pk));W=(Tr.L.length+1)*s;H=(N.L.length+1)*s;
+  h=`<rect x="0" y="0" width="${s}" height="${s}" fill="#10162b" stroke="${line}"/><text x="${s*.6}" y="${s*.32}" text-anchor="middle" font-size="7" fill="${silver}" font-weight="700" letter-spacing=".04em">TRANSITS</text><text x="${s*.4}" y="${s*.8}" text-anchor="middle" font-size="7" fill="${gold}" font-weight="700" letter-spacing=".04em">NATAL</text>`;
+  Tr.L.forEach((k,j)=>{const x=(j+1)*s;h+=`<rect x="${x}" y="0" width="${s}" height="${s}" fill="${hb}" stroke="${line}"/>${agGlyph(k,x+s/2,s/2,silver,1)}`});
+  N.L.forEach((t,i)=>{const y=(i+1)*s;h+=`<rect x="0" y="${y}" width="${s}" height="${s}" fill="${hb}" stroke="${line}"/>${agGlyph(t,s/2,y+s/2,gold,1)}`;
+   Tr.L.forEach((k,j)=>{const x=(j+1)*s,b=agFind(Tr.p[k],N.p[t]),pk=k+'|'+t;
+    if(!b){h+=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#0b1022" fill-opacity=".6" stroke="${line}"/>`;return}
+    const self=k===t&&b.a===0,txt=self?agRet(k):`Transiting ${agNm(k)} ${AGN[b.a]} natal ${agNm(t)}`;cells[pk]={r:i,c:j};h+=agCell(x,y,s,b,pk,Tr.p[k],N.p[t],txt,pins.has(pk))})})}
+ else{const N=agPts(C,true),L=N.L,n=L.length;W=n*s;H=n*s;h='';
+  L.slice(0,n-1).forEach((k,j)=>{const x=(j+1)*s;h+=`<rect x="${x}" y="0" width="${s}" height="${s}" fill="${hb}" stroke="${line}"/>${agGlyph(k,x+s/2,s/2,gold,1)}`});
+  L.slice(1).forEach((t,ii)=>{const i=ii+1,y=i*s;h+=`<rect x="0" y="${y}" width="${s}" height="${s}" fill="${hb}" stroke="${line}"/>${agGlyph(t,s/2,y+s/2,gold,1)}`;
+   for(let j=0;j<i;j++){const k=L[j],x=(j+1)*s,b=(k==='AS'&&t==='MC')?null:agFind(N.p[k],N.p[t],true),pk=k+'|'+t;
+    if(!b){h+=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#0b1022" fill-opacity=".6" stroke="${line}"/>`;continue}
+    cells[pk]={r:i-1,c:j};h+=agCell(x,y,s,b,pk,N.p[k],N.p[t],`${agNm(k)} ${AGN[b.a]} ${agNm(t)}`,false)}})}
+ return {svg:`<svg viewBox="-1 -1 ${W+2} ${H+2}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Aspect Grid" style="font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums">${h}<g class="ag-hl" pointer-events="none"></g></svg>`,strong,cells,s}}
+function agRender(C,T){const box=$('#cc-ag');if(!box)return;if(!AG_ON||!C){box.hidden=true;return}
+ const key=(T?'bi':C.kind==='now'?'now':'one')+'|'+C.id,fresh=key!==AGKEY;if(fresh){AGSEL=[];AGHOV=null;AGKEY=key}
+ const d=agSVG(C,T);AGD=d;box.hidden=false;$('#cc-ag-grid').innerHTML=d.svg;
+ $('#cc-ag-sub').textContent=T?`Transits to ${BIRTH.title}`:C.kind==='now'?(C.title+(C.place?' · '+C.place.label:'')):C.title;
+ const sb=$('#cc-st-box');sb.hidden=!T||!d.strong.length;$('#cc-st').innerHTML=d.strong.map(a=>`<li><button type="button" data-pk="${a.pk}" aria-pressed="false" title="${esc(a.long)}"><span><i style="background:${AGC[a.b.a]}"></i>${esc(a.txt)}</span><span class="cc-st-o">${agOrb(a.b.o)}</span></button></li>`).join('');
+ AGSEL=AGSEL.filter(k=>d.cells[k]);agShow();
+ if(fresh){box.classList.remove('cc-in');requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('cc-in')))}else box.classList.add('cc-in')}
+/* light a cell: its row and column in the grid, the aspect on the wheel, and the words under the grid */
+function agToggle(pk){const i=AGSEL.indexOf(pk);if(i>=0)AGSEL.splice(i,1);else{AGSEL.push(pk);if(AGSEL.length>AG_MAX)AGSEL.shift()}agShow()}   /* a seventh lets the oldest go */
+function agReset(){AGSEL=[];AGHOV=null;agShow()}
+/* light the chosen aspects (and the one under the mouse): their squares in the grid, a glowing line for each on the wheel with every other
+   aspect line dimmed (like the Solar Return app), the words under the grid, and the Reset Aspects button under the chart */
+function agShow(){const g=$('#cc-ag-grid svg'),hl=g&&g.querySelector('.ag-hl'),cap=$('#cc-ag-cap'),rb=$('#cc-agreset'),wh=$('#cc-wheel');
+ document.querySelectorAll('#cc-st button').forEach(b=>b.setAttribute('aria-pressed',String(AGSEL.includes(b.dataset.pk))));
+ if(rb)rb.hidden=!AGSEL.length;
+ const old=$('#cc-wheel .cc-hlov');if(old)old.remove();if(!hl||!AGD){if(wh)wh.classList.remove('cc-agdim');return}
+ const on=AGSEL.slice();if(AGHOV&&!on.includes(AGHOV))on.push(AGHOV);const s=AGD.s,cel=k=>AGD.cells[k],el=k=>g.querySelector(`.agc[data-pk="${k}"]`);
+ let h='';const hv=AGHOV&&cel(AGHOV);if(hv){const x=(hv.c+1)*s,y=(hv.r+1)*s,a='fill="#ffd98a" fill-opacity=".08" stroke="#ffd98a" stroke-opacity=".45"';h+=`<rect x="${x}" y="0" width="${s}" height="${y+s}" ${a}/><rect x="0" y="${y}" width="${x+s}" height="${s}" ${a}/>`}
+ for(const k of on){const c=cel(k);if(!c)continue;const x=(c.c+1)*s,y=(c.r+1)*s;h+=`<rect x="${x+1}" y="${y+1}" width="${s-2}" height="${s-2}" fill="#ffd98a" fill-opacity="${AGSEL.includes(k)?.26:.16}" stroke="#ffe9a8" stroke-width="${AGSEL.includes(k)?3:2}"/>`}
+ hl.innerHTML=h;
+ const words=on.map(k=>el(k)).filter(Boolean).map(e=>`${e.dataset.t} · ${e.dataset.o}`);
+ if(cap)cap.innerHTML=words.length?words.map(esc).join('<br>'):(AGD.strong.length?'Tap transits or squares to light up to six on the chart.':'Tap squares to light up to six aspects on the chart.');
+ const w=$('#cc-wheel g[data-eaw="asp"]'),ci=w&&w.querySelector('circle');if(wh)wh.classList.toggle('cc-agdim',!!(words.length&&ci));if(!ci||!LAST||!words.length)return;
+ const r=+ci.getAttribute('r')-2,rot=LAST.rot||0,xy=l=>{const t=(180+l-rot)*R;return [(r*Math.cos(t)).toFixed(2),(-r*Math.sin(t)).toFixed(2)]};
+ let o='<defs><filter id="cc-hlglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>';
+ for(const k of on){const e=el(k);if(!e)continue;const p=xy(+e.dataset.la),q=xy(+e.dataset.lb),col=e.dataset.col;
+  o+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${col}" stroke-width="9" stroke-linecap="round" filter="url(#cc-hlglow)" opacity=".9"/><line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#fff3cf" stroke-width="5" stroke-opacity=".35" stroke-linecap="round"/><line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>`
+   +[p,q].map(z=>`<circle cx="${z[0]}" cy="${z[1]}" r="7" fill="${col}" filter="url(#cc-hlglow)" opacity=".9"/><circle cx="${z[0]}" cy="${z[1]}" r="3.8" fill="${col}" stroke="#fff3cf" stroke-width="1.2"/>`).join('')}
+ w.insertAdjacentHTML('beforeend',`<g class="cc-hlov" pointer-events="none">${o}</g>`)}
+if(AG_ON){const gr=$('#cc-ag-grid'),st=$('#cc-st'),rb=$('#cc-agreset');
+ gr.addEventListener('click',e=>{const c=e.target.closest('.agc');if(c)agToggle(c.dataset.pk)});
+ gr.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('.agc');if(!c)return;e.preventDefault();agToggle(c.dataset.pk)});
+ gr.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest('.agc'),k=c?c.dataset.pk:null;if(k!==AGHOV){AGHOV=k;agShow()}});
+ gr.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&AGHOV){AGHOV=null;agShow()}});
+ st.addEventListener('click',e=>{const b=e.target.closest('button[data-pk]');if(b)agToggle(b.dataset.pk)});
+ if(rb)rb.addEventListener('click',agReset)}
+
 /* ---------- the camera: Save As PNG, Save As JPEG, Copy To Clipboard (the chart and its label, never the buttons) ---------- */
 function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
 async function imageCanvas(){const C=LAST;if(!C)throw new Error('Cast a chart first.');const T=TR();
@@ -1810,12 +2031,16 @@ async function imageCanvas(){const C=LAST;if(!C)throw new Error('Cast a chart fi
  if(long||mc.measureText(C.title).width>room){tfs=Math.round(tfs*.8);mc.font=F(650,tfs);const wd=C.title.split(' ');let a='',lines=[];
   for(const w of wd){const t=a?a+' '+w:w;if(a&&mc.measureText(t).width>room){lines.push(a);a=w}else a=t}if(a)lines.push(a);
   tl=lines.length>2?[lines[0],lines.slice(1).join(' ')]:lines;const mw=Math.max(...tl.map(t=>mc.measureText(t).width));if(mw>room)tfs=Math.floor(tfs*room/mw)}   /* a long word never runs into the date block */
- const tlh=Math.round(tfs*1.2),headH=Math.max(tl.length*tlh,info.length*ilh),top=pad+headH+Math.round(fs*.9);
+ const sub=T?[...document.querySelectorAll('#cc-label .cc-lb-sub .cc-in-big')].map(el=>({t:txt(el),reloc:el.classList.contains('cc-reloc-pl')})):[];   /* biwheel: natal lines under the name, Transits title over the right block (Gemini, Dec 10) */
+ const tlh=Math.round(tfs*1.2),headH=T?Math.max(tl.length*tlh+sub.length*ilh,tlh+info.length*ilh):Math.max(tl.length*tlh,info.length*ilh),top=pad+headH+Math.round(fs*.9);
  mc.font=F(400,cfs);const cl=mc.measureText(CFG.footer).width>W-pad*2?CFG.footer.split(/\s*·\s*/):[CFG.footer];   /* phones: the credit link on its own line, like the screen */
  const foot=Math.round(fs*1.6+sfs*1.45+cfs*1.35*cl.length),H=top+S+foot;
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle=STAR_BG;g.fillRect(0,0,W,H);
  g.textBaseline='alphabetic';const base=pad+headH;
- g.fillStyle='#f5c35c';g.font=F(650,tfs);tl.forEach((l,i)=>g.fillText(l,pad,base-(tl.length-1-i)*tlh-Math.round(tfs*.18)));
+ if(T){const lb=base-sub.length*ilh;g.fillStyle='#f5c35c';g.font=F(650,tfs);tl.forEach((l,i)=>g.fillText(l,pad,lb-(tl.length-1-i)*tlh-Math.round(tfs*.18)));
+  g.font=F(400,ifs);sub.forEach((l,i)=>{g.fillStyle=l.reloc?'#f5c35c':'#e6e3f5';g.fillText(l.t,pad,base-(sub.length-1-i)*ilh-Math.round(ifs*.22))});
+  g.textAlign='right';g.fillStyle='#f5c35c';g.font=F(650,tfs);g.fillText('Transits',W-pad,base-info.length*ilh-Math.round(tfs*.18));g.textAlign='left'}
+ else{g.fillStyle='#f5c35c';g.font=F(650,tfs);tl.forEach((l,i)=>g.fillText(l,pad,base-(tl.length-1-i)*tlh-Math.round(tfs*.18)))}
  g.font=F(400,ifs);g.textAlign='right';
  info.forEach((l,i)=>{const y=base-(info.length-1-i)*ilh-Math.round(ifs*.22);g.fillStyle=l.reloc?'#f5c35c':l.tr?'#d6dae2':'#e6e3f5';g.fillText(l.t,W-pad,y);
   if(l.reloc){const w=g.measureText(l.t).width,ph=ifs*.92,sc=ph/16,x0=W-pad-w-pinW,y0=y-ph*.9;g.save();g.translate(x0+pinW*.08,y0);g.scale(sc,sc);g.strokeStyle='#f5c35c';g.fillStyle='#f5c35c';g.lineWidth=1.4;
@@ -1876,17 +2101,21 @@ window.addEventListener('message',async e=>{const d=e.data;if(!d||e.source!==win
   catch(err){r={type:'earthstrology-cast-result',id:d.id,ok:false,error:err&&err.message?err.message:String(err)}}
   try{window.parent.postMessage(r,'*')}catch(x){}}});
 function setup(){const f=$('#cc-form');
+ $('#cc-sys').addEventListener('click',e=>{const b=e.target.closest('.cc-sysb');if(b){e.stopPropagation();sysMenu(b)}});
+ $('#cc-sysmenu').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){e.stopPropagation();sysPick($('#cc-sysmenu').dataset.k,b.dataset.v)}});
+ document.addEventListener('click',e=>{if(!e.target.closest('#cc-sysmenu,.cc-sysb'))sysClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape')sysClose()});
  {const rb=$('#cc-reloc-btn'),rp=$('#cc-reloc-panel'),ri=$('#cc-reloc-in'),rl=$('#cc-reloc-list'),here=$('#cc-here');let rlist=[],ract=-1;
   const drop=()=>{rl.hidden=true;rl.innerHTML='';ri.setAttribute('aria-expanded','false');ract=-1};
   const rclose=()=>{rp.hidden=true;rb.setAttribute('aria-expanded','false');drop();ri.value='';const r=$('#cc-recent');if(r){r.hidden=true;$('#cc-recent-btn').setAttribute('aria-expanded','false')}tellHeight()};
   rb.addEventListener('click',()=>{if(rp.hidden){rp.hidden=false;rb.setAttribute('aria-expanded','true');tellHeight()}else rclose()});
   const goTo=async(pl,moved=true)=>{if(!pl)return;
-   if(LAST&&LAST.kind==='birth'){const B=LAST;rclose();   /* a birth chart relocates: the same moment, cast for the new place */
+   if(LAST&&LAST.kind==='birth'&&SHOW!=='bi'){const B=LAST;rclose();   /* on the transits biwheel Relocate moves the transits instead (Gemini, Dec 10) */
+   /* a birth chart relocates: the same moment, cast for the new place */
     try{const q=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:pl.tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(B.ms)).map(x=>[x.type,x.value]));
      const hm=B.home||B.place,back=moved==='home';if(!back)rememberPlace(pl);
      await cast({name:B.name,date:`${q.year}-${q.month}-${q.day}`,time:`${q.hour}:${q.minute}`,unknownTime:B.unknown,place:pl,houses:$('#cc-hs').value,relocated:!back,home:hm,fn:B.fn});flash((back?'Back home in ':'Relocated to ')+pl.label,4500)}
     catch(e){flash('That place could not be loaded. Please try another.')}return}
-   if(moved===true)rememberPlace(pl);NOWPL=Object.assign({},pl,{reloc:moved===true});rclose();try{await castNow();flash('The sky now over '+pl.label,4500)}catch(e){flash('That place could not be loaded. Please try another.')}};
+   if(moved===true)rememberPlace(pl);NOWPL=Object.assign({},pl,{reloc:moved===true});rclose();try{await castNow();flash((SHOW==='bi'?(moved==='home'?'Transits back home in ':'Transits for '):'The sky now over ')+pl.label,4500)}catch(e){flash('That place could not be loaded. Please try another.')}};
   ri.addEventListener('input',()=>{const q=ri.value.trim();if(q.length<2){drop();tellHeight();return}
    const seen=new Set();rlist=GemBPlaces.suggest(q,6).map(toPlace).filter(p=>!seen.has(p.label)&&seen.add(p.label));
    rl.innerHTML=rlist.map((p,i)=>`<li role="option" id="cc-ro${i}" data-i="${i}" aria-selected="false">${esc(p.label)}</li>`).join('');rl.hidden=!rlist.length;ri.setAttribute('aria-expanded',String(!!rlist.length));ract=-1;tellHeight()});
@@ -1897,10 +2126,10 @@ function setup(){const f=$('#cc-form');
   rl.addEventListener('mousedown',e=>e.preventDefault());
   rl.addEventListener('click',e=>{const li=e.target.closest('[data-i]');if(li)goTo(rlist[+li.dataset.i])});
   const home=$('#cc-home'),recB=$('#cc-recent-btn'),rec=$('#cc-recent');let rshow=[];
-  home.addEventListener('click',()=>{const hm=LAST&&(LAST.kind==='now'?HOMEPL:LAST.home);if(hm)goTo(Object.assign({},hm,{reloc:false}),'home')});
+  home.addEventListener('click',()=>{const hm=LAST&&(LAST.kind==='now'||SHOW==='bi'?HOMEPL:LAST.home);if(hm)goTo(Object.assign({},hm,{reloc:false}),'home')});
   const pinSVG='<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15.2C6 15.2 1.2 9.6 1.2 6a4.8 4.8 0 0 1 9.6 0c0 3.6-4.8 9.2-4.8 9.2Z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1.7" fill="currentColor"/></svg>';
   recB.addEventListener('click',()=>{if(!rec.hidden){rec.hidden=true;recB.setAttribute('aria-expanded','false');tellHeight();return}
-   const cur=LAST&&LAST.place&&LAST.place.label;
+   const cp=SHOW==='bi'&&NOWC?NOWC.place:LAST&&LAST.place,cur=cp&&cp.label;
    rshow=recentPlaces().filter(x=>x.label!==cur).slice(0,6).sort((a,b)=>(b.n||1)-(a.n||1)||b.t-a.t);   /* six most recent, most used first */
    rec.innerHTML=(rshow.length?rshow.map((p,i)=>`<li role="option" data-r="${i}">${esc(p.label)}</li>`).join(''):'<li class="cc-none">Places you relocate to will show here.</li>')
     +(cur?`<li class="cc-cur" aria-current="true">${pinSVG}<span>${esc(cur)}</span></li>`:'');
@@ -1909,11 +2138,11 @@ function setup(){const f=$('#cc-form');
   const dt=ms=>{try{return new Date(ms).toLocaleDateString('en-US',{year:'2-digit',month:'numeric',day:'numeric',timeZone:'UTC'})}catch(e){return ''}};
   const drawSaved=()=>{const a=savedCharts();svL.innerHTML=a.length?a.map((x,i)=>`<li role="option" data-s="${i}"><span>${esc(x.name||'Birth Chart')}<small>${esc(x.d||'')}</small></span><button type="button" class="cc-x" data-del="${i}" aria-label="Remove ${esc(x.name||'chart')}">×</button></li>`).join(''):'<li class="cc-none">Tap the star beside the camera on a birth chart to keep it here (up to five).</li>';tellHeight()};
   sv.addEventListener('click',()=>{const C=LAST;if(!C||C.kind!=='birth')return;const k=savedKey(C);let a=savedCharts();
-   if(a.some(x=>x.k===k)){putSaved(a.filter(x=>x.k!==k));flash('Removed from Saved Charts',3200)}
-   else{if(a.length>=SMAX){flash('Five charts are saved. Remove one in Saved Charts first.',5000);svL.hidden=false;svB.setAttribute('aria-expanded','true');drawSaved();return}
+   if(a.some(x=>x.k===k)){putSaved(a.filter(x=>x.k!==k));flash('Removed from Favorites',3200)}
+   else{if(a.length>=SMAX){flash('Five Favorites are saved. Remove one first.',5000);svL.hidden=false;svB.setAttribute('aria-expanded','true');drawSaved();return}
     const hm=C.home||C.place,q=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:hm.tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(C.ms)).map(x=>[x.type,x.value]));
     a.unshift({k,name:C.name,ms:C.ms,unknown:C.unknown,houses:C.hs||$('#cc-hs').value,place:{label:hm.label,short:hm.short,lat:hm.lat,lon:hm.lon,tz:hm.tz},d:`${+q.month}/${+q.day}/${q.year.slice(-2)}`});
-    flash(putSaved(a)?'Saved in this browser':'This browser would not save it.',3200)}
+    flash(putSaved(a)?'Added to Favorites':'This browser would not save it.',3200)}
    syncSave();if(!svL.hidden)drawSaved()});
   svB.addEventListener('click',()=>{if(!svL.hidden){svL.hidden=true;svB.setAttribute('aria-expanded','false');tellHeight();return}drawSaved();svL.hidden=false;svB.setAttribute('aria-expanded','true');tellHeight()});
   svL.addEventListener('click',async e=>{const del=e.target.closest('[data-del]');const a=savedCharts();
@@ -1931,11 +2160,18 @@ function setup(){const f=$('#cc-form');
  {const en=$('.cc-entry'),ob=document.createElement('button');ob.type='button';ob.className='cc-open';ob.textContent=BTN||'Cast Your Chart';ob.setAttribute('aria-expanded','false');ob.setAttribute('aria-controls','cc-form');
   en.insertBefore(ob,en.firstChild);en.classList.add('cc-tucked');
   /* once a chart is cast the entry tucks away again and the button reads Cast Another (Gemini, Dec 8) */
-  retuck=()=>{en.classList.remove('cc-opening');en.classList.add('cc-tucked');ob.textContent='Cast Another';ob.setAttribute('aria-expanded','false');tellHeight()};
+  retuck=()=>{const cl=$('#cc-clear');if(cl)cl.hidden=false;en.classList.remove('cc-opening');en.classList.add('cc-tucked');ob.textContent='Cast Another';ob.setAttribute('aria-expanded','false');tellHeight()};
+  {const cr=$('#cc-cast-row');if(cr&&CASTLINK){cr.hidden=false;document.body.classList.add('cc-rowdesk','cc-castlink');cr.addEventListener('click',()=>{try{window.parent.postMessage({type:'earthstrology-open-cast'},'*')}catch(e){}})}}
+  {const jb=$('#cc-join');if(jb&&JOINASK)jb.addEventListener('click',()=>{try{window.parent.postMessage({type:'earthstrology-join'},'*')}catch(e){}})}
+  {const cr=$('#cc-cast-row');if(cr&&PART!=='chart'&&!CASTLINK){cr.hidden=false;document.body.classList.add('cc-rowdesk');
+   cr.addEventListener('click',()=>{ob.click();setTimeout(()=>{const r=en.getBoundingClientRect();if(window.parent!==window)try{window.parent.postMessage({type:'earthstrology-cast-chart-scroll',top:Math.max(0,r.top+window.scrollY)},'*')}catch(e){}else en.scrollIntoView({behavior:'smooth',block:'start'})},120)});
+   new MutationObserver(()=>{cr.textContent=ob.textContent}).observe(ob,{childList:true})}}
   ob.addEventListener('click',()=>{en.classList.remove('cc-tucked');en.classList.add('cc-opening');ob.setAttribute('aria-expanded','true');const d=$('#cc-date');if(d)setTimeout(()=>d.focus({preventScroll:true}),300);tellHeight()})}
  $('#cc-hs').innerHTML=HS_LIST.map(([k,n])=>`<option value="${k}"${k===CFG.houses?' selected':''}>${esc(n)}</option>`).join('');
  const getPlace=placeBox(),unk=$('#cc-unknown'),tm=$('#cc-time');
  unk.addEventListener('change',()=>{tm.disabled=unk.checked;$('#cc-hs').disabled=unk.checked});
+ $('#cc-clear').addEventListener('click',()=>{for(const id of ['#cc-name','#cc-date','#cc-time'])$(id).value='';unk.checked=false;tm.disabled=false;$('#cc-hs').disabled=false;
+  const pl=$('#cc-place');pl.value='';pl.dispatchEvent(new Event('input'));msg('');$('#cc-name').focus({preventScroll:true})});
  f.addEventListener('submit',async e=>{e.preventDefault();msg('');const date=$('#cc-date').value,time=tm.value,pl=getPlace();
   if(!date){msg('Please enter the birth date.');$('#cc-date').focus();return}
   if(!unk.checked&&!time){msg('Please enter the birth time, or tick Birth Time Unknown.');tm.focus();return}
@@ -1950,17 +2186,18 @@ function setup(){const f=$('#cc-form');
    else if(!matchMedia('(min-width:780px)').matches)ch.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
   catch(err){msg(err.message||String(err))}finally{go.disabled=false;go.textContent='Cast My Chart'}});
  document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target&&(ev.target.id==='cc-logo-spark'||(ev.target.classList&&ev.target.classList.contains('cc-pl-t')))){ev.preventDefault();ev.target.click()}});
- document.addEventListener('click',ev=>{const pt=ev.target.closest('.cc-pl-t');if(pt){ev.stopPropagation();const full=pt.textContent===pt.dataset.s;pt.textContent=full?pt.dataset.f:pt.dataset.s;fitTitle();tellHeight();return}if(ev.target.closest('.cc-about a'))return;if(ev.target.closest('#cc-logo-spark')){ev.stopPropagation();phClose();cycleStop();const was=$('#cc-pop')&&!$('#cc-pop').hidden&&$('#cc-pop').classList.contains('cc-about');popClose();if(!was)aboutShow();return}const phO=phClose();if(ev.target.closest('#cc-dh')){ev.stopPropagation();popClose();cycleStop();if(!phO)phShow();return}const open=popClose();if(ev.target.closest('button,a,input,select,label,#cc-reloc'))return;if(!ev.target.closest('.cc-stage'))return;
+ document.addEventListener('click',ev=>{if(introSnap()&&ev.target.closest('.cc-stage')){ev.stopPropagation();ev.preventDefault()}},true);   /* a tap during the opening snaps to Earth (Gemini, Dec 9) */
+ document.addEventListener('click',ev=>{const pt=ev.target.closest('.cc-pl-t');if(pt){ev.stopPropagation();const full=pt.textContent===pt.dataset.s;pt.textContent=full?pt.dataset.f:pt.dataset.s;fitTitle();tellHeight();return}if(ev.target.closest('.cc-about a'))return;if(ev.target.closest('#cc-logo-spark')){ev.stopPropagation();phClose();cycleStop();const was=$('#cc-pop')&&!$('#cc-pop').hidden&&$('#cc-pop').classList.contains('cc-about');popClose();if(!was)aboutShow();return}{const hr=ev.target.closest('#cc-ph.cc-on [data-ms],#cc-ph.cc-on [data-now],#cc-ph.cc-on [data-day]');if(hr){ev.stopPropagation();cycleStop();popClose();hourGo(hr.dataset.now?null:hr.dataset.day?(NOWAT||Date.now())+864e5*+hr.dataset.day:+hr.dataset.ms,!!hr.dataset.day);return}}const phO=phClose();if(ev.target.closest('#cc-dh')){ev.stopPropagation();$('#cc-dh').classList.remove('cc-dhlit');popClose();cycleStop();if(!phO)phShow();return}const open=popClose();if(ev.target.closest('button,a,input,select,label,#cc-reloc'))return;if(!ev.target.closest('.cc-stage'))return;
   const el=popAt(ev);if(el){ev.stopPropagation();cycleStop();popShow(el,ev)}},true);
  $('#cc-dh').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!phClose())phShow()}else if(e.key==='Escape')phClose()});
- $('#cc-style').addEventListener('click',()=>{cycleStop();if(FLIP)return;setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],false)});
+ $('#cc-style').addEventListener('click',e=>{cycleStop();STAP=true;e.currentTarget.classList.remove('cc-glow');if(FLIP)return;setStyle(nextStyle(),false)});
  const cb=$('#cc-compass');setTimeout(()=>{const c=cb.querySelector('circle');if(c){c.setAttribute('r','10.8');c.setAttribute('stroke-width','1.05');c.setAttribute('opacity','.7')}});   /* its ring the same size as the style toggle's (Gemini, Dec 9) */cb.insertAdjacentHTML('afterbegin',window.EAChartIcons?EAChartIcons.ICON.compass:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".6"/><path d="M12 2.6 14.2 12h-4.4Z" fill="currentColor"/><path d="M12 21.4 9.8 12h4.4Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M2.6 12 12 10.3v3.4ZM21.4 12 12 10.3v3.4Z" fill="currentColor" opacity=".55"/></svg>');
  cb.addEventListener('click',()=>{if(!LAST||FLIP)return;TAPPED.add(glowKey(LAST));cb.classList.remove('cc-glow');
   const w=$('#cc-wheel'),north=!LAST.fn,sg=north?1:-1,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   flash(north?'Facing North: east is on the right':'Facing South: east is on the left',6000);
   const go=()=>{LAST.fn=north;render()};if(calm||!w.animate){go();return}
   /* the slow flip (Gemini, Dec 9): to Facing North the wheel turns left to right, back to Facing South it turns right to left */
-  FLIP=true;const P='perspective(1800px) ';
+  FLIP=true;const P='perspective(1800px) ';$('.cc-stage').classList.add('cc-flipping');   /* the Moon keeps its phase while it turns (Gemini, Dec 9) */
   /* the compass and style toggle turn with the wheel, about the same center line (Gemini, Dec 9) */
   const icons=[cb,$('#cc-style')].filter(Boolean),st=$('.cc-stage'),
    spin=(el,a,b,ease)=>{const sr=st.getBoundingClientRect(),r=el.getBoundingClientRect();el.style.transformOrigin=(sr.left+sr.width/2-r.left)+'px 50%';
@@ -1968,7 +2205,7 @@ function setup(){const f=$('#cc-form');
    E1='cubic-bezier(.45,0,.85,.6)',E2='cubic-bezier(.15,.4,.55,1)';
   Promise.all([w,...icons].map(el=>spin(el,0,90*sg,E1)))
    .then(()=>{go();return Promise.all([w,...icons].map(el=>spin(el,-90*sg,0,E2)))})
-   .catch(()=>{}).then(()=>{[w,...icons].forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.style.transformOrigin=''});FLIP=false})});
+   .catch(()=>{}).then(()=>{[w,...icons].forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.style.transformOrigin=''});$('.cc-stage').classList.remove('cc-flipping');FLIP=false})});
  const cam=$('#cc-camera'),menu=$('#cc-cam-menu');
  cam.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8.5a2 2 0 0 1 2-2h2.6l1.6-2.2h5.6l1.6 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.8"/><circle cx="17.6" cy="9.4" r=".6" fill="currentColor"/></svg>');
  const items=()=>[...menu.querySelectorAll('[role=menuitem]:not([hidden])')];
@@ -1980,16 +2217,18 @@ function setup(){const f=$('#cc-form');
  document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.cc-cam'))open(false)});
  menu.addEventListener('click',async e=>{const b=e.target.closest('[data-ex]');if(!b)return;open(false);cam.focus();
   try{if(b.dataset.ex==='copy')await copy();else if(b.dataset.ex==='share')await sharePic();else await save(b.dataset.ex)}catch(err){flash(b.dataset.ex==='copy'?'This browser would not copy the picture. Try Save As PNG.':'The picture could not be made. '+(err.message||''))}});
- const vw=$('#cc-views');if(vw){vw.innerHTML=VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="false">${n}</button>`).join('');
-  vw.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view)})}
+ const vw=$('#cc-views');if(vw){vw.innerHTML=VIEWS.map(([k,n])=>{const b=`<button type="button" data-view="${k}" aria-pressed="false">${n}</button>`;   /* day back / day forward beside Today's Transits (Gemini, Dec 10) */
+   return k==='now'?`<span class="cc-dayrow"><button type="button" class="cc-dayb" data-day="-1" aria-label="Previous day"><span class="cc-ar" aria-hidden="true">‹</span> Day</button>${b}<button type="button" class="cc-dayb" data-day="1" aria-label="Next day">Day <span class="cc-ar" aria-hidden="true">›</span></button></span>`:b}).join('');
+  vw.addEventListener('click',e=>{const d=e.target.closest('[data-day],[data-now]');if(d){e.stopPropagation();hourGo(d.dataset.now?null:(NOWAT||Date.now())+864e5*+d.dataset.day,true);return}const b=e.target.closest('[data-view]');if(!b)return;if(b.dataset.view==='now'&&NOWAT){hourGo(null);if(SHOW!=='now')show('now');return}show(b.dataset.view)})}   /* Today's Transits doubles as Now (Gemini, Dec 10) */
  if(window.EAWheel&&EAWheel.attach)EAWheel.attach($('.cc-stage'),{tap:aspTap,dbl:earthDbl});   /* as in Main: tap the aspect circle, double tap the center; pinch to zoom on touch screens */
  if(window.ResizeObserver){const ro=new ResizeObserver(tellHeight);ro.observe(document.body);if($('.cc'))ro.observe($('.cc'))}}
 /* inside an iframe the page tells the host its height, so the frame can grow with it (the snippet in SAVANNA.md listens) */
 /* desktop (Gemini, Dec 9): the chart square is sized so the title, the square and the Geocentric · Tropical · Placidus line fit in the window */
 let HOSTVH=0;function fitDesk(){const st=$('.cc-stage'),ch=$('.cc-chart');if(!st||!ch)return;const vh=HOSTVH||(window.parent===window?window.innerHeight:0);
- if(!vh||!matchMedia('(min-width:900px) and (pointer:fine)').matches){st.style.maxWidth='';ch.style.maxWidth='';return}
+ if(!vh||!matchMedia('(min-width:900px) and (pointer:fine)').matches){st.style.maxWidth='';ch.style.maxWidth='';ch.style.removeProperty('--cc-lw');return}
  const h=$('#cc-head'),sy=$('#cc-sys'),cs=getComputedStyle(ch),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),ph=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
- const extra=(h?h.getBoundingClientRect().height:40)+(sy?sy.getBoundingClientRect().height+parseFloat(getComputedStyle(sy).marginTop):24)+pad+30,S=Math.max(440,Math.min(1100,Math.floor(vh-extra)));
+ const extra=(h?h.getBoundingClientRect().height:40)+(sy?sy.getBoundingClientRect().height+parseFloat(getComputedStyle(sy).marginTop):24)+pad+30,S=Math.max(440,Math.floor(0.85*Math.min(1100,vh-extra)));   /* Gemini, Dec 9: 85% of the window fit */
+ if(AG_ON){const W=Math.max(0,($('.cc')||document.body).clientWidth-ph-30-340);const S2=Math.max(380,Math.min(S,W));st.style.maxWidth=S2+'px';ch.style.maxWidth='none';ch.style.setProperty('--cc-lw',S2+'px');return}   /* chart left, grid right (Gemini, Dec 9) */
  st.style.maxWidth=S+'px';ch.style.maxWidth=(S+ph)+'px'}
 window.addEventListener('message',e=>{const d=e.data;if(d&&d.type==='earthstrology-host-view'&&e.source===window.parent){const v=+d.vh||0;if(v!==HOSTVH){HOSTVH=v;fitDesk();tellHeight()}}});
 window.addEventListener('resize',()=>{if(window.parent===window)fitDesk()});
@@ -1998,13 +2237,19 @@ function tellHeight(){try{if(window.parent!==window)window.parent.postMessage({t
 
 /* the clock chart: the sky right now over the visitor's place; it keeps time, redrawn once a minute while it shows and the page is visible */
 let NOWPL=null,TICK=0;
-function nowParts(z){return Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]))}
-async function castNow(){const p=nowParts(NOWPL.tz),fn=!!(NOWC&&NOWC.fn);
- const r=await cast({date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`,place:NOWPL,kind:'now',fn});return r}
-function clock(){clearInterval(TICK);TICK=setInterval(()=>{if((SHOW==='now'||SHOW==='bi')&&NOWPL&&!document.hidden)castNow().catch(()=>{})},60000)}
+let NOWAT=null;   /* a tapped planetary hour (ms), or null for the live sky */
+function nowParts(z){return Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(NOWAT||Date.now())).map(x=>[x.type,x.value]))}
+async function castNow(quiet){const p=nowParts(NOWPL.tz),fn=!!(NOWC&&NOWC.fn);
+ const r=await cast({date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`,place:NOWPL,kind:'now',fn,quiet:!!quiet});return r}
+/* The Sky Now as a real clock (Gemini, Dec 9): it re-casts right as each minute turns, so it matches the phone's clock, and catches up at once when the page comes back into view. All on the device: no internet use. */
+/* the seconds tick on The Sky Now's time every second (Gemini, Dec 9); only the time text changes, the chart itself redraws each minute */
+/* Gemini, Dec 9 1:21 PM: no seconds on the clock (a ticking second felt like a rush); the minute still turns right on time */
+setInterval(()=>{if(document.hidden)return;const now=new Date();document.querySelectorAll('.cc-clk').forEach(el=>{try{el.textContent=new Intl.DateTimeFormat('en-US',{timeZone:el.dataset.tz,hour:'numeric',minute:'2-digit'}).format(now)}catch(e){}})},1000);
+function clock(){clearTimeout(TICK);const tick=()=>{if((SHOW==='now'||SHOW==='bi')&&NOWPL&&!NOWAT&&!document.hidden)castNow().catch(()=>{})},next=()=>{TICK=setTimeout(()=>{tick();next()},60000-Date.now()%60000+150)};next();
+ if(!clock.vis){clock.vis=1;document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})}}
 async function start(){setup();$('#cc-stars').innerHTML=starsSVG();if(LOGO.spark)$('#cc-logo-spark').src=LOGO.spark;$('#cc-wheel').innerHTML='<div class="cc-wait">Loading the sky…</div>';
  const tex=loadTextures();NOWPL=visitorPlace();HOMEPL=NOWPL;
- try{await tex;await castNow();clock();cycleStart()}catch(e){$('#cc-wheel').innerHTML='<div class="cc-wait">Type your birth information to cast your chart.</div>'}}
+ try{await tex;await castNow();clock();if(OPENQ){cycleStop();openEntry()}else if(!CASTLINK)cycleStart();else cycleStop()}   /* homepage: stays on Earthstrology until the visitor taps the toggle (Gemini, Dec 9) */catch(e){$('#cc-wheel').innerHTML='<div class="cc-wait">Type your birth information to cast your chart.</div>'}}
 window.CastChart={mode:MODE,cast:o=>cast(o),imageCanvas,get last(){return LAST},ready:null};
 window.CastChart.ready=document.readyState==='loading'?new Promise(ok=>document.addEventListener('DOMContentLoaded',()=>start().then(ok))):start();
 })();
