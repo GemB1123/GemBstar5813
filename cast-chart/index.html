@@ -274,6 +274,9 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 .cc-st .cc-st-o{font-variant-numeric:tabular-nums;color:#b9b4dc;font-size:.84rem;white-space:nowrap}
 .cc-st i{font-style:normal;display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:8px;vertical-align:.05em}
 #cc-wheel .cc-hlov{animation:ccHl 1.2s ease both}
+#cc-wheel g[data-eaw="asp"]>line,#cc-wheel g[data-eaw="asp"]>path{transition:opacity 1.2s ease}
+#cc-wheel.cc-agdim g[data-eaw="asp"]>line,#cc-wheel.cc-agdim g[data-eaw="asp"]>path{opacity:.1!important}
+.cc-agrow{display:flex;justify-content:center;margin:10px 0 0}.cc-agrow[hidden]{display:none}
 @keyframes ccHl{from{opacity:0}to{opacity:1}}
 @media (min-width:900px) and (pointer:fine){
  .cc-chart.cc-agon{display:grid;grid-template-columns:var(--cc-lw,600px) minmax(320px,1fr);column-gap:30px;align-items:start;max-width:none}
@@ -331,6 +334,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
    <p id="cc-flash" class="cc-flash" role="status"></p>
   </div>
   <div id="cc-views" class="cc-views" role="group" aria-label="Chart View" hidden></div>
+  <div class="cc-agrow" hidden><button type="button" id="cc-agreset" class="cc-here" hidden>Reset Aspects</button></div>
   <div id="cc-sys" class="cc-sys"></div>
   <div class="cc-joinrow"><button type="button" id="cc-join" class="cc-here cc-join" hidden>Add Your Transits</button></div>
   <div id="cc-reloc" class="cc-reloc" hidden>
@@ -1878,7 +1882,7 @@ const AG_GLY={0:'<circle cx="-2" cy="2.5" r="4.2"/><path d="M1 -0.6L6.5 -7"/>',6
  90:'<rect x="-5.5" y="-5.5" width="11" height="11"/>',120:'<path d="M0 -6.5L6.5 5H-6.5Z"/>',180:'<circle cx="-4" cy="4" r="2.8"/><circle cx="4" cy="-4" r="2.8"/><path d="M-2 2L2 -2"/>'};
 const AGO=['Pluto','Neptune','Uranus','Saturn','Jupiter'],AGI=['Sun','Moon','Mercury','Venus','Mars','AS','MC'];
 const agNm=k=>({AS:'Ascendant',MC:'Midheaven',Node:'North Node'})[k]||k,agOrb=o=>`${Math.floor(o)}°${String(Math.floor(o%1*60)).padStart(2,'0')}′`;
-let AGSEL=null,AGKEY='',AGD=null;
+let AGSEL=[],AGHOV=null,AGKEY='',AGD=null;const AG_MAX=6;   /* up to six aspects lit at once, each grid square a toggle (Gemini, Dec 10) */
 /* desktop: everything but the grid goes into a left column (.cc-left) so the grid sits on the right; phones keep one column */
 if(AG_ON){const c=$('.cc-chart'),mq=matchMedia('(min-width:900px) and (pointer:fine)');
  const lay=()=>{let L=c.querySelector(':scope>.cc-left');const ag=$('#cc-ag');
@@ -1919,28 +1923,41 @@ function agSVG(C,T){const s=44,line='#2a3350',hb='#1b2340',gold='#f5c35c',silver
     cells[pk]={r:i-1,c:j};h+=agCell(x,y,s,b,pk,N.p[k],N.p[t],`${agNm(k)} ${AGN[b.a]} ${agNm(t)}`,false)}})}
  return {svg:`<svg viewBox="-1 -1 ${W+2} ${H+2}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Aspect Grid" style="font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums">${h}<g class="ag-hl" pointer-events="none"></g></svg>`,strong,cells,s}}
 function agRender(C,T){const box=$('#cc-ag');if(!box)return;if(!AG_ON||!C){box.hidden=true;return}
- const key=(T?'bi':C.kind==='now'?'now':'one')+'|'+C.id,fresh=key!==AGKEY;if(fresh){AGSEL=null;AGKEY=key}
+ const key=(T?'bi':C.kind==='now'?'now':'one')+'|'+C.id,fresh=key!==AGKEY;if(fresh){AGSEL=[];AGHOV=null;AGKEY=key}
  const d=agSVG(C,T);AGD=d;box.hidden=false;$('#cc-ag-grid').innerHTML=d.svg;
  $('#cc-ag-sub').textContent=T?`Transits to ${BIRTH.title}`:C.kind==='now'?(C.title+(C.place?' · '+C.place.label:'')):C.title;
  const sb=$('#cc-st-box');sb.hidden=!T||!d.strong.length;$('#cc-st').innerHTML=d.strong.map(a=>`<li><button type="button" data-pk="${a.pk}" aria-pressed="false" title="${esc(a.long)}"><span><i style="background:${AGC[a.b.a]}"></i>${esc(a.txt)}</span><span class="cc-st-o">${agOrb(a.b.o)}</span></button></li>`).join('');
- if(AGSEL&&!d.cells[AGSEL])AGSEL=null;agShow(AGSEL);
+ AGSEL=AGSEL.filter(k=>d.cells[k]);agShow();
  if(fresh){box.classList.remove('cc-in');requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('cc-in')))}else box.classList.add('cc-in')}
 /* light a cell: its row and column in the grid, the aspect on the wheel, and the words under the grid */
-function agShow(pk){const g=$('#cc-ag-grid svg'),hl=g&&g.querySelector('.ag-hl'),cap=$('#cc-ag-cap');document.querySelectorAll('#cc-st button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pk===AGSEL)));
- const old=$('#cc-wheel .cc-hlov');if(old)old.remove();if(!hl)return;const cel=pk&&AGD&&AGD.cells[pk],el=pk&&g.querySelector(`.agc[data-pk="${pk}"]`);
- if(!cel||!el){hl.innerHTML='';if(cap)cap.textContent=AGD&&AGD.strong.length?'Tap a transit or a square to see it on the chart.':'Tap a square to see that aspect on the chart.';return}
- const s=AGD.s,x=(cel.c+1)*s,y=(cel.r+1)*s,a='fill="#ffd98a" fill-opacity=".1" stroke="#ffd98a" stroke-opacity=".55"';
- hl.innerHTML=`<rect x="${x}" y="0" width="${s}" height="${y+s}" ${a}/><rect x="0" y="${y}" width="${x+s}" height="${s}" ${a}/><rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#ffd98a" fill-opacity=".2" stroke="#ffd98a" stroke-width="2.4"/>`;
- if(cap)cap.textContent=`${el.dataset.t} · orb ${el.dataset.o}`;
- const w=$('#cc-wheel g[data-eaw="asp"]'),ci=w&&w.querySelector('circle');if(!ci||!LAST)return;const r=+ci.getAttribute('r')-2,rot=LAST.rot||0,col=el.dataset.col;
- const xy=l=>{const t=(180+l-rot)*R;return [(r*Math.cos(t)).toFixed(2),(-r*Math.sin(t)).toFixed(2)]},p=xy(+el.dataset.la),q=xy(+el.dataset.lb);
- w.insertAdjacentHTML('beforeend',`<g class="cc-hlov" pointer-events="none"><line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#ffe9a8" stroke-width="6" stroke-opacity=".3" stroke-linecap="round"/><line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>${[p,q].map(z=>`<circle cx="${z[0]}" cy="${z[1]}" r="3.6" fill="${col}" stroke="#ffe9a8" stroke-width="1.1"/>`).join('')}</g>`)}
-if(AG_ON){const gr=$('#cc-ag-grid'),st=$('#cc-st');
- gr.addEventListener('click',e=>{const c=e.target.closest('.agc');if(!c)return;AGSEL=AGSEL===c.dataset.pk?null:c.dataset.pk;agShow(AGSEL)});
- gr.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('.agc');if(!c)return;e.preventDefault();AGSEL=AGSEL===c.dataset.pk?null:c.dataset.pk;agShow(AGSEL)});
- gr.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest('.agc');if(c)agShow(c.dataset.pk)});
- gr.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')agShow(AGSEL)});
- st.addEventListener('click',e=>{const b=e.target.closest('button[data-pk]');if(!b)return;AGSEL=AGSEL===b.dataset.pk?null:b.dataset.pk;agShow(AGSEL)})}
+function agToggle(pk){const i=AGSEL.indexOf(pk);if(i>=0)AGSEL.splice(i,1);else{AGSEL.push(pk);if(AGSEL.length>AG_MAX)AGSEL.shift()}agShow()}   /* a seventh lets the oldest go */
+function agReset(){AGSEL=[];AGHOV=null;agShow()}
+/* light the chosen aspects (and the one under the mouse): their squares in the grid, a glowing line for each on the wheel with every other
+   aspect line dimmed (like the Solar Return app), the words under the grid, and the Reset Aspects button under the chart */
+function agShow(){const g=$('#cc-ag-grid svg'),hl=g&&g.querySelector('.ag-hl'),cap=$('#cc-ag-cap'),rb=$('#cc-agreset'),wh=$('#cc-wheel');
+ document.querySelectorAll('#cc-st button').forEach(b=>b.setAttribute('aria-pressed',String(AGSEL.includes(b.dataset.pk))));
+ if(rb){rb.hidden=!AGSEL.length;rb.parentNode.hidden=!AGSEL.length}
+ const old=$('#cc-wheel .cc-hlov');if(old)old.remove();if(!hl||!AGD){if(wh)wh.classList.remove('cc-agdim');return}
+ const on=AGSEL.slice();if(AGHOV&&!on.includes(AGHOV))on.push(AGHOV);const s=AGD.s,cel=k=>AGD.cells[k],el=k=>g.querySelector(`.agc[data-pk="${k}"]`);
+ let h='';const hv=AGHOV&&cel(AGHOV);if(hv){const x=(hv.c+1)*s,y=(hv.r+1)*s,a='fill="#ffd98a" fill-opacity=".08" stroke="#ffd98a" stroke-opacity=".45"';h+=`<rect x="${x}" y="0" width="${s}" height="${y+s}" ${a}/><rect x="0" y="${y}" width="${x+s}" height="${s}" ${a}/>`}
+ for(const k of on){const c=cel(k);if(!c)continue;const x=(c.c+1)*s,y=(c.r+1)*s;h+=`<rect x="${x+1}" y="${y+1}" width="${s-2}" height="${s-2}" fill="#ffd98a" fill-opacity="${AGSEL.includes(k)?.26:.16}" stroke="#ffe9a8" stroke-width="${AGSEL.includes(k)?3:2}"/>`}
+ hl.innerHTML=h;
+ const words=on.map(k=>el(k)).filter(Boolean).map(e=>`${e.dataset.t} · ${e.dataset.o}`);
+ if(cap)cap.innerHTML=words.length?words.map(esc).join('<br>'):(AGD.strong.length?'Tap transits or squares to light up to six on the chart.':'Tap squares to light up to six aspects on the chart.');
+ const w=$('#cc-wheel g[data-eaw="asp"]'),ci=w&&w.querySelector('circle');if(wh)wh.classList.toggle('cc-agdim',!!(words.length&&ci));if(!ci||!LAST||!words.length)return;
+ const r=+ci.getAttribute('r')-2,rot=LAST.rot||0,xy=l=>{const t=(180+l-rot)*R;return [(r*Math.cos(t)).toFixed(2),(-r*Math.sin(t)).toFixed(2)]};
+ let o='<defs><filter id="cc-hlglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>';
+ for(const k of on){const e=el(k);if(!e)continue;const p=xy(+e.dataset.la),q=xy(+e.dataset.lb),col=e.dataset.col;
+  o+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${col}" stroke-width="9" stroke-linecap="round" filter="url(#cc-hlglow)" opacity=".9"/><line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#fff3cf" stroke-width="5" stroke-opacity=".35" stroke-linecap="round"/><line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>`
+   +[p,q].map(z=>`<circle cx="${z[0]}" cy="${z[1]}" r="7" fill="${col}" filter="url(#cc-hlglow)" opacity=".9"/><circle cx="${z[0]}" cy="${z[1]}" r="3.8" fill="${col}" stroke="#fff3cf" stroke-width="1.2"/>`).join('')}
+ w.insertAdjacentHTML('beforeend',`<g class="cc-hlov" pointer-events="none">${o}</g>`)}
+if(AG_ON){const gr=$('#cc-ag-grid'),st=$('#cc-st'),rb=$('#cc-agreset');
+ gr.addEventListener('click',e=>{const c=e.target.closest('.agc');if(c)agToggle(c.dataset.pk)});
+ gr.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('.agc');if(!c)return;e.preventDefault();agToggle(c.dataset.pk)});
+ gr.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest('.agc'),k=c?c.dataset.pk:null;if(k!==AGHOV){AGHOV=k;agShow()}});
+ gr.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&AGHOV){AGHOV=null;agShow()}});
+ st.addEventListener('click',e=>{const b=e.target.closest('button[data-pk]');if(b)agToggle(b.dataset.pk)});
+ if(rb)rb.addEventListener('click',agReset)}
 
 /* ---------- the camera: Save As PNG, Save As JPEG, Copy To Clipboard (the chart and its label, never the buttons) ---------- */
 function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
