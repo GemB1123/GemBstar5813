@@ -56,6 +56,9 @@ body{container-type:inline-size}
 .cc-info .cc-pl-t{cursor:pointer}   /* a relocated sky is called out: gold place with a small pin (Gemini, Dec 9) */
 .cc-info .cc-pin{width:.72em;height:.96em;vertical-align:-.1em;margin-right:.28em}
 .cc-sys{text-align:center;font-size:.76rem;color:#b9b4dc;margin:7px 0 0;letter-spacing:.02em}
+.cc-sysb{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted #c9b27a99;text-underline-offset:3px}.cc-sysb:hover,.cc-sysb[aria-expanded=true]{color:var(--cc-gold)}
+.cc-sysmenu{position:absolute;z-index:9;display:flex;flex-direction:column;min-width:12em;padding:6px;border:1px solid #c9b27a99;border-radius:10px;background:#0b0f26f6;box-shadow:0 8px 28px #000b}.cc-sysmenu[hidden]{display:none}
+.cc-sysmenu button{font:inherit;font-size:.82rem;text-align:left;color:#e9e4f7;background:none;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}.cc-sysmenu button:hover{background:#ffffff12}.cc-sysmenu button.cc-on{color:var(--cc-gold)}
 .cc-info .cc-ig,.cc-label .cc-ig{width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;color:inherit;margin-left:.18em}   /* same color as the date and time (Gemini, Dec 9) */
 /* Gemini, Dec 9: the data block always sits on the Ascendant side; the compass sits beside the style toggle on the other side, and both swap with the block when the chart faces North */
 
@@ -342,8 +345,9 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
    </div>
    <p id="cc-flash" class="cc-flash" role="status"></p>
   </div>
-  <div id="cc-views" class="cc-views" role="group" aria-label="Chart View" hidden></div>
   <div id="cc-sys" class="cc-sys"></div>
+  <div id="cc-sysmenu" class="cc-sysmenu" role="menu" hidden></div>
+  <div id="cc-views" class="cc-views" role="group" aria-label="Chart View" hidden></div>
   <div class="cc-joinrow"><button type="button" id="cc-join" class="cc-here cc-join" hidden>Add Your Transits</button></div>
   <div id="cc-reloc" class="cc-reloc" hidden>
    <button type="button" id="cc-reloc-btn" class="cc-reloc-btn" aria-expanded="false" aria-controls="cc-reloc-panel">Relocate</button>
@@ -1501,7 +1505,13 @@ function placidus(jd,lat,lon){const th=n360(EA_JPL.gast(jd)+lon),f=EA_JPL.frame(
  const c=new Array(13).fill(0);c[1]=asc;c[10]=mc;c[11]=cusp(1/3,false);c[12]=cusp(2/3,false);c[2]=cusp(1/3,true);c[3]=cusp(2/3,true);
  c[4]=n360(mc+180);c[7]=n360(asc+180);c[5]=n360(c[11]+180);c[6]=n360(c[12]+180);c[8]=n360(c[2]+180);c[9]=n360(c[3]+180);return {c,eps}}
 const HS_LIST=window.CC_HS?CC_HS.list:[['placidus','Placidus'],['whole','Whole Sign']],HS_NAME=Object.fromEntries(HS_LIST);
-function houses(jd,lat,lon,sys,sun,moon){sys=HS_NAME[sys]?sys:'placidus';const P=placidus(jd,lat,lon),p=P.c,quad=/^(placidus|regio|alcabitius|campanus|koch|porphyry)$/.test(sys);let polar=false;
+/* ZODIAC (Gemini, Dec 10): Tropical or sidereal. A sidereal chart subtracts the ayanamsha from every longitude (planets, cusps, AS, MC);
+   the sky, the Earth and Facing North add it back, so the stars stay where they really are. Values at J2000 (Swiss Ephemeris) + precession. */
+const ZODS=[['tropical','Tropical'],['fagan','Sidereal · Fagan-Bradley'],['lahiri','Sidereal · Lahiri'],['raman','Sidereal · Raman'],['krishnamurti','Sidereal · Krishnamurti (KP)']],
+ ZOD_NAME=Object.fromEntries(ZODS),AYA0={lahiri:23.857092,fagan:24.740300,krishnamurti:23.760240,raman:22.410791},ZKEY='earthstrology-zodiac';
+let ZOD=(()=>{try{const z=localStorage.getItem(ZKEY);return AYA0[z]?z:'tropical'}catch(e){return 'tropical'}})();
+function ayanamsha(jd,z){const a=AYA0[z||ZOD];if(a==null)return 0;const T=(jd-2451545)/36525;return a+(5028.796195*T+1.1054348*T*T)/3600}
+function houses(jd,lat,lon,sys,sun,moon,aya){aya=aya||0;sys=HS_NAME[sys]?sys:'placidus';const P=placidus(jd,lat,lon),p=P.c.map((v,i)=>i?n360(v-aya):v),quad=/^(placidus|regio|alcabitius|campanus|koch|porphyry)$/.test(sys);let polar=false;
  if(Math.abs(lat)>=66&&quad){sys='whole';polar=true}   /* the quadrant systems have no answer near the poles */
  let c=sys==='placidus'?p.slice():window.CC_HS?CC_HS.sys(p.slice(),sys,sun,moon):p.slice();const keep={noAngles:c.noAngles,even:c.even};
  c=Array.from(c,(v,i)=>i?arcmin(v||0):0);Object.assign(c,keep);c.asc=arcmin(p[1]);c.mc=arcmin(p[10]);
@@ -1510,8 +1520,8 @@ function houses(jd,lat,lon,sys,sun,moon){sys=HS_NAME[sys]?sys:'placidus';const P
 /* FACING NORTH ONLY WHERE IT APPLIES (Gemini, Dec 8, global): a southern chart gets the compass when its Midheaven culminates north
    of the zenith, that is when the MC's declination is north of the latitude; in the southern tropics an MC south of the zenith gets none.
    Leo's shared EAWheel.facesNorth(lat, mc) is used when the wheel has it (Main PR #369); untimed charts keep the option. */
-function facesNorth(C){if(window.EAWheel&&typeof EAWheel.facesNorth==='function')return !!EAWheel.facesNorth(C.lat,C.cusps?C.cusps.mc:null);
- if(!(C.lat<0))return false;if(!C.cusps)return true;const eps=C.cusps.eps||23.4393*R,dec=Math.asin(Math.sin(eps)*Math.sin(C.cusps.mc*R))/R;return dec>C.lat}
+function facesNorth(C){if(window.EAWheel&&typeof EAWheel.facesNorth==='function')return !!EAWheel.facesNorth(C.lat,C.cusps?n360(C.cusps.mc+(C.aya||0)):null);
+ if(!(C.lat<0))return false;if(!C.cusps)return true;const eps=C.cusps.eps||23.4393*R,dec=Math.asin(Math.sin(eps)*Math.sin((C.cusps.mc+(C.aya||0))*R))/R;return dec>C.lat}
 
 /* ---------- glyphs: Ana's sign glyphs as vectors (the Device's agSvg) and the Device planet glyphs (PLG) ---------- */
 function agSvg(i,x,y,sz,col){const D=window.APP_GLYD;if(!D||!D[i])return `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${sz}" fill="${col}">${'♈♉♊♋♌♍♎♏♐♑♒♓'[i]}︎</text>`;
@@ -1537,7 +1547,7 @@ function ballPic(C,k){if(!PT.ready||!window.CC_PP)return null;const PP=CC_PP.PP;
    south ecliptic pole, 914 wide, centered 452,450, ecliptic at radius 278.8, longitude running from the left), turned with the wheel.
    Southern charts turn the sky over with the Earth (Gemini, Nov 21, global: src/skyflip.js). ---------- */
 let MW2=null;
-function skySVG(C,R0,E,room){const rot=C.rot;if(room===false)return `<circle r="${E.toFixed(1)}" fill="none" stroke="#e3b546" stroke-width=".9" stroke-opacity=".85"/>`;
+function skySVG(C,R0,E,room){const rot=C.rot+(C.aya||0);if(room===false)return `<circle r="${E.toFixed(1)}" fill="none" stroke="#e3b546" stroke-width=".9" stroke-opacity=".85"/>`;
  const K=window.APP_SKY;if(!K)return '';const south=C.lat<0&&window.EASkyFlip,k=E/278.8;
  let mw=K.MW,st=K.STARS,co=K.LINES;
  if(south){st=EASkyFlip.stars(K);co=EASkyFlip.lines(K);mw=MW2||EASkyFlip.milkyWay(K,u=>{if(u){MW2=u;if(LAST&&LAST.lat<0)render()}})||''}
@@ -1565,7 +1575,7 @@ function earthImage(F,gm,sunL,sx,sy){const tex=earthTex(),TW=720,TH=360,n=300,C=
  ctx.putImageData(img,0,0);return cv.toDataURL('image/png')}
 function earthProj(F,lat,lon,Rd,any){const la=lat*R,dl=(lon-F.lon0)*R,cl=Math.cos(la),sa=Math.sin(la),c1=cl*Math.cos(dl),c2=cl*Math.sin(dl);
  const x=c1*F.ux+c2*F.ex+sa*F.ax,y=c1*F.uy+c2*F.ey+sa*F.ay,z=c1*F.uz+c2*F.ez+sa*F.az;const hid=F.south?z>=1e-3:z<=-1e-3;if(hid&&!any)return null;return [x*Rd,y*Rd,!hid]}
-function earthSVG(C,r){if(C.earthKey!==r.toFixed(2)||!C.earthImg){const gm=n360(EA_JPL.gast(C.jd)),sunL=C.pos.Sun,a=(270-(sunL-C.rot))*R,F=earthFrame(C.rot,gm,C.lat<0);
+function earthSVG(C,r){if(C.earthKey!==r.toFixed(2)||!C.earthImg){const gm=n360(EA_JPL.gast(C.jd)),A=C.aya||0,sunL=C.pos.Sun+A,a=(270-(sunL-C.rot-A))*R,F=earthFrame(C.rot+A,gm,C.lat<0);
   C.earthF={F,gm,sunL,sx:Math.sin(a),sy:-Math.cos(a)};C.earthImg=earthImage(F,gm,sunL,Math.sin(a),-Math.cos(a));C.earthKey=r.toFixed(2)}
  const {F,gm,sunL,sx,sy}=C.earthF,u='cc'+(++EU),k=r/66,sz=2*r/.98;
  const dot=(q,col,core,rr,gl,id)=>q?`<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity=".9"/><stop offset=".35" stop-color="${col}" stop-opacity=".45"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(gl*k).toFixed(2)}" fill="url(#${id})"/><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(rr*k).toFixed(2)}" fill="${core}"/>`:'';
@@ -1741,15 +1751,15 @@ async function cast(o){o=o||{};let place=await findPlace(o.place);if(o.relocated
  if(y<1800||y>2149)throw new Error('Please enter a birth year from 1800 to 2149.');
  const ms=localToMs(y,mo,d,h,mi,place.tz),jd=jdOf(ms);
  try{await need(jd)}catch(e){throw new Error('The planet positions could not be loaded. Please check the internet connection and try again.')}
- const ch=chartAt(jd),cusps=unknown?null:houses(jd,place.lat,place.lon,o.houses||CFG.houses,ch.pos.Sun,ch.pos.Moon);
+ const ch=chartAt(jd),aya=ayanamsha(jd);if(aya)for(const k in ch.pos)ch.pos[k]=arcmin(n360(ch.pos[k]-aya));const cusps=unknown?null:houses(jd,place.lat,place.lon,o.houses||CFG.houses,ch.pos.Sun,ch.pos.Moon,aya);
  const C={id:++CID,name:String(o.name||'').trim().slice(0,60),ms,jd,lat:place.lat,lon:place.lon,place,unknown,cusps,pos:ch.pos,ret:ch.ret,lat_:ch.lat,body:ch.body,
-  hs:cusps?cusps.sys:null,polar:cusps&&cusps.polar,kind:o.kind||'birth',fn:!!o.fn};
+  hs:cusps?cusps.sys:null,polar:cusps&&cusps.polar,kind:o.kind||'birth',fn:!!o.fn,aya,zod:ZOD,hsIn:o.houses||CFG.houses};
  C.home=o.home||(place.reloc?null:place);if(C.kind==='birth'&&!o.relocated)rememberPlace(place);   /* home = where a chart was first cast */
  C.rot=cusps?cusps[1]:0;C.title=C.kind==='now'?(MODE==='unlocked'?'Today’s Transits':'The Sky Now'):(C.name||'Birth Chart');
  const w=fmtWhen(ms,place.tz,unknown&&C.kind!=='now');C.when=w;
  if(C.kind==='now'){NOWC=C;if(o.quiet){}else if(SHOW==='now'){LAST=C;render()}else if(SHOW==='bi')render()}
- else{if(MODE==='unlocked'&&!o.relocated){NOWAT=null;NOWPL=Object.assign({},C.home||place,{reloc:false});HOMEPL=NOWPL;try{await castNow(true)}catch(e){}}   /* transits are cast for the birthplace (Gemini, Dec 10); Relocate moves them */
-  cycleStop();STYLE='earth';BIRTH=C;LAST=C;show(MODE==='unlocked'&&(SHOW==='bi'||AUTOBI)?'bi':'birth',true)}return {name:C.name,place:place.label,houses:C.hs,positions:C.pos,retrograde:C.ret,cusps:cusps?cusps.slice(1):null,asc:cusps?cusps.asc:null,mc:cusps?cusps.mc:null}}
+ else{if(MODE==='unlocked'&&!o.relocated&&!o.keepNow){NOWAT=null;NOWPL=Object.assign({},C.home||place,{reloc:false});HOMEPL=NOWPL;try{await castNow(true)}catch(e){}}   /* transits are cast for the birthplace (Gemini, Dec 10); Relocate moves them */
+  cycleStop();if(!o.keepNow)STYLE='earth';BIRTH=C;LAST=C;show(MODE==='unlocked'&&(SHOW==='bi'||AUTOBI)?'bi':'birth',true)}return {name:C.name,place:place.label,houses:C.hs,positions:C.pos,retrograde:C.ret,cusps:cusps?cusps.slice(1):null,asc:cusps?cusps.asc:null,mc:cusps?cusps.mc:null}}
 /* planetary day and hour (Gemini, Dec 9): the day runs sunrise to sunrise and takes the ruler of the weekday it rose on; day hours are
    sunrise to sunset / 12, night hours sunset to sunrise / 12, stepping down the Chaldean order from the day ruler */
 const CHALD=['Saturn','Jupiter','Mars','Sun','Venus','Mercury','Moon'],DAYR=['Moon','Mars','Mercury','Jupiter','Venus','Saturn','Sun'];   /* DAYR[0] = Monday */
@@ -1791,7 +1801,19 @@ function phShow(wipe){const C=TR()||LAST,p=$('#cc-ph');if(!C||!p)return false;co
    the natal day/hour glyphs sit beside the birth date in the left block */
 function dhHTML(C){C=TR()||C;if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=C.ph;if(!ph)return '';
  const g=(k,t)=>`<svg viewBox="-15 -15 30 30" role="img" aria-label="${t}"><title>${t}</title>${glyph(k)||''}</svg>`;return g(ph.day,'Day of '+ph.day)+g(ph.hour,'Hour of '+ph.hour)}
-function sysHTML(C){return ['Geocentric','Tropical'].concat(C.cusps&&STYLE!=='moon'?[esc(HS_NAME[C.hs]||'')]:[]).join(' · ')}   /* no houses on the Moon chart (Gemini, Dec 9) */
+function sysHTML(C){const z=ZOD_NAME[C.zod||'tropical']||'Tropical',b=(k,t)=>`<button type="button" class="cc-sysb" data-sys="${k}" aria-haspopup="menu" aria-expanded="false">${esc(t)}</button>`;   /* Tropical and the house system open menus (Gemini, Dec 10) */
+ return ['Geocentric',b('zod',z)].concat(C.cusps&&STYLE!=='moon'?[b('hs',HS_NAME[C.hs]||'')]:[]).join(' · ')}
+function sysMenu(btn){const m=$('#cc-sysmenu');if(!m)return;const k=btn.dataset.sys,open=!m.hidden&&m.dataset.k===k;sysClose();if(open)return;
+ const cur=k==='zod'?(LAST&&LAST.zod)||ZOD:(LAST&&LAST.hsIn)||CFG.houses,list=k==='zod'?ZODS:HS_LIST;
+ m.innerHTML=list.map(([v,n])=>`<button type="button" role="menuitemradio" aria-checked="${v===cur}" data-v="${v}"${v===cur?' class="cc-on"':''}>${esc(n)}</button>`).join('');
+ m.dataset.k=k;m.hidden=false;btn.setAttribute('aria-expanded','true');const sy=$('#cc-sys'),br=btn.getBoundingClientRect(),pr=sy.offsetParent?sy.offsetParent.getBoundingClientRect():{left:0,top:0};
+ m.style.top=(br.bottom-pr.top+4)+'px';m.style.left=Math.max(4,Math.min(br.left-pr.left+br.width/2-m.offsetWidth/2,(sy.offsetParent?sy.offsetParent.clientWidth:innerWidth)-m.offsetWidth-4))+'px';tellHeight()}
+function sysClose(){const m=$('#cc-sysmenu');if(m&&!m.hidden){m.hidden=true;document.querySelectorAll('.cc-sysb').forEach(b=>b.setAttribute('aria-expanded','false'));tellHeight()}}
+async function sysPick(k,v){sysClose();if(k==='zod'){ZOD=v;try{localStorage.setItem(ZKEY,v)}catch(e){}}else{CFG.houses=v;const h=$('#cc-hs');if(h)h.value=v}
+ try{if(BIRTH&&SHOW!=='now'){const B=BIRTH,pl=B.place,q=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:pl.tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(B.ms)).map(x=>[x.type,x.value]));
+   if(NOWPL)await castNow(true);await cast({name:B.name,date:`${q.year}-${q.month}-${q.day}`,time:`${q.hour}:${q.minute}`,unknownTime:B.unknown,place:pl,houses:CFG.houses,relocated:!!pl.reloc,home:B.home,fn:B.fn,keepNow:true})}
+  else if(NOWPL)await castNow()}catch(e){flash('The chart could not be recast. Please try again.')}
+ flash(k==='zod'?(ZOD_NAME[v]||v):(HS_NAME[v]||v)+' Houses',3500)}   /* no houses on the Moon chart (Gemini, Dec 9) */
 function infoHTML(C,noT,y4,dh){if(!noT){const T=typeof TR==='function'?TR():null;if(T)return '<b class="cc-in-ttl">Transits</b>'+infoHTML(T,true,true)}   /* biwheel (Gemini, Dec 10): the right block is the transits: Transits, date and time, place; the natal block moves under the name on the left */
  const tz=C.place.tz||'UTC',d=new Date(C.ms),F=o=>{try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(d)}catch(e){return new Intl.DateTimeFormat('en-US',o).format(d)}};
  if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=C.ph,g=(k,t)=>`<svg class="cc-ig" viewBox="-15 -15 30 30" role="img" aria-label="${t}"><title>${t}</title>${glyph(k)||''}</svg>`;
@@ -2072,6 +2094,9 @@ window.addEventListener('message',async e=>{const d=e.data;if(!d||e.source!==win
   catch(err){r={type:'earthstrology-cast-result',id:d.id,ok:false,error:err&&err.message?err.message:String(err)}}
   try{window.parent.postMessage(r,'*')}catch(x){}}});
 function setup(){const f=$('#cc-form');
+ $('#cc-sys').addEventListener('click',e=>{const b=e.target.closest('.cc-sysb');if(b){e.stopPropagation();sysMenu(b)}});
+ $('#cc-sysmenu').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){e.stopPropagation();sysPick($('#cc-sysmenu').dataset.k,b.dataset.v)}});
+ document.addEventListener('click',e=>{if(!e.target.closest('#cc-sysmenu,.cc-sysb'))sysClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape')sysClose()});
  {const rb=$('#cc-reloc-btn'),rp=$('#cc-reloc-panel'),ri=$('#cc-reloc-in'),rl=$('#cc-reloc-list'),here=$('#cc-here');let rlist=[],ract=-1;
   const drop=()=>{rl.hidden=true;rl.innerHTML='';ri.setAttribute('aria-expanded','false');ract=-1};
   const rclose=()=>{rp.hidden=true;rb.setAttribute('aria-expanded','false');drop();ri.value='';const r=$('#cc-recent');if(r){r.hidden=true;$('#cc-recent-btn').setAttribute('aria-expanded','false')}tellHeight()};
