@@ -8864,7 +8864,7 @@ function wheelSVG(){const c=chart(),jd=pjd(),P=rplace(),sa=saArc(),pos=Object.fr
  /* the Device's shared wheel (Gemini, Nov 24): the house cusp ring, Leo's stellium rules, glyph sizes and placement, and the Signs ring
     setting (off moves the cusp ring out to the edge, PR 199) all come from the Device's Wheel Display, so the Maps wheel matches the main one */
  const WO=window.__app&&__app.wheelOpts;if(window.EAWheel&&EAWheel.svg&&WO){const ret={};for(const k of PLN())if(k!=='Sun'&&k!=='Moon'&&!NODES.has(k)&&((a1[k]-a0[k]+540)%360-180)<0)ret[k]=true;
-  const o=Object.assign(WO((ST.chart&&ST.chart.name)||'the chosen place'),{planets:PLN(),latShift:null,rotate:rot,facingNorth:fnOn()});o.cuspRing=o.cuspRing||'metal';
+  const o=Object.assign(WO((ST.chart&&ST.chart.name)||'the chosen place'),{planets:PLN(),latShift:null,rotate:rot,facingNorth:fnOn(),ballPic:null});o.cuspRing=o.cuspRing||'metal';   /* no planet balls here (Gemini, Dec 9, phases by hemisphere): Main's balls are lit for Main's chart and place, not this map's moment and chosen place, so glyphs stand in until a shared ball helper takes a moment and latitude */
   const cc=cu?Object.assign(cu.slice(),{asc:cu.asc!=null?cu.asc:cu[1],mc:cu.mc!=null?cu.mc:cu[10]}):null;
   return EAWheel.svg({pos,ret,cusps:cc,label:(ST.chart&&ST.chart.name)||'AstroGlobe'},o)+(fnOn()?`<small class="amp-pn">Facing North: mirrored so the east is on the right.</small>`:'')+(cu?`<small class="amp-pn">Relocated houses (Placidus) for the chosen place. Planets keep their zodiac degrees.</small>`:`<small class="amp-pn">Birth Time Unknown: no houses or angles.</small>`)}
  const f=n=>n.toFixed(1),xy=(lon,r)=>{const t=(180+lon-rot)*R;return [r*Math.cos(t),-r*Math.sin(t)]},R0=172,R1=140,RH=88,RA=78,GOLD='#e8c46a';
