@@ -1797,7 +1797,7 @@ function dms(l){const m=Math.round(n360(l)*60)%21600;return `${Math.floor(m/60)%
 function listHTML(C){const L=CFG.planets.filter(k=>C.pos[k]!=null).map(k=>`<li>${PNAME[k]||k} ${dms(C.pos[k])}${C.ret[k]?', retrograde':''}</li>`);
  if(C.cusps)L.push(`<li>Ascendant ${dms(C.cusps.asc)}</li>`,`<li>Midheaven ${dms(C.cusps.mc)}</li>`);return `<h2>Positions</h2><ul>${L.join('')}</ul>`}
 function stageStyle(C){const st=$('.cc-stage');STYLES.forEach(x=>st.classList.toggle('cc-st-'+x,x===STYLE));st.classList.toggle('cc-fn',!!(C&&C.fn&&facesNorth(C)));
- const b=$('#cc-style'),nx=nextStyle();b.classList.toggle('cc-glow',SHOW==='bi'&&!STAP);if(b.dataset.icon!==nx){b.dataset.icon=nx;b.innerHTML=STYLE_ICON[nx]+`<span class="cc-sr">Chart Style: show the ${STYLE_NAME[nx]}</span>`}b.title=STYLE_NAME[STYLE]+': tap for the '+STYLE_NAME[nx]}
+ const b=$('#cc-style'),nx=nextStyle();b.classList.toggle('cc-glow',!STAP&&(SHOW==='bi'||!CASTLINK));   /* glows slowly until tapped: the biwheel and the Cast Your Chart page (Gemini, Dec 10); not the homepage */if(b.dataset.icon!==nx){b.dataset.icon=nx;b.innerHTML=STYLE_ICON[nx]+`<span class="cc-sr">Chart Style: show the ${STYLE_NAME[nx]}</span>`}b.title=STYLE_NAME[STYLE]+': tap for the '+STYLE_NAME[nx]}
 /* step to a style with a 1 second iris: the new picture opens from the center over the old one */
 let IRIS=null;
 function setStyle(nx,lit){if(!LAST||nx===STYLE)return;const st=$('.cc-stage'),C=LAST,T=TR(),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
