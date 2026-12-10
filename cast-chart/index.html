@@ -276,9 +276,9 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 #cc-wheel .cc-hlov{animation:ccHl 1.2s ease both}
 #cc-wheel g[data-eaw="asp"]>line,#cc-wheel g[data-eaw="asp"]>path{transition:opacity 1.2s ease}
 #cc-wheel.cc-agdim g[data-eaw="asp"]>line,#cc-wheel.cc-agdim g[data-eaw="asp"]>path{opacity:.1!important}
-.cc-ag-t{position:relative;display:flex;justify-content:center;align-items:center}.cc-ag-t h2{margin-bottom:4px}
-.cc-agreset{position:absolute;left:calc(50% + 4.6rem);top:50%;transform:translateY(-55%);min-height:30px;padding:0 12px;font:inherit;font-size:.78rem;color:#f3e7c4;background:#141a33;border:1px solid #c9b27a99;border-radius:15px;cursor:pointer;animation:ccHl 1.2s ease both}
-.cc-agreset[hidden]{display:none}.cc-agreset:hover{border-color:var(--cc-gold)}   /* Reset sits just right of "Aspect Grid" (Gemini, Dec 10) */
+.cc-ag-t{position:relative}
+.cc-agreset{position:absolute;right:2px;top:50%;transform:translateY(-50%);min-height:38px;padding:0 18px;font:inherit;font-size:.92rem;font-weight:600;color:#f3e7c4;background:#141a33;border:1.5px solid var(--cc-gold);border-radius:19px;box-shadow:0 0 10px #f5c35c55,inset 0 0 6px #f5c35c22;cursor:pointer;animation:ccHl 1.2s ease both;transition:box-shadow .9s ease}
+.cc-agreset[hidden]{display:none}.cc-agreset:hover{box-shadow:0 0 16px #f5c35c88,inset 0 0 8px #f5c35c33}   /* Reset sits just right of "Aspect Grid" (Gemini, Dec 10) */
 @keyframes ccHl{from{opacity:0}to{opacity:1}}
 @media (min-width:900px) and (pointer:fine){
  .cc-chart.cc-agon{display:grid;grid-template-columns:var(--cc-lw,600px) minmax(320px,1fr);column-gap:30px;align-items:start;max-width:none}
@@ -353,7 +353,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
   </div>
   <section id="cc-ag" class="cc-ag" aria-label="Aspect Grid" hidden>
    <div id="cc-st-box" class="cc-st-box" hidden><h2>Strongest Transits</h2><ol id="cc-st" class="cc-st"></ol></div>
-   <div class="cc-ag-t"><h2>Aspect Grid</h2><button type="button" id="cc-agreset" class="cc-agreset" hidden>Reset</button></div><p id="cc-ag-sub" class="cc-ag-sub"></p>
+   <div class="cc-ag-t"><h2>Aspect Grid</h2><p id="cc-ag-sub" class="cc-ag-sub"></p><button type="button" id="cc-agreset" class="cc-agreset" hidden>Reset</button></div>
    <div id="cc-ag-grid" class="cc-ag-grid"></div>
    <p id="cc-ag-cap" class="cc-ag-cap" aria-live="polite"></p>
   </section>
