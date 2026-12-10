@@ -87,6 +87,9 @@ body{container-type:inline-size}
 .cc-ph.cc-wipe{opacity:1;clip-path:circle(0% at 0% 100%);transition:clip-path 1.9s cubic-bezier(.4,0,.2,1),opacity .9s ease}
 .cc-ph.cc-wipe.cc-wipe-in{clip-path:circle(160% at 0% 100%)}
 .cc-dh.cc-shim{animation:ccShim 2.6s ease-in-out both}
+/* after a day step the day/hour glyphs light up slowly, until they are tapped or the chart returns to now (Gemini, Dec 10) */
+.cc-dh.cc-dhlit{color:var(--cc-gold);animation:ccDhLit 4.5s ease-in-out infinite both}
+@keyframes ccDhLit{0%,100%{filter:drop-shadow(0 0 3px #05060b) drop-shadow(0 0 2px #c8962e44)}50%{filter:drop-shadow(0 0 3px #05060b) drop-shadow(0 0 10px #f5c35ccc)}}
 @keyframes ccShim{0%,100%{color:#d9d6f2;filter:drop-shadow(0 0 3px #05060b)}50%{color:var(--cc-gold);filter:drop-shadow(0 0 10px #e8c56acc)}}
 @media (prefers-reduced-motion:reduce){.cc-dh.cc-shim{animation:none}.cc-ph.cc-wipe{clip-path:none}}
 .cc-ph-h{font-size:1.15rem;font-weight:650;color:var(--cc-gold);margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:6px}
@@ -171,6 +174,7 @@ body{container-type:inline-size}
 .cc-views[hidden]{display:none!important}
 .cc-views button{min-height:44px;padding:0 14px;font:inherit;font-size:.9rem;color:#e8e3ff;background:#141a33;border:1px solid #4a5277;border-radius:22px;cursor:pointer}
 .cc-views button[aria-pressed=true]{color:#1a1405;background:var(--cc-gold);border-color:var(--cc-gold);font-weight:650}
+.cc-dayrow{display:inline-flex;align-items:center;gap:6px}.cc-views .cc-dayb{min-width:44px;padding:0 12px;font-size:1rem;font-weight:650;letter-spacing:.04em;line-height:1;color:var(--cc-gold);white-space:nowrap}
 .cc-views button:focus-visible{outline:2px solid var(--cc-gold);outline-offset:2px}
 .cc-dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;margin-right:.4em;vertical-align:.06em}
 .cc-gold{background:#f5c35c}.cc-silver{background:#d6dae2}
@@ -1758,7 +1762,7 @@ async function cast(o){o=o||{};let place=await findPlace(o.place);if(o.relocated
  C.rot=cusps?cusps[1]:0;C.title=C.kind==='now'?(MODE==='unlocked'?'Today’s Transits':'The Sky Now'):(C.name||'Birth Chart');
  const w=fmtWhen(ms,place.tz,unknown&&C.kind!=='now');C.when=w;
  if(C.kind==='now'){NOWC=C;if(o.quiet){}else if(SHOW==='now'){LAST=C;render()}else if(SHOW==='bi')render()}
- else{if(MODE==='unlocked'&&!o.relocated&&!o.keepNow){NOWAT=null;NOWPL=Object.assign({},C.home||place,{reloc:false});HOMEPL=NOWPL;try{await castNow(true)}catch(e){}}   /* transits are cast for the birthplace (Gemini, Dec 10); Relocate moves them */
+ else{   /* transits stay at the visitor's location (Gemini, Dec 10, back from the birthplace; PR 385's Relocate still moves them) */
   cycleStop();if(!o.keepNow)STYLE='earth';BIRTH=C;LAST=C;show(MODE==='unlocked'&&(SHOW==='bi'||AUTOBI)?'bi':'birth',true)}return {name:C.name,place:place.label,houses:C.hs,positions:C.pos,retrograde:C.ret,cusps:cusps?cusps.slice(1):null,asc:cusps?cusps.asc:null,mc:cusps?cusps.mc:null}}
 /* planetary day and hour (Gemini, Dec 9): the day runs sunrise to sunrise and takes the ruler of the weekday it rose on; day hours are
    sunrise to sunset / 12, night hours sunset to sunrise / 12, stepping down the Chaldean order from the day ruler */
@@ -1793,7 +1797,7 @@ function phIris(){const p=$('#cc-ph'),st=$('.cc-stage');if(!p||p.hidden||!st)ret
  let t0=0;clearTimeout(PHT);p.style.transition='none';const step=t=>{if(!t0)t0=t;const k=Math.min(1,(t-t0)/1500),r=Math.max(.01,R*ease(k));
   p.style.clipPath=`path(evenodd,"M-9999,-9999H9999V9999H-9999Z M${cx-r},${cy}a${r},${r} 0 1 0 ${2*r},0a${r},${r} 0 1 0 ${-2*r},0Z")`;
   if(k<1)requestAnimationFrame(step);else{p.hidden=true;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');p.style.clipPath='';p.style.transition=''}};requestAnimationFrame(step)}
-async function hourGo(ms,day){NOWAT=ms;try{await castNow()}catch(e){return}const p=$('#cc-ph'),C=TR()||LAST;if(p&&!p.hidden&&C){const st=p.scrollTop;p.innerHTML=phTable(C);p.scrollTop=st}
+async function hourGo(ms,day){NOWAT=ms;{const dh=$('#cc-dh');if(dh)dh.classList.toggle('cc-dhlit',!!(day&&ms))}try{await castNow()}catch(e){return}const p=$('#cc-ph'),C=TR()||LAST;if(p&&!p.hidden&&C){const st=p.scrollTop;p.innerHTML=phTable(C);p.scrollTop=st}
  flash(ms?(SHOW==='bi'?'Transits at ':'The sky at ')+new Intl.DateTimeFormat('en-US',Object.assign({timeZone:NOWPL.tz,hour:'numeric',minute:'2-digit'},day?{month:'numeric',day:'numeric'}:{})).format(new Date(ms)):'Back to now',3500)}   /* day arrows: free date browsing, one day per tap (Gemini, Dec 10) */
 function phClose(){const p=$('#cc-ph');if(!p||p.hidden)return false;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');clearTimeout(PHT);PHT=setTimeout(()=>{p.hidden=true},900);return true}
 function phShow(wipe){const C=TR()||LAST,p=$('#cc-ph');if(!C||!p)return false;const h=phTable(C);if(!h)return false;clearTimeout(PHT);p.innerHTML=h;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');if(wipe)p.classList.add('cc-wipe');p.style.clipPath='';p.hidden=false;p.scrollTop=0;{const n=p.querySelector('.cc-now');if(n&&p.scrollHeight>p.clientHeight)p.scrollTop=Math.max(0,n.offsetTop-p.clientHeight/2)}requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('cc-on',...(wipe?['cc-wipe-in']:[]))));return true}
@@ -2180,7 +2184,7 @@ function setup(){const f=$('#cc-form');
   catch(err){msg(err.message||String(err))}finally{go.disabled=false;go.textContent='Cast My Chart'}});
  document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target&&(ev.target.id==='cc-logo-spark'||(ev.target.classList&&ev.target.classList.contains('cc-pl-t')))){ev.preventDefault();ev.target.click()}});
  document.addEventListener('click',ev=>{if(introSnap()&&ev.target.closest('.cc-stage')){ev.stopPropagation();ev.preventDefault()}},true);   /* a tap during the opening snaps to Earth (Gemini, Dec 9) */
- document.addEventListener('click',ev=>{const pt=ev.target.closest('.cc-pl-t');if(pt){ev.stopPropagation();const full=pt.textContent===pt.dataset.s;pt.textContent=full?pt.dataset.f:pt.dataset.s;fitTitle();tellHeight();return}if(ev.target.closest('.cc-about a'))return;if(ev.target.closest('#cc-logo-spark')){ev.stopPropagation();phClose();cycleStop();const was=$('#cc-pop')&&!$('#cc-pop').hidden&&$('#cc-pop').classList.contains('cc-about');popClose();if(!was)aboutShow();return}{const hr=ev.target.closest('#cc-ph.cc-on [data-ms],#cc-ph.cc-on [data-now],#cc-ph.cc-on [data-day]');if(hr){ev.stopPropagation();cycleStop();popClose();hourGo(hr.dataset.now?null:hr.dataset.day?(NOWAT||Date.now())+864e5*+hr.dataset.day:+hr.dataset.ms,!!hr.dataset.day);return}}const phO=phClose();if(ev.target.closest('#cc-dh')){ev.stopPropagation();popClose();cycleStop();if(!phO)phShow();return}const open=popClose();if(ev.target.closest('button,a,input,select,label,#cc-reloc'))return;if(!ev.target.closest('.cc-stage'))return;
+ document.addEventListener('click',ev=>{const pt=ev.target.closest('.cc-pl-t');if(pt){ev.stopPropagation();const full=pt.textContent===pt.dataset.s;pt.textContent=full?pt.dataset.f:pt.dataset.s;fitTitle();tellHeight();return}if(ev.target.closest('.cc-about a'))return;if(ev.target.closest('#cc-logo-spark')){ev.stopPropagation();phClose();cycleStop();const was=$('#cc-pop')&&!$('#cc-pop').hidden&&$('#cc-pop').classList.contains('cc-about');popClose();if(!was)aboutShow();return}{const hr=ev.target.closest('#cc-ph.cc-on [data-ms],#cc-ph.cc-on [data-now],#cc-ph.cc-on [data-day]');if(hr){ev.stopPropagation();cycleStop();popClose();hourGo(hr.dataset.now?null:hr.dataset.day?(NOWAT||Date.now())+864e5*+hr.dataset.day:+hr.dataset.ms,!!hr.dataset.day);return}}const phO=phClose();if(ev.target.closest('#cc-dh')){ev.stopPropagation();$('#cc-dh').classList.remove('cc-dhlit');popClose();cycleStop();if(!phO)phShow();return}const open=popClose();if(ev.target.closest('button,a,input,select,label,#cc-reloc'))return;if(!ev.target.closest('.cc-stage'))return;
   const el=popAt(ev);if(el){ev.stopPropagation();cycleStop();popShow(el,ev)}},true);
  $('#cc-dh').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!phClose())phShow()}else if(e.key==='Escape')phClose()});
  $('#cc-style').addEventListener('click',e=>{cycleStop();STAP=true;e.currentTarget.classList.remove('cc-glow');if(FLIP)return;setStyle(nextStyle(),false)});
@@ -2210,8 +2214,9 @@ function setup(){const f=$('#cc-form');
  document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.cc-cam'))open(false)});
  menu.addEventListener('click',async e=>{const b=e.target.closest('[data-ex]');if(!b)return;open(false);cam.focus();
   try{if(b.dataset.ex==='copy')await copy();else if(b.dataset.ex==='share')await sharePic();else await save(b.dataset.ex)}catch(err){flash(b.dataset.ex==='copy'?'This browser would not copy the picture. Try Save As PNG.':'The picture could not be made. '+(err.message||''))}});
- const vw=$('#cc-views');if(vw){vw.innerHTML=VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="false">${n}</button>`).join('');
-  vw.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view)})}
+ const vw=$('#cc-views');if(vw){vw.innerHTML=VIEWS.map(([k,n])=>{const b=`<button type="button" data-view="${k}" aria-pressed="false">${n}</button>`;   /* day back / day forward beside Today's Transits (Gemini, Dec 10) */
+   return k==='now'?`<span class="cc-dayrow"><button type="button" class="cc-dayb" data-day="-1" aria-label="Previous day">‹ D</button>${b}<button type="button" class="cc-dayb" data-day="1" aria-label="Next day">D ›</button></span>`:b}).join('');
+  vw.addEventListener('click',e=>{const d=e.target.closest('[data-day],[data-now]');if(d){e.stopPropagation();hourGo(d.dataset.now?null:(NOWAT||Date.now())+864e5*+d.dataset.day,true);return}const b=e.target.closest('[data-view]');if(!b)return;if(b.dataset.view==='now'&&NOWAT){hourGo(null);if(SHOW!=='now')show('now');return}show(b.dataset.view)})}   /* Today's Transits doubles as Now (Gemini, Dec 10) */
  if(window.EAWheel&&EAWheel.attach)EAWheel.attach($('.cc-stage'),{tap:aspTap,dbl:earthDbl});   /* as in Main: tap the aspect circle, double tap the center; pinch to zoom on touch screens */
  if(window.ResizeObserver){const ro=new ResizeObserver(tellHeight);ro.observe(document.body);if($('.cc'))ro.observe($('.cc'))}}
 /* inside an iframe the page tells the host its height, so the frame can grow with it (the snippet in SAVANNA.md listens) */
