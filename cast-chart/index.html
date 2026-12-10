@@ -102,6 +102,8 @@ body{container-type:inline-size}
 .cc-compass[aria-pressed=true]{color:var(--cc-gold);border-color:var(--cc-gold)}   /* Facing North: the compass itself turns gold, not the whole circle (Gemini, Dec 9) */
 /* the compass glows slowly on a Southern Hemisphere chart until it is tapped (Gemini, Dec 9) */
 .cc-compass.cc-glow{animation:ccGlow 5.5s ease-in-out 1.5s infinite both}
+/* the biwheel's Earth / Simple toggle glows slowly the same way until it is tapped (Gemini, Dec 10) */
+.cc-style.cc-glow:not(.cc-lit){animation:ccGlow 5.5s ease-in-out 1.5s infinite both}
 /* southern charts (Gemini, Dec 9): a small gold upward triangle on the bezel at the AS, breathing slowly with the compass until it is tapped */
 .cc-as{position:absolute;top:50%;left:3.3%;width:3.2%;max-width:22px;min-width:11px;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;opacity:.8;transition:opacity 1.6s}
 .cc-as svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 3px #000c)}
@@ -1619,7 +1621,8 @@ function wheelSVG(C,T){const sg=C.lat<0?-1:1,look=window.EALook?EALook.wheelOpts
    (blue background, gold glyphs, no stars, constellations, ecliptic, latitude, or Moon's path: just the house cusps ring, no signs ring).
    The opening clock chart steps through the three every 6 seconds with a 1 second iris until the toggle is tapped or a chart is cast;
    a cast chart always lands on Earthstrology. ---------- */
-const STYLES=['earth','moon','simple'],STYLE_NAME={earth:'Earthstrology Chart',moon:'Moon Chart',simple:'Simple Chart'},SIMPLE_BG='#13214f';
+const STYLES=['earth','moon','simple'],STY=()=>SHOW==='bi'?['earth','simple']:STYLES,nextStyle=()=>{const a=STY();return a[(a.indexOf(STYLE)+1)%a.length]};let STAP=false;   /* biwheels: Earth and Simple only, no Moon chart (Gemini, Dec 10) */
+const STYLE_NAME={earth:'Earthstrology Chart',moon:'Moon Chart',simple:'Simple Chart'},SIMPLE_BG='#13214f';
 let STYLE='earth';
 function styleSVG(C,T){return STYLE==='moon'?moonSVG(C):STYLE==='simple'?simpleSVG(C,T):wheelSVG(C,T)}
 /* Simple chart planet colors, final (Gemini, Dec 9) */
@@ -1794,7 +1797,7 @@ function dms(l){const m=Math.round(n360(l)*60)%21600;return `${Math.floor(m/60)%
 function listHTML(C){const L=CFG.planets.filter(k=>C.pos[k]!=null).map(k=>`<li>${PNAME[k]||k} ${dms(C.pos[k])}${C.ret[k]?', retrograde':''}</li>`);
  if(C.cusps)L.push(`<li>Ascendant ${dms(C.cusps.asc)}</li>`,`<li>Midheaven ${dms(C.cusps.mc)}</li>`);return `<h2>Positions</h2><ul>${L.join('')}</ul>`}
 function stageStyle(C){const st=$('.cc-stage');STYLES.forEach(x=>st.classList.toggle('cc-st-'+x,x===STYLE));st.classList.toggle('cc-fn',!!(C&&C.fn&&facesNorth(C)));
- const b=$('#cc-style'),nx=STYLES[(STYLES.indexOf(STYLE)+1)%3];if(b.dataset.icon!==nx){b.dataset.icon=nx;b.innerHTML=STYLE_ICON[nx]+`<span class="cc-sr">Chart Style: show the ${STYLE_NAME[nx]}</span>`}b.title=STYLE_NAME[STYLE]+': tap for the '+STYLE_NAME[nx]}
+ const b=$('#cc-style'),nx=nextStyle();b.classList.toggle('cc-glow',SHOW==='bi'&&!STAP);if(b.dataset.icon!==nx){b.dataset.icon=nx;b.innerHTML=STYLE_ICON[nx]+`<span class="cc-sr">Chart Style: show the ${STYLE_NAME[nx]}</span>`}b.title=STYLE_NAME[STYLE]+': tap for the '+STYLE_NAME[nx]}
 /* step to a style with a 1 second iris: the new picture opens from the center over the old one */
 let IRIS=null;
 function setStyle(nx,lit){if(!LAST||nx===STYLE)return;const st=$('.cc-stage'),C=LAST,T=TR(),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1826,7 +1829,7 @@ function cycleStart(){if(!CYC_ON||INTRO.length)return;const HOLD=5000,IR=1500,S=
  introStep(S+HOLD,()=>{setStyle('earth',true);phIris();CYC_ON=false;INTRO=[]})}
 function introSnap(){if(!CYC_ON||!INTRO.length)return false;cycleStop();phClose();if(IRIS){IRIS.remove();IRIS=null}
  if(STYLE!=='earth'&&LAST){STYLE='earth';$('#cc-info').innerHTML=infoHTML(LAST);$('#cc-sys').innerHTML=sysHTML(LAST);$('#cc-dh').innerHTML=dhHTML(LAST);render()}return true}
-function render(){const C=LAST;if(!C)return;{const jb=$('#cc-join');if(jb)jb.hidden=!(JOINASK&&C.kind!=='now')}const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();agRender(C,T);
+function render(){const C=LAST;if(!C)return;if(SHOW==='bi'&&STYLE==='moon')STYLE='earth';{const jb=$('#cc-join');if(jb)jb.hidden=!(JOINASK&&C.kind!=='now')}const T=TR();$('#cc-list').innerHTML=listHTML(C)+(T?listHTML(T).replace('<h2>Positions</h2>','<h2>Transits</h2>'):'');$('#cc-wheel').innerHTML=styleSVG(C,T);stageStyle(C);$('#cc-label').innerHTML=labelHTML(C,T);views();agRender(C,T);
  const b=$('#cc-compass'),ok=facesNorth(C);b.hidden=!ok;$('.cc-stage').classList.toggle('cc-south',ok);$('#cc-info').innerHTML=infoHTML(C);$('#cc-sys').innerHTML=sysHTML(C);$('#cc-dh').innerHTML=dhHTML(C);b.setAttribute('aria-pressed',String(!!(C.fn&&ok)));b.classList.toggle('cc-glow',ok&&!C.fn&&!TAPPED.has(glowKey(C)));{const t=$('#cc-as');t.hidden=true;   /* Gemini, Dec 9: AS triangle retired; the arrow on the AS line is enough */t.classList.toggle('cc-breathe',!TAPPED.has(glowKey(C)))}$('#cc-reloc').hidden=false;syncSave();fitDesk();{const bi=SHOW==='bi'&&NOWC,hm=LAST&&(LAST.kind==='now'||bi?HOMEPL:LAST.home),cp=bi?NOWC.place:LAST&&LAST.place,hb=$('#cc-home');if(hb){hb.hidden=!hm||!cp||hm.label===cp.label;if(hm)hb.title='Back to '+hm.label}}   /* Relocate shows under every chart, birth charts too (Gemini, Dec 9) */fitTitle();requestAnimationFrame(fitTitle);tellHeight()}
 /* the title keeps its size when it fits on one line; a name too long for one line drops to the date's size and wraps to two lines */
 function fitTitle(){const l=$('#cc-label'),b=l&&l.querySelector('b'),inf=$('#cc-info .cc-in-big');if(!b)return;l.classList.remove('cc-long');b.style.fontSize='';
@@ -2146,7 +2149,7 @@ function setup(){const f=$('#cc-form');
  document.addEventListener('click',ev=>{const pt=ev.target.closest('.cc-pl-t');if(pt){ev.stopPropagation();const full=pt.textContent===pt.dataset.s;pt.textContent=full?pt.dataset.f:pt.dataset.s;fitTitle();tellHeight();return}if(ev.target.closest('.cc-about a'))return;if(ev.target.closest('#cc-logo-spark')){ev.stopPropagation();phClose();cycleStop();const was=$('#cc-pop')&&!$('#cc-pop').hidden&&$('#cc-pop').classList.contains('cc-about');popClose();if(!was)aboutShow();return}const phO=phClose();if(ev.target.closest('#cc-dh')){ev.stopPropagation();popClose();cycleStop();if(!phO)phShow();return}const open=popClose();if(ev.target.closest('button,a,input,select,label,#cc-reloc'))return;if(!ev.target.closest('.cc-stage'))return;
   const el=popAt(ev);if(el){ev.stopPropagation();cycleStop();popShow(el,ev)}},true);
  $('#cc-dh').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!phClose())phShow()}else if(e.key==='Escape')phClose()});
- $('#cc-style').addEventListener('click',()=>{cycleStop();if(FLIP)return;setStyle(STYLES[(STYLES.indexOf(STYLE)+1)%3],false)});
+ $('#cc-style').addEventListener('click',e=>{cycleStop();STAP=true;e.currentTarget.classList.remove('cc-glow');if(FLIP)return;setStyle(nextStyle(),false)});
  const cb=$('#cc-compass');setTimeout(()=>{const c=cb.querySelector('circle');if(c){c.setAttribute('r','10.8');c.setAttribute('stroke-width','1.05');c.setAttribute('opacity','.7')}});   /* its ring the same size as the style toggle's (Gemini, Dec 9) */cb.insertAdjacentHTML('afterbegin',window.EAChartIcons?EAChartIcons.ICON.compass:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".6"/><path d="M12 2.6 14.2 12h-4.4Z" fill="currentColor"/><path d="M12 21.4 9.8 12h4.4Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M2.6 12 12 10.3v3.4ZM21.4 12 12 10.3v3.4Z" fill="currentColor" opacity=".55"/></svg>');
  cb.addEventListener('click',()=>{if(!LAST||FLIP)return;TAPPED.add(glowKey(LAST));cb.classList.remove('cc-glow');
   const w=$('#cc-wheel'),north=!LAST.fn,sg=north?1:-1,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
