@@ -77,6 +77,9 @@ body{container-type:inline-size}
 .cc-ph{position:absolute;left:11%;bottom:calc(2.6% + 42px);z-index:5;padding:10px 14px 12px;border:1px solid #c9b27a99;border-radius:10px;background:#0b0f26f4;color:#e9e4f7;font-size:.86rem;box-shadow:0 8px 28px #000b;pointer-events:none;opacity:0;transition:opacity .9s ease;max-height:calc(97.4% - 52px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c9b27a66 transparent}
 .cc-ph.cc-on{pointer-events:auto}   /* scrollable when it doesn't fit (Gemini, Dec 9); a tap anywhere, inside too, still closes it */
 .cc-ph.cc-on{opacity:1}
+.cc-ph td[data-ms]{cursor:pointer}.cc-ph td[data-ms]:hover{color:var(--cc-gold)}
+.cc-ph-day{font:inherit;font-size:1.2em;line-height:1;padding:0 .45em;border:0;background:transparent;color:var(--cc-gold);cursor:pointer}.cc-ph-date{text-align:center;font-size:.85em;opacity:.8;margin:-.2em 0 .3em}
+.cc-ph-nowb{margin-left:.7em;font:inherit;font-size:.7em;padding:.15em .8em;border-radius:999px;border:1px solid var(--cc-gold);background:transparent;color:var(--cc-gold);cursor:pointer;box-shadow:0 0 10px #c8962e66;vertical-align:middle}
 /* intro: the table wipes up out of the day/hour glyphs (Gemini, Dec 9) */
 .cc-ph.cc-wipe{opacity:1;clip-path:circle(0% at 0% 100%);transition:clip-path 1.9s cubic-bezier(.4,0,.2,1),opacity .9s ease}
 .cc-ph.cc-wipe.cc-wipe-in{clip-path:circle(160% at 0% 100%)}
@@ -1745,7 +1748,7 @@ async function cast(o){o=o||{};let place=await findPlace(o.place);if(o.relocated
  C.rot=cusps?cusps[1]:0;C.title=C.kind==='now'?(MODE==='unlocked'?'Today’s Transits':'The Sky Now'):(C.name||'Birth Chart');
  const w=fmtWhen(ms,place.tz,unknown&&C.kind!=='now');C.when=w;
  if(C.kind==='now'){NOWC=C;if(o.quiet){}else if(SHOW==='now'){LAST=C;render()}else if(SHOW==='bi')render()}
- else{if(MODE==='unlocked'&&!o.relocated){NOWPL=Object.assign({},C.home||place,{reloc:false});HOMEPL=NOWPL;try{await castNow(true)}catch(e){}}   /* transits are cast for the birthplace (Gemini, Dec 10); Relocate moves them */
+ else{if(MODE==='unlocked'&&!o.relocated){NOWAT=null;NOWPL=Object.assign({},C.home||place,{reloc:false});HOMEPL=NOWPL;try{await castNow(true)}catch(e){}}   /* transits are cast for the birthplace (Gemini, Dec 10); Relocate moves them */
   cycleStop();STYLE='earth';BIRTH=C;LAST=C;show(MODE==='unlocked'&&(SHOW==='bi'||AUTOBI)?'bi':'birth',true)}return {name:C.name,place:place.label,houses:C.hs,positions:C.pos,retrograde:C.ret,cusps:cusps?cusps.slice(1):null,asc:cusps?cusps.asc:null,mc:cusps?cusps.mc:null}}
 /* planetary day and hour (Gemini, Dec 9): the day runs sunrise to sunrise and takes the ruler of the weekday it rose on; day hours are
    sunrise to sunset / 12, night hours sunset to sunrise / 12, stepping down the Chaldean order from the day ruler */
@@ -1764,12 +1767,14 @@ function planHour(C){try{const {jd,lat,lon}=C,p=sunEvent(jd,lat,lon,-1),n=p&&sun
 /* tap the day/hour glyphs: a table of the day's planetary hours (Gemini, Dec 9) */
 const DAYNAME={Sun:'Sunday',Moon:'Monday',Mars:'Tuesday',Mercury:'Wednesday',Jupiter:'Thursday',Venus:'Friday',Saturn:'Saturday'};
 function phTable(C){const ph=C.ph;if(!ph||!ph.next)return '';const tz=C.place.tz||'UTC',ms=jd=>(jd-2440587.5)*864e5,
- tm=jd=>{const o={hour:'numeric',minute:'2-digit'};try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(new Date(ms(jd)))}catch(e){return new Intl.DateTimeFormat('en-US',o).format(new Date(ms(jd)))}},
+ up=jd=>Math.ceil(ms(jd)/6e4)*6e4,   /* hour starts round UP to the minute, so a tapped hour's chart lands inside it and shows the same time */
+ tm=jd=>{const o={hour:'numeric',minute:'2-digit'};try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(new Date(up(jd)))}catch(e){return new Intl.DateTimeFormat('en-US',o).format(new Date(up(jd)))}},
  pad=t=>/^\d:/.test(t)?'<span class="cc-pad" aria-hidden="true">0</span>'+t:t,   /* a hidden 0 lines 1:23 up with 12:25 (Gemini, Dec 9) */
  g=k=>`<svg viewBox="-15 -15 30 30" role="img" aria-label="${k}"><title>${k}</title>${glyph(k)||''}</svg>`,d0=CHALD.indexOf(ph.day),dl=(ph.set-ph.rise)/12,nl=(ph.next-ph.set)/12;
- let r='';for(let i=0;i<12;i++){const a=CHALD[(d0+i)%7],b=CHALD[(d0+12+i)%7];
-  r+=`<tr><td class="${ph.k===i?'cc-now':''}">${g(a)}</td><td class="${ph.k===i?'cc-now':''}">${pad(tm(ph.rise+i*dl))}</td><td class="${ph.k===12+i?'cc-now':''}">${g(b)}</td><td class="${ph.k===12+i?'cc-now':''}">${pad(tm(ph.set+i*nl))}</td></tr>`}
- return `<div class="cc-ph-h">${g(ph.day)} ${DAYNAME[ph.day]}</div><table><thead><tr><th colspan="2">Sunrise</th><th colspan="2">Sunset</th></tr></thead><tbody>${r}</tbody></table>`}
+ const go=C.kind==='now',at=jd=>go?` data-ms="${up(jd)}"`:'';   /* tap an hour: the transits jump to its start (Gemini, Dec 10) */
+ let r='';for(let i=0;i<12;i++){const a=CHALD[(d0+i)%7],b=CHALD[(d0+12+i)%7],A=at(ph.rise+i*dl),B=at(ph.set+i*nl);
+  r+=`<tr><td class="${ph.k===i?'cc-now':''}"${A}>${g(a)}</td><td class="${ph.k===i?'cc-now':''}"${A}>${pad(tm(ph.rise+i*dl))}</td><td class="${ph.k===12+i?'cc-now':''}"${B}>${g(b)}</td><td class="${ph.k===12+i?'cc-now':''}"${B}>${pad(tm(ph.set+i*nl))}</td></tr>`}
+ return `<div class="cc-ph-h">${go?'<button type="button" class="cc-ph-day" data-day="-1" aria-label="Previous day">‹</button>':''}${g(ph.day)} ${DAYNAME[ph.day]}${go?'<button type="button" class="cc-ph-day" data-day="1" aria-label="Next day">›</button>':''}${go&&NOWAT?'<button type="button" class="cc-ph-nowb" data-now="1">Now</button>':''}</div>${go&&NOWAT?'<div class="cc-ph-date">'+esc(new Intl.DateTimeFormat('en-US',{timeZone:tz,month:'long',day:'numeric',year:'numeric'}).format(new Date(C.ms)))+'</div>':''}<table><thead><tr><th colspan="2">Sunrise</th><th colspan="2">Sunset</th></tr></thead><tbody>${r}</tbody></table>`}
 let PHT=null;
 /* the iris back to Earth erases the hours table as its circle grows over it (same 1.5 s, same easing as setStyle's iris) */
 function phIris(){const p=$('#cc-ph'),st=$('.cc-stage');if(!p||p.hidden||!st)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){phClose();return}
@@ -1778,6 +1783,8 @@ function phIris(){const p=$('#cc-ph'),st=$('.cc-stage');if(!p||p.hidden||!st)ret
  let t0=0;clearTimeout(PHT);p.style.transition='none';const step=t=>{if(!t0)t0=t;const k=Math.min(1,(t-t0)/1500),r=Math.max(.01,R*ease(k));
   p.style.clipPath=`path(evenodd,"M-9999,-9999H9999V9999H-9999Z M${cx-r},${cy}a${r},${r} 0 1 0 ${2*r},0a${r},${r} 0 1 0 ${-2*r},0Z")`;
   if(k<1)requestAnimationFrame(step);else{p.hidden=true;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');p.style.clipPath='';p.style.transition=''}};requestAnimationFrame(step)}
+async function hourGo(ms,day){NOWAT=ms;try{await castNow()}catch(e){return}const p=$('#cc-ph'),C=TR()||LAST;if(p&&!p.hidden&&C){const st=p.scrollTop;p.innerHTML=phTable(C);p.scrollTop=st}
+ flash(ms?(SHOW==='bi'?'Transits at ':'The sky at ')+new Intl.DateTimeFormat('en-US',Object.assign({timeZone:NOWPL.tz,hour:'numeric',minute:'2-digit'},day?{month:'numeric',day:'numeric'}:{})).format(new Date(ms)):'Back to now',3500)}   /* day arrows: free date browsing, one day per tap (Gemini, Dec 10) */
 function phClose(){const p=$('#cc-ph');if(!p||p.hidden)return false;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');clearTimeout(PHT);PHT=setTimeout(()=>{p.hidden=true},900);return true}
 function phShow(wipe){const C=TR()||LAST,p=$('#cc-ph');if(!C||!p)return false;const h=phTable(C);if(!h)return false;clearTimeout(PHT);p.innerHTML=h;p.classList.remove('cc-on','cc-wipe','cc-wipe-in');if(wipe)p.classList.add('cc-wipe');p.style.clipPath='';p.hidden=false;p.scrollTop=0;{const n=p.querySelector('.cc-now');if(n&&p.scrollHeight>p.clientHeight)p.scrollTop=Math.max(0,n.offsetTop-p.clientHeight/2)}requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('cc-on',...(wipe?['cc-wipe-in']:[]))));return true}
 /* biwheel (Gemini, Dec 10): planetary hours matter most for transits, so the glyphs by the spark and the hours table follow the transits;
@@ -1788,7 +1795,7 @@ function sysHTML(C){return ['Geocentric','Tropical'].concat(C.cusps&&STYLE!=='mo
 function infoHTML(C,noT,y4,dh){if(!noT){const T=typeof TR==='function'?TR():null;if(T)return '<b class="cc-in-ttl">Transits</b>'+infoHTML(T,true,true)}   /* biwheel (Gemini, Dec 10): the right block is the transits: Transits, date and time, place; the natal block moves under the name on the left */
  const tz=C.place.tz||'UTC',d=new Date(C.ms),F=o=>{try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(d)}catch(e){return new Intl.DateTimeFormat('en-US',o).format(d)}};
  if(C.ph===undefined)C.ph=C.unknown?null:planHour(C);const ph=C.ph,g=(k,t)=>`<svg class="cc-ig" viewBox="-15 -15 30 30" role="img" aria-label="${t}"><title>${t}</title>${glyph(k)||''}</svg>`;
- const L=['<span class="cc-in-big">'+esc(F({month:'numeric',day:'numeric',year:y4?'numeric':'2-digit'}))+(C.unknown?'':' '+(C.kind==='now'?'<span class="cc-clk" data-tz="'+esc(tz)+'">'+esc((()=>{try{return new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'}).format(new Date())}catch(e){return ''}})())+'</span>':esc(F({hour:'numeric',minute:'2-digit'}))))+(dh&&ph?g(ph.day,'Day of '+ph.day)+g(ph.hour,'Hour of '+ph.hour):'')+'</span>',
+ const L=['<span class="cc-in-big">'+esc(F({month:'numeric',day:'numeric',year:y4?'numeric':'2-digit'}))+(C.unknown?'':' '+(C.kind==='now'&&!NOWAT?'<span class="cc-clk" data-tz="'+esc(tz)+'">'+esc((()=>{try{return new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'}).format(new Date())}catch(e){return ''}})())+'</span>':esc(F({hour:'numeric',minute:'2-digit'}))))+(dh&&ph?g(ph.day,'Day of '+ph.day)+g(ph.hour,'Hour of '+ph.hour):'')+'</span>',
   '<span class="cc-in-big'+(C.place.reloc?' cc-reloc-pl':'')+'"'+(C.place.reloc?' title="Relocated chart"':'')+'>'+(C.place.reloc?'<svg class="cc-pin" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15.2C6 15.2 1.2 9.6 1.2 6a4.8 4.8 0 0 1 9.6 0c0 3.6-4.8 9.2-4.8 9.2Z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1.7" fill="currentColor"/></svg><span class="cc-sr">Relocated: </span>':'')+plTap(C.place.short||C.place.label.replace(/, ([A-Z][A-Za-z .,]+)$/,(m,st)=>US_ST[st]?', '+US_ST[st]:m),C.place.label)+'</span>'];
     /* no houses line on the Moon chart (Gemini, Dec 9) */return L.join('<br>')}
 function labelHTML(C,T){const hs=C.cusps?(HS_NAME[C.hs]||'')+' Houses':'';   /* only the title shows (Gemini, Dec 9); date, place and houses are in the data block, and repeated here for screen readers */
@@ -2148,7 +2155,7 @@ function setup(){const f=$('#cc-form');
   catch(err){msg(err.message||String(err))}finally{go.disabled=false;go.textContent='Cast My Chart'}});
  document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target&&(ev.target.id==='cc-logo-spark'||(ev.target.classList&&ev.target.classList.contains('cc-pl-t')))){ev.preventDefault();ev.target.click()}});
  document.addEventListener('click',ev=>{if(introSnap()&&ev.target.closest('.cc-stage')){ev.stopPropagation();ev.preventDefault()}},true);   /* a tap during the opening snaps to Earth (Gemini, Dec 9) */
- document.addEventListener('click',ev=>{const pt=ev.target.closest('.cc-pl-t');if(pt){ev.stopPropagation();const full=pt.textContent===pt.dataset.s;pt.textContent=full?pt.dataset.f:pt.dataset.s;fitTitle();tellHeight();return}if(ev.target.closest('.cc-about a'))return;if(ev.target.closest('#cc-logo-spark')){ev.stopPropagation();phClose();cycleStop();const was=$('#cc-pop')&&!$('#cc-pop').hidden&&$('#cc-pop').classList.contains('cc-about');popClose();if(!was)aboutShow();return}const phO=phClose();if(ev.target.closest('#cc-dh')){ev.stopPropagation();popClose();cycleStop();if(!phO)phShow();return}const open=popClose();if(ev.target.closest('button,a,input,select,label,#cc-reloc'))return;if(!ev.target.closest('.cc-stage'))return;
+ document.addEventListener('click',ev=>{const pt=ev.target.closest('.cc-pl-t');if(pt){ev.stopPropagation();const full=pt.textContent===pt.dataset.s;pt.textContent=full?pt.dataset.f:pt.dataset.s;fitTitle();tellHeight();return}if(ev.target.closest('.cc-about a'))return;if(ev.target.closest('#cc-logo-spark')){ev.stopPropagation();phClose();cycleStop();const was=$('#cc-pop')&&!$('#cc-pop').hidden&&$('#cc-pop').classList.contains('cc-about');popClose();if(!was)aboutShow();return}{const hr=ev.target.closest('#cc-ph.cc-on [data-ms],#cc-ph.cc-on [data-now],#cc-ph.cc-on [data-day]');if(hr){ev.stopPropagation();cycleStop();popClose();hourGo(hr.dataset.now?null:hr.dataset.day?(NOWAT||Date.now())+864e5*+hr.dataset.day:+hr.dataset.ms,!!hr.dataset.day);return}}const phO=phClose();if(ev.target.closest('#cc-dh')){ev.stopPropagation();popClose();cycleStop();if(!phO)phShow();return}const open=popClose();if(ev.target.closest('button,a,input,select,label,#cc-reloc'))return;if(!ev.target.closest('.cc-stage'))return;
   const el=popAt(ev);if(el){ev.stopPropagation();cycleStop();popShow(el,ev)}},true);
  $('#cc-dh').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!phClose())phShow()}else if(e.key==='Escape')phClose()});
  $('#cc-style').addEventListener('click',e=>{cycleStop();STAP=true;e.currentTarget.classList.remove('cc-glow');if(FLIP)return;setStyle(nextStyle(),false)});
@@ -2197,14 +2204,15 @@ function tellHeight(){try{if(window.parent!==window)window.parent.postMessage({t
 
 /* the clock chart: the sky right now over the visitor's place; it keeps time, redrawn once a minute while it shows and the page is visible */
 let NOWPL=null,TICK=0;
-function nowParts(z){return Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]))}
+let NOWAT=null;   /* a tapped planetary hour (ms), or null for the live sky */
+function nowParts(z){return Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(NOWAT||Date.now())).map(x=>[x.type,x.value]))}
 async function castNow(quiet){const p=nowParts(NOWPL.tz),fn=!!(NOWC&&NOWC.fn);
  const r=await cast({date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`,place:NOWPL,kind:'now',fn,quiet:!!quiet});return r}
 /* The Sky Now as a real clock (Gemini, Dec 9): it re-casts right as each minute turns, so it matches the phone's clock, and catches up at once when the page comes back into view. All on the device: no internet use. */
 /* the seconds tick on The Sky Now's time every second (Gemini, Dec 9); only the time text changes, the chart itself redraws each minute */
 /* Gemini, Dec 9 1:21 PM: no seconds on the clock (a ticking second felt like a rush); the minute still turns right on time */
 setInterval(()=>{if(document.hidden)return;const now=new Date();document.querySelectorAll('.cc-clk').forEach(el=>{try{el.textContent=new Intl.DateTimeFormat('en-US',{timeZone:el.dataset.tz,hour:'numeric',minute:'2-digit'}).format(now)}catch(e){}})},1000);
-function clock(){clearTimeout(TICK);const tick=()=>{if((SHOW==='now'||SHOW==='bi')&&NOWPL&&!document.hidden)castNow().catch(()=>{})},next=()=>{TICK=setTimeout(()=>{tick();next()},60000-Date.now()%60000+150)};next();
+function clock(){clearTimeout(TICK);const tick=()=>{if((SHOW==='now'||SHOW==='bi')&&NOWPL&&!NOWAT&&!document.hidden)castNow().catch(()=>{})},next=()=>{TICK=setTimeout(()=>{tick();next()},60000-Date.now()%60000+150)};next();
  if(!clock.vis){clock.vis=1;document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})}}
 async function start(){setup();$('#cc-stars').innerHTML=starsSVG();if(LOGO.spark)$('#cc-logo-spark').src=LOGO.spark;$('#cc-wheel').innerHTML='<div class="cc-wait">Loading the sky…</div>';
  const tex=loadTextures();NOWPL=visitorPlace();HOMEPL=NOWPL;
