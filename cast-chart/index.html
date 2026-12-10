@@ -1762,7 +1762,7 @@ async function cast(o){o=o||{};let place=await findPlace(o.place);if(o.relocated
  C.rot=cusps?cusps[1]:0;C.title=C.kind==='now'?(MODE==='unlocked'?'Today’s Transits':'The Sky Now'):(C.name||'Birth Chart');
  const w=fmtWhen(ms,place.tz,unknown&&C.kind!=='now');C.when=w;
  if(C.kind==='now'){NOWC=C;if(o.quiet){}else if(SHOW==='now'){LAST=C;render()}else if(SHOW==='bi')render()}
- else{if(MODE==='unlocked'&&!o.relocated&&!o.keepNow){NOWAT=null;NOWPL=Object.assign({},C.home||place,{reloc:false});HOMEPL=NOWPL;try{await castNow(true)}catch(e){}}   /* transits are cast for the birthplace (Gemini, Dec 10); Relocate moves them */
+ else{   /* transits stay at the visitor's location (Gemini, Dec 10, back from the birthplace; PR 385's Relocate still moves them) */
   cycleStop();if(!o.keepNow)STYLE='earth';BIRTH=C;LAST=C;show(MODE==='unlocked'&&(SHOW==='bi'||AUTOBI)?'bi':'birth',true)}return {name:C.name,place:place.label,houses:C.hs,positions:C.pos,retrograde:C.ret,cusps:cusps?cusps.slice(1):null,asc:cusps?cusps.asc:null,mc:cusps?cusps.mc:null}}
 /* planetary day and hour (Gemini, Dec 9): the day runs sunrise to sunrise and takes the ruler of the weekday it rose on; day hours are
    sunrise to sunset / 12, night hours sunset to sunrise / 12, stepping down the Chaldean order from the day ruler */
