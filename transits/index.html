@@ -540,7 +540,7 @@ const phone=()=>matchMedia('(max-width:640px)').matches;
    its entry form, Time Machine teaser, and Favorites are hidden because this page has its own. ---------- */
 let CCF=null,CCKEY='';
 async function chartView(my){bar.innerHTML='';const box=$('#chartbox');
- vnote.textContent='Your birth chart inside, the transits outside, on the Simple chart. Change the date, time, or place under Transits to see any moment. ‹‹ and ›› step and ◀ ▶ play by the unit you choose (Minute to Decade; Day and up hold the houses still on Today’s Transits); Today’s Transits returns to now; tap an hour to jump there. Tap squares in the Aspect Grid to light up to six aspects on the wheel. The chart style button switches between Simple and Earthstrology.';
+ vnote.textContent='';   /* no instructions paragraph under the chart (Gemini, Dec 10) */
  if(!window.CC_SRC){box.innerHTML='<p class="note" style="padding:16px">The chart is not included in this copy of the page.</p>';return}
  if(!CCF){CCF=document.createElement('iframe');CCF.title='Simple chart with transits';CCF.style.cssText='width:100%;height:1100px;border:0;display:block;background:#05070f;border-radius:12px';
   const hide='<style>html,body{background:#05070f!important}.cc-entry,#cc-tm-btn,#cc-tm-panel,#cc-saved-btn,#cc-save,#cc-cast-row{display:none!important}</style>';
