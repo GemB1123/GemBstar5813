@@ -220,7 +220,8 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
 .cc-form input[type=date],.cc-form input[type=time]{-webkit-appearance:none;appearance:none;display:block}
 /* Relocate (Gemini, Dec 9): the clock chart opens for the visitor's time-zone city without asking; Relocate offers Use My Location
    (the browser asks permission only then) or any city */
-.cc-reloc{display:flex;flex-direction:column;align-items:center;gap:10px;margin:12px 4px 0}
+.cc-reloc{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:12px 4px 0}   /* Relocate and Favorites on one line at every width (Gemini, Dec 10); their panels open below */
+.cc-reloc>.cc-reloc-btn,.cc-reloc>.cc-cast-row,.cc-reloc>.cc-saves{order:1}.cc-reloc>.cc-reloc-panel,.cc-reloc>#cc-saved{order:2;flex:0 0 100%;max-width:520px;margin-left:auto;margin-right:auto}
 .cc-reloc[hidden],.cc-reloc-panel[hidden],.cc-reloc-list[hidden]{display:none!important}
 .cc-reloc-btn,.cc-here{min-height:44px;padding:0 22px;font:inherit;font-size:.95rem;letter-spacing:.03em;color:#e8d9b0;background:#141a33;border:1px solid #c9b27a99;border-radius:22px;cursor:pointer;transition:border-color 1.2s ease,color 1.2s ease}
 .cc-reloc-btn:hover,.cc-here:hover,.cc-reloc-btn[aria-expanded=true]{color:var(--cc-gold);border-color:var(--cc-gold)}
@@ -365,7 +366,7 @@ html[data-cc-part=entry] .cc-entry{max-width:none}
     <ul id="cc-recent" class="cc-reloc-list cc-recent" hidden></ul>
    </div>
    <button type="button" id="cc-cast-row" class="cc-here cc-cast-row" hidden>Cast Your Chart</button>
-   <div class="cc-saves"><button type="button" id="cc-saved-btn" class="cc-here" aria-expanded="false" aria-controls="cc-saved">Saved Charts</button></div>
+   <div class="cc-saves"><button type="button" id="cc-saved-btn" class="cc-here" aria-expanded="false" aria-controls="cc-saved">Favorites</button></div>
    <ul id="cc-saved" class="cc-reloc-list cc-recent cc-saved" hidden></ul>
   </div>
   <section id="cc-ag" class="cc-ag" aria-label="Aspect Grid" hidden>
@@ -1749,7 +1750,7 @@ function savedCharts(){try{const a=JSON.parse(localStorage.getItem(SKEY)||'[]');
 function putSaved(a){try{localStorage.setItem(SKEY,JSON.stringify(a.slice(0,SMAX)));return true}catch(e){return false}}
 const savedKey=C=>C?(C.name||'')+'|'+C.ms:'';
 function syncSave(){const b=$('#cc-save');if(!b)return;const on=!!(LAST&&LAST.kind==='birth');b.hidden=!on;if(!on)return;const k=savedKey(LAST),is=savedCharts().some(x=>x.k===k);
- b.classList.toggle('cc-on',is);b.title=is?'Saved (tap to remove)':'Save This Chart';b.setAttribute('aria-pressed',String(is))}
+ b.classList.toggle('cc-on',is);b.title=is?'In Favorites (tap to remove)':'Add to Favorites';b.setAttribute('aria-pressed',String(is))}
 async function cast(o){o=o||{};let place=await findPlace(o.place);if(o.relocated)place=Object.assign({},place,{reloc:true});   /* cast({...,relocated:true}) marks a relocated birth chart */
  const m=/^(\d{3,4})-(\d{1,2})-(\d{1,2})$/.exec(String(o.date||''));if(!m)throw new Error('Please enter the birth date.');
  const y=+m[1],mo=+m[2],d=+m[3],unknown=!!o.unknownTime||!o.time;let h=12,mi=0;
@@ -2137,11 +2138,11 @@ function setup(){const f=$('#cc-form');
   const dt=ms=>{try{return new Date(ms).toLocaleDateString('en-US',{year:'2-digit',month:'numeric',day:'numeric',timeZone:'UTC'})}catch(e){return ''}};
   const drawSaved=()=>{const a=savedCharts();svL.innerHTML=a.length?a.map((x,i)=>`<li role="option" data-s="${i}"><span>${esc(x.name||'Birth Chart')}<small>${esc(x.d||'')}</small></span><button type="button" class="cc-x" data-del="${i}" aria-label="Remove ${esc(x.name||'chart')}">×</button></li>`).join(''):'<li class="cc-none">Tap the star beside the camera on a birth chart to keep it here (up to five).</li>';tellHeight()};
   sv.addEventListener('click',()=>{const C=LAST;if(!C||C.kind!=='birth')return;const k=savedKey(C);let a=savedCharts();
-   if(a.some(x=>x.k===k)){putSaved(a.filter(x=>x.k!==k));flash('Removed from Saved Charts',3200)}
-   else{if(a.length>=SMAX){flash('Five charts are saved. Remove one in Saved Charts first.',5000);svL.hidden=false;svB.setAttribute('aria-expanded','true');drawSaved();return}
+   if(a.some(x=>x.k===k)){putSaved(a.filter(x=>x.k!==k));flash('Removed from Favorites',3200)}
+   else{if(a.length>=SMAX){flash('Five Favorites are saved. Remove one first.',5000);svL.hidden=false;svB.setAttribute('aria-expanded','true');drawSaved();return}
     const hm=C.home||C.place,q=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:hm.tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(C.ms)).map(x=>[x.type,x.value]));
     a.unshift({k,name:C.name,ms:C.ms,unknown:C.unknown,houses:C.hs||$('#cc-hs').value,place:{label:hm.label,short:hm.short,lat:hm.lat,lon:hm.lon,tz:hm.tz},d:`${+q.month}/${+q.day}/${q.year.slice(-2)}`});
-    flash(putSaved(a)?'Saved in this browser':'This browser would not save it.',3200)}
+    flash(putSaved(a)?'Added to Favorites':'This browser would not save it.',3200)}
    syncSave();if(!svL.hidden)drawSaved()});
   svB.addEventListener('click',()=>{if(!svL.hidden){svL.hidden=true;svB.setAttribute('aria-expanded','false');tellHeight();return}drawSaved();svL.hidden=false;svB.setAttribute('aria-expanded','true');tellHeight()});
   svL.addEventListener('click',async e=>{const del=e.target.closest('[data-del]');const a=savedCharts();
