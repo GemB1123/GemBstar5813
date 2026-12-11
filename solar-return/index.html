@@ -1473,6 +1473,28 @@ function gridSVG(C){const L=CFG.planets.filter(k=>!(k==='Node'&&C.noNN)&&!(k==='
 function perfects(C,k,lb,a){if(!C.fut||!OUTER.includes(k))return true;const T=a===0?[0]:a===180?[180]:[a,-a],g=(s,t)=>((s-t+540)%360)-180;
  for(const t of T){let prev=null;for(const r of C.fut){if(r[k]==null)return true;const v=g(((r[k]-lb+540)%360)-180,t);if(Math.abs(v)<.05)return true;if(prev!=null&&prev*v<=0&&Math.abs(prev)<20&&Math.abs(v)<20)return true;prev=v}}return false}
 const OUTER=['Pluto','Neptune','Uranus','Saturn','Jupiter'],INNER=['Sun','Moon','Mercury','Venus','Mars'];
+/* TRANSIT WINDOWS (Gemini, Dec 11, from Transit Tools): a strong transit whose window has already closed at the return is left off.
+   The window is the Shamanic Astrology one: 1° before the first exact to 1° after the last, with the closer loop (a station retrograde
+   before, or direct after, within 5° and in the same sign as the exact point, when the transit makes one or three exacts).
+   Between two windows the nearer one decides. Outer planets only; everything else counts as current. */
+function windowPast(C,k,lb,a){const G=C.win;if(!G||!G[k]||!OUTER.includes(k))return false;const a0=G[k],n=a0.length,i0=900,orb=1,LOOP=5;if(a0[i0]==null)return false;
+ const tg=(a===0||a===180?[a]:[a,-a]).map(x=>n360(lb+x)).reduce((b,P)=>b==null||Math.abs(wrap(a0[i0]-P))<Math.abs(wrap(a0[i0]-b))?P:b,null);
+ const f=a0.map(v=>wrap(v-tg)),sp=a0.map((v,i)=>i?wrap(v-a0[i-1]):wrap(a0[1]-v)),H=[];
+ for(let i=1;i<n;i++)if(Math.abs(f[i])<30&&Math.abs(f[i-1])<30&&((f[i-1]<0)!==(f[i]<0)||f[i]===0))H.push(i);if(!H.length)return false;
+ const cl=[];let cur=[H[0]];for(let j=1;j<H.length;j++){let mx=0;for(let i=cur[cur.length-1];i<H[j];i++)mx=Math.max(mx,Math.abs(f[i]));if(mx<20)cur.push(H[j]);else{cl.push(cur);cur=[H[j]]}}cl.push(cur);
+ const W=cl.map(c=>{const i1=c[0],i2=c[c.length-1];let s=i1;while(s>0&&Math.abs(f[s-1])<orb)s--;let e=i2;while(e<n-1&&Math.abs(f[e+1])<orb)e++;
+  if(c.length===1||c.length===3){let sr=null,sd=null;for(let i=i1;i>Math.max(1,i1-500);i--)if(sp[i-1]>0&&sp[i]<=0){sr=i;break}for(let i=i2;i<Math.min(n,i2+500);i++)if(sp[i-1]<0&&sp[i]>=0){sd=i;break}
+   const sg=x=>Math.floor(n360(x)/30),ok=i=>i!=null&&Math.abs(wrap(a0[i]-tg))<=LOOP&&sg(a0[i])===sg(tg);
+   const cand=[sr,sd].filter(ok).sort((x,y)=>Math.abs(wrap(a0[x]-tg))-Math.abs(wrap(a0[y]-tg)));if(cand.length){const c0=cand[0];if(c0===sr&&c0<s)s=c0;else if(c0===sd&&c0>e)e=c0}}
+  return {s,e}});
+ if(W.some(w=>w.s<=i0&&i0<=w.e))return false;const prev=W.filter(w=>w.e<i0).reduce((b,w)=>!b||w.e>b.e?w:b,null),next=W.filter(w=>w.s>i0).reduce((b,w)=>!b||w.s<b.s?w:b,null);
+ return !!prev&&(!next||i0-prev.e<next.s-i0)}
+/* aspects to the angles read from the facing angle (Gemini, Dec 11): a sextile to the Ascendant is a trine to the Descendant, an opposition
+   a conjunction with it, and a square names both (Ascendant/Descendant); the same for the Midheaven and IC */
+function srAspTxt(k,a,t){const NM={AS:'Ascendant',MC:'Midheaven',DS:'Descendant',IC:'IC','AS/DS':'AS/DS','MC/IC':'MC/IC',Node:'North Node',SNode:'South Node'},AX={AS:'DS',MC:'IC'};
+ const fl=(x,a)=>!AX[x]?[x,a]:a===90?[x+'/'+AX[x],90]:a===60||a===180?[AX[x],a===60?120:0]:[x,a];
+ let [t2,a2]=fl(t,a),k2=k;if(t2===t&&a2===a&&AX[k]){[k2,a2]=fl(k,a)}
+ return `Return ${NM[k2]||k2} ${GRID_ASP.find(x=>x[0]===a2)[1]} Birth ${NM[t2]||t2}`}
 /* the birth chart's places plus its Ascendant and Midheaven (Gemini, Nov 18: birth angles in the grid) */
 const hasBA=C=>!!(C.natal&&C.natalCusps&&!C.unknownTime),
  bPos=C=>hasBA(C)?Object.assign({},C.birth.pos,{AS:C.natalCusps.asc!=null?C.natalCusps.asc:C.natalCusps[1],MC:C.natalCusps.mc!=null?C.natalCusps.mc:C.natalCusps[10]}):C.birth.pos;
@@ -1481,9 +1503,9 @@ function autoPins(C){const P=new Set();if(!C.natal)return P;const L=CFG.planets.
  for(const k of L.concat(RA?['AS','MC']:[]))for(const t of L.concat(hasBA(C)?['AS','MC']:[])){if(bP[t]==null)continue;const d=Math.abs(n360(srP[k]-bP[t]+180)-180);let best=null;
   for(const a of GRID_ASP){const e=Math.abs(d-a[0]);if(e<=(a[0]===60?XORB.sextile:5)&&(!best||e<best.o))best={a:a[0],o:e}}
   if(!best||(k==='Sun'&&t==='Sun'))continue;if(k==='SNode'&&t==='SNode'&&L.includes('Node'))continue;   /* the Nodes return together: count it once */
-  const self=k===t&&best.a===0,oi=OUTER.indexOf(k),ii=INNER.concat(['AS','MC']).indexOf(t),tier=self?0:k===t&&oi>=0&&(best.a===90||best.a===180)?1:oi>=0&&ii>=0?2:3,pf=perfects(C,k,bP[t],best.a);
-  A.push({pk:k+'|'+t,txt:`Return ${({AS:'Ascendant',MC:'Midheaven',Node:'North Node',SNode:'South Node'})[k]||k} ${GRID_ASP.find(a=>a[0]===best.a)[1]} Birth ${({AS:'Ascendant',MC:'Midheaven',Node:'North Node',SNode:'South Node'})[t]||t}, orb ${Math.floor(best.o)}°${String(Math.floor(best.o%1*60)).padStart(2,'0')}′`,key:[tier,best.a%180===0||best.a===90?0:1,pf?0:1,tier===1||tier===2?oi:0,best.o]})}
- A.sort((x,y)=>{for(let i=0;i<5;i++)if(x.key[i]!==y.key[i])return x.key[i]-y.key[i];return 0});
+  const self=k===t&&best.a===0,oi=OUTER.indexOf(k),ii=INNER.concat(['AS','MC']).indexOf(t),tier=self?0:k===t&&oi>=0&&(best.a===90||best.a===180)?1:oi>=0&&ii>=0?2:3,past=windowPast(C,k,bP[t],best.a);if(past)continue;   /* order and timing as in Transit Tools (Gemini, Dec 11): past windows left off */
+  A.push({pk:k+'|'+t,txt:`${srAspTxt(k,best.a,t)}, orb ${Math.floor(best.o)}°${String(Math.floor(best.o%1*60)).padStart(2,'0')}′`,key:[tier,best.a%180===0||best.a===90?0:1,tier===1||tier===2?oi:0,best.o]})}
+ A.sort((x,y)=>{for(let i=0;i<4;i++)if(x.key[i]!==y.key[i])return x.key[i]-y.key[i];return 0});
  P.add('Sun|Sun');const sc=C.opts&&C.opts.strongCount!=null&&C.opts.strongCount!==true&&!isNaN(+C.opts.strongCount)?+C.opts.strongCount:CFG.autoPins!=null?CFG.autoPins:(typeof document!=='undefined'&&document.getElementById('sr-strongn')?+document.getElementById('sr-strongn').value||4:4),top=A.slice(0,sc);
  /* the time lord (Gemini, Nov 19): CFG.tlRank 'add' keeps the picks and adds the lord's strongest aspect when none of them has it;
     'first' ranks the lord's aspects (to or from it) ahead of the rest */
@@ -1596,7 +1618,9 @@ async function cast(o){o=Object.assign({houses:CFG.houses,zodiac:CFG.zodiac,them
  C.pday=planHour(C.srms,at.lat,at.lon);C.bday=planHour(bms,bp.lat,bp.lon);if(unknown)C.bday.hourLord=null;
  C.tlOn=o.timeLords!=null?o.timeLords!==false&&o.timeLords!=='off':TL.on;C.tlMode=['prof','ras','day'].includes(o.timeLords)?o.timeLords:TL.mode;
  C.when=fmtWhen(C.srms,at.tz,at.utc);C.birthWhen=fmtWhen(bms,bp.tz,bu);if(bp.birthZone&&bp.birthUtc!=null)C.birthWhen.time=C.birthWhen.time.replace(/ (LMT|UTC\S*)$/,' '+bp.birthZone);
- if(C.natal){try{await need(srjd+367);C.fut=[];for(let d=0;d<=366;d+=4){const q=EA_JPL.positions(srjd+d),r={};OUTER.forEach(k=>{if(q[k]!=null)r[k]=n360(q[k]-(sT.pos[k]-C.sr.pos[k]))});C.fut.push(r)}}catch(e){C.fut=null}}
+ if(C.natal){try{await need(srjd+367);C.fut=[];for(let d=0;d<=366;d+=4){const q=EA_JPL.positions(srjd+d),r={};OUTER.forEach(k=>{if(q[k]!=null)r[k]=n360(q[k]-(sT.pos[k]-C.sr.pos[k]))});C.fut.push(r)}}catch(e){C.fut=null}
+  /* daily outer-planet places 900 days either side of the return, for the transit windows (Gemini, Dec 11) */
+  try{const G={t:[]};OUTER.forEach(k=>G[k]=[]);for(let d=-900;d<=900;d++){if(d%30===0||d===900)await need(srjd+d);const q=EA_JPL.positions(srjd+d);G.t.push(srjd+d);OUTER.forEach(k=>G[k].push(q[k]==null?null:n360(q[k]-(sT.pos[k]-C.sr.pos[k]))))}C.win=G}catch(e){C.win=null}}
  C.view=VIEW;C.strong=!!o.strong&&C.natal;C.pins=C.strong?autoPins(C):new Set();LAST=C;piClose();render(C);return summary(C)}
 function summary(C){const NM={Node:'North Node',SNode:'South Node'},P={};for(const k of CFG.planets)P[NM[k]||k]=dms(C.sr.pos[k]).txt+(C.sr.ret[k]?' (retrograde)':'');
  return {name:C.name,year:C.year,age:C.age,returnUTC:new Date(C.srms).toISOString(),returnLocal:C.when.date+', '+C.when.time,place:C.at.label,
