@@ -11,7 +11,9 @@ button,select,input{font:inherit;color:inherit}
 header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 header h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.2px}
 #who{display:none}
-#edit{margin-right:auto;font-size:12.5px;padding:4px 11px;border-radius:999px;color:var(--gold,#f5c35c);border-color:#c9b27a88}   /* Change Chart sits right after the birth line (Gemini, Dec 10) */
+#fav{background:none;border:0;padding:0 2px;margin-left:-4px;font-size:21px;line-height:1;color:var(--gold);cursor:pointer;flex:0 0 auto;transition:transform 1.2s ease,text-shadow 1.2s ease}#fav[aria-pressed=true]{text-shadow:0 0 10px #f5c35c88}
+.favs{margin:0 0 14px}.favs h3{font-size:13px;font-weight:600;color:var(--dim);margin:0 0 6px;letter-spacing:.04em}.favs .fl{display:flex;flex-wrap:wrap;gap:6px}.favs .fc{display:inline-flex;align-items:center;border:1px solid #c9b27a88;border-radius:999px;background:var(--chip);overflow:hidden}.favs .fc button{background:none;border:0;color:inherit;font:inherit;font-size:13px;padding:5px 4px 5px 11px;cursor:pointer}.favs .fc .fx{padding:5px 10px 5px 6px;color:var(--dim)}.favs .fc .fx:hover{color:#f5c35c}
+#edit{margin-left:14px;margin-right:auto;font-size:12.5px;padding:4px 11px;border-radius:999px;color:var(--gold,#f5c35c);border-color:#c9b27a88}   /* New Chart sits right after the name and star (Gemini, Dec 10) */
 .tabs{display:flex;gap:4px;padding:10px 16px 0;flex-wrap:wrap}
 .tabs button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 14px;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--gold);color:#1b1405;border-color:var(--gold);font-weight:600}
@@ -57,7 +59,7 @@ svg text{font-family:Inter,-apple-system,Helvetica,Arial,sans-serif}
 .agenda{list-style:none;margin:0;padding:0}.agenda>li{border-bottom:1px solid var(--line);padding:8px 12px}.agenda>li.today{box-shadow:inset 3px 0 0 var(--gold)}
 .agenda h4{margin:0 0 4px;font-size:13px;color:var(--dim);font-weight:600}.agenda .ev{padding:5px 2px;font-size:13.5px;gap:6px}.agenda .ev .t{flex:1}
 @media (max-width:640px){
- html,body{font-size:14px}header{padding:10px 12px;gap:8px}header h1{font-size:16px}#edit{padding:3px 9px;font-size:11.5px;flex:0 0 auto}header{flex-wrap:nowrap}header h1{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#theme{flex:0 0 auto;padding:5px 9px}
+ html,body{font-size:14px}header{padding:10px 12px;gap:8px}header h1{font-size:16px}#edit{padding:3px 9px;font-size:11.5px;flex:0 0 auto;margin-left:4px}#fav{margin-left:-2px}header{flex-wrap:nowrap}header h1{font-size:15px;min-width:0;line-height:1.25}#theme{flex:0 0 auto;padding:5px 9px}
  .tabs{flex-wrap:nowrap;overflow-x:auto;padding:8px 12px 0;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{padding:7px 12px;white-space:nowrap;flex:0 0 auto}.tabs .lg{display:none}
  .bar{padding:8px 12px;gap:8px 10px}.bar .chips{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:2px;scrollbar-width:none}.bar .chips::-webkit-scrollbar{display:none}
  .chip{padding:5px 9px;font-size:12.5px;flex:0 0 auto}
@@ -68,12 +70,13 @@ svg text{font-family:Inter,-apple-system,Helvetica,Arial,sans-serif}
 @media print{header,.tabs,.bar,.noprint,#detail{display:none!important}body{background:#fff;color:#111}.view{border:0}.cal .day{min-height:110px}}
 </style>
 </head><body>
-<header><h1>Transit Tools</h1><span id="who"></span>
- <button class="btn noprint" id="edit" hidden>Change Chart</button>
+<header><h1>Transit Tools</h1><button class="noprint" id="fav" type="button" hidden aria-pressed="false" title="Add to Favorites" aria-label="Add this chart to Favorites">☆</button><span id="who"></span>
+ <button class="btn noprint" id="edit" hidden>New Chart</button>
  <button class="btn noprint" id="theme" aria-label="Switch light or dark">◐</button></header>
 <form id="form" autocomplete="off" aria-label="Birth data">
  <h2>Your Birth Chart</h2>
  <p class="note">Birth data stays in this browser. Nothing is sent anywhere.</p>
+ <div id="favs" class="favs" hidden></div>
  <label>Name <small>(optional)</small><input name="name" maxlength="60"></label>
  <div class="row"><label>Birth Date<input name="date" type="date" required min="1300-01-01" max="2500-12-31"></label>
  <label>Birth Time<input name="time" type="time"></label></div>
@@ -694,10 +697,21 @@ $('#form').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('#err');
   C=await castNatal(d);if(f.remember.checked){try{localStorage.setItem('tr-chart',JSON.stringify(d))}catch(e){}}else{try{localStorage.removeItem('tr-chart')}catch(e){}}
   start()}catch(x){err.textContent=x.message||String(x)}};
 function start(){ST.nOn=new Set(natalKeys().filter(k=>k!=='SNode'||true));const y=new Date().getFullYear();ST.from=ST.from||y;ST.to=ST.to||y;
- $('#form').hidden=true;$('#app').hidden=false;$('#edit').hidden=false;
-$('header h1').textContent='Transit Tools'+(C.name?' for '+C.name:'');   /* top line: Transit Tools for <name> [Change Chart] (Gemini, Dec 10) */
+ $('#form').hidden=true;$('#app').hidden=false;$('#edit').hidden=false;favMark();
+$('header h1').textContent='Transit Tools'+(C.name?' for '+C.name:'');   /* top line: Transit Tools for <name> [star] [New Chart] (Gemini, Dec 10) */
  $('#who').textContent=`${C.name?C.name+' · ':''}${new Date(msOf(C.jd)).toLocaleDateString('en-US',{timeZone:/^[-+]?\d/.test(C.d.tz)?'UTC':C.d.tz,month:'long',day:'numeric',year:'numeric'})}${C.unknown?' (time unknown)':''} · ${C.place||''}`;render()}
-$('#edit').onclick=()=>{$('#form').hidden=false;$('#app').hidden=true;$('#edit').hidden=true;const d=C&&C.d;if(d){const f=$('#form');f.name.value=d.name||'';f.date.value=d.date;f.time.value=d.time||'';f.unknown.checked=!!d.unknown;pin.value=d.label||'';pick={label:d.label,lat:d.lat,lon:d.lon,tz:d.tz}}};
+/* Favorites (Gemini, Dec 10): the star beside the name keeps up to 12 charts in this browser; they show at the top of the New Chart form */
+const FAVMAX=12,favKey=d=>[d.name||'',d.date,d.time||'',d.unknown?1:0,d.label||''].join('|');
+const favs=()=>{try{return JSON.parse(localStorage.getItem('tr-favs')||'[]')}catch(e){return []}},favSave=L=>{try{localStorage.setItem('tr-favs',JSON.stringify(L))}catch(e){}};
+function favMark(){const b=$('#fav'),on=!!(C&&C.d&&favs().some(x=>favKey(x)===favKey(C.d)));b.hidden=!C;b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',String(on));b.title=on?'In Favorites (tap to remove)':'Add to Favorites';b.setAttribute('aria-label',b.title)}
+$('#fav').onclick=()=>{if(!C||!C.d)return;let L=favs();const k=favKey(C.d),i=L.findIndex(x=>favKey(x)===k);
+ if(i>=0)L.splice(i,1);else{if(L.length>=FAVMAX){$('#fav').title='Favorites hold 12 charts. Remove one on the New Chart page first.';$('#fav').animate([{transform:'translateX(0)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:600});return}L.unshift(C.d)}favSave(L);favMark()};
+function favList(){const box=$('#favs'),L=favs();box.hidden=!L.length;if(!L.length){box.innerHTML='';return}
+ box.innerHTML=`<h3>Favorites</h3><div class="fl">${L.map((d,i)=>`<span class="fc"><button type="button" data-i="${i}" title="${esc((d.name?d.name+' · ':'')+d.date+' · '+(d.label||''))}">${esc(d.name||d.date)}</button><button type="button" class="fx" data-x="${i}" aria-label="Remove ${esc(d.name||d.date)} from Favorites">×</button></span>`).join('')}</div>`;
+ box.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{const d=favs()[+b.dataset.i];if(!d)return;try{C=await castNatal(d);start()}catch(x){$('#err').textContent=x.message||String(x)}});
+ box.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const L=favs();L.splice(+b.dataset.x,1);favSave(L);favList()})}
+favList();
+$('#edit').onclick=()=>{favList();$('header h1').textContent='Transit Tools';$('#form').hidden=false;$('#app').hidden=true;$('#edit').hidden=true;$('#fav').hidden=true;const d=C&&C.d;if(d){const f=$('#form');f.name.value=d.name||'';f.date.value=d.date;f.time.value=d.time||'';f.unknown.checked=!!d.unknown;pin.value=d.label||'';pick={label:d.label,lat:d.lat,lon:d.lon,tz:d.tz}}};
 $('#theme').onclick=()=>{ST.theme=ST.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=ST.theme;try{localStorage.setItem('tr-theme',ST.theme)}catch(e){}if(C)render()};
 document.querySelectorAll('.tabs [role=tab]').forEach(b=>b.onclick=()=>{ST.view=b.dataset.v;render()});
 window.TR={ST,METHODS,MTH,windows,tKeys,nKeys,lonOf,jdLocal,get C(){return C},cast:async d=>{C=await castNatal(d);start()},hits:(a,b)=>hits(a,b,TB.filter(k=>ST.cOn.has(k)),natalKeys())};
