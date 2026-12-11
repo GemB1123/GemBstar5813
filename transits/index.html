@@ -32,6 +32,8 @@ main{padding:0 16px 24px}
 .note{color:var(--dim);font-size:12.5px;padding:8px 2px}
 #form{max-width:520px;margin:24px auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
 #form h2{margin:0 0 4px;font-size:20px}
+.fhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}#clear{font-size:12.5px;padding:4px 11px;border-radius:999px;color:var(--dim)}#clear:hover{color:var(--gold);border-color:var(--gold)}   /* Clear Data, upper right (Gemini, Dec 10) */
+.btn.primary[aria-busy=true]{opacity:.75;cursor:progress}
 #form label{display:block;margin:10px 0 0;font-size:13px;color:var(--dim)}
 #form input,#form select{display:block;width:100%;margin-top:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
 #form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -74,7 +76,7 @@ svg text{font-family:Inter,-apple-system,Helvetica,Arial,sans-serif}
  <button class="btn noprint" id="edit" hidden>New Chart</button>
  <button class="btn noprint" id="theme" aria-label="Switch light or dark">◐</button></header>
 <form id="form" autocomplete="off" aria-label="Birth data">
- <h2>Your Birth Chart</h2>
+ <div class="fhead"><h2>Your Birth Chart</h2><button type="button" id="clear" class="btn">Clear Data</button></div>
  <p class="note">Birth data stays in this browser. Nothing is sent anywhere.</p>
  <div id="favs" class="favs" hidden></div>
  <label>Name <small>(optional)</small><input name="name" maxlength="60"></label>
@@ -88,7 +90,7 @@ svg text{font-family:Inter,-apple-system,Helvetica,Arial,sans-serif}
   <p class="note">East and North are positive.</p></details>
  <label class="tick"><input name="remember" type="checkbox" checked> Remember this chart on this device</label>
  <div class="err" id="err" role="alert"></div>
- <button class="btn primary" style="margin-top:12px;width:100%">Show My Transits</button>
+ <button class="btn primary" id="go" style="margin-top:12px;width:100%">Show My Transits</button>
 </form>
 <div id="app" hidden>
  <div class="tabs" role="tablist">
@@ -688,14 +690,22 @@ let pick=null;const pin=$('#place'),plist=$('#placelist');let fullTried=null;
 const loadFull=()=>fullTried||(fullTried=fetch('places.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{GemBPlaces.load(t);return true}).catch(()=>false));
 pin.oninput=async()=>{pick=null;const q=pin.value.trim();if(q.length<2){plist.innerHTML='';return}let r=GemBPlaces.search(q,6,true);if(r.length<3&&await loadFull())r=GemBPlaces.search(q,6,true);
  plist.innerHTML=r.map((p,i)=>`<li><button type="button" data-i="${i}">${esc(p.label)}</button></li>`).join('');plist.querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=r[+b.dataset.i];pin.value=p.label;pick={label:p.label,lat:p.latitude,lon:p.longitude,tz:p.timezone};plist.innerHTML=''})};
-$('#form').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('#err');err.textContent='';
+/* Clear Data: empty every field to start fresh (Favorites and the remembered chart stay) */
+$('#clear').onclick=()=>{const f=$('#form');f.name.value='';f.date.value='';f.time.value='';f.unknown.checked=false;pin.value='';pick=null;plist.innerHTML='';['#lat','#lon','#tz'].forEach(k=>$(k).value='');$('#err').textContent='';f.name.focus()};
+/* typing moves along by itself (Gemini, Dec 10): once the 4-digit year is in, on to the hour; once AM or PM is in, on to Birthplace */
+{const f=$('#form');let dWas='',tWas='';const yr=v=>+(String(v).split('-')[0]||0);
+ f.date.addEventListener('focus',()=>{dWas=f.date.value});f.time.addEventListener('focus',()=>{tWas=f.time.value});
+ f.date.addEventListener('input',()=>{const v=f.date.value;if(v&&yr(v)>=1000&&!(dWas&&yr(dWas)>=1000&&dWas.slice(0,4)===v.slice(0,4))&&document.activeElement===f.date){dWas=v;if(!f.unknown.checked)f.time.focus();else pin.focus()}else dWas=v});
+ f.time.addEventListener('input',()=>{const v=f.time.value;if(v&&!tWas&&document.activeElement===f.time){tWas=v;pin.focus()}else tWas=v})}
+let BUSY=false;
+$('#form').onsubmit=async e=>{e.preventDefault();if(BUSY)return;const f=e.target,err=$('#err');err.textContent='';const go=$('#go');BUSY=true;go.setAttribute('aria-busy','true');go.textContent='Casting your chart…';   /* one click is enough: the button says it is working (Gemini, Dec 10) */
  try{const d={name:f.name.value.trim(),date:f.date.value,time:f.time.value,unknown:f.unknown.checked};if(!d.date)throw new Error('Please enter the birth date.');
   const la=$('#lat').value.trim(),lo=$('#lon').value.trim(),tz=$('#tz').value.trim();
   if(la&&lo&&tz)Object.assign(d,{lat:+la,lon:+lo,tz,label:`${(+la).toFixed(2)}, ${(+lo).toFixed(2)}`});
   else{let p=pick;if(!p&&pin.value.trim()){let r=GemBPlaces.search(pin.value.trim(),1)[0];if(!r&&await loadFull())r=GemBPlaces.search(pin.value.trim(),1)[0];if(r)p={label:r.label,lat:r.latitude,lon:r.longitude,tz:r.timezone}}
    if(!p)throw new Error('Please pick a birthplace from the list, or enter coordinates.');Object.assign(d,p)}
   C=await castNatal(d);if(f.remember.checked){try{localStorage.setItem('tr-chart',JSON.stringify(d))}catch(e){}}else{try{localStorage.removeItem('tr-chart')}catch(e){}}
-  start()}catch(x){err.textContent=x.message||String(x)}};
+  start()}catch(x){err.textContent=x.message||String(x)}finally{BUSY=false;go.removeAttribute('aria-busy');go.textContent='Show My Transits'}};
 function start(){ST.nOn=new Set(natalKeys().filter(k=>k!=='SNode'||true));const y=new Date().getFullYear();ST.from=ST.from||y;ST.to=ST.to||y;
  $('#form').hidden=true;$('#app').hidden=false;$('#edit').hidden=false;favMark();
 $('header h1').textContent='Transit Tools'+(C.name?' for '+C.name:'');   /* top line: Transit Tools for <name> [star] [New Chart] (Gemini, Dec 10) */
