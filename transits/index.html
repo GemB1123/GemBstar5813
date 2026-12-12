@@ -377,7 +377,7 @@ const selfOnly=()=>ST.method==='shamanic'||(ST.method==='earthstrology'&&!ST.eOu
 const phaseWord=(A,sg)=>A===0?'return':A===180?'opposition':(sg>0?'waxing ':'waning ')+ASP[A][1];
 function fin(o,M){angDisp(o);o.word=M.cycle?phaseWord(o.A,o.sg):ASP[o.A][1];return o}
 const ST={view:'chart',method:'shamanic',theme:'dark',from:null,to:null,tOn:new Set(['Jupiter','Saturn','Chiron','Uranus','Neptune','Pluto']),
- cOn:new Set(['Sun','Mercury','Venus','Mars','Jupiter','Saturn','Chiron','Uranus','Neptune','Pluto','Node']),nOn:null,dial:90,month:null,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',stations:true,ingr:true,cyOn:new Set(['Pluto','Neptune','Uranus','Chiron','Saturn','Jupiter']),cyAsp:new Set(['conj','sq','opp','tri','sex']),phases:true,remind:'none',eTri:false,eInner:false,eOuter:true,eNodal:true,eRev:true,revWide:false,eOrb:1,sOrb:2,sMinor:false,tlMon:0,tlStart:null};
+ cOn:new Set(['Sun','Mercury','Venus','Mars','Jupiter','Saturn','Chiron','Uranus','Neptune','Pluto','Node']),nOn:null,dial:90,month:null,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',stations:true,ingr:true,cyOn:new Set(['Pluto','Neptune','Uranus','Chiron','Saturn','Jupiter']),cyAsp:new Set(['conj','sq','opp','tri','sex']),phases:true,remind:'none',eTri:false,eInner:false,eOuter:true,eNodal:true,eRev:true,revWide:false,eOrb:1,sOrb:2,sMinor:false,tlA:null,tlB:null};
 let C=null;   // natal chart
 try{const t=localStorage.getItem('tr-theme');if(t)ST.theme=t}catch(e){}
 document.documentElement.dataset.theme=ST.theme;
@@ -537,18 +537,19 @@ function methodSel(){return `<label>Method <select id="meth">${Object.entries(ME
 const tick=(id,label)=>`<label><input type="checkbox" data-opt="${id}"${ST[id]?' checked':''}> ${label}</label>`,osel=(id,vals)=>`<select data-opt="${id}" aria-label="Orb">${vals.map(v=>`<option value="${v}"${v===ST[id]?' selected':''}>${v}°</option>`).join('')}</select>`;
 function methodOpts(){if(ST.method==='earthstrology')return `<label>Window ${osel('eOrb',[1,1.5,2])}</label>`+tick('eTri','Trines and Sextiles')+tick('eInner','From Inner Planets')+tick('eOuter','To Outer Planets')+tick('eNodal','Nodal Return Windows')+tick('eRev','Nodal Reversal Windows')+(ST.eRev?tick('revWide','Reversals Wide to Narrow'):'');
  if(ST.method==='standard')return `<label>Orb ${osel('sOrb',[1,2,3])}</label>`+tick('sMinor','Minor Aspects');if(ST.method==='cycles')return `<label>Orb ${osel('sOrb',[1,2,3])}</label>`;return ''}
-/* Timeline range (Gemini Dec 12): Years (From/To) or 1, 3, 6 months from a starting month; the arrows page by the range */
-function tlSel(){const n=ST.tlMon;let h=`<label>Range <select id="tlr">${[[0,'Years'],[1,'1 month'],[3,'3 months'],[6,'6 months']].map(([v,l])=>`<option value="${v}"${v===n?' selected':''}>${l}</option>`).join('')}</select></label>`;
- if(!n)return h+yrSel();const [y,m]=ST.tlStart;return h+`<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><button class="btn" id="tlp" aria-label="Earlier">◀</button><input type="month" id="tlm" aria-label="Starting month" min="1800-01" max="2149-12" value="${y}-${String(m).padStart(2,'0')}"><button class="btn" id="tln" aria-label="Later">▶</button></span>`}
-function tlShift(d){let [y,m]=ST.tlStart;m+=d;while(m>12){m-=12;y++}while(m<1){m+=12;y--}if(y<1800||y>2149)return;ST.tlStart=[y,m];render()}
+/* Timeline From/To are full dates (Gemini Dec 12): any date can be typed; default Jan 1 of this year to Jan 1 of next */
+const iso=a=>`${String(a[0]).padStart(4,'0')}-${String(a[1]).padStart(2,'0')}-${String(a[2]).padStart(2,'0')}`;
+function tlInit(){if(!ST.tlA){const y=ST.from||new Date().getFullYear(),z=ST.to||y;ST.tlA=[y,1,1];ST.tlB=[z+1,1,1]}}
+function tlSel(){tlInit();return `<label>From <input type="date" id="d0" min="1800-01-01" max="2149-12-31" value="${iso(ST.tlA)}"></label><label>To <input type="date" id="d1" min="1800-01-02" max="2150-01-01" value="${iso(ST.tlB)}"></label>`}
 function yrSel(){const y=new Date().getFullYear();return `<label>From <input type="number" id="y0" min="1300" max="2500" value="${ST.from}" style="width:76px"></label><label>To <input type="number" id="y1" min="1300" max="2500" value="${ST.to}" style="width:76px"></label>`}
 function wireChips(root){root.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const ds=b.dataset.set,s=ds==='t'?ST.tOn:ds==='c'?ST.cOn:ds==='y'?ST.cyOn:ds==='a'?ST.cyAsp:ST.nOn,k=b.dataset.k;s.has(k)?s.delete(k):s.add(k);render()})}
 function wireBar(){wireChips(bar);
  const m=$('#meth');if(m)m.onchange=()=>{ST.method=m.value;render()};
  bar.querySelectorAll('[data-opt]').forEach(el=>el.onchange=()=>{const id=el.dataset.opt;ST[id]=el.type==='checkbox'?el.checked:+el.value;if(id==='eInner'&&el.checked)['Sun','Mercury','Venus','Mars'].forEach(k=>{ST.tOn.add(k);ST.cOn.add(k)});render()});
  const y0=$('#y0'),y1=$('#y1');const life=()=>ST.view==='timeline'&&ST.method==='earthstrology'&&(ST.eNodal||ST.eRev);if(y0)y0.onchange=y1.onchange=()=>{let a=+y0.value,b=+y1.value;if(b<a)b=a;if(b-a>(life()?120:9))b=a+(life()?120:9);ST.from=a;ST.to=b;render()};
- const tr=$('#tlr');if(tr)tr.onchange=()=>{ST.tlMon=+tr.value;if(ST.tlMon&&!ST.tlStart)ST.tlStart=ST.month?[...ST.month]:ymd(jdOf(Date.now())).slice(0,2);render()};const tp=$('#tlp'),tn=$('#tln'),tm=$('#tlm');if(tp)tp.onclick=()=>tlShift(-ST.tlMon);if(tn)tn.onclick=()=>tlShift(ST.tlMon);if(tm)tm.onchange=()=>{const v=tm.value.split('-').map(Number);if(v[0]>=1800&&v[0]<=2149&&v[1]){ST.tlStart=[v[0],v[1]];render()}};
- const lf=$('#life');if(lf)lf.onclick=()=>{const by=+C.d.date.slice(0,4);ST.from=by;ST.to=by+114;render()};
+ const d0=$('#d0'),d1=$('#d1');if(d0)d0.onchange=d1.onchange=()=>{const p=v=>{const a=(v||'').split('-').map(Number);return a.length===3&&a[0]>=1800&&a[0]<=2150&&a[1]&&a[2]?a:null};let a=p(d0.value)||ST.tlA,b=p(d1.value)||ST.tlB;const ms=x=>Date.UTC(x[0],x[1]-1,x[2]),max=(life()?120:10)*365.25*864e5;
+  if(ms(b)<=ms(a)){const t=new Date(ms(a)+864e5);b=[t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()]}if(ms(b)-ms(a)>max){const t=new Date(ms(a)+max);b=[t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()]}ST.tlA=a;ST.tlB=b;render()};
+ const lf=$('#life');if(lf)lf.onclick=()=>{const by=+C.d.date.slice(0,4);ST.from=by;ST.to=by+114;ST.tlA=[by,1,1];ST.tlB=[by+115,1,1];render()};
  const d=$('#dial');if(d)d.onchange=()=>{ST.dial=+d.value;render()};
  const z=$('#tzs');if(z)z.onchange=()=>{ST.tz=z.value;render()};
  const st=$('#stn');if(st)st.onchange=()=>{ST.stations=st.checked;render()};const ig=$('#ingr');if(ig)ig.onchange=()=>{ST.ingr=ig.checked;render()};const ph=$('#phs');if(ph)ph.onchange=()=>{ST.phases=ph.checked;render()}}
@@ -573,7 +574,7 @@ async function chartView(my){bar.innerHTML='';const box=$('#chartbox');
   CCF.srcdoc=window.CC_SRC.replace('<head>','<head><script>window.CC_CONFIG={mode:"unlocked",editTransits:true}<\/script>').replace('</head>',hide+'</head>');
   box.appendChild(CCF);addEventListener('message',e=>{const d=e.data;if(CCF&&e.source===CCF.contentWindow&&d&&d.type==='earthstrology-cast-chart-height'&&d.height>200)CCF.style.height=Math.ceil(d.height)+'px';
    /* the chart's transits moment ripples out (Gemini, Dec 10): the Calendar opens on that month, and the Timeline and Graphic Ephemeris years move to include that year */
-   if(CCF&&e.source===CCF.contentWindow&&d&&d.type==='earthstrology-transits-moment'){const ms=d.ms||Date.now(),[y,m]=ymd(jdOf(ms));ST.month=[y,m];if(ST.tlMon)ST.tlStart=[y,m];if(ST.from==null||y<ST.from||y>ST.to){const span=ST.from==null?0:ST.to-ST.from;ST.from=y;ST.to=y+span}}});
+   if(CCF&&e.source===CCF.contentWindow&&d&&d.type==='earthstrology-transits-moment'){const ms=d.ms||Date.now(),[y,m]=ymd(jdOf(ms));ST.month=[y,m];if(ST.tlA){const j=jdLocal(y,m,ymd(jdOf(ms))[2]),a=jdLocal(...ST.tlA),b=jdLocal(...ST.tlB);if(j<a||j>=b){const L=Math.round(b-a),o=Date.UTC(y,m-1,1),e=new Date(o+L*864e5);ST.tlA=[y,m,1];ST.tlB=[e.getUTCFullYear(),e.getUTCMonth()+1,e.getUTCDate()]}}if(ST.from==null||y<ST.from||y>ST.to){const span=ST.from==null?0:ST.to-ST.from;ST.from=y;ST.to=y+span}}});
   await new Promise(r=>CCF.addEventListener('load',r,{once:true}))}
  const w=CCF.contentWindow,doc=CCF.contentDocument,key=JSON.stringify(C.d);if(key===CCKEY)return;
  for(let i=0;i<100&&!(w.CastChart&&w.CastChart.cast);i++)await new Promise(r=>setTimeout(r,100));
@@ -584,26 +585,25 @@ async function chartView(my){bar.innerHTML='';const box=$('#chartbox');
 
 /* ---------- 1. Transit Timeline ---------- */
 async function timeline(my){const M=MTH();
- const MON=ST.tlMon;if(MON&&!ST.tlStart)ST.tlStart=ST.month?[...ST.month]:ymd(jdOf(Date.now())).slice(0,2);
- bar.innerHTML=methodSel()+tlSel()+(!MON&&ST.method==='earthstrology'&&(ST.eNodal||ST.eRev)?'<button class="btn" id="life">Lifetime (to age 114)</button>':'')+pickRows(M,ST.tOn,'t',TB.filter(k=>k!=='Moon'&&(!M.trans||M.trans.includes(k))));wireBar();
- const [sy,sm]=MON?ST.tlStart:[ST.from,1],ey=sy+Math.floor((sm-1+MON)/12),em=(sm-1+MON)%12+1;
- const jd0=MON?jdLocal(sy,sm,1):jdLocal(ST.from,1,1),jd1=MON?jdLocal(ey,em,1):jdLocal(ST.to+1,1,1),keys=tKeys(ST.tOn).filter(k=>k!=='Moon'),nat=nKeys();
- const longSpan=!MON&&ST.to-ST.from>12;if(longSpan&&!(ST.method==='earthstrology'&&(ST.eNodal||ST.eRev))){ST.to=ST.from+9;return render()}
+ tlInit();
+ bar.innerHTML=methodSel()+tlSel()+(ST.method==='earthstrology'&&(ST.eNodal||ST.eRev)?'<button class="btn" id="life">Lifetime (to age 114)</button>':'')+pickRows(M,ST.tOn,'t',TB.filter(k=>k!=='Moon'&&(!M.trans||M.trans.includes(k))));wireBar();
+ const [sy,sm,sd]=ST.tlA,jd0=jdLocal(...ST.tlA),jd1=jdLocal(...ST.tlB),keys=tKeys(ST.tOn).filter(k=>k!=='Moon'),nat=nKeys();
+ const longSpan=jd1-jd0>12*365.25;if(longSpan&&!(ST.method==='earthstrology'&&(ST.eNodal||ST.eRev))){ST.tlB=[sy+10,sm,sd];return render()}
  const Wn=longSpan?[]:await windows(jd0,jd1,keys,nat);if(my!==busy)return;
  if(cyc()&&ST.cyOn.has('Moon')&&!longSpan){const HM=await hits(jd0,jd1,['Moon'],nKeys().filter(k=>k==='Moon'));HM.forEach(h=>Wn.push({k:'Moon',nk:h.nk,A:h.A,word:h.word,start:h.jd,end:h.jd,hits:[h.jd],G:{t:[]},f:[]}))}
  const rmap=new Map();for(const w of Wn){const id=w.k+'|'+w.nk+'|'+w.A+'|'+w.word;if(!rmap.has(id))rmap.set(id,{k:w.k,nk:w.nk,A:w.A,word:w.word,w:[],first:w.start});rmap.get(id).w.push(w)}
  const rows=[...rmap.values()].sort((a,b)=>a.first-b.first||TB.indexOf(b.k)-TB.indexOf(a.k));
  const NW=ST.method==='earthstrology'&&(ST.eNodal||ST.eRev)?nodalWindows(jd0,jd1).filter(w=>w.close>=jd0&&w.open<=jd1):[];
- const PH=phone(),LW=PH?(NW.length?200:84):250,days=Math.round(jd1-jd0),W=Math.max(PH?560:760,Math.min(2400,days*(MON?(MON===1?(PH?18:26):MON===3?(PH?6:9):(PH?3.2:4.4)):ST.to-ST.from<2?2.2:ST.to-ST.from<5?1:ST.to-ST.from<12?.5:.03)))+LW,RH=26,TOP=34,Hh=TOP+(rows.length+NW.length)*RH+16,X=t=>LW+Math.max(0,Math.min(1,(t-jd0)/(jd1-jd0)))*(W-LW-12);
+ const PH=phone(),LW=PH?(NW.length?200:84):250,days=Math.round(jd1-jd0),W=Math.max(PH?560:760,Math.min(2400,days*(days<=45?(PH?18:26):days<=120?(PH?6:9):days<=240?(PH?3.2:4.4):days<=800?2.2:days<=1900?1:days<=4400?.5:.03)))+LW,RH=26,TOP=34,Hh=TOP+(rows.length+NW.length)*RH+16,X=t=>LW+Math.max(0,Math.min(1,(t-jd0)/(jd1-jd0)))*(W-LW-12);
  const I=ink(),D=dimC(),Ln=lineC();let s='';
- if(MON){const mn=t=>new Date(Date.UTC(2000,t-1,15)).toLocaleString('en-US',{month:'short',timeZone:'UTC'});
-  let lastEnd=-1e9;for(let i=0;i<=days+1&&i<400;i++){const dt=new Date(Date.UTC(sy,sm-1,1+i)),yy=dt.getUTCFullYear(),mm=dt.getUTCMonth()+1,dd=dt.getUTCDate();const tt=jdLocal(yy,mm,dd);if(tt<jd0-.5||tt>jd1+.5)continue;const first=dd===1,wk=MON===1||(MON===3?(dd===8||dd===15||dd===22):dd===15);if(!first&&!wk)continue;const x=X(tt);
+ const mn=t=>new Date(Date.UTC(2000,t-1,15)).toLocaleString('en-US',{month:'short',timeZone:'UTC'});
+ if(days<=800){let lastEnd=-1e9,yrShown=false;for(let i=0;i<=days+1&&i<900;i++){const dt=new Date(Date.UTC(sy,sm-1,sd+i)),yy=dt.getUTCFullYear(),mm=dt.getUTCMonth()+1,dd=dt.getUTCDate();const tt=jdLocal(yy,mm,dd);if(tt<jd0-.5||tt>jd1+.5)continue;const first=dd===1,wk=days<=45||(days<=120?(dd===8||dd===15||dd===22):days<=400&&dd===15);if(!first&&!wk&&i)continue;const x=X(tt);
    s+=`<line x1="${x.toFixed(1)}" y1="${TOP-6}" x2="${x.toFixed(1)}" y2="${Hh-10}" stroke="${Ln}" stroke-width="${first?1.4:.5}"/>`;
-   const lab=first?`${mn(mm)}${mm===1||tt<jd0+.6?' '+yy:''}`:String(dd);
-   if(tt<jd1-(MON===1?.5:3)&&(first||x+3>lastEnd+6)){s+=`<text x="${(x+3).toFixed(1)}" y="${TOP-12}" font-size="11" fill="${first?I:D}" font-weight="${first?600:400}">${lab}</text>`;lastEnd=x+3+lab.length*(first?7:6.5)}}}
- const span=ST.to-ST.from,ys=span>40?10:span>12?5:1;if(!MON)for(let y=ST.from;y<=ST.to+1;y++)for(let m=1;m<=12;m++){if(span>1&&m!==1)continue;if(m===1&&(y-ST.from)%ys&&ys>1)continue;const t=jdLocal(y,m,1);if(t<jd0-.5||t>jd1+.5)continue;const x=X(t);
-  s+=`<line x1="${x.toFixed(1)}" y1="${TOP-6}" x2="${x.toFixed(1)}" y2="${Hh-10}" stroke="${Ln}" stroke-width="${m===1?1.4:.7}"/>`;
-  if(t<jd1-10)s+=`<text x="${(x+3).toFixed(1)}" y="${TOP-12}" font-size="11" fill="${m===1?I:D}" font-weight="${m===1?600:400}">${m===1?(span>12?`${y} · age ${y-(+C.d.date.slice(0,4))}`:y):new Date(Date.UTC(2000,m-1,15)).toLocaleString('en-US',{month:'short',timeZone:'UTC'})}</text>`}
+   const big=first||!i,lab=big?`${mn(mm)}${!first?' '+dd:''}${mm===1||!yrShown?' '+yy:''}`:String(dd);
+   if(tt<jd1-(days<=45?.5:3)&&(big||x+3>lastEnd+6)){s+=`<text x="${(x+3).toFixed(1)}" y="${TOP-12}" font-size="11" fill="${big?I:D}" font-weight="${big?600:400}">${lab}</text>`;lastEnd=x+3+lab.length*(big?7:6.5);if(big)yrShown=true}}}
+ else{const y0=sy,y1=ST.tlB[0],span=y1-y0,ys=span>40?10:span>12?5:1;for(let y=y0;y<=y1;y++){if((y-y0)%ys&&ys>1)continue;const t=jdLocal(y,1,1);if(t<jd0-.5||t>jd1+.5)continue;const x=X(t);
+  s+=`<line x1="${x.toFixed(1)}" y1="${TOP-6}" x2="${x.toFixed(1)}" y2="${Hh-10}" stroke="${Ln}" stroke-width="1.4"/>`;
+  if(t<jd1-10)s+=`<text x="${(x+3).toFixed(1)}" y="${TOP-12}" font-size="11" fill="${I}" font-weight="600">${span>12?`${y} · age ${y-(+C.d.date.slice(0,4))}`:y}</text>`}}
  const now=jdOf(Date.now());if(now>jd0&&now<jd1)s+=`<line x1="${X(now).toFixed(1)}" y1="${TOP-6}" x2="${X(now).toFixed(1)}" y2="${Hh-10}" stroke="${famCol('gold')}" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${(X(now)+3).toFixed(1)}" y="${Hh-2}" font-size="10" fill="${famCol('gold')}">today</text>`;
  const orbOf=k=>M.orbOf(k);
  rows.forEach((r,ri)=>{const y=TOP+ri*RH,col=famCol(famOf(r.A));
@@ -627,6 +627,14 @@ async function timeline(my){const M=MTH();
 
 /* ---------- 2. Personal Graphic Ephemeris ---------- */
 /* Teachings (Gemini, Dec 12): how to read the graph, folded under a Teachings pill; open or closed is remembered */
+/* How to bring the .ics into a calendar app (Gemini Dec 12) */
+const TEACH_ICS=[
+ ['First, download',`Choose a Range and a Reminder, then tap <b>Add to Calendar (.ics)</b>. A small file named like <i>transits-2026-12.ics</i> lands in your Downloads. Tip: make a new calendar called "Transits" in your calendar app first and import into it, so you can show, hide, or remove them all at once.`],
+ ['Google Calendar',`Use a computer (the phone app can't import). Open calendar.google.com, click the gear ⚙ at the top right, then <b>Settings</b> › <b>Import &amp; export</b>. Click <b>Select file from your computer</b>, pick the .ics file, choose the calendar to add it to, and click <b>Import</b>. The transits then show on your phone too.`],
+ ['Apple Calendar on a Mac',`Double-click the .ics file (or in Calendar choose <b>File</b> › <b>Import</b>), pick the calendar to add it to, and click <b>OK</b>.`],
+ ['iPhone or iPad',`After the download, tap the file (in Safari's Downloads ⬇ or the Files app). Tap <b>Add All</b> and choose the calendar. If it opens as text instead, save it to Files first, then tap it there.`],
+ ['Outlook',`On outlook.com, open Calendar, choose <b>Add calendar</b> › <b>Upload from file</b>, pick the .ics file and the calendar, and click <b>Import</b>. In the Outlook app on a computer, use <b>File</b> › <b>Open &amp; Export</b> › <b>Import/Export</b>.`],
+ ['Other apps',`Almost every calendar app can import an .ics file. Look for Import, Upload, or Add from file. To refresh later, download a new file and import it again (remove the old Transits calendar first so nothing doubles).`]];
 const TEACH_GRAPH=[
  ['What you are seeing',`Time runs left to right. Height is a place in the zodiac, measured on the dial you choose. Each colored line is a transiting planet moving through time. Each dotted line across the page is a point in your birth chart, with its glyph on the right.`],
  ['Reading a crossing',`Where a planet's line touches a dotted line, that transit is exact. As the line comes toward the dotted line, the transit is building (applying). As it moves away, the transit is releasing (separating). A steep line is a fast planet; a nearly flat line is a slow one. When a slow planet runs alongside one of your points for months, you live inside that transit for a long season.`],
@@ -648,8 +656,8 @@ const TEACH_METHODS=[
  ['Standard',`Every planet to every point, with the five Ptolemaic aspects (conjunction, opposition, square, trine, and sextile), and minor aspects if you tick them. Choose an orb of 1°, 2°, or 3° on either side of exact. There are no Retro Zone loops here: each window is simply the time the planet spends within the orb.`],
  ['Planetary Cycles',`Each planet to its own place in your chart: the Jupiter cycle, the Saturn cycle, and so on, the Moon included. You see a cycle's whole arc, from the return through the waxing aspects to the opposition, then through the waning aspects back to the next return. Choose the planets (slowest to fastest) and the aspects, from the Ptolemaic five out to quintiles, septiles, and undeciles.`],
  ['Choosing a method',`Start with Shamanic Astrology to see the big turning points of your life. Use Earthstrology for a wider, softer weave and your Nodal Return seasons. Use Standard when you want everything, and Planetary Cycles when you want to follow one planet's rhythm through your life. The Calendar follows whichever method you choose, and so does the file you add to your own calendar.`]];
-function teachHTML(id,items){let open=false;try{open=localStorage.getItem('tr-teach-'+id)==='1'}catch(e){}
- return `<div class="teach noprint"><button type="button" class="teachpill" aria-expanded="${open}" aria-controls="teach-${id}" data-teach="${id}">ⓘ Teachings <span aria-hidden="true">▾</span></button><div class="teachbody" id="teach-${id}"${open?'':' hidden'}>${items.map(([h,t])=>`<h4>${h}</h4><p>${t}</p>`).join('')}</div></div>`}
+function teachHTML(id,items,label){let open=false;try{open=localStorage.getItem('tr-teach-'+id)==='1'}catch(e){}
+ return `<div class="teach noprint"><button type="button" class="teachpill" aria-expanded="${open}" aria-controls="teach-${id}" data-teach="${id}">ⓘ ${label||'Teachings'} <span aria-hidden="true">▾</span></button><div class="teachbody" id="teach-${id}"${open?'':' hidden'}>${items.map(([h,t])=>`<h4>${h}</h4><p>${t}</p>`).join('')}</div></div>`}
 function wireTeach(root){root.querySelectorAll('.teachpill').forEach(b=>b.onclick=()=>{const body=document.getElementById(b.getAttribute('aria-controls')),open=body.hidden;body.hidden=!open;b.setAttribute('aria-expanded',String(open));try{localStorage.setItem('tr-teach-'+b.dataset.teach,open?'1':'0')}catch(e){}})}
 async function graph(my){
  bar.innerHTML=`<label>Dial <select id="dial">${[360,90,45,30].map(d=>`<option value="${d}"${d===ST.dial?' selected':''}>${d}°</option>`).join('')}</select></label>`+yrSel()+BR+chipRow('Transiting',TB,ST.tOn,'t')+BR+chipRow('Natal lines',natalKeys(),ST.nOn,'n');wireBar();
@@ -702,6 +710,7 @@ async function calendar(my){
  <div class="bar noprint" style="padding:0 12px 10px"><button class="btn" id="prt">Print</button><button class="btn primary" id="ics">Add to Calendar (.ics)</button>
  <label>Range <select id="icsr"><option value="m">This month</option><option value="3">3 months</option><option value="12" selected>12 months</option></select></label>
  <label>Reminder <select id="rem"><option value="none">None</option><option value="1d">1 day before</option></select></label></div>
+ ${teachHTML('ics',TEACH_ICS,'How to add these to Google, Apple, or Outlook')}
  <div class="bar noprint" id="calrows" style="padding:0 12px 10px">${pickRows(MM,ST.cOn,'c',TB.filter(k=>!MM.trans||MM.trans.includes(k)))}</div>
  ${phone()?agenda():`<div class="cal">${g}</div>`}`;
  wireChips($('#calrows'));$('#pm').onclick=()=>{ST.month=m===1?[y-1,12]:[y,m-1];render()};$('#nm').onclick=()=>{ST.month=m===12?[y+1,1]:[y,m+1];render()};
