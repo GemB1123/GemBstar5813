@@ -3810,7 +3810,7 @@ if (window.parent !== window) { let last = 0; addEventListener('pointermove', e 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const roman = n => { if (!n) return '0'; const R = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; for (const [v, r] of R) while (n >= v) { s += r; n -= v; } return s; };
   const degIn = L => { L = ((L % 360) + 360) % 360; return Math.round(L % 30) + '° ' + SIGNS[Math.floor(L / 30)]; };
-  const FAM = [['majors', 'Majors'], ['Wands', 'Wands'], ['Cups', 'Cups'], ['Swords', 'Swords'], ['Pentacles', 'Pentacles'], ['astro', 'AstroTarot'], ['conj', 'Conjunction'], ['hist', 'Mystery History'], ['corr', 'Correspondences']];
+  const FAM = [['majors', 'Majors'], ['Wands', 'Wands'], ['Cups', 'Cups'], ['Swords', 'Swords'], ['Pentacles', 'Pentacles'], ['astro', 'AstroTarot'], ['conj', 'Body and Veil'], ['hist', 'Mystery History'], ['corr', 'Correspondences']];
   /* the card's astrology in one short line, and its Kabbalah in another */
   function astro(c) {
     if (c.decan != null) return SIGNS[c.signs[0]] + ' ' + (c.decan % 3 + 1) + ' · ' + c.guide;
@@ -4236,9 +4236,10 @@ function closeFull() {
   fit(); const ring = $('mn-ring');
   /* Safari would not open a masked hole in the full wheel (Gemini, Dec 5: the chart just popped in), so the chart's own ring
      rises OVER the full wheel inside a growing circle, the same clip that opens the full wheel */
-  ring.style.position = 'relative'; ring.style.zIndex = '5';   /* over the full wheel (z 4) */ inside(ring, 0); ring.style.visibility = '';
+  const keepPos = ring.style.position; if (getComputedStyle(ring).position === 'static') ring.style.position = 'relative'; ring.style.zIndex = '5';   /* in the Device the ring is already placed (fixed); making it relative threw it right, then it jumped back (Gemini, Dec 12) */
+    /* over the full wheel (z 4) */ inside(ring, 0); ring.style.visibility = '';
   iris(DUR, t => { const r = t * R; inside(ring, r); hole(cv, r); },
-    () => { document.documentElement.classList.remove('mn-fullat'); box.hidden = true; clear(box, cv, ring); ring.style.position = ring.style.zIndex = ''; on = false; busy = false; });
+    () => { document.documentElement.classList.remove('mn-fullat'); box.hidden = true; clear(box, cv, ring); ring.style.position = keepPos; ring.style.zIndex = ''; on = false; busy = false; });
 }
 box.addEventListener('click', e => {
   if (busy) return; const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, s = r.width / 2;
