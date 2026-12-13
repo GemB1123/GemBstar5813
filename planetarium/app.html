@@ -14183,6 +14183,9 @@ html.plnapp.plnapp-notm #pa-row{bottom:74px}
 .pa-x{width:30px;height:38px;border:0;background:none;color:#a99b80;font:600 20px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .pa-x:hover,.pa-x:focus-visible{color:#f0cf7a;outline:none}
 @media (max-width:600px){.pa-b{width:38px;height:38px}#pa-bar{gap:3px;padding:5px}}
+/* Hermes' boots lead back into the Device, which the stand-alone app doesn't have (Gemini, Dec 12: "took me to the Device") */
+html.plnapp #tvi,html.plnapp #tvrx{display:none!important}
+html.plnapp #stage{--dkbw:0px!important;--dkbd:none!important}
 </style><script>/* Stand-alone Planetarium (Gemini, Dec 12 2026): opens straight into the sky, full screen, and carries the
    Earthstrology Sky app's menu bar along the bottom (Gemini chose the bottom, like Sky).
    Sky's pattern (Po's map, /mnt/project-files/skymode/sky-menus-for-galileo.md): tap an icon to turn its layers on or
