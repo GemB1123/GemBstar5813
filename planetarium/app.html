@@ -3486,7 +3486,7 @@ document.addEventListener('pointerup',()=>{if(S.gv==='sky')setTimeout(plnDodge,0
 function plnMainSig(){const L=S.layers,x=['x1','x2','x3','x4'].find(k=>L[k]&&S.xchart[k]),id=r=>r&&(r.id||r.name+r.date+r.time);return JSON.stringify([L.nat&&id(S.baseRec),!!L.trn,!!L.prog,!!L.arc,x&&id(S.xchart[x])])}
 function plnSync(){const P=plnS(),L=S.layers,sig=plnMainSig();if(P.mainSig===sig)return;P.mainSig=sig;P.loc=null;P.az=null;P.sel=null;
  const x=['x1','x2','x3','x4'].find(k=>L[k]&&S.xchart[k]);
- if(L.nat&&S.baseRec){P.chart=S.baseRec;if(x){P.bi='syn';P.chartB=S.xchart[x];P.biFrom='a'}else P.bi=L.trn?'trn':L.prog?'prog':L.arc?'arc':'off';P.solo=P.bi==='off'}
+ if(L.nat&&S.baseRec){P.chart=S.baseRec;if(x){P.bi='syn';P.chartB=S.xchart[x];P.biFrom='a'}else P.bi=L.trn?'trn':L.prog?'prog':L.arc?'arc':'off';if(window.EA_PLNAPP&&!window.EA_PLNAPP_RINGS)P.bi='off';P.solo=P.bi==='off'}   /* stand-alone app (Gemini, Dec 12): one chart while testing; Transits come later, through Leo */
  else{P.chart=null;P.solo=false;P.bi='off'}}
 function plnSVG(){plnFit();plnSync();requestAnimationFrame(plnDodge);return (plnS().view==='dome'?plnDomeSVG():plnGroundSVG()+plnQuick()+plnZoomBtns()+plnInfo()+plnWheel())+plnCSHTML()}
 /* the floating chart wheel (Gemini, Nov 7): the main wheel's charts at the Time Machine's moment, moving with the sky; drag it, scroll over it to resize, double-click or the quick bar's Chart Wheel button closes it */
