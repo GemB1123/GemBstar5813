@@ -3202,6 +3202,7 @@ window.plnStencilArgs=plnStencilArgs;
 window.EA_PLN={toggles:()=>PLN_TOGGLES,get:id=>!!plnS()[id],set:o=>{Object.assign(plnS(),o);try{save()}catch(e){}renderAll()},
  sec:id=>{const P=plnS();S.open='ground';P.view='ground';P.sub=id;renderAll()},close:()=>{if(S.open){S.open=null;renderAll()}},
  isOpen:()=>!!S.open,south:()=>plnSouth(),
+ zoom:id=>{const P=plnS(),C=PLN_CFG;if(id==='wide'){P.view='ground';P.fov=C.wide;P.alt=0;P.az=plnNonagAz()}else P.fov=Math.max(C.fovMin,Math.min(C.fovMax,P.fov*(id==='in'?1/1.3:1.3)));plnRedraw()},
  wide:()=>{const P=plnS();P.view='ground';P.fov=PLN_CFG.wide;P.alt=0;P.az=plnNonagAz();try{save()}catch(e){}renderAll()}};
 function plnSky(){const w=plnWhen(),jd=jdOf(w.ms),eps=plnObliq(jd),lst=n360(280.46061837+360.98564736629*(jd-2451545)+w.lon);
  const pos=positions(jd),lat=plnEclLat(jd),bodies=PLN_BODIES.map(k=>{const q=plnEq(pos[k],lat[k]||0,eps),h=plnAltAz(q[0],q[1],lst,w.lat);return {k,lon:pos[k],lat:lat[k]||0,alt:h[0],az:h[1]}});
@@ -3676,8 +3677,8 @@ function plnMWPix(){if(PLN_MWP!==null)return PLN_MWP;const src=window.EA_PLN_MWI
  im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);PLN_MWP={w:im.width,h:im.height,px:x.getImageData(0,0,im.width,im.height).data};PLN_MWK='';renderAll()}catch(e){}};
  im.src=src;return false}
 let PLN_MWK='',PLN_MWU='',PLN_MWCV=null;
-function plnMWPhoto(fp,K,day){const T=plnMWPix();if(!T||!fp.cam)return '';const P=plnS(),C=PLN_CFG,s0=Math.max(.06,Math.min(.42,(T.w/360)*1.6/(fp.cam.sc*Math.PI/180))),s=plnLook||S.tm.playing?s0*.6:s0,w=Math.max(2,Math.round(C.gw*s)),hgt=Math.max(2,Math.round(C.gh*s));
- const {R,U,F,sc,hw,hh}=fp.cam,br=P.mwBr!=null?P.mwBr:.9,sat=P.mwSat!=null?P.mwSat:.9,key=[w,hgt,br,sat,...R,...U,...F,sc].map(v=>typeof v==='number'?v.toFixed(5):v).join(',');
+function plnMWPhoto(fp,K,day){const T=plnMWPix();if(!T||!fp.cam)return '';const P=plnS(),C=PLN_CFG,s0=Math.max(.06,Math.min(window.EA_PLNAPP?.72:.42,(T.w/360)*1.6/(fp.cam.sc*Math.PI/180))),s=plnLook||S.tm.playing?s0*.6:s0,w=Math.max(2,Math.round(C.gw*s)),hgt=Math.max(2,Math.round(C.gh*s));
+ const {R,U,F,sc,hw,hh}=fp.cam,br=P.mwBr!=null?P.mwBr:.9,sat=P.mwSat!=null?P.mwSat:.9,A=!!window.EA_PLNAPP,con=A?1.5:1,blk=A?10:0,tr=A?.86:1,tb=A?1.25:1,key=[w,hgt,br,sat,con,...R,...U,...F,sc].map(v=>typeof v==='number'?v.toFixed(5):v).join(',');
  if(key!==PLN_MWK){if(!PLN_MWCV)PLN_MWCV=document.createElement('canvas');const cv=PLN_MWCV;cv.width=w;cv.height=hgt;const g=cv.getContext('2d'),out=g.createImageData(w,hgt),O=out.data,TW=T.w,TH=T.h,TP=T.px,k=1/s/sc,I2PI=1/(2*Math.PI);
   for(let j=0;j<hgt;j++){const Y=(hh-(j+.5)/s)/sc;for(let i=0;i<w;i++){const X=((i+.5)/s-hw)/sc,r2=X*X+Y*Y,fz=(4-r2)/(4+r2);if(fz<-.995)continue;const m=(1+fz)/2,x=X*m,y=Y*m;
     const vx=x*R[0]+y*U[0]+fz*F[0],vy=x*R[1]+y*U[1]+fz*F[1],vz=x*R[2]+y*U[2]+fz*F[2];
@@ -3685,8 +3686,8 @@ function plnMWPhoto(fp,K,day){const T=plnMWPix();if(!T||!fp.cam)return '';const 
     const x0=Math.floor(uu),y0=Math.max(0,Math.min(TH-2,Math.floor(v))),fx=uu-x0,fy=Math.max(0,Math.min(1,v-y0)),xa=(x0%TW+TW)%TW,xb=(xa+1)%TW;
     const a=(y0*TW+xa)*4,b=(y0*TW+xb)*4,c=((y0+1)*TW+xa)*4,d=((y0+1)*TW+xb)*4,o=(j*w+i)*4,w00=(1-fx)*(1-fy),w01=fx*(1-fy),w10=(1-fx)*fy,w11=fx*fy;
     const r0=TP[a]*w00+TP[b]*w01+TP[c]*w10+TP[d]*w11,g0=TP[a+1]*w00+TP[b+1]*w01+TP[c+1]*w10+TP[d+1]*w11,b0=TP[a+2]*w00+TP[b+2]*w01+TP[c+2]*w10+TP[d+2]*w11,L=.2126*r0+.7152*g0+.0722*b0;
-    O[o]=(L+(r0-L)*sat)*br;O[o+1]=(L+(g0-L)*sat)*br;O[o+2]=(L+(b0-L)*sat)*br;O[o+3]=255}}   /* Brightness and Saturation sliders (Gemini, Nov 11); the canvas clamps to 0-255 */
-  g.putImageData(out,0,0);PLN_MWU=cv.toDataURL('image/jpeg',.82);PLN_MWK=key}
+    O[o]=(L+(r0-L)*sat-blk)*con*br*tr;O[o+1]=(L+(g0-L)*sat-blk)*con*br;O[o+2]=(L+(b0-L)*sat-blk)*con*br*tb;O[o+3]=255}}   /* stand-alone app (Gemini, Dec 12, Stellarium's band): sharper canvas, more contrast, a cooler blue */   /* Brightness and Saturation sliders (Gemini, Nov 11); the canvas clamps to 0-255 */
+  g.putImageData(out,0,0);PLN_MWU=cv.toDataURL('image/jpeg',window.EA_PLNAPP?.9:.82);PLN_MWK=key}
  return `<image href="${PLN_MWU}" x="0" y="0" width="${C.gw}" height="${C.gh}" preserveAspectRatio="none" opacity="${(day*.9).toFixed(2)}" style="mix-blend-mode:screen;pointer-events:none"/>`}
 let PLN_MWC=null;   /* the Milky Way grid: rows of brightness plus the J2000 vector at every cell corner, built once */
 function plnMW(){if(PLN_MWC)return PLN_MWC;const D=window.EA_PLN_MW;if(!D)return null;const n=D.rows[0].length,v=[];
@@ -14190,7 +14191,7 @@ html.plnapp.plnapp-notm #dock>:not(#pa-bar){display:none!important}
 html.plnapp #tvi,html.plnapp #tvrx{display:none!important}
 html.plnapp #stage{--dkbw:0px!important;--dkbd:none!important}
 /* one bar across the whole width (Gemini, Dec 12: some Time Machine buttons on the right did not fit) */
-html.plnapp #stage #dock{left:calc(var(--fx,0px) + 12px)!important;width:calc(var(--fw,1440px) - 76px)!important;max-width:none!important;gap:4px;padding:0 6px;justify-content:center}
+html.plnapp #stage #dock{left:calc(var(--fx,0px) + 12px)!important;width:calc(var(--fw,1440px) - 24px)!important;max-width:none!important;gap:4px;padding:0 6px;justify-content:center}
 html.plnapp #dock .plw{flex:none;overflow:hidden}html.plnapp #dock>[data-id="name"],html.plnapp #dock>[data-id="loc"]{max-width:124px;flex:0 1 auto;min-width:60px}
 html.plnapp #dock .plw *{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Gemini, Dec 12: order Chart, Location, Date, Time, Now, then the Time Machine buttons; Sky's icons first */
@@ -14203,9 +14204,19 @@ html.plnapp #dock>[data-id="date"]{order:3}html.plnapp #dock>[data-id="time"]{or
 #pa-bar .pa-b:hover,#pa-bar .pa-b:focus-visible,#pa-row .pa-b:hover,#pa-row .pa-b:focus-visible{border-color:#fff;color:#fff}
 #pa-row{background:linear-gradient(160deg,#5b5d64,#3d3e44);border:1.5px solid #9a9ca6}
 .pa-x{color:#d9dbe2}
-/* the camera at the bar's lower right; its menu opens upward */
-html.plnapp #stage #imgx{left:calc(var(--fx,0px) + var(--fw,1440px) - 58px)!important;top:calc(var(--fy,0px) + var(--fh,900px) - 49px)!important;right:auto!important}
-html.plnapp #imgx .ixb{height:34px;min-width:46px;justify-content:center;opacity:1;border:1.5px solid #9a9ca6;background:linear-gradient(160deg,#5b5d64,#3d3e44);color:#d9dbe2}
+/* AS To DS, zoom, and the camera at the bar's right end (Gemini, Dec 12: everything on the one bar) */
+html.plnapp .plnzbar{display:none!important}
+html.plnapp #dock>#pa-tail{order:40;display:flex;gap:4px;flex:none}
+/* the camera stays the Device's own (the bar redraws itself, so it can't live inside); it sits over the bar's right end, which leaves room for it */
+html.plnapp #stage #dock{padding-right:58px!important}
+html.plnapp #stage #imgx{left:calc(var(--fx,0px) + var(--fw,1440px) - 12px - 54px)!important;top:calc(var(--fy,0px) + var(--fh,900px) - 56px + 7px)!important;right:auto!important;z-index:40!important;visibility:visible!important}
+.pa-t{height:34px;min-width:34px;padding:0 8px;border-radius:9px;border:1.5px solid #9a9ca6;background:none;color:#d9dbe2;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.pa-t.pa-w{font-size:12.5px}
+.pa-t:hover,.pa-t:focus-visible{border-color:#fff;color:#fff;outline:none}
+html.plnapp #imgx .ixb{height:34px;min-width:40px;justify-content:center;opacity:1;border:1.5px solid #9a9ca6;background:none;color:#d9dbe2}
+/* room for everything on one bar */
+html.plnapp #dock .dkcam{display:none!important}
+#pa-bar .pa-b{width:34px}
 </style><script>/* Stand-alone Planetarium (Gemini, Dec 12 2026): opens straight into the sky, full screen, and carries the
    Earthstrology Sky app's menu bar along the bottom (Gemini chose the bottom, like Sky).
    Sky's pattern (Po's map, /mnt/project-files/skymode/sky-menus-for-galileo.md): tap an icon to turn its layers on or
@@ -14276,7 +14287,12 @@ function build(){bar=document.createElement('span');bar.id='pa-bar';bar.setAttri
  wire(bar);wire(row);seat();new MutationObserver(seat).observe(document.getElementById('stage')||document.body,{childList:true,subtree:true});sync()}
 /* Gemini, Dec 12: Sky's icons sit in the Time Machine bar, left of Now, one bar sized alike. The bar redraws itself,
    so the icons are put back in front of Now whenever it does (the same element, so nothing is lost). */
-function seat(){const d=dock();if(!d||!bar)return;const now=d.querySelector('.nowb');if(!now){if(bar.parentNode!==d)d.prepend(bar);return}
+/* Gemini, Dec 12: AS To DS, zoom, and the camera ride on the same bar, at its right end */
+let tail=null;
+function mkTail(){tail=document.createElement('span');tail.id='pa-tail';
+ tail.innerHTML='<button type="button" class="pa-t pa-w" data-z="wide" title="AS To DS: the Ascendant to the Descendant, facing the nonagesimal">AS To DS</button><button type="button" class="pa-t" data-z="out" aria-label="Zoom Out" title="Zoom Out">−</button><button type="button" class="pa-t" data-z="in" aria-label="Zoom In" title="Zoom In">+</button>';
+ tail.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;e.stopPropagation();L().zoom(b.dataset.z)})}
+function seat(){const d=dock();if(!d||!bar)return;if(!tail)mkTail();if(tail.parentNode!==d)d.appendChild(tail);const now=d.querySelector('.nowb');if(!now){if(bar.parentNode!==d)d.prepend(bar);return}
  if(bar.nextElementSibling!==now)now.before(bar)}
 function openRow(k,el){rowFor=k;row.setAttribute('aria-label',B[k].nm);
  row.innerHTML=B[k].row.map(j=>btn(j,1)).join('')+'<button type="button" class="pa-x" aria-label="Close" title="Close (Escape)">×</button>';
