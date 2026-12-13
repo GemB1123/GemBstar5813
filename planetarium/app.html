@@ -14170,7 +14170,7 @@ let PICT_CLEAR=false,PICT_BG='#0a0d17';const PBG=()=>window.__lookBg?__lookBg():
  document.addEventListener('pointermove',e=>{const f=document.querySelector('#appv-astrotarot iframe');if(!f||f.style.pointerEvents!=='none')return;const m=document.querySelector('#lUL .bb .bbm, #lUL [aria-expanded="true"]');if(m)return;if(!inLb(e.clientX,e.clientY))pass(false)},true);
  new MutationObserver(()=>{if(!stage.classList.contains('appat'))pass(false)}).observe(stage,{attributes:true,attributeFilter:['class']});}
 </script><style>/* Stand-alone Planetarium: Sky's menu bar along the bottom (Gemini, Dec 12) */
-html.plnapp .hmlogo,html.plnapp .plnqb,html.plnapp .tva,html.plnapp #dock .qmg{display:none!important}   /* Gemini, Dec 12: no Device side menus, no gear (its options are in the Sky menus) */
+html.plnapp .hmlogo,html.plnapp .plnqb,html.plnapp .tva,html.plnapp #dock .qmg,html.plnapp #dock .tmx{display:none!important}   /* Gemini, Dec 12: no Device side menus, no gear (its options are in the Sky menus) */
 /* Clock off: the bar keeps only Sky's icons */
 html.plnapp.plnapp-notm #dock>:not(#pa-bar){display:none!important}
 #pa-row{position:fixed;z-index:2147482000;display:flex;gap:4px;padding:5px 6px;border-radius:12px;
@@ -14292,7 +14292,13 @@ let tail=null;
 function mkTail(){tail=document.createElement('span');tail.id='pa-tail';
  tail.innerHTML='<button type="button" class="pa-t pa-w" data-z="wide" title="AS To DS: the Ascendant to the Descendant, facing the nonagesimal">AS To DS</button><button type="button" class="pa-t" data-z="out" aria-label="Zoom Out" title="Zoom Out">−</button><button type="button" class="pa-t" data-z="in" aria-label="Zoom In" title="Zoom In">+</button>';
  tail.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;e.stopPropagation();L().zoom(b.dataset.z)})}
-function seat(){const d=dock();if(!d||!bar)return;if(!tail)mkTail();if(tail.parentNode!==d)d.appendChild(tail);const now=d.querySelector('.nowb');if(!now){if(bar.parentNode!==d)d.prepend(bar);return}
+/* the app is the sky only: whatever in the Device underneath tries to leave it (a click beside the sky, Escape, a menu),
+   it comes straight back (Gemini, Dec 12: it fell back to the Device's chart wheel several times) */
+let back=0;
+function stay(){const A=window.__app,st=document.getElementById('stage'),slot=document.querySelector('[data-slot="ground"]');if(!A||!A.S||!slot||back)return;
+ if(A.S.gv!=='sky'||A.S.synView||A.S.game||A.S.hv){back=requestAnimationFrame(()=>{back=0;A.S.game='';A.S.hv='';if(A.S.gv!=='sky'||A.S.synView)slot.click();if(st&&!st.classList.contains('nomenu')&&window.__hideMenus)window.__hideMenus(true)})}
+ else if(st&&!st.classList.contains('nomenu')&&window.__hideMenus){back=requestAnimationFrame(()=>{back=0;window.__hideMenus(true)})}}
+function seat(){stay();const d=dock();if(!d||!bar)return;if(!tail)mkTail();if(tail.parentNode!==d)d.appendChild(tail);const now=d.querySelector('.nowb');if(!now){if(bar.parentNode!==d)d.prepend(bar);return}
  if(bar.nextElementSibling!==now)now.before(bar)}
 function openRow(k,el){rowFor=k;row.setAttribute('aria-label',B[k].nm);
  row.innerHTML=B[k].row.map(j=>btn(j,1)).join('')+'<button type="button" class="pa-x" aria-label="Close" title="Close (Escape)">×</button>';
