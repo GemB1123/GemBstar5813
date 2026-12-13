@@ -14165,14 +14165,15 @@ let PICT_CLEAR=false,PICT_BG='#0a0d17';const PBG=()=>window.__lookBg?__lookBg():
  new MutationObserver(()=>{if(!stage.classList.contains('appat'))pass(false)}).observe(stage,{attributes:true,attributeFilter:['class']});}
 </script><style>/* Stand-alone Planetarium: Sky's menu bar along the bottom (Gemini, Dec 12) */
 html.plnapp .hmlogo,html.plnapp .plnqb{display:none!important}
-html.plnapp.plnapp-notm #dock{display:none!important}
-#pa-bar,#pa-row{position:fixed;left:50%;transform:translateX(-50%);z-index:2147482000;display:flex;gap:6px;padding:6px 8px;border-radius:14px;
- background:rgba(8,10,24,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(227,181,70,.28);box-shadow:0 6px 24px rgba(0,0,0,.45)}
-#pa-bar{bottom:84px}
-html.plnapp.plnapp-notm #pa-bar{bottom:14px}
-#pa-row{bottom:144px;transform:none;padding:5px 6px;gap:4px}
-html.plnapp.plnapp-notm #pa-row{bottom:74px}
+/* Clock off: the bar keeps only Sky's icons */
+html.plnapp.plnapp-notm #dock>:not(#pa-bar){display:none!important}
+#pa-row{position:fixed;z-index:2147482000;display:flex;gap:4px;padding:5px 6px;border-radius:12px;
+ background:rgba(8,10,24,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(227,181,70,.28);box-shadow:0 6px 24px rgba(0,0,0,.45)}
 #pa-row[hidden]{display:none}
+/* in the Time Machine bar, left of Now, the same size as its buttons */
+#pa-bar{display:flex;gap:4px;flex:none;align-items:center}
+#pa-bar .pa-b{width:34px;height:34px;border-radius:9px}
+#pa-bar .pa-b svg{width:20px;height:20px}
 .pa-b{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;border:1px solid rgba(227,181,70,.22);background:rgba(20,24,52,.6);color:#9d978a;cursor:pointer;padding:0}
 .pa-b svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .pa-b.on{color:#f0cf7a;border-color:rgba(240,207,122,.7);background:rgba(240,207,122,.1)}
@@ -14182,10 +14183,13 @@ html.plnapp.plnapp-notm #pa-row{bottom:74px}
 .pa-s{width:38px;height:38px}.pa-s svg{width:20px;height:20px}
 .pa-x{width:30px;height:38px;border:0;background:none;color:#a99b80;font:600 20px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .pa-x:hover,.pa-x:focus-visible{color:#f0cf7a;outline:none}
-@media (max-width:600px){.pa-b{width:38px;height:38px}#pa-bar{gap:3px;padding:5px}}
 /* Hermes' boots lead back into the Device, which the stand-alone app doesn't have (Gemini, Dec 12: "took me to the Device") */
 html.plnapp #tvi,html.plnapp #tvrx{display:none!important}
 html.plnapp #stage{--dkbw:0px!important;--dkbd:none!important}
+/* one bar across the whole width (Gemini, Dec 12: some Time Machine buttons on the right did not fit) */
+html.plnapp #stage #dock{left:calc(var(--fx,0px) + 12px)!important;width:calc(var(--fw,1440px) - 24px)!important;max-width:none!important;gap:4px;padding:0 6px;justify-content:center}
+html.plnapp #dock .plw{max-width:124px;flex:0 1 auto;min-width:0;overflow:hidden}
+html.plnapp #dock .plw *{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style><script>/* Stand-alone Planetarium (Gemini, Dec 12 2026): opens straight into the sky, full screen, and carries the
    Earthstrology Sky app's menu bar along the bottom (Gemini chose the bottom, like Sky).
    Sky's pattern (Po's map, /mnt/project-files/skymode/sky-menus-for-galileo.md): tap an icon to turn its layers on or
@@ -14234,7 +14238,7 @@ const L=()=>window.EA_PLN;
 let mem={};try{mem=JSON.parse(localStorage.getItem(MEMK)||'{}')||{}}catch(e){}
 const keep=()=>{try{localStorage.setItem(MEMK,JSON.stringify(mem))}catch(e){}};
 const dock=()=>document.getElementById('dock');
-function isOn(k){const b=B[k];if(b.clock){const d=dock();return !!d&&!document.documentElement.classList.contains('plnapp-notm')}
+function isOn(k){const b=B[k];if(b.clock)return !document.documentElement.classList.contains('plnapp-notm');
  if(b.set)return b.set.some(id=>L().get(id));return false}
 function tap(k){const b=B[k];closeRow();
  if(b.act){const t=document.createElement('button');t.dataset.act=b.act;t.hidden=true;document.body.appendChild(t);t.click();t.remove();return sync()}
@@ -14251,12 +14255,16 @@ function hold(k,el){const b=B[k];
 const btn=(k,small)=>{const b=B[k],more=!!(b.row||b.sec);
  return `<button type="button" class="pa-b${small?' pa-s':''}${more?' pa-more':''}" data-pa="${k}" aria-pressed="false" aria-label="${b.nm}" title="${b.nm}${more?' (hold or right-click for more)':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[b.ic]}</svg></button>`};
 let bar,row,rowFor='';
-function build(){bar=document.createElement('div');bar.id='pa-bar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Planetarium menu');bar.innerHTML=BAR.map(k=>btn(k)).join('');document.body.appendChild(bar);
+function build(){bar=document.createElement('span');bar.id='pa-bar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Planetarium menu');bar.innerHTML=BAR.map(k=>btn(k)).join('');
  row=document.createElement('div');row.id='pa-row';row.setAttribute('role','toolbar');row.hidden=true;document.body.appendChild(row);
- wire(bar);wire(row);sync()}
+ wire(bar);wire(row);seat();new MutationObserver(seat).observe(document.getElementById('stage')||document.body,{childList:true,subtree:true});sync()}
+/* Gemini, Dec 12: Sky's icons sit in the Time Machine bar, left of Now, one bar sized alike. The bar redraws itself,
+   so the icons are put back in front of Now whenever it does (the same element, so nothing is lost). */
+function seat(){const d=dock();if(!d||!bar)return;const now=d.querySelector('.nowb');if(!now){if(bar.parentNode!==d)d.prepend(bar);return}
+ if(bar.nextElementSibling!==now)now.before(bar)}
 function openRow(k,el){rowFor=k;row.setAttribute('aria-label',B[k].nm);
  row.innerHTML=B[k].row.map(j=>btn(j,1)).join('')+'<button type="button" class="pa-x" aria-label="Close" title="Close (Escape)">×</button>';
- row.hidden=false;const r=el.getBoundingClientRect(),w=row.offsetWidth;row.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+ row.hidden=false;const r=el.getBoundingClientRect(),w=row.offsetWidth;row.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';row.style.top=Math.max(8,r.top-row.offsetHeight-10)+'px';
  row.querySelector('.pa-x').onclick=closeRow;sync();const f=row.querySelector('.pa-b');f&&f.focus()}
 function closeRow(){if(!row||row.hidden)return;row.hidden=true;rowFor='';sync()}
 function wire(root){let t=0,held=false;
@@ -14271,9 +14279,12 @@ window.addEventListener('contextmenu',e=>{const b=e.target.closest&&e.target.clo
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&row&&!row.hidden){closeRow();e.stopPropagation()}},true);
 document.addEventListener('pointerdown',e=>{if(row&&!row.hidden&&!e.target.closest('#pa-row,#pa-bar'))closeRow()},true);
 document.addEventListener('click',()=>setTimeout(sync,60));document.addEventListener('keyup',()=>setTimeout(sync,60));
-function go(n){const slot=document.querySelector('[data-slot="ground"]');
- if(!slot||!window.EA_PLN&&n<80){if(n<80)setTimeout(()=>go(n+1),100);return}
- slot.click();document.documentElement.classList.add('plnapp');if(!bar)build();setTimeout(sync,300)}
+/* open the Planetarium full screen; the Device's own opening can override the first try, so keep at it until it holds */
+function go(n){const A=window.__app,st=document.getElementById('stage'),slot=document.querySelector('[data-slot="ground"]');
+ if(A&&A.S&&st&&slot){document.documentElement.classList.add('plnapp');if(!bar&&window.EA_PLN)build();
+  if(A.S.gv!=='sky'||A.S.synView)slot.click();else if(!st.classList.contains('nomenu')&&window.__hideMenus)window.__hideMenus(true);
+  if(bar)sync()}
+ if(n<60&&!(bar&&A&&A.S&&A.S.gv==='sky'&&st&&st.classList.contains('nomenu')&&n>12))setTimeout(()=>go(n+1),250)}
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',()=>go(0));else go(0);
 })();
 </script>
