@@ -3201,7 +3201,8 @@ window.plnStencilArgs=plnStencilArgs;
 /* the stand-alone Planetarium (worlds/planetarium/app/plnapp.js, Gemini Dec 12) drives the layers through this */
 window.EA_PLN={toggles:()=>PLN_TOGGLES,get:id=>!!plnS()[id],set:o=>{Object.assign(plnS(),o);try{save()}catch(e){}renderAll()},
  sec:id=>{const P=plnS();S.open='ground';P.view='ground';P.sub=id;renderAll()},close:()=>{if(S.open){S.open=null;renderAll()}},
- isOpen:()=>!!S.open,south:()=>plnSouth()};
+ isOpen:()=>!!S.open,south:()=>plnSouth(),
+ wide:()=>{const P=plnS();P.view='ground';P.fov=PLN_CFG.wide;P.alt=0;P.az=plnNonagAz();try{save()}catch(e){}renderAll()}};
 function plnSky(){const w=plnWhen(),jd=jdOf(w.ms),eps=plnObliq(jd),lst=n360(280.46061837+360.98564736629*(jd-2451545)+w.lon);
  const pos=positions(jd),lat=plnEclLat(jd),bodies=PLN_BODIES.map(k=>{const q=plnEq(pos[k],lat[k]||0,eps),h=plnAltAz(q[0],q[1],lst,w.lat);return {k,lon:pos[k],lat:lat[k]||0,alt:h[0],az:h[1]}});
  return {w,jd,eps,lst,bodies,aa:(ra,dec)=>plnAltAz(ra,dec,lst,w.lat)}}
@@ -3294,6 +3295,10 @@ function plnStarNames(labs){const F=v=>Math.round(v*10)/10,hit=(x,y,w,hh)=>PLN_L
    north of the picture points to ecliptic north on the sky; the glyph is drawn until the textures have loaded */
 /* AS To DS faces the meridian (the MC side), so both the Ascendant and Descendant fit */
 function K0az(){const P=plnS();return plnWhen().lat>=0?180:0}
+/* the nonagesimal: the ecliptic's highest point above the horizon (90 degrees from the Ascendant). The stand-alone
+   Planetarium's AS To DS view faces it (Gemini, Dec 12): South of East or West in the north, North for a southern chart with a northern MC */
+function plnNonagAz(){const w=plnWhen(),jd=jdOf(w.ms),eps=plnObliq(jd),lst=n360(280.46061837+360.98564736629*(jd-2451545)+w.lon);let hi=-99,az=K0az();
+ for(let l=0;l<360;l+=.5){const q=plnEq(l,0,eps),h=plnAltAz(q[0],q[1],lst,w.lat);if(h[0]>hi){hi=h[0];az=h[1]}}return az}
 const PLN_TEX={};
 /* a short blob: URL instead of a long data: URL, so redrawing while looking around does not decode the picture again */
 function plnBlob(t){try{const b64=t.url.split(',')[1],bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return {url:URL.createObjectURL(new Blob([u],{type:'image/png'})),ext:t.ext}}catch(e){return t}}
@@ -3810,7 +3815,7 @@ document.addEventListener('input',e=>{const t=e.target,id=t&&t.dataset&&t.datase
  if(id==='bandOp'&&!P.band&&P.bandOp>0)P.band=true;if(id==='drOp'&&!P.drain&&P.drOp>0)P.drain=true;if(id==='ballOp'&&!P.ball&&P.ballOp>0)P.ball=true;if((id==='mwBr'||id==='mwSat')&&!P.mw)P.mw=true;plnRedraw()});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-act^="pln"]');if(!a)return;const P=plnS(),id=a.dataset.id,act=a.dataset.act;
  if(act==='plninfox')P.sel=null;else if(act==='plnstand'){const Sc=PLN_SCENES[P.scene];if(Sc&&Sc.loc){P.loc=Object.assign({},Sc.loc);P.az=Sc.face;P.alt=Sc.alt;P.fov=Sc.fov}}else if(act==='plncsopen'){const CS=plnCS();CS.on=!CS.on;CS.sys=null}else if(act==='plntgl'){P[id]=!P[id];if(e.target.closest('.plnqb')){plnFoc=id}}else if(act==='plnsub')P.sub=id;else if(act==='plnpickb')P.pickB=!P.pickB;else if(act==='plnbifrom'){P.biFrom=id;P.az=null}else if(act==='plnview')P.view=id;else if(act==='plnsec'){S.open='ground';P.view='ground';P.sub=id}else if(act==='plndcreset'){P.dcols=null}
- else if(act==='plnzoom'){const C=PLN_CFG;if(id==='wide'){P.fov=C.wide;P.alt=10;P.az=K0az()}else P.fov=Math.max(C.fovMin,Math.min(C.fovMax,P.fov*(id==='in'?1/1.3:1.3)));plnRedraw();e.stopImmediatePropagation()}
+ else if(act==='plnzoom'){const C=PLN_CFG;if(id==='wide'){P.fov=C.wide;P.alt=window.EA_PLNAPP?0:10;P.az=window.EA_PLNAPP?plnNonagAz():K0az()}else P.fov=Math.max(C.fovMin,Math.min(C.fovMax,P.fov*(id==='in'?1/1.3:1.3)));plnRedraw();e.stopImmediatePropagation()}
  else if(act==='plnface'){/* turn to face the MC (upper meridian) or the IC (lower meridian, below the ground) */const K=plnSky(),an=plnAngles(K),l=an.find(x=>x[0]===(id==='mc'?'MC':'IC'))[1],q=plnEq(l,0,K.eps),h=K.aa(q[0],q[1]);P.az=h[1];P.alt=Math.round(h[0]*.6)}},true);
 /* ---------- The docked Time Machine and the sky's windows (Gemini, Oct 30) ----------
    The Planetarium always docks the Time Machine. Left of it: Chart, Location, Date, and Time. Click one to change it
@@ -14164,7 +14169,7 @@ let PICT_CLEAR=false,PICT_BG='#0a0d17';const PBG=()=>window.__lookBg?__lookBg():
  document.addEventListener('pointermove',e=>{const f=document.querySelector('#appv-astrotarot iframe');if(!f||f.style.pointerEvents!=='none')return;const m=document.querySelector('#lUL .bb .bbm, #lUL [aria-expanded="true"]');if(m)return;if(!inLb(e.clientX,e.clientY))pass(false)},true);
  new MutationObserver(()=>{if(!stage.classList.contains('appat'))pass(false)}).observe(stage,{attributes:true,attributeFilter:['class']});}
 </script><style>/* Stand-alone Planetarium: Sky's menu bar along the bottom (Gemini, Dec 12) */
-html.plnapp .hmlogo,html.plnapp .plnqb{display:none!important}
+html.plnapp .hmlogo,html.plnapp .plnqb,html.plnapp .tva,html.plnapp #dock .qmg{display:none!important}   /* Gemini, Dec 12: no Device side menus, no gear (its options are in the Sky menus) */
 /* Clock off: the bar keeps only Sky's icons */
 html.plnapp.plnapp-notm #dock>:not(#pa-bar){display:none!important}
 #pa-row{position:fixed;z-index:2147482000;display:flex;gap:4px;padding:5px 6px;border-radius:12px;
@@ -14172,8 +14177,6 @@ html.plnapp.plnapp-notm #dock>:not(#pa-bar){display:none!important}
 #pa-row[hidden]{display:none}
 /* in the Time Machine bar, left of Now, the same size as its buttons */
 #pa-bar{display:flex;gap:4px;flex:none;align-items:center}
-#pa-bar .pa-b{width:34px;height:34px;border-radius:9px}
-#pa-bar .pa-b svg{width:20px;height:20px}
 .pa-b{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;border:1px solid rgba(227,181,70,.22);background:rgba(20,24,52,.6);color:#9d978a;cursor:pointer;padding:0}
 .pa-b svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .pa-b.on{color:#f0cf7a;border-color:rgba(240,207,122,.7);background:rgba(240,207,122,.1)}
@@ -14187,9 +14190,22 @@ html.plnapp.plnapp-notm #dock>:not(#pa-bar){display:none!important}
 html.plnapp #tvi,html.plnapp #tvrx{display:none!important}
 html.plnapp #stage{--dkbw:0px!important;--dkbd:none!important}
 /* one bar across the whole width (Gemini, Dec 12: some Time Machine buttons on the right did not fit) */
-html.plnapp #stage #dock{left:calc(var(--fx,0px) + 12px)!important;width:calc(var(--fw,1440px) - 24px)!important;max-width:none!important;gap:4px;padding:0 6px;justify-content:center}
-html.plnapp #dock .plw{max-width:124px;flex:0 1 auto;min-width:0;overflow:hidden}
+html.plnapp #stage #dock{left:calc(var(--fx,0px) + 12px)!important;width:calc(var(--fw,1440px) - 76px)!important;max-width:none!important;gap:4px;padding:0 6px;justify-content:center}
+html.plnapp #dock .plw{flex:none;overflow:hidden}html.plnapp #dock>[data-id="name"],html.plnapp #dock>[data-id="loc"]{max-width:124px;flex:0 1 auto;min-width:60px}
 html.plnapp #dock .plw *{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Gemini, Dec 12: order Chart, Location, Date, Time, Now, then the Time Machine buttons; Sky's icons first */
+html.plnapp #dock>*{order:10}html.plnapp #dock>#pa-bar{order:0}html.plnapp #dock>[data-id="name"]{order:1}html.plnapp #dock>[data-id="loc"]{order:2}
+html.plnapp #dock>[data-id="date"]{order:3}html.plnapp #dock>[data-id="time"]{order:4}html.plnapp #dock>.nowb{order:5}
+/* Sky's icons drawn like the Time Machine buttons (Gemini, Dec 12) */
+#pa-bar .pa-b,#pa-row .pa-b{width:38px;height:34px;border-radius:9px;border:1.5px solid #9a9ca6;background:none;color:#7d808a}
+#pa-bar .pa-b svg,#pa-row .pa-b svg{width:20px;height:20px}
+#pa-bar .pa-b.on,#pa-row .pa-b.on{color:#eef0f5;border-color:#d9dbe2;background:rgba(217,219,226,.12)}
+#pa-bar .pa-b:hover,#pa-bar .pa-b:focus-visible,#pa-row .pa-b:hover,#pa-row .pa-b:focus-visible{border-color:#fff;color:#fff}
+#pa-row{background:linear-gradient(160deg,#5b5d64,#3d3e44);border:1.5px solid #9a9ca6}
+.pa-x{color:#d9dbe2}
+/* the camera at the bar's lower right; its menu opens upward */
+html.plnapp #stage #imgx{left:calc(var(--fx,0px) + var(--fw,1440px) - 58px)!important;top:calc(var(--fy,0px) + var(--fh,900px) - 49px)!important;right:auto!important}
+html.plnapp #imgx .ixb{height:34px;min-width:46px;justify-content:center;opacity:1;border:1.5px solid #9a9ca6;background:linear-gradient(160deg,#5b5d64,#3d3e44);color:#d9dbe2}
 </style><script>/* Stand-alone Planetarium (Gemini, Dec 12 2026): opens straight into the sky, full screen, and carries the
    Earthstrology Sky app's menu bar along the bottom (Gemini chose the bottom, like Sky).
    Sky's pattern (Po's map, /mnt/project-files/skymode/sky-menus-for-galileo.md): tap an icon to turn its layers on or
@@ -14279,9 +14295,12 @@ window.addEventListener('contextmenu',e=>{const b=e.target.closest&&e.target.clo
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&row&&!row.hidden){closeRow();e.stopPropagation()}},true);
 document.addEventListener('pointerdown',e=>{if(row&&!row.hidden&&!e.target.closest('#pa-row,#pa-bar'))closeRow()},true);
 document.addEventListener('click',()=>setTimeout(sync,60));document.addEventListener('keyup',()=>setTimeout(sync,60));
+/* Gemini, Dec 12: opens on the AS To DS view, feet on the ground, facing the nonagesimal; star and constellation names start off */
+function first(){let seen=false;try{seen=localStorage.getItem('plnapp-v1')==='1';localStorage.setItem('plnapp-v1','1')}catch(e){}
+ if(!seen)L().set({snames:false,cnames:false});setTimeout(()=>L().wide(),50)}
 /* open the Planetarium full screen; the Device's own opening can override the first try, so keep at it until it holds */
 function go(n){const A=window.__app,st=document.getElementById('stage'),slot=document.querySelector('[data-slot="ground"]');
- if(A&&A.S&&st&&slot){document.documentElement.classList.add('plnapp');if(!bar&&window.EA_PLN)build();
+ if(A&&A.S&&st&&slot){document.documentElement.classList.add('plnapp');if(!bar&&window.EA_PLN){build();first()}
   if(A.S.gv!=='sky'||A.S.synView)slot.click();else if(!st.classList.contains('nomenu')&&window.__hideMenus)window.__hideMenus(true);
   if(bar)sync()}
  if(n<60&&!(bar&&A&&A.S&&A.S.gv==='sky'&&st&&st.classList.contains('nomenu')&&n>12))setTimeout(()=>go(n+1),250)}
