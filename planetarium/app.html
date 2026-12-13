@@ -14213,7 +14213,10 @@ html.plnapp #stage #imgx{left:calc(var(--fx,0px) + var(--fw,1440px) - 12px - 54p
 .pa-t{height:34px;min-width:34px;padding:0 8px;border-radius:9px;border:1.5px solid #9a9ca6;background:none;color:#d9dbe2;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .pa-t.pa-w{font-size:12.5px}
 .pa-t:hover,.pa-t:focus-visible{border-color:#fff;color:#fff;outline:none}
-html.plnapp #imgx .ixb{height:34px;min-width:40px;justify-content:center;opacity:1;border:1.5px solid #9a9ca6;background:none;color:#d9dbe2}
+html.plnapp #imgx .ixb{width:38px!important;height:34px!important;min-width:0!important;padding:0!important;justify-content:center;opacity:1;border-radius:9px!important;border:1.5px solid #9a9ca6!important;background:none!important;box-shadow:none!important;color:#d9dbe2!important}
+html.plnapp #imgx .ixb .ixl{display:none!important}
+html.plnapp #imgx .ixb svg{width:20px!important;height:20px!important}
+html.plnapp #imgx .ixb:hover,html.plnapp #imgx .ixb:focus-visible{border-color:#fff!important;color:#fff!important;outline:none}
 /* room for everything on one bar */
 html.plnapp #dock .dkcam{display:none!important}
 #pa-bar .pa-b{width:34px}
@@ -14246,7 +14249,7 @@ const B={
  chart:{ic:'chart',nm:'Chart',set:['cw'],sec:'bi'},
  clock:{ic:'clock',nm:'Clock',clock:1},
  arm:{ic:'arm',nm:'Armillary',set:['ecl','eq','mer','hor','band'],row:['lines','grids','decl','zod']},
- cons:{ic:'cons',nm:'Constellations',set:['lines','cnames'],row:['consl','stars','planets','mw']},
+ cons:{ic:'cons',nm:'Constellations',set:['lines'],row:['consl','stars','planets','mw']},
  houses:{ic:'houses',nm:'Houses',set:['hs'],sec:'houses'},
  land:{ic:'land',nm:'Landscape',set:['ground'],sec:'land'},
  moon:{ic:'moon',nm:'Moon App',act:'moonapp'},
@@ -14256,8 +14259,8 @@ const B={
  grids:{ic:'grids',nm:'Grids',set:['grid','egrid','lgrid'],sec:'grids'},
  decl:{ic:'decl',nm:'Declination',set:['drain','dsol','dcusp','dlun','dgly'],sec:'decl'},
  zod:{ic:'zod',nm:'Zodiac',set:['band','ball'],sec:'zodiac'},
- consl:{ic:'cons',nm:'Constellation Lines And Names',set:['lines','cnames'],sec:'cons'},
- stars:{ic:'stars',nm:'Stars',set:['stars','snames'],sec:'objects'},
+ consl:{ic:'cons',nm:'Constellation Lines',set:['lines'],sec:'cons'},
+ stars:{ic:'stars',nm:'Stars',set:['stars'],sec:'objects'},
  planets:{ic:'planets',nm:'Planets',set:['planets','pnames'],sec:'objects'},
  mw:{ic:'mw',nm:'Milky Way',set:['mw','gc'],sec:'objects'}};
 const BAR=['chart','clock','arm','cons','houses','land','moon','stencil','fn'];
@@ -14318,7 +14321,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&row&&!row.hidden){c
 document.addEventListener('pointerdown',e=>{if(row&&!row.hidden&&!e.target.closest('#pa-row,#pa-bar'))closeRow()},true);
 document.addEventListener('click',()=>setTimeout(sync,60));document.addEventListener('keyup',()=>setTimeout(sync,60));
 /* Gemini, Dec 12: opens on the AS To DS view, feet on the ground, facing the nonagesimal; star and constellation names start off */
-function first(){let seen=false;try{seen=localStorage.getItem('plnapp-v1')==='1';localStorage.setItem('plnapp-v1','1')}catch(e){}
+function first(){let seen=false;try{seen=localStorage.getItem('plnapp-v2')==='1';localStorage.setItem('plnapp-v2','1')}catch(e){}
  if(!seen)L().set({snames:false,cnames:false});setTimeout(()=>L().wide(),50)}
 /* open the Planetarium full screen; the Device's own opening can override the first try, so keep at it until it holds */
 function go(n){const A=window.__app,st=document.getElementById('stage'),slot=document.querySelector('[data-slot="ground"]');
