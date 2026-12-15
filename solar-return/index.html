@@ -503,7 +503,10 @@ const ELC=['#a8382f','#2f6b53','#9a7333','#33408f'];   /* fire, earth, air, wate
 const ELD=['#c0675c','#6f9a86','#c9a96e','#7d86c2'];   /* on a dark wheel: the Main wheel colors (fire #77322d, earth #3e5f56, air #c7a16d, water #363a7d) lifted just enough to read on navy, not neon (Gemini, Nov 13) */
 /* planet colors: 'element' (the Color Rule), 'gold' (all one gold), 'planet' (each planet its own color, from AstroMaps; Saturn and Pluto
    rethought for dark: Saturn antique sand instead of grey, Pluto plum instead of dark grey, so neither disappears on navy) */
-const PCD={Sun:'#e8b021',Moon:'#cdd2dc',Mercury:'#8fd3ff',Venus:'#43c46e',Mars:'#ff3b30',Jupiter:'#ff9326',Saturn:'#c9b68a',Uranus:'#4f86ff',Neptune:'#2fe0cf',Pluto:'#9aa0ab',Node:'#c9a0ff',SNode:'#c9a0ff'};
+/* Metals + Starlight Glow (Gemini and Ana, Dec 10): the seven traditional planets wear their alchemical metals, the outer planets are
+   starlight blues; each glyph glows softly in its own color (PGL), the North Node is gold with a silver glow, the South Node silver with a gold glow */
+const PCD={Sun:'#f2c14e',Moon:'#dfe4ee',Mercury:'#b8e6ef',Venus:'#e59a6c',Mars:'#e0675a',Jupiter:'#a9bede',Saturn:'#9ea3b4',Uranus:'#7fd4ff',Neptune:'#98c4fa',Pluto:'#646ca8',Node:'#f2c14e',SNode:'#dfe4ee',Chiron:'#a796c4',Lilith:'#6e5f8c'};
+const PGL={Node:'#dfe4ee',SNode:'#f2c14e'};
 const PCL={Sun:'#b07c00',Moon:'#6c7480',Mercury:'#2186cc',Venus:'#1f8f45',Mars:'#d0201a',Jupiter:'#d96a00',Saturn:'#6f747c',Uranus:'#1f4fd8',Neptune:'#0d9488',Pluto:'#4d545e',Node:'#7b4fc4',SNode:'#7b4fc4'};
 /* Decans (faces) and Bounds (Egyptian terms) with their guides, as [guide, start, end] in zodiac degrees.
    Chaldean faces start with Mars at 0 Aries; triplicity decans take the guides of the signs of the same element in order.
@@ -617,7 +620,7 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
  const sun=P.Sun!=null?xy(P.Sun,200):[-141,-141];
  let h=`<svg class="eaw" viewBox="-200 -200 400 400" width="100%" height="100%" role="img" aria-label="${(opts.label||'Chart wheel').replace(/"/g,'&quot;')}" style="font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums">`;
  const CB=[].concat(T.cuspBand||[T.band||T.house]);if(CB.length<2)CB.push(CB[0]);const MET=opts.cuspRing!=='silver',ME=sty==='houses'?R0:RX0,cIn=T.cuspInk||null,cEl=T.cuspEl||T.el;
- h+=`<defs><linearGradient id="eawbz" gradientUnits="userSpaceOnUse" x1="${f(sun[0])}" y1="${f(sun[1])}" x2="${f(-sun[0])}" y2="${f(-sun[1])}">${(C.rim||C.bezel||T.rim).map((c,i)=>`<stop offset="${[0,.3,.6,1][i]}" stop-color="${c}"/>`).join('')}</linearGradient><linearGradient id="eawcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${CB[0]}"/><stop offset="1" stop-color="${CB[1]}"/></linearGradient><linearGradient id="eawcm" gradientUnits="userSpaceOnUse" x1="0" y1="${f(-ME)}" x2="0" y2="${f(ME)}">${T.bezel.map((c,i)=>`<stop offset="${[0,.3,.6,1][i]}" stop-color="${c}"/>`).join('')}</linearGradient><linearGradient id="eawgg" gradientUnits="userSpaceOnUse" x1="0" y1="-14" x2="0" y2="14"><stop offset="0" stop-color="${T.goldHi}"/><stop offset=".5" stop-color="${T.gold}"/><stop offset="1" stop-color="${T.goldLo}"/></linearGradient><filter id="eawglow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/><feFlood flood-color="${T.gold}" flood-opacity="${T.glow}"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="eawbold" x="-20%" y="-20%" width="140%" height="140%"><feMorphology operator="dilate" radius="${+opts.signBold||0}"/></filter></defs><circle r="${R0}" fill="${T.bg}"/>`;
+ h+=`<defs><linearGradient id="eawbz" gradientUnits="userSpaceOnUse" x1="${f(sun[0])}" y1="${f(sun[1])}" x2="${f(-sun[0])}" y2="${f(-sun[1])}">${(C.rim||C.bezel||T.rim).map((c,i)=>`<stop offset="${[0,.3,.6,1][i]}" stop-color="${c}"/>`).join('')}</linearGradient><linearGradient id="eawcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${CB[0]}"/><stop offset="1" stop-color="${CB[1]}"/></linearGradient><linearGradient id="eawcm" gradientUnits="userSpaceOnUse" x1="0" y1="${f(-ME)}" x2="0" y2="${f(ME)}">${T.bezel.map((c,i)=>`<stop offset="${[0,.3,.6,1][i]}" stop-color="${c}"/>`).join('')}</linearGradient><linearGradient id="eawgg" gradientUnits="userSpaceOnUse" x1="0" y1="-14" x2="0" y2="14"><stop offset="0" stop-color="${T.goldHi}"/><stop offset=".5" stop-color="${T.gold}"/><stop offset="1" stop-color="${T.goldLo}"/></linearGradient><filter id="eawglow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/><feFlood flood-color="${T.gold}" flood-opacity="${T.glow}"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="eawph" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.2"/></filter><filter id="eawph2" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation=".9"/></filter><filter id="eawbold" x="-20%" y="-20%" width="140%" height="140%"><feMorphology operator="dilate" radius="${+opts.signBold||0}"/></filter></defs><circle r="${R0}" fill="${T.bg}"/>`;
  /* bezel: a thin metal rim around the zodiac ring (after Gemini's AstroSynth wheel, Nov 13) */
  h+=`<circle r="${RB}" fill="none" stroke="url(#eawbz)" stroke-width="9"/><circle r="${RB+4.4}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".8"/><circle r="${R0+.4}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width=".9"/>`;
  /* sign glyphs are drawn bolder on the ring and in the planet positions (Gemini, Nov 13) */
@@ -691,7 +694,7 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
  /* PLANET TEXTURES IN GOLDEN GLOW (Gemini, Nov 29; opts.ballPic(name, ring) gives {url, ext} or null): the true-place ball becomes the
     textured, sunlit planet inside a soft golden disc; halo is the glow color (gold, or silver for transits on two planet rings) */
  const LIT=(c,t)=>{const m=/^#([0-9a-f]{6})$/i.exec(String(c));if(!m)return c;const n=parseInt(m[1],16),q=x=>Math.round(x+(255-x)*t);return '#'+[n>>16,n>>8&255,n&255].map(v=>q(v).toString(16).padStart(2,'0')).join('')};   /* a lighter tint of an aspect color: highlighted aspects glow brighter (Gemini, Nov 29) */
- const TBALL=(k,ri,d,halo,tit)=>{const p=opts.ballPic&&opts.ballPic(k,ri);if(!p||!p.url)return null;const r=3.3,e=r*(p.ext||1),X=f(d[0]),Y=f(d[1]);
+ const BALLD={};const TBALL=(k,ri,d,halo,tit)=>{const p=opts.ballPic&&opts.ballPic(k,ri);if(!p||!p.url)return null;const r=3.3,e=r*(p.ext||1),X=f(d[0]),Y=f(d[1]);BALLD[k+'|'+ri]={x:d[0],y:d[1],dist:p.dist};
   return `<circle cx="${X}" cy="${Y}" r="7.4" fill="${halo}" opacity=".22"/><circle cx="${X}" cy="${Y}" r="5.2" fill="${halo}" opacity=".38"/><image href="${p.url}" data-ph="1"${p.flip?` transform="matrix(-1 0 0 1 ${f(2*d[0])} 0)"`:''} x="${f(d[0]-e)}" y="${f(d[1]-e)}" width="${f(2*e)}" height="${f(2*e)}"/><circle cx="${X}" cy="${Y}" r="${f(r+.35)}" fill="none" stroke="${halo}" stroke-width=".6" opacity=".9"><title>${tit}</title></circle>`};
  const BALLS=[],R2P=RING2&&opts.ring2Style==='planet',pcK=k=>(C.pl&&C.pl[k])||T.pl[k]||T.gold;
  const RCOL=T.ringCols||[];
@@ -848,10 +851,10 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
     x._top=raw(rc+gs*.6);
     if(rr>hi+.5||rr<RH){const o=rr>hi?1:-1,t0=raw(rc+o*gs*.62),t1=raw(rc+o*gs*1.02),L=Math.hypot(t1[0]-t0[0],t1[1]-t0[1])||1,ux=(t1[0]-t0[0])/L,uy=(t1[1]-t0[1])/L,w=gs*.22;
      lift+=`<path d="M${f(t1[0])} ${f(t1[1])}L${f(t0[0]-uy*w)} ${f(t0[1]+ux*w)}L${f(t0[0]+uy*w)} ${f(t0[1]-ux*w)}Z" fill="${String(c).startsWith('url')?T.gold:c}" opacity=".9"><title>${x.k} is farther ${rr>hi?'north':'south'} of the ecliptic than the wheel shows</title></path>`}}
-   if(LAT){const t2=xy(x.l,tb+sd*TL),e=x._top;h+=lift?`<g class="eawlift" data-pl="${x.k}" data-ring="${ri||0}" style="cursor:pointer">${lift}</g>`:''}   /* Gemini, Nov 29: a click on a planet's true place among the stars opens Planet Info, like its glyph */
+   if(LAT){const t2=xy(x.l,tb+sd*TL),e=x._top;h+=lift?`<g class="eawlift" data-pl="${x.k}" data-ring="${ri||0}" data-bk="${x.k}|${ri||0}" style="cursor:pointer">${lift}</g>`:''}   /* Gemini, Nov 29: a click on a planet's true place among the stars opens Planet Info, like its glyph */
    /* no pointer lines anywhere (Gemini, Dec 1, global): the ticks on the ring are all we need */
    /* NO POINTERS (Gemini, Dec 1, global): the long lines from a glyph to its ring tick are gone; the position dashes show the spot */
-   h+=`<g class="eawp" data-pl="${x.k}" data-ring="${ri||0}"><title>${hov(x,Pp,ri)}</title>`+(sh?`<g filter="url(#eawglow)">${pg(x.k,g[0],g[1],gs,'url(#eawgg)')}</g>`:pg(x.k,g[0],g[1],gs,c));
+   h+=`<g class="eawp" data-pl="${x.k}" data-ring="${ri||0}"><title>${hov(x,Pp,ri)}</title>`+(sh?`<g filter="url(#eawglow)">${pg(x.k,g[0],g[1],gs,'url(#eawgg)')}</g>`:(main&&pm==='planet'&&T.glow>.5&&C.glow!==0&&!String(c).startsWith('url')?(gc=>`<g opacity=".5" filter="url(#eawph)">${pg(x.k,g[0],g[1],gs,gc)}</g><g opacity=".5" filter="url(#eawph2)">${pg(x.k,g[0],g[1],gs,gc)}</g>`)(PGL[x.k]||c):'')+pg(x.k,g[0],g[1],gs,c));
    if(DO){let d=at(x,R.g-Math.max(R.g-R.d,gs*.56+R.ds*xk*.62)+SD);if(RING2){   /* degrees beside the glyph when its neighbor leaves room (Gemini, Nov 26), on the later-degree side first; in a crowded run they tuck under the glyph */
      const need=(gs*.5+R.ds*xk*1.3+gs*.5)/R.g*57.3,ds=list.filter(y=>y!==x).map(y=>((y.d-x.d+540)%360)-180),nx=Math.min(360,...ds.filter(v=>v>=0)),pv=Math.min(360,...ds.filter(v=>v<0).map(v=>-v)),side=nx>=need?1:pv>=need?-1:0;
      if(side){const a=at(x,R.g),b=xy(x.d+side,R.g),c0=xy(x.d,R.g),tx0=b[0]-c0[0],ty0=b[1]-c0[1],L=Math.hypot(tx0,ty0)||1,o=gs*.5+R.ds*xk*.62;d=[a[0]+tx0/L*o,a[1]+ty0/L*o]}}   /* degree only rounds: 30 minutes or more goes up (Gemini, Nov 24), held at 29 so it never reads as the next sign */h+=txd(T,opts,Math.min(29,q.d+(q.m>=30?1:0))+'°',d[0],d[1],R.ds*xk,rx?T.ret:ink,700,1)}
@@ -898,6 +901,7 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
   if(B.near&&B.near.length){const nt=Math.max(...B.near.map(p=>dot(p,u)))+1.5;rs=Math.max(r1+2,Math.min(top-1,nt));qe=Math.min(c.ax?top:ra-2,rs+k*.75);if(c.ax)qe=Math.max(qe,q2)}
   const pts=[c.b,P(q1,0),P(Math.max(q1+Math.min(k,Math.max(1,r1-q1)),r1),D),P(rs,D),P(qe,0),c.a];
   return `<path d="M${pts.map(p=>f(p[0])+' '+f(p[1])).join('L')}" fill="none" ${c.st} stroke-linejoin="round"/>`}return `<line x1="${f(c.a[0])}" y1="${f(c.a[1])}" x2="${f(c.b[0])}" y2="${f(c.b[1])}" ${c.st}/>`});
+ h=occult(h,BALLD);
  return h+'</g></svg>'}
 /* one listener per root: a single tap waits a moment so a double tap is not read as two taps */
 /* pinch to zoom on phones (Gemini, Nov 13: an imperative wherever the wheel appears on mobile): two fingers zoom about their
@@ -957,6 +961,19 @@ function draconic(P,cu,nd){const n=nd!=null?nd:P&&P.Node;if(!isFinite(n))return 
 /* WHO GETS FACING NORTH (Gemini, Dec 8, global): only southern charts whose Midheaven culminates NORTH of overhead. In the southern tropics the
    MC can culminate in the south (its declination below the latitude); those charts face south like a northern chart, so no compass flip.
    South of the Tropic of Capricorn the MC is always north. With no MC (birth time unknown) any southern place keeps the option. */
+/* OCCULTATIONS (Gemini, Dec 14, global): the balls at the true places among the stars are drawn far to near by true
+   distance, so the nearer body is in front (the Sun before Jupiter, the Moon before almost anything). Where a nearer
+   ball covers a farther one of the same chart it turns slightly transparent, so the one behind still shows through. */
+function occult(h,BD){const re=/<g class="eawlift"[^>]*data-bk="([^"]+)"[^>]*>[\s\S]*?<\/g>/g,G=[];let m,last=-1;
+ while((m=re.exec(h))){G.push({s:m[0],k:m[1],i:G.length});last=m.index}
+ if(G.length<2)return h;
+ const info=g=>BD[g.k]||{},dd=g=>{const v=info(g).dist;return v==null||!isFinite(v)?1e9:v};
+ const S=G.slice().sort((a,b)=>dd(b)-dd(a)||a.i-b.i),out=[];
+ S.forEach((g,j)=>{const A=info(g),ring=g.k.split('|')[1];let s=g.s;
+  const over=A.x!=null&&S.slice(0,j).some(o=>{const B=info(o);return o.k.split('|')[1]===ring&&B.x!=null&&dd(o)>dd(g)&&Math.hypot(A.x-B.x,A.y-B.y)<10.4});
+  if(over)s=s.replace('<g class="eawlift"','<g class="eawlift" opacity=".7"');out.push(s)});
+ let k=0;const marked=h.replace(re,()=>(++k===G.length?'\u0000OCC\u0000':''));
+ return marked.replace('\u0000OCC\u0000',()=>out.join(''))}
 function facesNorth(lat,mc){if(lat==null||!(lat<0))return false;if(mc==null||isNaN(mc))return true;const r=Math.PI/180,dec=Math.asin(Math.sin(23.4392911*r)*Math.sin(mc*r))/r;return dec>lat}
 window.EAWheel={facesNorth,svg,draconic,mirror,kindColors:KIND,decans:DEC,bounds:BND,ASPECTS,findAspects,legend,attach,zoomReset,themes:THEMES,spread,planetColors:{dark:PCD,light:PCL}};
 })();
