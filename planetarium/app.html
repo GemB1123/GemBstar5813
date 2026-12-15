@@ -14371,27 +14371,29 @@ const IC={  /* line art, 24 x 24, stroke = currentColor */
    On a computer (Gemini, Dec 14) a click on Armillary or Constellations opens its row; a click on a small icon turns it on or off;
    right-click or hold opens its short panel. def = what a tap turns on when nothing was remembered (Sky's SUBDEF). */
 const DIVS=[['decans','Decans (Chaldean Faces)'],['bounds','Egyptian Bounds'],['nak','Nakshatras (27)'],['mans','Arabic Lunar Mansions (28)'],['mul','Path Of The Moon (MUL.APIN, 18)']];
+/* Gemini, Dec 15: "Heaven" (the sky's circles, zodiac, and grids) and "Earth" (ground, every horizon setting, and the atmosphere) */
 const B={
  chart:{ic:'chart',nm:'Chart Wheel',set:['cw'],sec:'bi'},
  clock:{ic:'clock',nm:'Time Machine',clock:1},
- arm:{ic:'arm',nm:'Lines, Zodiac, And Grids',row:['circ','horz','zod','div','decn','grids']},
- cons:{ic:'cons',nm:'Stars And Planets',row:['figs','snm','planets','mw','sky']},
+ arm:{ic:'arm',nm:'Heaven',row:['circ','zod','div','decn','grids']},
+ cons:{ic:'cons',nm:'Stars And Planets',row:['figs','snm','planets','mw']},
  houses:{ic:'houses',nm:'Houses',set:['hs'],opts:['hs'],more:'houses'},
- land:{ic:'land',nm:'Landscape',set:['ground'],opts:['ground','atm','card','icard','ticks','zn'],more:'land',moreNm:'Landscapes And More'},
+ land:{ic:'land',nm:'Earth',row:['eground','horz','sky']},
+ eground:{ic:'land',nm:'Ground',set:['ground'],opts:['ground'],more:'land',moreNm:'Landscapes And More'},
  moon:{ic:'moon',nm:'Moon App',act:'moonapp'},
  stencil:{ic:'stencil',nm:'Sky Stencil',act:'skystencil'},
  fn:{ic:'compass',nm:'Facing North',act:'plnfn',south:1},
  circ:{ic:'circ',nm:'Circles',set:['ecl','eq','mer'],opts:['ecl','eq','mer','pv','geq']},
- horz:{ic:'horz',nm:'Horizon',set:['hor'],opts:['hor','card','icard','ticks','zn']},
+ horz:{ic:'horz',nm:'Horizon',set:['hor'],opts:['hor','card','icard','ticks','zn','grid']},
  zod:{ic:'zod',nm:'Zodiac',set:['band'],opts:['band','ball'],more:'zodiac',moreNm:'Zodiac Systems'},
  div:{ic:'div',nm:'Divisions',div:1},
  decn:{ic:'decl',nm:'Declination',set:['drain','dsol','dcusp','dlun'],def:['dsol','dlun'],opts:['drain','dsol','dcusp','dlun','dgly']},
- grids:{ic:'grids',nm:'Grids',set:['grid','egrid','lgrid'],def:['lgrid'],opts:['grid','egrid','lgrid']},
+ grids:{ic:'grids',nm:'Grids',set:['egrid','lgrid'],def:['lgrid'],opts:['egrid','lgrid']},
  figs:{ic:'cons',nm:'Constellations',set:['lines','cnames'],def:['lines'],opts:['lines','cnames']},
  snm:{ic:'stars',nm:'Star Names',set:['snames'],opts:['stars','snames']},
  planets:{ic:'planets',nm:'Planets',set:['planets'],opts:['planets','pnames','real','eye']},
  mw:{ic:'mw',nm:'Milky Way',set:['mw'],opts:['mw','gc']},
- sky:{ic:'sky',nm:'Daylight',set:['atm'],opts:['atm']}};
+ sky:{ic:'sky',nm:'Atmosphere',set:['atm'],opts:['atm']}};
 /* Gemini, Dec 15: no Time Machine (clock) button; the bar always shows the Time Machine */
 const BAR=['chart','arm','cons','houses','land','moon','stencil','fn'];
 const L=()=>window.EA_PLN;
