@@ -115,7 +115,7 @@
   }, true);
   W.EAIdle = {asleep, mine, report: pages, show, state: ST};
 })();
-</script><title>Earthstrology Planetarium</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="The living sky from where you stand, with the zodiac, houses, and your chart."><script>window.EA_PLNAPP=1</script>
+</script><title>Earthstrology Planetarium</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="The living sky from where you stand, with the zodiac, houses, and your chart."><script>window.EA_PLNAPP=1</script><style>html{background:#03040a}html:not(.plnapp-ready) body>*{visibility:hidden!important}html:not(.plnapp-ready) body::after{content:"Earthstrology Planetarium";visibility:visible;position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 70%,#101530,#03040a 70%);color:#9a9ca6;font:500 15px/1 Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;z-index:2147483647}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>:root{color-scheme:dark;--col:#d1ab74;--ink:#efe3c8;--dim:#a99b80}
 html,body{margin:0;height:100%;overflow:hidden;background:#05060b;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
@@ -14276,7 +14276,7 @@ html.plnapp #dock>[data-id="date"]{order:3}html.plnapp #dock>[data-id="time"]{or
 html.plnapp .plnzbar{display:none!important}
 html.plnapp #dock>#pa-tail{order:40;display:flex;gap:4px;flex:none}
 /* the camera stays the Device's own (the bar redraws itself, so it can't live inside); it sits over the bar's right end, which leaves room for it */
-html.plnapp #stage #dock{padding-right:58px!important}
+html.plnapp #stage #dock{padding-right:74px!important}
 html.plnapp #stage #imgx{left:calc(var(--fx,0px) + var(--fw,1440px) - 12px - 54px)!important;top:calc(var(--fy,0px) + var(--fh,900px) - 56px + 7px)!important;right:auto!important;z-index:40!important;visibility:visible!important}
 .pa-t{height:34px;min-width:34px;padding:0 8px;border-radius:9px;border:1.5px solid #9a9ca6;background:none;color:#d9dbe2;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .pa-t.pa-w{font-size:12.5px}
@@ -14320,13 +14320,20 @@ html.plnapp #dock .dkcam{display:none!important}
 #pa-sheet .ps-g{break-inside:avoid;margin:0 0 8px}
 #pa-sheet .ps-g h4{margin:2px 8px 2px;font:700 11px/1.4 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#d9dbe2;opacity:.85}
 #pa-bar .pa-b.pa-more::after{display:none}
-/* the named menu strip (Gemini, Dec 14: named dropdown menus for desktop) */
-body>#pa-bar{position:fixed;left:50%;transform:translateX(-50%);z-index:2147481900;padding:5px 6px;border-radius:12px;gap:4px;
- background:linear-gradient(160deg,#5b5d64,#3d3e44);border:1.5px solid #9a9ca6;box-shadow:0 6px 20px rgba(0,0,0,.4)}
-body>#pa-bar .pa-b{width:auto;height:34px;padding:0 11px 0 9px;display:flex;align-items:center;gap:7px;color:#c4c6ce}
-body>#pa-bar .pa-b svg{width:18px;height:18px;flex:none}
-body>#pa-bar .pa-b em{font:600 12.5px/1 Inter,system-ui,sans-serif;font-style:normal;white-space:nowrap}
-body>#pa-bar .pa-b.on{color:#fff}
+/* names show when the mouse rests on an icon (Gemini, Dec 15) */
+#pa-bar .pa-b::before,#pa-tail [data-nm]::before{content:attr(data-nm);position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);padding:5px 9px;border-radius:7px;
+ background:#2e2f34;border:1px solid #9a9ca6;color:#eef0f5;font:600 12px/1 Inter,system-ui,sans-serif;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s .25s;z-index:5}
+#pa-bar .pa-b:hover::before,#pa-bar .pa-b:focus-visible::before,#pa-tail [data-nm]:hover::before,#pa-tail [data-nm]:focus-visible::before{opacity:1}
+#pa-tail .pa-mu{position:relative;width:38px;padding:0;display:grid;place-items:center}
+#pa-tail .pa-mu svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#pa-tail .pa-mu.on{color:#fff;border-color:#d9dbe2;background:rgba(217,219,226,.12)}
+/* menus open at the lower left, move by their title bar, and resize from the lower-right corner (Gemini, Dec 15) */
+#pa-sheet{resize:both;overflow:hidden;min-width:240px;min-height:160px}
+#pa-sheet .ps-h{cursor:move;touch-action:none;user-select:none}
+#pa-sheet .ps-b{flex:1 1 auto;min-height:0}
+#pa-sheet.ps-drag{opacity:.92}
+#pa-sheet .ps-f{align-items:center;padding-right:22px}
+#pa-sheet .ps-x2[hidden]{display:none}
 </style><script>/* Stand-alone Planetarium (Gemini, Dec 12 2026): opens straight into the sky, full screen, and carries the
    Earthstrology Sky app's menu bar along the bottom (Gemini chose the bottom, like Sky).
    Sky's pattern (Po's map, /mnt/project-files/skymode/sky-menus-for-galileo.md): tap an icon to turn its layers on or
@@ -14365,10 +14372,10 @@ const IC={  /* line art, 24 x 24, stroke = currentColor */
    right-click or hold opens its short panel. def = what a tap turns on when nothing was remembered (Sky's SUBDEF). */
 const DIVS=[['decans','Decans (Chaldean Faces)'],['bounds','Egyptian Bounds'],['nak','Nakshatras (27)'],['mans','Arabic Lunar Mansions (28)'],['mul','Path Of The Moon (MUL.APIN, 18)']];
 const B={
- chart:{ic:'chart',nm:'Chart',set:['cw'],sec:'bi'},
- clock:{ic:'clock',nm:'Clock',clock:1},
- arm:{ic:'arm',nm:'Armillary',row:['circ','horz','zod','div','decn','grids']},
- cons:{ic:'cons',nm:'Constellations',row:['figs','snm','planets','mw','sky']},
+ chart:{ic:'chart',nm:'Chart Wheel',set:['cw'],sec:'bi'},
+ clock:{ic:'clock',nm:'Time Machine',clock:1},
+ arm:{ic:'arm',nm:'Lines, Zodiac, And Grids',row:['circ','horz','zod','div','decn','grids']},
+ cons:{ic:'cons',nm:'Stars And Planets',row:['figs','snm','planets','mw','sky']},
  houses:{ic:'houses',nm:'Houses',set:['hs'],opts:['hs'],more:'houses'},
  land:{ic:'land',nm:'Landscape',set:['ground'],opts:['ground','atm','card','icard','ticks','zn'],more:'land',moreNm:'Landscapes And More'},
  moon:{ic:'moon',nm:'Moon App',act:'moonapp'},
@@ -14380,11 +14387,11 @@ const B={
  div:{ic:'div',nm:'Divisions',div:1},
  decn:{ic:'decl',nm:'Declination',set:['drain','dsol','dcusp','dlun'],def:['dsol','dlun'],opts:['drain','dsol','dcusp','dlun','dgly']},
  grids:{ic:'grids',nm:'Grids',set:['grid','egrid','lgrid'],def:['lgrid'],opts:['grid','egrid','lgrid']},
- figs:{ic:'cons',nm:'Figures',set:['lines','cnames'],def:['lines'],opts:['lines','cnames']},
+ figs:{ic:'cons',nm:'Constellations',set:['lines','cnames'],def:['lines'],opts:['lines','cnames']},
  snm:{ic:'stars',nm:'Star Names',set:['snames'],opts:['stars','snames']},
  planets:{ic:'planets',nm:'Planets',set:['planets'],opts:['planets','pnames','real','eye']},
  mw:{ic:'mw',nm:'Milky Way',set:['mw'],opts:['mw','gc']},
- sky:{ic:'sky',nm:'Sky',set:['atm'],opts:['atm']}};
+ sky:{ic:'sky',nm:'Daylight',set:['atm'],opts:['atm']}};
 const BAR=['chart','clock','arm','cons','houses','land','moon','stencil','fn'];
 const L=()=>window.EA_PLN;
 let mem={};try{mem=JSON.parse(localStorage.getItem(MEMK)||'{}')||{}}catch(e){}
@@ -14419,11 +14426,27 @@ function hold(k,el){const b=B[k];
  tap(k,el)}
 let sheet=null,sheetFor='',sheetEl=null;
 function openSheet(k,el){if(!sheet){sheet=document.createElement('div');sheet.id='pa-sheet';sheet.setAttribute('role','dialog');document.body.appendChild(sheet);
-  sheet.addEventListener('click',sheetClick);sheet.addEventListener('dblclick',e=>{if(!e.target.closest('button'))closeSheet()})}
+  sheet.addEventListener('click',sheetClick);sheet.addEventListener('pointerdown',dragSheet);watchSize();sheet.addEventListener('dblclick',e=>{if(!e.target.closest('button'))closeSheet()})}
  if(!(el&&row.contains(el)))closeRow();
- sheetFor=k;sheetEl=el;sheet.setAttribute('aria-label',B[k].nm);fillSheet();sheet.hidden=false;place();const f=sheet.querySelector('.ps-r');f&&f.focus()}
-function place(){if(!sheet||sheet.hidden||!sheetEl)return;const r=sheetEl.getBoundingClientRect(),w=sheet.offsetWidth;
- sheet.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';sheet.style.top=Math.max(8,r.top-sheet.offsetHeight-10)+'px'}
+ sheetFor=k;sheetEl=el;sheet.dataset.sized='';sheet.setAttribute('aria-label',B[k].nm);fillSheet();sheet.hidden=false;place();
+ requestAnimationFrame(()=>{sheet.dataset.sized=sheetFor+':'+sheet.offsetWidth+'x'+sheet.offsetHeight});const f=sheet.querySelector('.ps-r');f&&f.focus()}
+const POPK='plnapp-pops';let pops={};try{pops=JSON.parse(localStorage.getItem(POPK)||'{}')||{}}catch(e){}
+const keepPops=()=>{try{localStorage.setItem(POPK,JSON.stringify(pops))}catch(e){}};
+function place(){if(!sheet||sheet.hidden)return;const q=pops[sheetFor]||{};
+ sheet.style.width=q.w?q.w+'px':'';sheet.style.height=q.h?q.h+'px':'';
+ const w=sheet.offsetWidth,h=sheet.offsetHeight,d=dock(),dt=d&&d.getBoundingClientRect().height?d.getBoundingClientRect().top:innerHeight;
+ const l=q.l!=null?q.l:12,t=q.t!=null?q.t:dt-h-10;
+ sheet.style.left=Math.max(0,Math.min(innerWidth-Math.min(w,120),l))+'px';sheet.style.top=Math.max(0,Math.min(innerHeight-40,t))+'px';scrollX2()}
+function scrollX2(){const bd=sheet&&sheet.querySelector('.ps-b'),x2=sheet&&sheet.querySelector('.ps-x2');if(bd&&x2)x2.hidden=bd.scrollHeight<=bd.clientHeight+2}
+function dragSheet(e){const h=e.target.closest('.ps-h');if(!h||e.target.closest('button')||e.button)return;e.preventDefault();
+ const r=sheet.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;sheet.classList.add('ps-drag');
+ const mv=ev=>{sheet.style.left=Math.max(0,Math.min(innerWidth-80,ev.clientX-dx))+'px';sheet.style.top=Math.max(0,Math.min(innerHeight-40,ev.clientY-dy))+'px'};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);sheet.classList.remove('ps-drag');
+  const q=pops[sheetFor]=pops[sheetFor]||{};q.l=parseFloat(sheet.style.left);q.t=parseFloat(sheet.style.top);keepPops()};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up)}
+let rsz=0;function watchSize(){if(!window.ResizeObserver)return;new ResizeObserver(()=>{if(sheet.hidden||!sheetFor||!sheet.dataset.sized)return;clearTimeout(rsz);rsz=setTimeout(()=>{
+ const w=sheet.offsetWidth,h=sheet.offsetHeight,q=pops[sheetFor]=pops[sheetFor]||{};if(Math.abs((q.w||0)-w)<2&&Math.abs((q.h||0)-h)<2)return;
+ if(sheet.dataset.sized!==sheetFor+':'+w+'x'+h){q.w=w;q.h=h;q.l=parseFloat(sheet.style.left);q.t=parseFloat(sheet.style.top);keepPops()}scrollX2()},150)}).observe(sheet)}
 function closeSheet(){if(!sheet||sheet.hidden)return;sheet.hidden=true;sheetFor='';sheetEl=null}
 const rowsOf=b=>b.div?(()=>{const v=L().val('div')||'none';return [['none','Off'],...DIVS].map(([id,nm])=>`<button type="button" class="ps-r ps-rad" role="radio" data-dv="${id}" aria-checked="${v===id}"><i></i><span><b>${nm}</b></span></button>`).join('')})()
  :b.opts.map(id=>{const t=tget(id)||[id,'',id,''];return `<button type="button" class="ps-r" role="switch" data-o="${id}" aria-checked="${L().get(id)}"><i></i><span><b>${t[2]}</b>${t[3]?`<small>${t[3]}</small>`:''}</span></button>`}).join('');
@@ -14433,13 +14456,13 @@ function fillSheet(){const b=B[sheetFor];if(!b)return;
   sheet.classList.add('ps-wide');
   sheet.innerHTML=`<div class="ps-h"><b>${b.nm}</b><button type="button" class="ps-x" data-sx aria-label="Close" title="Close (Escape)">×</button></div><div class="ps-b">`+
    b.row.map(j=>`<section class="ps-g" aria-label="${B[j].nm}"><h4>${B[j].nm}</h4>${rowsOf(B[j])}</section>`).join('')+
-   `</div><div class="ps-f">${mores}<button type="button" class="ps-q" data-rd>Restore Defaults</button></div>`;
+   `</div><div class="ps-f">${mores}<button type="button" class="ps-q" data-rd>Restore Defaults</button><button type="button" class="ps-x ps-x2" data-sx aria-label="Close" title="Close (Escape)" hidden>×</button></div>`;
   if(fo){const f=sheet.querySelector(`[data-o="${fo}"],[data-dv="${fo}"]`);f&&f.focus()}return}
  sheet.classList.remove('ps-wide');const fo=document.activeElement&&sheet.contains(document.activeElement)?(document.activeElement.dataset.o||document.activeElement.dataset.dv||''):'';
  let h=`<div class="ps-h"><b>${b.nm}</b><button type="button" class="ps-x" data-sx aria-label="Close" title="Close (Escape)">×</button></div><div class="ps-b">`;
  if(b.div){const v=L().val('div')||'none';h+=[['none','Off'],...DIVS].map(([id,nm])=>`<button type="button" class="ps-r ps-rad" role="radio" data-dv="${id}" aria-checked="${v===id}"><i></i><span><b>${nm}</b></span></button>`).join('')}
  else h+=b.opts.map(id=>{const t=tget(id)||[id,'',id,''];return `<button type="button" class="ps-r" role="switch" data-o="${id}" aria-checked="${L().get(id)}"><i></i><span><b>${t[2]}</b>${t[3]?`<small>${t[3]}</small>`:''}</span></button>`}).join('');
- h+='</div><div class="ps-f">'+(b.more?`<button type="button" class="ps-m" data-more="${b.more}">${b.moreNm||'More'}</button>`:'')+'<button type="button" class="ps-q" data-rd>Restore Defaults</button></div>';
+ h+='</div><div class="ps-f">'+(b.more?`<button type="button" class="ps-m" data-more="${b.more}">${b.moreNm||'More'}</button>`:'')+'<button type="button" class="ps-q" data-rd>Restore Defaults</button><button type="button" class="ps-x ps-x2" data-sx aria-label="Close" title="Close (Escape)" hidden>×</button></div>';
  sheet.innerHTML=h;if(fo){const f=sheet.querySelector(`[data-o="${fo}"],[data-dv="${fo}"]`);f&&f.focus()}}
 function sheetClick(e){e.stopPropagation();const t=e.target.closest('button');if(!t)return;const b=B[sheetFor];
  if(t.hasAttribute('data-sx'))return closeSheet();
@@ -14448,9 +14471,9 @@ function sheetClick(e){e.stopPropagation();const t=e.target.closest('button');if
  else if(t.dataset.dv){const v=t.dataset.dv;if(v!=='none'){mem.div=v;keep()}L().set({div:v})}
  else if(t.hasAttribute('data-rd')){const o={};(b.row?b.row.map(j=>B[j]):[b]).forEach(x=>{if(x.div)o.div='none';else x.opts.forEach(id=>o[id]=tdef(id))});
   if('snames' in o)o.snames=false;if('cnames' in o)o.cnames=false;(b.row||[sheetFor]).forEach(j=>delete mem[j]);keep();L().set(o)}
- fillSheet();place();sync()}
+ fillSheet();scrollX2();sync()}
 const btn=(k,small)=>{const b=B[k],rw=!!b.row,more=!!(b.opts||b.div||b.sec);
- return `<button type="button" class="pa-b${small?' pa-s':''}${rw||more?' pa-more':''}" data-pa="${k}" aria-pressed="false" aria-label="${b.nm}" title="${b.nm}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[b.ic]}</svg>${small||DESK?`<em>${b.nm}</em>`:''}</button>`};
+ return `<button type="button" class="pa-b${small?' pa-s':''}${rw||more?' pa-more':''}" data-pa="${k}" aria-pressed="false" aria-label="${b.nm}" data-nm="${b.nm}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[b.ic]}</svg>${small?`<em>${b.nm}</em>`:''}</button>`};
 let bar,row,rowFor='';
 function build(){bar=document.createElement('span');bar.id='pa-bar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Planetarium menu');bar.innerHTML=BAR.map(k=>btn(k)).join('');
  row=document.createElement('div');row.id='pa-row';row.setAttribute('role','toolbar');row.hidden=true;document.body.appendChild(row);
@@ -14460,8 +14483,9 @@ function build(){bar=document.createElement('span');bar.id='pa-bar';bar.setAttri
 /* Gemini, Dec 12: AS To DS, zoom, and the camera ride on the same bar, at its right end */
 let tail=null;
 function mkTail(){tail=document.createElement('span');tail.id='pa-tail';
- tail.innerHTML='<button type="button" class="pa-t pa-w" data-z="wide" title="AS To DS: the Ascendant to the Descendant, facing the nonagesimal">AS To DS</button><button type="button" class="pa-t" data-z="out" aria-label="Zoom Out" title="Zoom Out">−</button><button type="button" class="pa-t" data-z="in" aria-label="Zoom In" title="Zoom In">+</button>';
- tail.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;e.stopPropagation();L().zoom(b.dataset.z)})}
+ tail.innerHTML='<button type="button" class="pa-t pa-w" data-z="wide" title="AS To DS: the Ascendant to the Descendant, facing the nonagesimal">AS To DS</button><button type="button" class="pa-t" data-z="out" aria-label="Zoom Out" title="Zoom Out">−</button><button type="button" class="pa-t" data-z="in" aria-label="Zoom In" title="Zoom In">+</button><button type="button" class="pa-t pa-mu" data-mu aria-pressed="false" aria-label="Music" data-nm="Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>';
+ tail.addEventListener('click',e=>{const m=e.target.closest('[data-mu]');if(m){e.stopPropagation();const on=m.getAttribute('aria-pressed')!=='true';m.setAttribute('aria-pressed',String(on));m.classList.toggle('on',on);try{localStorage.setItem('plnapp-music',on?'1':'0')}catch(x){}return}
+ const b=e.target.closest('[data-z]');if(!b)return;e.stopPropagation();L().zoom(b.dataset.z)})}
 /* the app is the sky only: whatever in the Device underneath tries to leave it (a click beside the sky, Escape, a menu),
    it comes straight back (Gemini, Dec 12: it fell back to the Device's chart wheel several times) */
 let back=0;
@@ -14470,7 +14494,6 @@ function stay(){const A=window.__app,st=document.getElementById('stage'),slot=do
  else if(st&&!st.classList.contains('nomenu')&&window.__hideMenus){back=requestAnimationFrame(()=>{back=0;window.__hideMenus(true)})}}
 /* Gemini, Dec 14 (desktop): the named menus get their own strip, centered just above the Time Machine bar */
 function seat(){stay();const d=dock();if(!d||!bar)return;if(!tail)mkTail();if(tail.parentNode!==d)d.appendChild(tail);
- if(DESK){if(bar.parentNode!==document.body)document.body.appendChild(bar);perch();return}
  const now=d.querySelector('.nowb');if(!now){if(bar.parentNode!==d)d.prepend(bar);return}
  if(bar.nextElementSibling!==now)now.before(bar)}
 function perch(){const d=dock();if(!d||!bar)return;const r=d.getBoundingClientRect(),hid=document.documentElement.classList.contains('plnapp-notm')||!r.height;
@@ -14492,16 +14515,17 @@ function sync(){if(!bar||!L())return;document.querySelectorAll('[data-pa]').forE
 window.addEventListener('contextmenu',e=>{const b=e.target.closest&&e.target.closest('[data-pa]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();hold(b.dataset.pa,b)},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(sheet&&!sheet.hidden){closeSheet();e.stopPropagation();const f=rowFor&&row.querySelector('.pa-b');f&&f.focus()}else if(row&&!row.hidden){closeRow();e.stopPropagation()}},true);
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#pa-sheet,#pa-row,#pa-bar'))return;closeSheet();closeRow()},true);
-addEventListener('resize',()=>{closeSheet();closeRow()});
+addEventListener('resize',()=>{closeRow();place()});
 document.addEventListener('click',()=>setTimeout(sync,60));document.addEventListener('keyup',()=>setTimeout(sync,60));
 /* Gemini, Dec 12: opens on the AS To DS view, feet on the ground, facing the nonagesimal; star and constellation names start off */
 function first(){let seen=false;try{seen=localStorage.getItem('plnapp-v2')==='1';localStorage.setItem('plnapp-v2','1')}catch(e){}
- if(!seen)L().set({snames:false,cnames:false});let s3=false;try{s3=localStorage.getItem('plnapp-land1')==='1';localStorage.setItem('plnapp-land1','1')}catch(e){}if(!s3&&window.EA_PLN_LANDS&&EA_PLN_LANDS.qwantani)L().set({scene:'qwantani',ground:true});setTimeout(()=>L().wide(),50)}
+ if(!seen)L().set({snames:false,cnames:false});if(L().get('cw'))L().set({cw:false});let s3=false;try{s3=localStorage.getItem('plnapp-land1')==='1';localStorage.setItem('plnapp-land1','1')}catch(e){}if(!s3&&window.EA_PLN_LANDS&&EA_PLN_LANDS.qwantani)L().set({scene:'qwantani',ground:true});setTimeout(()=>L().wide(),50)}
 /* open the Planetarium full screen; the Device's own opening can override the first try, so keep at it until it holds */
 function go(n){const A=window.__app,st=document.getElementById('stage'),slot=document.querySelector('[data-slot="ground"]');
  if(A&&A.S&&st&&slot){document.documentElement.classList.add('plnapp');if(!bar&&window.EA_PLN){build();first()}
   if(A.S.gv!=='sky'||A.S.synView)slot.click();else if(!st.classList.contains('nomenu')&&window.__hideMenus)window.__hideMenus(true);
-  if(bar)sync()}
+  if(bar)sync();if(bar&&A.S.gv==='sky'&&st.classList.contains('nomenu'))setTimeout(()=>document.documentElement.classList.add('plnapp-ready'),350)}
+ if(n>=40)document.documentElement.classList.add('plnapp-ready');
  if(n<60&&!(bar&&A&&A.S&&A.S.gv==='sky'&&st&&st.classList.contains('nomenu')&&n>12))setTimeout(()=>go(n+1),250)}
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',()=>go(0));else go(0);
 })();
