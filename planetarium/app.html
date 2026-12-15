@@ -3216,7 +3216,7 @@ function plnXY(alt,az){const C=PLN_CFG,r=C.R*(90-alt)/90,a=rad(az);return [C.cx-
 function plnStencilArgs(){const w=plnWhen();return {ms:w.ms,lat:w.lat,lon:w.lon,tz:w.tz,place:(w.place||'').replace(/, USA$/,'')}}
 window.plnStencilArgs=plnStencilArgs;
 /* the stand-alone Planetarium (worlds/planetarium/app/plnapp.js, Gemini Dec 12) drives the layers through this */
-window.EA_PLN={toggles:()=>PLN_TOGGLES,get:id=>!!plnS()[id],set:o=>{Object.assign(plnS(),o);try{save()}catch(e){}renderAll()},
+window.EA_PLN={toggles:()=>PLN_TOGGLES,get:id=>!!plnS()[id],val:id=>plnS()[id],set:o=>{Object.assign(plnS(),o);try{save()}catch(e){}renderAll()},
  sec:id=>{const P=plnS();S.open='ground';P.view='ground';P.sub=id;renderAll()},close:()=>{if(S.open){S.open=null;renderAll()}},
  isOpen:()=>!!S.open,south:()=>plnSouth(),
  zoom:id=>{const P=plnS(),C=PLN_CFG;if(id==='wide'){P.view='ground';P.fov=C.wide;P.alt=0;P.az=plnNonagAz()}else P.fov=Math.max(C.fovMin,Math.min(C.fovMax,P.fov*(id==='in'?1/1.3:1.3)));plnRedraw()},
@@ -14288,11 +14288,37 @@ html.plnapp #imgx .ixb:hover,html.plnapp #imgx .ixb:focus-visible{border-color:#
 /* room for everything on one bar */
 html.plnapp #dock .dkcam{display:none!important}
 #pa-bar .pa-b{width:34px}
+/* Gemini, Dec 14 ("plenty of room on desktop"): the row's small icons carry their names */
+#pa-row .pa-b.pa-s{width:auto;min-width:66px;height:50px;padding:4px 8px 3px;grid-template-rows:22px auto;gap:2px;align-content:center}
+#pa-row .pa-b em{font:600 11px/1.1 Inter,system-ui,sans-serif;font-style:normal;letter-spacing:.01em;white-space:nowrap}
+#pa-row .pa-x{height:50px}
+/* the short panel a right-click or hold opens, just above its icon (Sky's sheet: X, Escape, Restore Defaults) */
+#pa-sheet{position:fixed;z-index:2147482100;width:300px;max-width:calc(100vw - 16px);max-height:calc(100vh - 120px);display:flex;flex-direction:column;
+ border-radius:12px;border:1.5px solid #9a9ca6;background:linear-gradient(160deg,#5b5d64,#3d3e44);color:#eef0f5;box-shadow:0 8px 28px rgba(0,0,0,.5);
+ font:13px/1.3 Inter,system-ui,sans-serif}
+#pa-sheet[hidden]{display:none}
+#pa-sheet .ps-h{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 6px 14px;border-bottom:1px solid rgba(217,219,226,.25)}
+#pa-sheet .ps-h b{font-size:14px;font-weight:650}
+#pa-sheet .ps-x{width:30px;height:28px;border:0;background:none;color:#d9dbe2;font:600 20px/1 Inter,system-ui,sans-serif;cursor:pointer;border-radius:7px}
+#pa-sheet .ps-b{overflow:auto;padding:4px}
+#pa-sheet .ps-r{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:7px 8px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;font:inherit}
+#pa-sheet .ps-r i{flex:none;width:16px;height:16px;margin-top:1px;border:1.5px solid #c4c6ce;border-radius:4px;display:grid;place-items:center}
+#pa-sheet .ps-rad i{border-radius:50%}
+#pa-sheet .ps-r[aria-checked="true"] i{background:#eef0f5;border-color:#eef0f5}
+#pa-sheet .ps-r[aria-checked="true"] i::after{content:"";width:8px;height:4px;border:2px solid #3d3e44;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+#pa-sheet .ps-rad[aria-checked="true"] i::after{width:6px;height:6px;border:0;border-radius:50%;background:#3d3e44;transform:none}
+#pa-sheet .ps-r span{display:flex;flex-direction:column;gap:2px}
+#pa-sheet .ps-r b{font-weight:600}
+#pa-sheet .ps-r small{font-size:11.5px;color:#c9cbd3}
+#pa-sheet .ps-f{display:flex;gap:6px;justify-content:flex-end;padding:7px 8px 8px;border-top:1px solid rgba(217,219,226,.25)}
+#pa-sheet .ps-f button{padding:5px 10px;border-radius:8px;border:1.5px solid #9a9ca6;background:none;color:#eef0f5;font:600 12px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+#pa-sheet .ps-r:hover,#pa-sheet .ps-r:focus-visible{background:rgba(217,219,226,.14);outline:none}
+#pa-sheet .ps-x:hover,#pa-sheet .ps-x:focus-visible,#pa-sheet .ps-f button:hover,#pa-sheet .ps-f button:focus-visible{color:#fff;border-color:#fff;outline:2px solid transparent;background:rgba(217,219,226,.12)}
 </style><script>/* Stand-alone Planetarium (Gemini, Dec 12 2026): opens straight into the sky, full screen, and carries the
    Earthstrology Sky app's menu bar along the bottom (Gemini chose the bottom, like Sky).
    Sky's pattern (Po's map, /mnt/project-files/skymode/sky-menus-for-galileo.md): tap an icon to turn its layers on or
-   off; hold it (0.48 s), right-click it, or press Shift+Enter for more. Armillary and Constellations open a row of
-   smaller icons above the bar; each small icon also taps and holds. X, Escape, or a tap elsewhere closes the row. */
+   off; hold it (0.48 s), right-click it, or press Shift+Enter for its short panel. A click on Armillary or Constellations
+   opens its row of smaller, named icons (Gemini, Dec 14). X, Escape, or a click elsewhere closes the panel, then the row. */
 (function(){'use strict';
 const HOLD=480,MEMK='plnapp-mem';
 const IC={  /* line art, 24 x 24, stroke = currentColor */
@@ -14306,52 +14332,96 @@ const IC={  /* line art, 24 x 24, stroke = currentColor */
  stencil:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><g fill="currentColor" stroke="none"><circle cx="9" cy="8.5" r="1.7"/><circle cx="15" cy="7" r="1"/><circle cx="13.5" cy="13" r="1.2"/><circle cx="8.5" cy="16.5" r=".9"/><circle cx="16" cy="17" r=".8"/></g>',
  compass:'<circle cx="12" cy="12" r="9"/><path d="M12 3.5l2.2 6.3L20.5 12l-6.3 2.2L12 20.5l-2.2-6.3L3.5 12l6.3-2.2Z"/><path d="M12 3.5l2.2 6.3L12 12Z" fill="currentColor"/>',
  lines:'<path d="M2 16Q12 4 22 16"/><path d="M2 9Q12 21 22 9"/>',
+ circ:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(-22 12 12)"/><ellipse cx="12" cy="12" rx="3.5" ry="9"/>',
+ horz:'<path d="M2 15h20"/><path d="M5 15a7 7 0 0 1 14 0" opacity=".7"/><path d="M12 4v3"/>',
+ div:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" opacity=".8"/>',
+ sky:'<path d="M3 17a9 9 0 0 1 18 0"/><circle cx="12" cy="17" r="3"/><path d="M12 6v2M5.5 9l1.4 1.4M18.5 9l-1.4 1.4"/>',
  grids:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.5 7.5h15M4.5 16.5h15"/>',
  decl:'<path d="M3 6h18M3 10h18M3 14h18M3 18h18" opacity=".9"/>',
  zod:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21"/>',
  stars:'<path d="M12 3l2.3 6.2L21 9.6l-5.3 4.1L17.6 21 12 17l-5.6 4 1.9-7.3L3 9.6l6.7-.4Z"/>',
  planets:'<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3" transform="rotate(-20 12 12)"/>',
  mw:'<path d="M3 17C8 15 9 9 21 7"/><path d="M4 20C10 17 12 12 20 11" opacity=".6"/><g fill="currentColor" stroke="none"><circle cx="7" cy="8" r=".9"/><circle cx="16" cy="16" r=".9"/><circle cx="18.5" cy="4" r=".7"/></g>'};
-/* each button: icon, name, layers it turns on and off, the Planetarium section its settings live in, small icons */
+/* each button: icon, name, the layers a tap turns on and off, and what a hold opens.
+   Sky's hierarchy (Gemini, Dec 14: "Earthstrology Sky has the hierarchy for each"; Sky's SUBS in skymode.js):
+   Armillary opens Circles, Horizon, Zodiac, Divisions, Declination, Grids; Constellations opens Figures, Star Names, Planets, Milky Way, Sky.
+   On a computer (Gemini, Dec 14) a click on Armillary or Constellations opens its row; a click on a small icon turns it on or off;
+   right-click or hold opens its short panel. def = what a tap turns on when nothing was remembered (Sky's SUBDEF). */
+const DIVS=[['decans','Decans (Chaldean Faces)'],['bounds','Egyptian Bounds'],['nak','Nakshatras (27)'],['mans','Arabic Lunar Mansions (28)'],['mul','Path Of The Moon (MUL.APIN, 18)']];
 const B={
  chart:{ic:'chart',nm:'Chart',set:['cw'],sec:'bi'},
  clock:{ic:'clock',nm:'Clock',clock:1},
- arm:{ic:'arm',nm:'Armillary',set:['ecl','eq','mer','hor','band'],row:['lines','grids','decl','zod']},
- cons:{ic:'cons',nm:'Constellations',set:['lines'],row:['consl','stars','planets','mw']},
- houses:{ic:'houses',nm:'Houses',set:['hs'],sec:'houses'},
- land:{ic:'land',nm:'Landscape',set:['ground'],sec:'land'},
+ arm:{ic:'arm',nm:'Armillary',row:['circ','horz','zod','div','decn','grids']},
+ cons:{ic:'cons',nm:'Constellations',row:['figs','snm','planets','mw','sky']},
+ houses:{ic:'houses',nm:'Houses',set:['hs'],opts:['hs'],more:'houses'},
+ land:{ic:'land',nm:'Landscape',set:['ground'],opts:['ground','atm','card','icard','ticks','zn'],more:'land',moreNm:'Landscapes And More'},
  moon:{ic:'moon',nm:'Moon App',act:'moonapp'},
  stencil:{ic:'stencil',nm:'Sky Stencil',act:'skystencil'},
  fn:{ic:'compass',nm:'Facing North',act:'plnfn',south:1},
- lines:{ic:'lines',nm:'Sky Lines',set:['ecl','eq','mer','hor','pv','geq'],sec:'lines'},
- grids:{ic:'grids',nm:'Grids',set:['grid','egrid','lgrid'],sec:'grids'},
- decl:{ic:'decl',nm:'Declination',set:['drain','dsol','dcusp','dlun','dgly'],sec:'decl'},
- zod:{ic:'zod',nm:'Zodiac',set:['band','ball'],sec:'zodiac'},
- consl:{ic:'cons',nm:'Constellation Lines',set:['lines'],sec:'cons'},
- stars:{ic:'stars',nm:'Stars',set:['stars'],sec:'objects'},
- planets:{ic:'planets',nm:'Planets',set:['planets','pnames'],sec:'objects'},
- mw:{ic:'mw',nm:'Milky Way',set:['mw','gc'],sec:'objects'}};
+ circ:{ic:'circ',nm:'Circles',set:['ecl','eq','mer'],opts:['ecl','eq','mer','pv','geq']},
+ horz:{ic:'horz',nm:'Horizon',set:['hor'],opts:['hor','card','icard','ticks','zn']},
+ zod:{ic:'zod',nm:'Zodiac',set:['band'],opts:['band','ball'],more:'zodiac',moreNm:'Zodiac Systems'},
+ div:{ic:'div',nm:'Divisions',div:1},
+ decn:{ic:'decl',nm:'Declination',set:['drain','dsol','dcusp','dlun'],def:['dsol','dlun'],opts:['drain','dsol','dcusp','dlun','dgly']},
+ grids:{ic:'grids',nm:'Grids',set:['grid','egrid','lgrid'],def:['lgrid'],opts:['grid','egrid','lgrid']},
+ figs:{ic:'cons',nm:'Figures',set:['lines','cnames'],def:['lines'],opts:['lines','cnames']},
+ snm:{ic:'stars',nm:'Star Names',set:['snames'],opts:['stars','snames']},
+ planets:{ic:'planets',nm:'Planets',set:['planets'],opts:['planets','pnames','real','eye']},
+ mw:{ic:'mw',nm:'Milky Way',set:['mw'],opts:['mw','gc']},
+ sky:{ic:'sky',nm:'Sky',set:['atm'],opts:['atm']}};
 const BAR=['chart','clock','arm','cons','houses','land','moon','stencil','fn'];
 const L=()=>window.EA_PLN;
 let mem={};try{mem=JSON.parse(localStorage.getItem(MEMK)||'{}')||{}}catch(e){}
 const keep=()=>{try{localStorage.setItem(MEMK,JSON.stringify(mem))}catch(e){}};
 const dock=()=>document.getElementById('dock');
+const tget=id=>L().toggles().find(x=>x[0]===id);
+const tdef=id=>{const t=tget(id);return t?!!t[4]:false};
 function isOn(k){const b=B[k];if(b.clock)return !document.documentElement.classList.contains('plnapp-notm');
+ if(b.div){const v=L().val('div');return !!v&&v!=='none'}
+ if(b.row)return b.row.some(j=>isOn(j));
  if(b.set)return b.set.some(id=>L().get(id));return false}
-function tap(k){const b=B[k];closeRow();
+/* a click: a big icon with a row opens (or closes) its row; any other icon turns its layers on or off */
+function tap(k,el){const b=B[k];closeSheet();
+ if(b.row){if(rowFor===k)closeRow();else openRow(k,el||bar.querySelector(`[data-pa="${k}"]`));return}
+ if(!(el&&row.contains(el)))closeRow();
  if(b.act){const t=document.createElement('button');t.dataset.act=b.act;t.hidden=true;document.body.appendChild(t);t.click();t.remove();return sync()}
  if(b.clock){document.documentElement.classList.toggle('plnapp-notm');return sync()}
+ if(b.div){if(isOn(k)){mem.div=L().val('div');keep();L().set({div:'none'})}else L().set({div:mem.div&&mem.div!=='none'?mem.div:'decans'});return sync()}
  if(!b.set)return;const o={};
  if(isOn(k)){mem[k]=b.set.filter(id=>L().get(id));b.set.forEach(id=>o[id]=false)}
- else{let on=mem[k]&&mem[k].length?mem[k]:b.set.filter(id=>{const t=L().toggles().find(x=>x[0]===id);return t&&t[4]});if(!on.length)on=[b.set[0]];on.forEach(id=>o[id]=true)}
+ else{let on=mem[k]&&mem[k].length?mem[k]:b.def||b.set.filter(tdef);if(!on.length)on=[b.set[0]];on.forEach(id=>o[id]=true)}
  keep();L().set(o);sync()}
+/* right-click, hold, or Shift+Enter: the short panel for that icon, just above it */
 function hold(k,el){const b=B[k];
- if(b.row){openRow(k,el);return}
- if(b.sec){closeRow();L().sec(b.sec);return}
+ if(b.row){closeSheet();openRow(k,el);return}
  if(b.clock){document.documentElement.classList.remove('plnapp-notm');sync();return}
- tap(k)}
-const btn=(k,small)=>{const b=B[k],more=!!(b.row||b.sec);
- return `<button type="button" class="pa-b${small?' pa-s':''}${more?' pa-more':''}" data-pa="${k}" aria-pressed="false" aria-label="${b.nm}" title="${b.nm}${more?' (hold or right-click for more)':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[b.ic]}</svg></button>`};
+ if(b.opts||b.div){openSheet(k,el);return}
+ if(b.sec){closeSheet();closeRow();L().sec(b.sec);return}
+ tap(k,el)}
+let sheet=null,sheetFor='',sheetEl=null;
+function openSheet(k,el){if(!sheet){sheet=document.createElement('div');sheet.id='pa-sheet';sheet.setAttribute('role','dialog');document.body.appendChild(sheet);
+  sheet.addEventListener('click',sheetClick);sheet.addEventListener('dblclick',e=>{if(!e.target.closest('button'))closeSheet()})}
+ if(!(el&&row.contains(el)))closeRow();
+ sheetFor=k;sheetEl=el;sheet.setAttribute('aria-label',B[k].nm);fillSheet();sheet.hidden=false;place();const f=sheet.querySelector('.ps-r');f&&f.focus()}
+function place(){if(!sheet||sheet.hidden||!sheetEl)return;const r=sheetEl.getBoundingClientRect(),w=sheet.offsetWidth;
+ sheet.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';sheet.style.top=Math.max(8,r.top-sheet.offsetHeight-10)+'px'}
+function closeSheet(){if(!sheet||sheet.hidden)return;sheet.hidden=true;sheetFor='';sheetEl=null}
+function fillSheet(){const b=B[sheetFor];if(!b)return;const fo=document.activeElement&&sheet.contains(document.activeElement)?(document.activeElement.dataset.o||document.activeElement.dataset.dv||''):'';
+ let h=`<div class="ps-h"><b>${b.nm}</b><button type="button" class="ps-x" data-sx aria-label="Close" title="Close (Escape)">×</button></div><div class="ps-b">`;
+ if(b.div){const v=L().val('div')||'none';h+=[['none','Off'],...DIVS].map(([id,nm])=>`<button type="button" class="ps-r ps-rad" role="radio" data-dv="${id}" aria-checked="${v===id}"><i></i><span><b>${nm}</b></span></button>`).join('')}
+ else h+=b.opts.map(id=>{const t=tget(id)||[id,'',id,''];return `<button type="button" class="ps-r" role="switch" data-o="${id}" aria-checked="${L().get(id)}"><i></i><span><b>${t[2]}</b>${t[3]?`<small>${t[3]}</small>`:''}</span></button>`}).join('');
+ h+='</div><div class="ps-f">'+(b.more?`<button type="button" class="ps-m" data-more="${b.more}">${b.moreNm||'More'}</button>`:'')+'<button type="button" class="ps-q" data-rd>Restore Defaults</button></div>';
+ sheet.innerHTML=h;if(fo){const f=sheet.querySelector(`[data-o="${fo}"],[data-dv="${fo}"]`);f&&f.focus()}}
+function sheetClick(e){e.stopPropagation();const t=e.target.closest('button');if(!t)return;const b=B[sheetFor];
+ if(t.hasAttribute('data-sx'))return closeSheet();
+ if(t.dataset.more){const m=t.dataset.more;closeSheet();closeRow();L().sec(m);return}
+ if(t.dataset.o){const id=t.dataset.o;L().set({[id]:!L().get(id)})}
+ else if(t.dataset.dv){const v=t.dataset.dv;if(v!=='none'){mem.div=v;keep()}L().set({div:v})}
+ else if(t.hasAttribute('data-rd')){const o={};if(b.div)o.div='none';else b.opts.forEach(id=>o[id]=tdef(id));
+  if('snames' in o)o.snames=false;if('cnames' in o)o.cnames=false;delete mem[sheetFor];keep();L().set(o)}
+ fillSheet();place();sync()}
+const btn=(k,small)=>{const b=B[k],rw=!!b.row,more=!!(b.opts||b.div||b.sec);
+ return `<button type="button" class="pa-b${small?' pa-s':''}${rw||more?' pa-more':''}" data-pa="${k}" aria-pressed="false" aria-label="${b.nm}" title="${b.nm}${rw?' (click for more)':more?' (right-click or hold for more)':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[b.ic]}</svg>${small?`<em>${b.nm}</em>`:''}</button>`};
 let bar,row,rowFor='';
 function build(){bar=document.createElement('span');bar.id='pa-bar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Planetarium menu');bar.innerHTML=BAR.map(k=>btn(k)).join('');
  row=document.createElement('div');row.id='pa-row';row.setAttribute('role','toolbar');row.hidden=true;document.body.appendChild(row);
@@ -14375,18 +14445,19 @@ function openRow(k,el){rowFor=k;row.setAttribute('aria-label',B[k].nm);
  row.innerHTML=B[k].row.map(j=>btn(j,1)).join('')+'<button type="button" class="pa-x" aria-label="Close" title="Close (Escape)">×</button>';
  row.hidden=false;const r=el.getBoundingClientRect(),w=row.offsetWidth;row.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';row.style.top=Math.max(8,r.top-row.offsetHeight-10)+'px';
  row.querySelector('.pa-x').onclick=closeRow;sync();const f=row.querySelector('.pa-b');f&&f.focus()}
-function closeRow(){if(!row||row.hidden)return;row.hidden=true;rowFor='';sync()}
+function closeRow(){closeSheet();if(!row||row.hidden)return;row.hidden=true;rowFor='';sync()}
 function wire(root){let t=0,held=false;
  root.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-pa]');if(!b||e.button)return;held=false;clearTimeout(t);t=setTimeout(()=>{held=true;hold(b.dataset.pa,b)},HOLD)});
  ['pointerup','pointerleave','pointercancel'].forEach(n=>root.addEventListener(n,()=>clearTimeout(t)));
- root.addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;e.stopPropagation();if(held){held=false;return}tap(b.dataset.pa)});
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;e.stopPropagation();if(held){held=false;return}tap(b.dataset.pa,b)});
  root.addEventListener('keydown',e=>{const b=e.target.closest('[data-pa]');if(b&&e.key==='Enter'&&e.shiftKey){e.preventDefault();e.stopPropagation();hold(b.dataset.pa,b)}})}
 function sync(){if(!bar||!L())return;document.querySelectorAll('[data-pa]').forEach(b=>{const k=b.dataset.pa,on=k==='arm'||k==='cons'?isOn(k)||rowFor===k:isOn(k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
  const fn=bar.querySelector('[data-pa="fn"]');if(fn){const s=!!document.querySelector('.plnqb .plnfn');fn.hidden=!s;if(s){const on=document.querySelector('.plnqb .plnfn.on');fn.classList.toggle('on',!!on);fn.setAttribute('aria-pressed',String(!!on))}}}
 /* right-click = hold; caught first so the Device's own right-click menu stays shut */
 window.addEventListener('contextmenu',e=>{const b=e.target.closest&&e.target.closest('[data-pa]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();hold(b.dataset.pa,b)},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&row&&!row.hidden){closeRow();e.stopPropagation()}},true);
-document.addEventListener('pointerdown',e=>{if(row&&!row.hidden&&!e.target.closest('#pa-row,#pa-bar'))closeRow()},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(sheet&&!sheet.hidden){closeSheet();e.stopPropagation();const f=rowFor&&row.querySelector('.pa-b');f&&f.focus()}else if(row&&!row.hidden){closeRow();e.stopPropagation()}},true);
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#pa-sheet,#pa-row,#pa-bar'))return;closeSheet();closeRow()},true);
+addEventListener('resize',()=>{closeSheet();closeRow()});
 document.addEventListener('click',()=>setTimeout(sync,60));document.addEventListener('keyup',()=>setTimeout(sync,60));
 /* Gemini, Dec 12: opens on the AS To DS view, feet on the ground, facing the nonagesimal; star and constellation names start off */
 function first(){let seen=false;try{seen=localStorage.getItem('plnapp-v2')==='1';localStorage.setItem('plnapp-v2','1')}catch(e){}
