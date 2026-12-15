@@ -14392,7 +14392,8 @@ const B={
  planets:{ic:'planets',nm:'Planets',set:['planets'],opts:['planets','pnames','real','eye']},
  mw:{ic:'mw',nm:'Milky Way',set:['mw'],opts:['mw','gc']},
  sky:{ic:'sky',nm:'Daylight',set:['atm'],opts:['atm']}};
-const BAR=['chart','clock','arm','cons','houses','land','moon','stencil','fn'];
+/* Gemini, Dec 15: no Time Machine (clock) button; the bar always shows the Time Machine */
+const BAR=['chart','arm','cons','houses','land','moon','stencil','fn'];
 const L=()=>window.EA_PLN;
 let mem={};try{mem=JSON.parse(localStorage.getItem(MEMK)||'{}')||{}}catch(e){}
 const keep=()=>{try{localStorage.setItem(MEMK,JSON.stringify(mem))}catch(e){}};
