@@ -14334,6 +14334,9 @@ html.plnapp #dock .dkcam{display:none!important}
 #pa-sheet.ps-drag{opacity:.92}
 #pa-sheet .ps-f{align-items:center;padding-right:22px}
 #pa-sheet .ps-x2[hidden]{display:none}
+/* Gemini, Dec 15: Music sits at the far right, just left of the camera */
+html.plnapp #pa-tail .pa-mu{position:fixed;left:calc(var(--fx,0px) + var(--fw,1440px) - 12px - 54px - 46px);top:calc(var(--fy,0px) + var(--fh,900px) - 56px + 7px + var(--muy,0px));height:34px;z-index:40}
+html.plnapp #stage #dock{padding-right:110px!important}
 </style><script>/* Stand-alone Planetarium (Gemini, Dec 12 2026): opens straight into the sky, full screen, and carries the
    Earthstrology Sky app's menu bar along the bottom (Gemini chose the bottom, like Sky).
    Sky's pattern (Po's map, /mnt/project-files/skymode/sky-menus-for-galileo.md): tap an icon to turn its layers on or
