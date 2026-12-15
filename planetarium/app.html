@@ -14314,6 +14314,19 @@ html.plnapp #dock .dkcam{display:none!important}
 #pa-sheet .ps-f button{padding:5px 10px;border-radius:8px;border:1.5px solid #9a9ca6;background:none;color:#eef0f5;font:600 12px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
 #pa-sheet .ps-r:hover,#pa-sheet .ps-r:focus-visible{background:rgba(217,219,226,.14);outline:none}
 #pa-sheet .ps-x:hover,#pa-sheet .ps-x:focus-visible,#pa-sheet .ps-f button:hover,#pa-sheet .ps-f button:focus-visible{color:#fff;border-color:#fff;outline:2px solid transparent;background:rgba(217,219,226,.12)}
+/* Desktop dropdowns (Gemini, Dec 14): Armillary and Constellations show every option at once, in named groups */
+#pa-sheet.ps-wide{width:min(720px,calc(100vw - 16px))}
+#pa-sheet.ps-wide .ps-b{column-width:210px;column-gap:6px;padding:6px 6px 2px}
+#pa-sheet .ps-g{break-inside:avoid;margin:0 0 8px}
+#pa-sheet .ps-g h4{margin:2px 8px 2px;font:700 11px/1.4 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#d9dbe2;opacity:.85}
+#pa-bar .pa-b.pa-more::after{display:none}
+/* the named menu strip (Gemini, Dec 14: named dropdown menus for desktop) */
+body>#pa-bar{position:fixed;left:50%;transform:translateX(-50%);z-index:2147481900;padding:5px 6px;border-radius:12px;gap:4px;
+ background:linear-gradient(160deg,#5b5d64,#3d3e44);border:1.5px solid #9a9ca6;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+body>#pa-bar .pa-b{width:auto;height:34px;padding:0 11px 0 9px;display:flex;align-items:center;gap:7px;color:#c4c6ce}
+body>#pa-bar .pa-b svg{width:18px;height:18px;flex:none}
+body>#pa-bar .pa-b em{font:600 12.5px/1 Inter,system-ui,sans-serif;font-style:normal;white-space:nowrap}
+body>#pa-bar .pa-b.on{color:#fff}
 </style><script>/* Stand-alone Planetarium (Gemini, Dec 12 2026): opens straight into the sky, full screen, and carries the
    Earthstrology Sky app's menu bar along the bottom (Gemini chose the bottom, like Sky).
    Sky's pattern (Po's map, /mnt/project-files/skymode/sky-menus-for-galileo.md): tap an icon to turn its layers on or
@@ -14321,6 +14334,9 @@ html.plnapp #dock .dkcam{display:none!important}
    opens its row of smaller, named icons (Gemini, Dec 14). X, Escape, or a click elsewhere closes the panel, then the row. */
 (function(){'use strict';
 const HOLD=480,MEMK='plnapp-mem';
+/* Gemini, Dec 14: "recreate this for Desktop. No need to tie ourselves to phone necessities". On a computer a click on any
+   menu icon drops down ALL of its options as named tick boxes (Armillary and Constellations in named groups): no holding, no rows. */
+const DESK=true;
 const IC={  /* line art, 24 x 24, stroke = currentColor */
  chart:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l-3.2 1.8"/>',
@@ -14381,11 +14397,13 @@ function isOn(k){const b=B[k];if(b.clock)return !document.documentElement.classL
  if(b.row)return b.row.some(j=>isOn(j));
  if(b.set)return b.set.some(id=>L().get(id));return false}
 /* a click: a big icon with a row opens (or closes) its row; any other icon turns its layers on or off */
-function tap(k,el){const b=B[k];closeSheet();
+function tap(k,el){const b=B[k];
+ if(DESK&&(b.row||b.opts||b.div)&&!(el&&row.contains(el))){if(sheetFor===k)closeSheet();else openSheet(k,el||bar.querySelector(`[data-pa="${k}"]`));return sync()}
+ closeSheet();
  if(b.row){if(rowFor===k)closeRow();else openRow(k,el||bar.querySelector(`[data-pa="${k}"]`));return}
  if(!(el&&row.contains(el)))closeRow();
  if(b.act){const t=document.createElement('button');t.dataset.act=b.act;t.hidden=true;document.body.appendChild(t);t.click();t.remove();return sync()}
- if(b.clock){document.documentElement.classList.toggle('plnapp-notm');return sync()}
+ if(b.clock){document.documentElement.classList.toggle('plnapp-notm');perch();return sync()}
  if(b.div){if(isOn(k)){mem.div=L().val('div');keep();L().set({div:'none'})}else L().set({div:mem.div&&mem.div!=='none'?mem.div:'decans'});return sync()}
  if(!b.set)return;const o={};
  if(isOn(k)){mem[k]=b.set.filter(id=>L().get(id));b.set.forEach(id=>o[id]=false)}
@@ -14393,6 +14411,7 @@ function tap(k,el){const b=B[k];closeSheet();
  keep();L().set(o);sync()}
 /* right-click, hold, or Shift+Enter: the short panel for that icon, just above it */
 function hold(k,el){const b=B[k];
+ if(DESK&&(b.row||b.opts||b.div)){openSheet(k,el);return sync()}
  if(b.row){closeSheet();openRow(k,el);return}
  if(b.clock){document.documentElement.classList.remove('plnapp-notm');sync();return}
  if(b.opts||b.div){openSheet(k,el);return}
@@ -14406,7 +14425,17 @@ function openSheet(k,el){if(!sheet){sheet=document.createElement('div');sheet.id
 function place(){if(!sheet||sheet.hidden||!sheetEl)return;const r=sheetEl.getBoundingClientRect(),w=sheet.offsetWidth;
  sheet.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';sheet.style.top=Math.max(8,r.top-sheet.offsetHeight-10)+'px'}
 function closeSheet(){if(!sheet||sheet.hidden)return;sheet.hidden=true;sheetFor='';sheetEl=null}
-function fillSheet(){const b=B[sheetFor];if(!b)return;const fo=document.activeElement&&sheet.contains(document.activeElement)?(document.activeElement.dataset.o||document.activeElement.dataset.dv||''):'';
+const rowsOf=b=>b.div?(()=>{const v=L().val('div')||'none';return [['none','Off'],...DIVS].map(([id,nm])=>`<button type="button" class="ps-r ps-rad" role="radio" data-dv="${id}" aria-checked="${v===id}"><i></i><span><b>${nm}</b></span></button>`).join('')})()
+ :b.opts.map(id=>{const t=tget(id)||[id,'',id,''];return `<button type="button" class="ps-r" role="switch" data-o="${id}" aria-checked="${L().get(id)}"><i></i><span><b>${t[2]}</b>${t[3]?`<small>${t[3]}</small>`:''}</span></button>`}).join('');
+function fillSheet(){const b=B[sheetFor];if(!b)return;
+ if(b.row){const fo=document.activeElement&&sheet.contains(document.activeElement)?(document.activeElement.dataset.o||document.activeElement.dataset.dv||''):'';
+  const mores=b.row.filter(j=>B[j].more).map(j=>`<button type="button" class="ps-m" data-more="${B[j].more}">${B[j].moreNm||B[j].nm}</button>`).join('');
+  sheet.classList.add('ps-wide');
+  sheet.innerHTML=`<div class="ps-h"><b>${b.nm}</b><button type="button" class="ps-x" data-sx aria-label="Close" title="Close (Escape)">×</button></div><div class="ps-b">`+
+   b.row.map(j=>`<section class="ps-g" aria-label="${B[j].nm}"><h4>${B[j].nm}</h4>${rowsOf(B[j])}</section>`).join('')+
+   `</div><div class="ps-f">${mores}<button type="button" class="ps-q" data-rd>Restore Defaults</button></div>`;
+  if(fo){const f=sheet.querySelector(`[data-o="${fo}"],[data-dv="${fo}"]`);f&&f.focus()}return}
+ sheet.classList.remove('ps-wide');const fo=document.activeElement&&sheet.contains(document.activeElement)?(document.activeElement.dataset.o||document.activeElement.dataset.dv||''):'';
  let h=`<div class="ps-h"><b>${b.nm}</b><button type="button" class="ps-x" data-sx aria-label="Close" title="Close (Escape)">×</button></div><div class="ps-b">`;
  if(b.div){const v=L().val('div')||'none';h+=[['none','Off'],...DIVS].map(([id,nm])=>`<button type="button" class="ps-r ps-rad" role="radio" data-dv="${id}" aria-checked="${v===id}"><i></i><span><b>${nm}</b></span></button>`).join('')}
  else h+=b.opts.map(id=>{const t=tget(id)||[id,'',id,''];return `<button type="button" class="ps-r" role="switch" data-o="${id}" aria-checked="${L().get(id)}"><i></i><span><b>${t[2]}</b>${t[3]?`<small>${t[3]}</small>`:''}</span></button>`}).join('');
@@ -14417,11 +14446,11 @@ function sheetClick(e){e.stopPropagation();const t=e.target.closest('button');if
  if(t.dataset.more){const m=t.dataset.more;closeSheet();closeRow();L().sec(m);return}
  if(t.dataset.o){const id=t.dataset.o;L().set({[id]:!L().get(id)})}
  else if(t.dataset.dv){const v=t.dataset.dv;if(v!=='none'){mem.div=v;keep()}L().set({div:v})}
- else if(t.hasAttribute('data-rd')){const o={};if(b.div)o.div='none';else b.opts.forEach(id=>o[id]=tdef(id));
-  if('snames' in o)o.snames=false;if('cnames' in o)o.cnames=false;delete mem[sheetFor];keep();L().set(o)}
+ else if(t.hasAttribute('data-rd')){const o={};(b.row?b.row.map(j=>B[j]):[b]).forEach(x=>{if(x.div)o.div='none';else x.opts.forEach(id=>o[id]=tdef(id))});
+  if('snames' in o)o.snames=false;if('cnames' in o)o.cnames=false;(b.row||[sheetFor]).forEach(j=>delete mem[j]);keep();L().set(o)}
  fillSheet();place();sync()}
 const btn=(k,small)=>{const b=B[k],rw=!!b.row,more=!!(b.opts||b.div||b.sec);
- return `<button type="button" class="pa-b${small?' pa-s':''}${rw||more?' pa-more':''}" data-pa="${k}" aria-pressed="false" aria-label="${b.nm}" title="${b.nm}${rw?' (click for more)':more?' (right-click or hold for more)':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[b.ic]}</svg>${small?`<em>${b.nm}</em>`:''}</button>`};
+ return `<button type="button" class="pa-b${small?' pa-s':''}${rw||more?' pa-more':''}" data-pa="${k}" aria-pressed="false" aria-label="${b.nm}" title="${b.nm}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[b.ic]}</svg>${small||DESK?`<em>${b.nm}</em>`:''}</button>`};
 let bar,row,rowFor='';
 function build(){bar=document.createElement('span');bar.id='pa-bar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Planetarium menu');bar.innerHTML=BAR.map(k=>btn(k)).join('');
  row=document.createElement('div');row.id='pa-row';row.setAttribute('role','toolbar');row.hidden=true;document.body.appendChild(row);
@@ -14439,8 +14468,14 @@ let back=0;
 function stay(){const A=window.__app,st=document.getElementById('stage'),slot=document.querySelector('[data-slot="ground"]');if(!A||!A.S||!slot||back)return;
  if(A.S.gv!=='sky'||A.S.synView||A.S.game||A.S.hv){back=requestAnimationFrame(()=>{back=0;A.S.game='';A.S.hv='';if(A.S.gv!=='sky'||A.S.synView)slot.click();if(st&&!st.classList.contains('nomenu')&&window.__hideMenus)window.__hideMenus(true)})}
  else if(st&&!st.classList.contains('nomenu')&&window.__hideMenus){back=requestAnimationFrame(()=>{back=0;window.__hideMenus(true)})}}
-function seat(){stay();const d=dock();if(!d||!bar)return;if(!tail)mkTail();if(tail.parentNode!==d)d.appendChild(tail);const now=d.querySelector('.nowb');if(!now){if(bar.parentNode!==d)d.prepend(bar);return}
+/* Gemini, Dec 14 (desktop): the named menus get their own strip, centered just above the Time Machine bar */
+function seat(){stay();const d=dock();if(!d||!bar)return;if(!tail)mkTail();if(tail.parentNode!==d)d.appendChild(tail);
+ if(DESK){if(bar.parentNode!==document.body)document.body.appendChild(bar);perch();return}
+ const now=d.querySelector('.nowb');if(!now){if(bar.parentNode!==d)d.prepend(bar);return}
  if(bar.nextElementSibling!==now)now.before(bar)}
+function perch(){const d=dock();if(!d||!bar)return;const r=d.getBoundingClientRect(),hid=document.documentElement.classList.contains('plnapp-notm')||!r.height;
+ bar.style.bottom=(hid?12:Math.round(innerHeight-r.top+8))+'px'}
+addEventListener('resize',()=>perch());
 function openRow(k,el){rowFor=k;row.setAttribute('aria-label',B[k].nm);
  row.innerHTML=B[k].row.map(j=>btn(j,1)).join('')+'<button type="button" class="pa-x" aria-label="Close" title="Close (Escape)">×</button>';
  row.hidden=false;const r=el.getBoundingClientRect(),w=row.offsetWidth;row.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';row.style.top=Math.max(8,r.top-row.offsetHeight-10)+'px';
@@ -14451,7 +14486,7 @@ function wire(root){let t=0,held=false;
  ['pointerup','pointerleave','pointercancel'].forEach(n=>root.addEventListener(n,()=>clearTimeout(t)));
  root.addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;e.stopPropagation();if(held){held=false;return}tap(b.dataset.pa,b)});
  root.addEventListener('keydown',e=>{const b=e.target.closest('[data-pa]');if(b&&e.key==='Enter'&&e.shiftKey){e.preventDefault();e.stopPropagation();hold(b.dataset.pa,b)}})}
-function sync(){if(!bar||!L())return;document.querySelectorAll('[data-pa]').forEach(b=>{const k=b.dataset.pa,on=k==='arm'||k==='cons'?isOn(k)||rowFor===k:isOn(k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+function sync(){if(!bar||!L())return;document.querySelectorAll('[data-pa]').forEach(b=>{const k=b.dataset.pa,on=isOn(k)||rowFor===k||sheetFor===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
  const fn=bar.querySelector('[data-pa="fn"]');if(fn){const s=!!document.querySelector('.plnqb .plnfn');fn.hidden=!s;if(s){const on=document.querySelector('.plnqb .plnfn.on');fn.classList.toggle('on',!!on);fn.setAttribute('aria-pressed',String(!!on))}}}
 /* right-click = hold; caught first so the Device's own right-click menu stays shut */
 window.addEventListener('contextmenu',e=>{const b=e.target.closest&&e.target.closest('[data-pa]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();hold(b.dataset.pa,b)},true);
