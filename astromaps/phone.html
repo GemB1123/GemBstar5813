@@ -8991,10 +8991,10 @@ function worldRaster(){const c=chart();if(!c||c.jd==null)return '';const I=TH(),
 function rasterMap(){const u=worldRaster();if(!u)return '';return `<g class="amp-rast" transform="${landTf()}" pointer-events="none"><image id="amp-rasw" href="${u}" x="-900" y="-450" width="1800" height="900" preserveAspectRatio="none"/><use href="#amp-rasw" x="-1800"/><use href="#amp-rasw" x="1800"/></g>`}
 /* Zenith circles (Gemini, Dec 1): on each MC line, a ring where the planet stood straight overhead (latitude = its declination);
    on each IC line, a dashed ring at the anti-zenith, where it stood straight underfoot (latitude = minus its declination) */
-/* zenith and anti-zenith rings: only the Sun keeps a center dot (Gemini, Dec 15) */
+/* zenith and anti-zenith rings: only the Sun keeps a center dot, on both (Gemini, Dec 15) */
 function zenMarks(L,proj,I){let s='';for(const l of L){if(!l.zen||l.ghost||!(l.a==='MC'?SH('zenith'):SH('nadir')))continue;const p=proj(l.zen[0],l.zen[1]);if(!p)continue;
   const col=colOf(l.k),z=l.a==='MC',dim=ST.focus&&ST.focus!==l.k,la=Math.abs(l.zen[1]),d=Math.floor(la),m=Math.round((la-d)*60)%60;
-  s+=`<g class="amp-zen" opacity="${dim?.3:1}"><title>${nm(l.k)} ${z?'straight overhead (zenith)':'straight underfoot (anti-zenith)'} at ${d}°${String(m).padStart(2,'0')}′ ${l.zen[1]>=0?'N':'S'}</title><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="8.5" fill="${I.bg}" fill-opacity=".35" stroke="${col}" stroke-width="1.8"${z?'':' stroke-dasharray="3 2.5"'}/>${z&&l.k==='Sun'?`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="2.2" fill="${col}"/>`:''}</g>`}
+  s+=`<g class="amp-zen" opacity="${dim?.3:1}"><title>${nm(l.k)} ${z?'straight overhead (zenith)':'straight underfoot (anti-zenith)'} at ${d}°${String(m).padStart(2,'0')}′ ${l.zen[1]>=0?'N':'S'}</title><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="8.5" fill="${I.bg}" fill-opacity=".35" stroke="${col}" stroke-width="1.8"${z?'':' stroke-dasharray="3 2.5"'}/>${l.k==='Sun'?`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="2.2" fill="${col}"/>`:''}</g>`}
  return s}
 function mapVec(c,L){const I=TH();let s='';
  s+=zodFills(I);s+=gratMap(I);s+=skyMap(I);s+=eclMap(I);s+=tideMarks(I,(lo,la)=>{const p=mapXY(lo,la);return inMap(p,2)?p:null},runsMap);
