@@ -3706,7 +3706,7 @@ function plnLandPhoto(id,sunAlt){const L=plnLands()[id],T=plnLandPix(id);if(!L||
  const z=rad(P.az),a=rad(P.alt),f=[Math.cos(a)*Math.sin(z),Math.cos(a)*Math.cos(z),Math.sin(a)],r=[Math.cos(z),-Math.sin(z),0],u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];
  const sc=(C.gw/2)/(2*Math.tan(rad(P.fov)/4)),hw=C.gw/2,hh=C.gh/2;
  /* the land's light follows the Sun: full by day, dusk-dim in twilight, a moonless blue-grey at night */
- const lt=!P.atm?.55:sunAlt>4?1:sunAlt>-6?.45+.55*(sunAlt+6)/10:sunAlt>-18?.16+.29*(sunAlt+18)/12:.16,lv=Math.round(lt*40)/40;
+ const lt=sunAlt>4?1:sunAlt>-6?.45+.55*(sunAlt+6)/10:sunAlt>-18?.16+.29*(sunAlt+18)/12:.16,lv=Math.round(lt*40)/40;
  const s0=Math.min(.6,Math.max(.25,(T.w/360)*1.2/(sc*Math.PI/180))),s=plnLook||S.tm.playing?s0*.6:s0,w=Math.max(2,Math.round(C.gw*s)),hg=Math.max(2,Math.round(C.gh*s));
  const key=[id,w,hg,lv,P.az.toFixed(3),P.alt.toFixed(3),P.fov.toFixed(3)].join(',');
  if(key!==PLN_LC.k){if(!PLN_LC.cv)PLN_LC.cv=document.createElement('canvas');const cv=PLN_LC.cv;cv.width=w;cv.height=hg;const g=cv.getContext('2d'),out=g.createImageData(w,hg),O=out.data;
