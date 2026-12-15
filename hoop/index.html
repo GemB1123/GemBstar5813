@@ -25,11 +25,15 @@ summary{cursor:pointer;font-size:12px;letter-spacing:.14em;text-transform:upperc
 .btn{background:rgba(243,217,139,.12);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer;margin-top:4px}
 #credit{position:fixed;right:16px;bottom:12px;background:var(--panel);padding:6px 10px;border-radius:8px;max-width:min(460px,calc(100vw - 340px));font-size:11px;color:var(--dim);text-align:right;opacity:.85}
 #panel.min .body{display:none}
+#xb{display:none;position:fixed;left:14px;top:12px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px;line-height:26px;cursor:pointer}
+html.inapp #xb{display:block}
+html.inapp #title{left:56px}
 @media (max-width:760px){#credit{display:none}}
 </style>
 </head>
 <body>
 <svg id="sky" viewBox="0 0 1400 1000" preserveAspectRatio="xMidYMid meet" aria-label="The winter sky with the Sacred Hoop and the Apotheosis of Washington"></svg>
+<button id="xb" title="Back to the Planetarium (Escape)" aria-label="Close">×</button>
 <div id="title">Sacred Hoop<small>Cangleska Wakan and the Apotheosis</small></div>
 <div id="panel">
  <h2><span>Layers</span><button id="minb" title="Fold the panel" aria-label="Fold the panel">–</button></h2>
@@ -156,7 +160,8 @@ $('minb').onclick=()=>{const p=$('panel');p.classList.toggle('min');$('minb').te
 let dg=null;sky.addEventListener('pointerdown',e=>{const k=W/sky.getBoundingClientRect().width*Math.max(1,(sky.getBoundingClientRect().width/W)/(sky.getBoundingClientRect().height/H));dg={x:e.clientX,y:e.clientY,dx:V.dx,dy:V.dy,k:Math.max(W/sky.clientWidth,H/sky.clientHeight)};sky.classList.add('drag');sky.setPointerCapture(e.pointerId)});
 sky.addEventListener('pointermove',e=>{if(!dg)return;V.dx=Math.round(dg.dx+(e.clientX-dg.x)*dg.k);V.dy=Math.round(dg.dy+(e.clientY-dg.y)*dg.k);draw()});
 const up=()=>{if(dg){dg=null;sky.classList.remove('drag');save()}};sky.addEventListener('pointerup',up);sky.addEventListener('pointercancel',up);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&window.parent!==window)window.parent.postMessage('sacredhoop-close','*')});
+const inapp=window.parent!==window;if(inapp)document.documentElement.classList.add('inapp');const bye=()=>window.parent.postMessage('sacredhoop-close','*');
+$('xb').onclick=bye;addEventListener('keydown',e=>{if(e.key==='Escape'&&inapp)bye()});
 draw();
 window.SACRED_HOOP={fit:FIT,figs:FIG};
 </script>
