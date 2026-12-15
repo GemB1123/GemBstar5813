@@ -111,16 +111,26 @@ function hoopPath(V0){const n=V0.length,o=[];for(let k=0;k<n;k++){const p0=V0[(k
  const dd=(a,b)=>Math.pow(Math.hypot(a[0]-b[0],a[1]-b[1]),.5)||1e-6,t0=0,t1=dd(p0,p1),t2=t1+dd(p1,p2),t3=t2+dd(p2,p3),L=(a,b,ta,tb,t)=>a.map((x,c)=>((tb-t)*x+(t-ta)*b[c])/(tb-ta));
  for(let j=0;j<24;j++){const t=t1+(t2-t1)*j/24,A1=L(p0,p1,t0,t1,t),A2=L(p1,p2,t1,t2,t),A3=L(p2,p3,t2,t3,t),B1=L(A1,A2,t0,t2,t),B2=L(A2,A3,t1,t3,t);o.push(L(B1,B2,t1,t2,t))}}
  return 'M'+o.map(p=>F(p[0])+' '+F(p[1])).join('L')+'Z'}
-function lodgeSVG(){const c0=[[116.329,28.026],[113.65,31.888],[95.74,22.514],[99.428,16.399]],cm=[c0.reduce((a,x)=>a+x[0],0)/4,c0.reduce((a,x)=>a+x[1],0)/4],c=c0.map(x=>[cm[0]+(x[0]-cm[0])*1.22,cm[1]+(x[1]-cm[1])*1.12]);
- const al=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k],ring=[];for(let e=0;e<4;e++)for(let j=0;j<8;j++)ring.push(pj(...al(c[e],c[(e+1)%4],j/8)));
- const d='M'+ring.map(p=>F(p[0])+' '+F(p[1])).join('L')+'Z',b=7;
- let h=`<defs><pattern id="bead" width="${b}" height="${b}" patternUnits="userSpaceOnUse"><rect width="${b}" height="${b}" fill="#13284f"/><circle cx="${b/2}" cy="${b/2}" r="${F(b*.36)}" fill="#3d86d8"/></pattern><clipPath id="lodgeclip"><path d="${d}"/></clipPath></defs><path d="${d}" fill="url(#bead)" fill-opacity=".72"/>`;
- let cols='';for(const k of [.2,.4,.6,.8]){const a=al(c[0],c[1],k),z=al(c[3],c[2],k),q=[];for(let j=0;j<=10;j++){const p=pj(...al(a,z,j/10));q.push(F(p[0])+' '+F(p[1]))}cols+='M'+q.join('L')}
- h+=`<path d="${cols}" clip-path="url(#lodgeclip)" fill="none" stroke="#f2c94c" stroke-opacity=".9" stroke-width="${F(b*.7)}" stroke-linecap="round" stroke-dasharray="0 ${F(b*1.25)}"/>`;
- {const a=al(c[0],c[3],.68),z=al(c[1],c[2],.68),q=[];for(let j=0;j<=8;j++){const p=pj(...al(a,z,j/8));q.push(F(p[0])+' '+F(p[1]))}
-  h+=`<path d="M${q.join('L')}" clip-path="url(#lodgeclip)" fill="none" stroke="#d64541" stroke-width="${F(b*.75)}" stroke-linecap="round" stroke-dasharray="0 ${F(b*1.1)}"/>`}
+/* MATO TIPI, the Bear's Lodge, drawn as the tower itself in beadwork: a flat top at the Twins' heads (Pollux, Castor),
+   fluted columns down its sides, and the flared rock skirt at their feet (Alhena, Tejat). u runs across, v from top to foot */
+const TOWER=[[.3,0],[.7,0],[.73,.2],[.76,.45],[.79,.74],[.88,.84],[1.02,.94],[1.12,1],[-.12,1],[-.02,.94],[.12,.84],[.21,.74],[.24,.45],[.27,.2]];
+function lodgeSVG(){/* the tower stands on the Twins' axis, from their heads (Pollux, Castor) a little above, to their feet (Alhena, Tejat) a little below,
+   and is drawn upright on the screen along that axis, about six tenths as wide as it is tall */
+ const top0=mid(S.pollux,S.castor),foot0=mid(S.alhena,S.tejat),C0=mid(top0,foot0),hh=Math.hypot(foot0[0]-top0[0],foot0[1]-top0[1])*1.15,T=[C0[0],C0[1]-hh*.45],A=[0,hh],N=[hh*.62,0];   /* upright on the screen, centred on the Twins */
+ const Q=(u,v)=>[T[0]+A[0]*v+N[0]*(u-.5),T[1]+A[1]*v+N[1]*(u-.5)],pth=a=>'M'+a.map(p=>F(p[0])+' '+F(p[1])).join('L');
+ const ring=[];for(let e=0;e<TOWER.length;e++){const A=TOWER[e],B=TOWER[(e+1)%TOWER.length];for(let j=0;j<4;j++)ring.push(Q(A[0]+(B[0]-A[0])*j/4,A[1]+(B[1]-A[1])*j/4))}
+ const d=pth(ring)+'Z',b=6.5;
+ const sk=[];for(const [u,v] of [[.21,.74],[.79,.74],[.88,.84],[1.02,.94],[1.12,1],[-.12,1],[-.02,.94],[.12,.84]])sk.push(Q(u,v));
+ let h=`<defs><pattern id="bead" width="${b}" height="${b}" patternUnits="userSpaceOnUse"><rect width="${b}" height="${b}" fill="#13284f"/><circle cx="${b/2}" cy="${b/2}" r="${F(b*.36)}" fill="#3d86d8"/></pattern>`+
+  `<pattern id="bead2" width="${b}" height="${b}" patternUnits="userSpaceOnUse"><rect width="${b}" height="${b}" fill="#2a1d14"/><circle cx="${b/2}" cy="${b/2}" r="${F(b*.36)}" fill="#a8743f"/></pattern><clipPath id="lodgeclip"><path d="${d}"/></clipPath></defs>`+
+  `<path d="${d}" fill="url(#bead)" fill-opacity=".75"/><path d="${pth(sk)}Z" fill="url(#bead2)" fill-opacity=".8"/>`;
+ /* fluted columns, top to the skirt */
+ let cols='';for(let k=0;k<7;k++){const u=.33+k*.34/6,q=[];for(let j=0;j<=10;j++)q.push(Q(.5+(u-.5)*(1+.45*j/10),.02+.72*j/10));cols+=pth(q)}
+ h+=`<path d="${cols}" clip-path="url(#lodgeclip)" fill="none" stroke="#f2c94c" stroke-opacity=".9" stroke-width="${F(b*.6)}" stroke-linecap="round" stroke-dasharray="0 ${F(b*1.2)}"/>`;
+ /* a red bead band where the columns meet the skirt */
+ {const q=[];for(let j=0;j<=8;j++)q.push(Q(.21+.58*j/8,.74));h+=`<path d="${pth(q)}" clip-path="url(#lodgeclip)" fill="none" stroke="#d64541" stroke-width="${F(b*.75)}" stroke-linecap="round" stroke-dasharray="0 ${F(b*1.1)}"/>`}
  h+=`<path d="${d}" fill="none" stroke="#f4f1e8" stroke-opacity=".9" stroke-width="${F(b*.6)}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 ${F(b*1.05)}"/>`;
- const m=pj(...al(al(c[0],c[1],.5),al(c[3],c[2],.5),1.12));h+=`<text x="${F(m[0])}" y="${F(m[1]+14)}" text-anchor="middle" font-size="13" letter-spacing="2.5" fill="#9cc4f2">BEAR'S LODGE</text>`;
+ const m=Q(.5,1.07);h+=`<text x="${F(m[0])}" y="${F(m[1]+6)}" text-anchor="middle" font-size="13" letter-spacing="2.5" fill="#9cc4f2">BEAR'S LODGE</text>`;
  return h}
 function hoopSVG(){const HP=[S.sirius,S.procyon,S.pollux,S.castor,S.capella,S.alcyone,S.rigel],d=hoopPath(HP);
  let h=lodgeSVG()+`<path d="${d}" fill="none" stroke="#e9c46a" stroke-opacity=".22" stroke-width="12" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#f3d98b" stroke-opacity=".95" stroke-width="2.4" stroke-linejoin="round"/>`;
