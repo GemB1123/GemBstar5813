@@ -28,7 +28,8 @@ summary{cursor:pointer;font-size:12px;letter-spacing:.14em;text-transform:upperc
 #xb{display:none;position:fixed;left:14px;top:12px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px;line-height:26px;cursor:pointer}
 html.inapp #xb{display:block}
 html.inapp #title{left:56px}
-@media (max-width:760px){#credit{display:none}}
+@media (max-width:760px),(max-height:620px){#credit{display:none}#panel{width:250px;padding:8px 10px 6px;font-size:13px}#panel h2{margin:0}.row{grid-template-columns:92px 1fr 32px;margin:3px 0}#title{font-size:11px}#title small{font-size:10px}}
+#panel.min{width:auto;padding:6px 10px}#panel.min h2{margin:0;gap:10px}
 </style>
 </head>
 <body>
@@ -155,9 +156,14 @@ function draw(){const m=pmat();$('apom').setAttribute('transform',`matrix(${[m[0
 for(const [id,k] of [['s_apo','apo'],['s_hoop','hoop'],['s_con','con'],['s_rot','rot'],['s_sz','sz']]){const el=$(id);el.value=V[k];el.addEventListener('input',()=>{V[k]=+el.value;draw();save()})}
 for(const [id,k] of [['c_fig','fig'],['c_cn','cn']]){const el=$(id);el.checked=!!V[k];el.addEventListener('change',()=>{V[k]=el.checked?1:0;draw();save()})}
 $('reset').onclick=()=>{V=Object.assign({},DEF);for(const [id,k] of [['s_apo','apo'],['s_hoop','hoop'],['s_con','con'],['s_rot','rot'],['s_sz','sz']])$(id).value=V[k];$('c_fig').checked=$('c_cn').checked=true;draw();save()};
-$('minb').onclick=()=>{const p=$('panel');p.classList.toggle('min');$('minb').textContent=p.classList.contains('min')?'+':'–'};
+const fold=on=>{const p=$('panel');p.classList.toggle('min',on);$('minb').textContent=on?'+':'–'};
+$('minb').onclick=()=>fold(!$('panel').classList.contains('min'));
+/* phones: the panel starts folded, and a tall screen zooms to the painting and the hoop */
+const small=()=>innerWidth<=760||innerHeight<=620;if(small())fold(true);
+let VB=[0,0,W,H];function fitView(){const a=innerWidth/innerHeight;if(a<1.15){const w=a<.8?820:1000,h=w/a,cx=a<.8?760:700,cy=a<.8?640:520;VB=[cx-w/2,cy-h/2,w,h]}else VB=[0,0,W,H];sky.setAttribute('viewBox',VB.map(Math.round).join(' '))}
+fitView();addEventListener('resize',fitView);
 /* drag the sky to slide the painting */
-let dg=null;sky.addEventListener('pointerdown',e=>{const k=W/sky.getBoundingClientRect().width*Math.max(1,(sky.getBoundingClientRect().width/W)/(sky.getBoundingClientRect().height/H));dg={x:e.clientX,y:e.clientY,dx:V.dx,dy:V.dy,k:Math.max(W/sky.clientWidth,H/sky.clientHeight)};sky.classList.add('drag');sky.setPointerCapture(e.pointerId)});
+let dg=null;sky.addEventListener('pointerdown',e=>{const k=W/sky.getBoundingClientRect().width*Math.max(1,(sky.getBoundingClientRect().width/W)/(sky.getBoundingClientRect().height/H));dg={x:e.clientX,y:e.clientY,dx:V.dx,dy:V.dy,k:Math.max(VB[2]/sky.clientWidth,VB[3]/sky.clientHeight)};sky.classList.add('drag');sky.setPointerCapture(e.pointerId)});
 sky.addEventListener('pointermove',e=>{if(!dg)return;V.dx=Math.round(dg.dx+(e.clientX-dg.x)*dg.k);V.dy=Math.round(dg.dy+(e.clientY-dg.y)*dg.k);draw()});
 const up=()=>{if(dg){dg=null;sky.classList.remove('drag');save()}};sky.addEventListener('pointerup',up);sky.addEventListener('pointercancel',up);
 const inapp=window.parent!==window;if(inapp)document.documentElement.classList.add('inapp');const bye=()=>window.parent.postMessage('sacredhoop-close','*');
