@@ -145,8 +145,8 @@ function domeSVG(){const jd=jdAt(T),lst=lstJ(jd),E=EPH.pos[T];
  const mo=xy(moon[0],moon[1]);let rays='';for(let k=0;k<12;k++){const a=k*Math.PI/6;rays+=`M${F(so[0]+15*Math.cos(a))} ${F(so[1]+15*Math.sin(a))}L${F(so[0]+23*Math.cos(a))} ${F(so[1]+23*Math.sin(a))}`}
  h+=`<g id="dlum" opacity="${DS.lum}"><circle cx="${F(so[0])}" cy="${F(so[1])}" r="11" fill="#ffcf5a"/><path d="${rays}" stroke="#ffcf5a" stroke-width="2" stroke-linecap="round"/>`+
   `<circle cx="${F(mo[0])}" cy="${F(mo[1])}" r="40" fill="url(#mg)"/><circle cx="${F(mo[0])}" cy="${F(mo[1])}" r="10" fill="#f4f6ff"/>`+
-  lab(so,-26,-14,'THE SUN',sun[0]>=0?`${sun[0].toFixed(1)}° up, setting`:`${(-sun[0]).toFixed(1)}° below the horizon`,'#ffcf5a','end')+
-  lab(mo,24,26,'THE FULL MOON',moon[0]>=0?`${moon[0].toFixed(1)}° up, rising`:`${(-moon[0]).toFixed(1)}° below the horizon`,'#eef2ff')+'</g>';
+  lab(so,-26,-14,'THE SUN',sun[0]>=0?'setting':'below the horizon','#ffcf5a','end')+
+  lab(mo,24,26,'THE FULL MOON',moon[0]>=0?'rising':'below the horizon','#eef2ff')+'</g>';
  /* below the horizon: earth, dimmed */
  const Rh=R0,Re=R0*ZMAX/90;
  h+=`<path d="M${CX-Re} ${CY}a${Re} ${Re} 0 1 0 ${2*Re} 0a${Re} ${Re} 0 1 0 ${-2*Re} 0ZM${CX-Rh} ${CY}a${Rh} ${Rh} 0 1 1 ${2*Rh} 0a${Rh} ${Rh} 0 1 1 ${-2*Rh} 0Z" fill="#1b130b" fill-opacity=".62" fill-rule="evenodd"/><g id="dgatel" opacity="${DS.gate}">${glab}</g></g>`;
