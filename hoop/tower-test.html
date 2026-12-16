@@ -51,7 +51,8 @@ html.inapp #title{left:56px}
   <label class="ck"><input id="c_cn" type="checkbox" checked> Constellation Names</label>
   <label class="ck" id="l_bw" style="display:none"><input id="c_bw" type="checkbox" checked> Beadwork Tower</label>
   <label class="ck"><input id="c_bh" type="checkbox" checked> Black Hills Sites</label>
-  <button class="btn" id="srcb">Sources</button>
+  <label class="ck"><input id="c_fm" type="checkbox" checked> Solstice Full Moon 2026</label>
+  <button class="btn" id="srcb">Sources</button> <a class="btn" id="other" href="../goldengate/" style="display:inline-block;text-decoration:none">The Other Side: Golden Gate</a>
   <details id="ft"><summary>Fine Tune The Painting</summary>
    <div class="row"><label for="s_rot">Turn</label><input id="s_rot" type="range" min="-30" max="30" step=".5" value="0"><output id="o_rot"></output></div>
    <div class="row"><label for="s_sz">Size</label><input id="s_sz" type="range" min="70" max="140" step="1" value="100"><output id="o_sz"></output></div>
@@ -109,7 +110,7 @@ function fit(){const n=FIG.length,P=FIG.map(f=>f[1]),Q=FIG.map(f=>f[2]);let best
  return best}
 const FIT=fit();
 const ap=(m,[x,y])=>[m[0]*x+m[1]*y+m[4],m[2]*x+m[3]*y+m[5]];
-const DEF={tw:60,bw:1,apo:45,hoop:100,con:55,fig:1,cn:1,bh:1,rot:0,sz:100,dx:0,dy:0};
+const DEF={fm:1,tw:60,bw:1,apo:45,hoop:100,con:55,fig:1,cn:1,bh:1,rot:0,sz:100,dx:0,dy:0};
 let V=Object.assign({},DEF);try{Object.assign(V,JSON.parse(localStorage.getItem('sacredhoop')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('sacredhoop',JSON.stringify(V))}catch(e){}};
 /* the painting's matrix: the fit, then her fine tuning about Washington */
@@ -180,6 +181,9 @@ function twSVG(){if(!TWIMG)return '';const P=S.pollux,C=S.castor,Fm=mid(S.alhena
  /* affine from three points */const [x1,y1]=a[0],[x2,y2]=a[1],[x3,y3]=a[2],det=x1*(y2-y3)+x2*(y3-y1)+x3*(y1-y2);
  const co=k=>[(b[0][k]*(y2-y3)+b[1][k]*(y3-y1)+b[2][k]*(y1-y2))/det,(b[0][k]*(x3-x2)+b[1][k]*(x1-x3)+b[2][k]*(x2-x1))/det,(b[0][k]*(x2*y3-x3*y2)+b[1][k]*(x3*y1-x1*y3)+b[2][k]*(x1*y2-x2*y1))/det];
  const X=co(0),Y=co(1);return `<image href="${TWIMG}" width="366" height="311" transform="matrix(${[X[0],Y[0],X[1],Y[1],X[2],Y[2]].map(v=>+v.toFixed(4)).join(' ')})"/>`}
+/* the Full Moon of Dec 23, 2026, 5:28 PM PST (two days after the solstice): out of bounds at 27°18′ north, above Orion's club; the Sun stands opposite at the Galactic Cross */
+function fmSVG(){const m=pj(92.085,27.317);return `<circle cx="${F(m[0])}" cy="${F(m[1])}" r="16" fill="#e6ecff" opacity=".18"/><circle cx="${F(m[0])}" cy="${F(m[1])}" r="7" fill="#f4f6ff"/>`+
+ `<g transform="translate(${F(m[0]+16)} ${F(m[1]+22)})" text-anchor="start"><text font-size="13" letter-spacing="1.5" fill="#eef2ff" stroke="#03050c" stroke-width="3" paint-order="stroke">THE FULL MOON, DEC 23, 2026</text><text y="15" font-size="11" font-style="italic" fill="#dfe6ff" stroke="#03050c" stroke-width="3" paint-order="stroke">out of bounds at 27°18′ north, above Orion’s club;</text><text y="29" font-size="11" font-style="italic" fill="#dfe6ff" stroke="#03050c" stroke-width="3" paint-order="stroke">the Sun opposite, at the Galactic Cross</text></g>`}
 const sky=document.getElementById('sky');
 sky.innerHTML=`<defs><radialGradient id="bg" cx="50%" cy="48%" r="75%"><stop offset="0" stop-color="#0d1730"/><stop offset="1" stop-color="#03050c"/></radialGradient>
  <radialGradient id="soft"><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
@@ -190,16 +194,17 @@ sky.innerHTML=`<defs><radialGradient id="bg" cx="50%" cy="48%" r="75%"><stop off
  <g id="stars">${starsSVG()}</g>
  <g id="hoop">${hoopSVG()}</g>
  <g id="twp"></g>
+ <g id="fmn">${fmSVG()}</g>
  <g id="bh">${bhSVG()}</g>
  <g id="figs" font-size="12" font-style="italic" letter-spacing="1"></g>`;
 const $=id=>document.getElementById(id);
 function figsSVG(m){let h='';for(const [n,p,,star] of FIG){const q=ap(m,p);h+=`<g transform="translate(${F(q[0])} ${F(q[1])})"><circle r="4" fill="none" stroke="#fff3d6" stroke-width="1.2"/><text x="8" y="-8" fill="#fff3d6" stroke="#03050c" stroke-width="3" paint-order="stroke">${n}</text><text x="8" y="7" font-size="10" fill="#d9cfb6" stroke="#03050c" stroke-width="3" paint-order="stroke">with ${star}</text></g>`}return h}
 function draw(){const m=pmat();$('apom').setAttribute('transform',`matrix(${[m[0],m[2],m[1],m[3],m[4],m[5]].map(x=>+x.toFixed(5)).join(' ')})`);
  $('apo').setAttribute('opacity',V.apo/100);$('hoop').setAttribute('opacity',V.hoop/100);$('cons').setAttribute('opacity',V.con/100);
- $('cnames').style.display=V.cn?'':'none';$('twp').setAttribute('opacity',V.tw/100);$('lodge').style.display=V.bw?'':'none';$('o_tw').value=V.tw+'%';$('bh').style.display=V.bh?'':'none';$('figs').innerHTML=V.fig&&V.apo>0?figsSVG(m):'';$('figs').setAttribute('opacity',Math.min(1,.35+V.apo/100));
+ $('cnames').style.display=V.cn?'':'none';$('fmn').style.display=V.fm?'':'none';$('twp').setAttribute('opacity',V.tw/100);$('lodge').style.display=V.bw?'':'none';$('o_tw').value=V.tw+'%';$('bh').style.display=V.bh?'':'none';$('figs').innerHTML=V.fig&&V.apo>0?figsSVG(m):'';$('figs').setAttribute('opacity',Math.min(1,.35+V.apo/100));
  $('o_apo').value=V.apo+'%';$('o_hoop').value=V.hoop+'%';$('o_con').value=V.con+'%';$('o_rot').value=V.rot+'°';$('o_sz').value=V.sz+'%'}
 for(const [id,k] of [['s_tw','tw'],['s_apo','apo'],['s_hoop','hoop'],['s_con','con'],['s_rot','rot'],['s_sz','sz']]){const el=$(id);el.value=V[k];el.addEventListener('input',()=>{V[k]=+el.value;draw();save()})}
-for(const [id,k] of [['c_fig','fig'],['c_cn','cn'],['c_bh','bh'],['c_bw','bw']]){const el=$(id);el.checked=!!V[k];el.addEventListener('change',()=>{V[k]=el.checked?1:0;draw();save()})}
+for(const [id,k] of [['c_fig','fig'],['c_cn','cn'],['c_bh','bh'],['c_bw','bw'],['c_fm','fm']]){const el=$(id);el.checked=!!V[k];el.addEventListener('change',()=>{V[k]=el.checked?1:0;draw();save()})}
 $('reset').onclick=()=>{V=Object.assign({},DEF);for(const [id,k] of [['s_apo','apo'],['s_hoop','hoop'],['s_con','con'],['s_rot','rot'],['s_sz','sz']])$(id).value=V[k];$('c_fig').checked=$('c_cn').checked=$('c_bh').checked=true;draw();save()};
 const fold=on=>{const p=$('panel');p.classList.toggle('min',on);$('minb').textContent=on?'+':'–'};
 $('minb').onclick=()=>fold(!$('panel').classList.contains('min'));
@@ -212,7 +217,7 @@ let dg=null;sky.addEventListener('pointerdown',e=>{const k=W/sky.getBoundingClie
 sky.addEventListener('pointermove',e=>{if(!dg)return;V.dx=Math.round(dg.dx+(e.clientX-dg.x)*dg.k);V.dy=Math.round(dg.dy+(e.clientY-dg.y)*dg.k);draw()});
 const up=()=>{if(dg){dg=null;sky.classList.remove('drag');save()}};sky.addEventListener('pointerup',up);sky.addEventListener('pointercancel',up);
 const srcOpen=on=>{$('srcs').hidden=!on};$('srcb').onclick=()=>srcOpen(true);$('srcx').onclick=()=>srcOpen(false);$('srcs').addEventListener('click',e=>{if(e.target.id==='srcs')srcOpen(false)});
-const inapp=window.parent!==window;if(inapp)document.documentElement.classList.add('inapp');const bye=()=>window.parent.postMessage('sacredhoop-close','*');
+const inapp=window.parent!==window;if(inapp){document.documentElement.classList.add('inapp');$('other').style.display='none'}const bye=()=>window.parent.postMessage('sacredhoop-close','*');
 $('xb').onclick=bye;addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('srcs').hidden){srcOpen(false);return}if(inapp)bye()});
 if(TWIMG){$('twp').innerHTML=twSVG();$('r_tw').style.display='';$('l_bw').style.display=''}
 draw();
