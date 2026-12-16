@@ -32,6 +32,7 @@ summary{cursor:pointer;font-size:12px;letter-spacing:.14em;text-transform:upperc
 #xb{display:none;position:fixed;left:14px;top:12px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px;line-height:26px;cursor:pointer}
 html.inapp #xb{display:block}
 html.inapp #title{left:56px}
+
 a.btn{display:inline-block;text-decoration:none}
 </style>
 </head>
@@ -45,6 +46,7 @@ a.btn{display:inline-block;text-decoration:none}
   <div class="row"><label for="s_mw">Milky Way</label><input id="s_mw" type="range" min="0" max="100" value="75"><output id="o_mw"></output></div>
   <div class="row"><label for="s_gx">Galactic Cross</label><input id="s_gx" type="range" min="0" max="100" value="100"><output id="o_gx"></output></div>
   <div class="row"><label for="s_my">Maya Sky</label><input id="s_my" type="range" min="0" max="100" value="100"><output id="o_my"></output></div>
+  <div class="row"><label for="s_nk">Nakshatras</label><input id="s_nk" type="range" min="0" max="100" value="100"><output id="o_nk"></output></div>
   <div class="row"><label for="s_con">Constellations</label><input id="s_con" type="range" min="0" max="100" value="45"><output id="o_con"></output></div>
   <label class="ck"><input id="c_fm" type="checkbox" checked> Solstice Full Moon 2026</label>
   <label class="ck"><input id="c_pr" type="checkbox" checked> Precession Marks</label>
@@ -62,6 +64,7 @@ a.btn{display:inline-block;text-decoration:none}
 <li>Galactic equator and center: the IAU galactic system (Blaauw et al., 1960), as given in J2000.</li>
 <li>Precession: the IAU 2006 model, computed with ERFA. The solstice point met the galactic equator on May 7, 1998.</li>
 <li>Sun and Moon for the Full Moon of Dec 23, 2026 (5:28 PM PST): computed with ERFA/Astropy.</li>
+<li>Nakshatras: spans in the sidereal zodiac with the Lahiri (Chitrapaksha) ayanamsa, the standard of the Indian Astronomical Ephemeris; their stars, names, and deities from the Jyotish tradition (for example, Dennis Harness, <i>The Nakshatras: The Lunar Mansions of Vedic Astrology</i>, Lotus Press, 1999). Mula, the Root, holds both the Galactic Center and the Galactic Cross.</li>
 <li>Stars from the Yale Bright Star Catalog; constellation lines are Earthstrology's own. The ballcourt ring and all drawings are our own designs.</li></ul></div></div>
 <div id="credit">Milky Way: NASA/Goddard SVS Deep Star Maps 2020 (public domain). The galactic alignment after John Major Jenkins; drawings are our own.</div>
 <script>
@@ -117,22 +120,37 @@ function fmSVG(){const s=pj(272.023,-23.426),so=solAt(2026.97),r=.267*R*SC;let r
  h+=`<g transform="translate(${F(s[0])} ${F(s[1])})"><circle r="${F(r)}" fill="#ffcf5a"/><path d="${ray}" stroke="#ffcf5a" stroke-width="1.6" stroke-linecap="round"/></g>`;
  h+=lab(s,-6,-58,'THE SUN AT THE FULL MOON','Dec 23, 2026, 5:28 PM PST: 1°50′ past the Cross, two days after the solstice (dashed)','#ffcf5a','end');
  h+=lab(s,-6,-96,'The Moon stands opposite, out of bounds,','27°18′ north, above Orion’s club','#e6ecff','end');return h}
+/* the lunar mansions here, in the sidereal zodiac (Lahiri: 0° sidereal Aries = 23°51′ of the J2000 ecliptic), each 13°20′:
+   their spans along the ecliptic, and their stars (Jyotish tradition) */
+const NK=[['JYESHTHA','the Eldest · Indra',226+2/3,[[245.297,-25.593],[247.352,-26.432],[248.971,-28.216]],'#ff8a7a'],
+ ['MULA','the Root · Nirriti',240,[[252.541,-34.293],[252.968,-38.047],[254.655,-42.362],[258.038,-43.239],[264.330,-42.998],[266.896,-40.127],[265.622,-39.030],[263.402,-37.104],[262.691,-37.296]],'#ffb066'],
+ ['PURVA ASHADHA','the Early Victory · Apas, the Waters',253+1/3,[[275.249,-29.828],[276.043,-34.385]],'#8fd3ff'],
+ ['UTTARA ASHADHA','the Later Victory · the Vishvedevas',266+2/3,[[283.816,-26.297],[285.653,-29.880]],'#b6f0a0']];
+const AYA=23.853;
+function nkSVG(){let h='';for(const [nm,sub,s0,st,col] of NK){const a=s0+AYA,seg=[];for(let k=0;k<=20;k++)seg.push(pj(...ecl(a+k*(40/3)/20)));
+  h+=`<path d="${pth(seg)}" fill="none" stroke="${col}" stroke-width="5" stroke-opacity=".55"/>`;
+  const b0=pj(...ecl(a));h+=`<path d="M${F(b0[0])} ${F(b0[1]-12)}V${F(b0[1]+12)}" stroke="${col}" stroke-width="2"/>`;
+  const p=st.map(x=>pj(...x));h+=`<path d="${pth(p)}" fill="none" stroke="${col}" stroke-width="1.8" stroke-opacity=".9" stroke-linejoin="round"/>`+p.map(q=>`<circle cx="${F(q[0])}" cy="${F(q[1])}" r="4.5" fill="none" stroke="${col}" stroke-width="1.3"/>`).join('');
+  const c=p.reduce((s,q)=>[s[0]+q[0]/p.length,s[1]+q[1]/p.length],[0,0]),m=pj(...ecl(a+20/3));
+  h+=nm[0]=='U'?lab(c,-34,8,nm,sub,col,'end'):lab([c[0],Math.max(c[1],m[1]+120)],0,44,nm,sub,col,'middle')}
+ return h}
 const sky=document.getElementById('sky');
 sky.innerHTML=`<rect x="-2000" y="-2000" width="5400" height="5000" fill="#03050c"/>
  <image id="mw" href="${MW}" width="${W}" height="${H}"/>
  <g id="cons">${consSVG()}</g>
  <g id="stars">${starsSVG()}</g>
+ <g id="nk">${nkSVG()}</g>
  <g id="my">${mySVG()}</g>
  <g id="gx">${gxSVG()}<g id="pr">${prSVG()}</g></g>
  <g id="fm">${fmSVG()}</g>`;
 const $=id=>document.getElementById(id);
-const DEF={mw:75,gx:100,my:100,con:45,fm:1,pr:1,cn:1};
+const DEF={mw:75,gx:100,my:100,nk:100,con:45,fm:1,pr:1,cn:1};
 let V=Object.assign({},DEF);try{Object.assign(V,JSON.parse(localStorage.getItem('goldengate')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('goldengate',JSON.stringify(V))}catch(e){}};
-function draw(){$('mw').setAttribute('opacity',V.mw/100);$('gx').setAttribute('opacity',V.gx/100);$('my').setAttribute('opacity',V.my/100);$('cons').setAttribute('opacity',V.con/100);
+function draw(){$('mw').setAttribute('opacity',V.mw/100);$('gx').setAttribute('opacity',V.gx/100);$('my').setAttribute('opacity',V.my/100);$('nk').setAttribute('opacity',V.nk/100);$('cons').setAttribute('opacity',V.con/100);
  $('fm').style.display=V.fm?'':'none';$('pr').style.display=V.pr?'':'none';$('cnames').style.display=V.cn?'':'none';
- for(const k of ['mw','gx','my','con'])$('o_'+k).value=V[k]+'%'}
-for(const k of ['mw','gx','my','con']){const el=$('s_'+k);el.value=V[k];el.addEventListener('input',()=>{V[k]=+el.value;draw();save()})}
+ for(const k of ['mw','gx','my','nk','con'])$('o_'+k).value=V[k]+'%'}
+for(const k of ['mw','gx','my','nk','con']){const el=$('s_'+k);el.value=V[k];el.addEventListener('input',()=>{V[k]=+el.value;draw();save()})}
 for(const k of ['fm','pr','cn']){const el=$('c_'+k);el.checked=!!V[k];el.addEventListener('change',()=>{V[k]=el.checked?1:0;draw();save()})}
 const fold=on=>{const p=$('panel');p.classList.toggle('min',on);$('minb').textContent=on?'+':'–'};
 $('minb').onclick=()=>fold(!$('panel').classList.contains('min'));
