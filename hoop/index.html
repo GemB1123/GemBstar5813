@@ -45,9 +45,11 @@ html.inapp #title{left:56px}
  <div class="body">
   <div class="row"><label for="s_apo">Apotheosis</label><input id="s_apo" type="range" min="0" max="100" value="45"><output id="o_apo"></output></div>
   <div class="row"><label for="s_hoop">Sacred Hoop</label><input id="s_hoop" type="range" min="0" max="100" value="100"><output id="o_hoop"></output></div>
+  <div class="row" id="r_tw" style="display:none"><label for="s_tw">Tower Photo</label><input id="s_tw" type="range" min="0" max="100" value="60"><output id="o_tw"></output></div>
   <div class="row"><label for="s_con">Constellations</label><input id="s_con" type="range" min="0" max="100" value="55"><output id="o_con"></output></div>
   <label class="ck"><input id="c_fig" type="checkbox" checked> Painting Figure Names</label>
   <label class="ck"><input id="c_cn" type="checkbox" checked> Constellation Names</label>
+  <label class="ck" id="l_bw" style="display:none"><input id="c_bw" type="checkbox" checked> Beadwork Tower</label>
   <label class="ck"><input id="c_bh" type="checkbox" checked> Black Hills Sites</label>
   <button class="btn" id="srcb">Sources</button>
   <details id="ft"><summary>Fine Tune The Painting</summary>
@@ -107,7 +109,7 @@ function fit(){const n=FIG.length,P=FIG.map(f=>f[1]),Q=FIG.map(f=>f[2]);let best
  return best}
 const FIT=fit();
 const ap=(m,[x,y])=>[m[0]*x+m[1]*y+m[4],m[2]*x+m[3]*y+m[5]];
-const DEF={apo:45,hoop:100,con:55,fig:1,cn:1,bh:1,rot:0,sz:100,dx:0,dy:0};
+const DEF={tw:60,bw:1,apo:45,hoop:100,con:55,fig:1,cn:1,bh:1,rot:0,sz:100,dx:0,dy:0};
 let V=Object.assign({},DEF);try{Object.assign(V,JSON.parse(localStorage.getItem('sacredhoop')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('sacredhoop',JSON.stringify(V))}catch(e){}};
 /* the painting's matrix: the fit, then her fine tuning about Washington */
@@ -152,7 +154,7 @@ function towerSVG(Q,b,F,id){const pth=a=>'M'+a.map(p=>F(p[0])+' '+F(p[1])).join(
 function lodgeSVG(){const P=S.pollux,C=S.castor,M=mid(P,C),Fm=mid(S.alhena,S.tejat),ax=[Fm[0]-M[0],Fm[1]-M[1]],w=[C[0]-P[0],C[1]-P[1]],Q=(u,v)=>[M[0]+ax[0]*v+w[0]*(u-.5),M[1]+ax[1]*v+w[1]*(u-.5)];
  const r=towerSVG(Q,6.5,F,'tw'),m=r.label;return r.svg+`<text x="${F(m[0])}" y="${F(m[1]+5)}" text-anchor="middle" font-size="13" letter-spacing="2.5" fill="#9cc4f2">BEAR'S LODGE</text>`}
 function hoopSVG(){const HP=[S.sirius,S.procyon,S.pollux,S.castor,S.capella,S.alcyone,S.rigel],d=hoopPath(HP);
- let h=lodgeSVG()+`<path d="${d}" fill="none" stroke="#e9c46a" stroke-opacity=".22" stroke-width="12" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#f3d98b" stroke-opacity=".95" stroke-width="2.4" stroke-linejoin="round"/>`;
+ let h='<g id="lodge">'+lodgeSVG()+'</g>'+`<path d="${d}" fill="none" stroke="#e9c46a" stroke-opacity=".22" stroke-width="12" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#f3d98b" stroke-opacity=".95" stroke-width="2.4" stroke-linejoin="round"/>`;
  const T=[S.alcyone,S.mintaka,S.alnilam,S.alnitak,S.betel,S.rigel,S.sirius],TL=[[0,1],[1,2],[2,3],[3,6],[4,1],[4,3],[5,1],[5,3],[4,6],[5,6]];
  h+=`<path d="${TL.map(([a,b])=>`M${F(T[a][0])} ${F(T[a][1])}L${F(T[b][0])} ${F(T[b][1])}`).join('')}" fill="none" stroke="#cfd8ff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"/>`+
   `<circle cx="${F(T[0][0])}" cy="${F(T[0][1])}" r="15" fill="none" stroke="#cfd8ff" stroke-opacity=".65" stroke-width="1.3"/>`+
@@ -172,6 +174,12 @@ function bhSVG(){const HP=[S.sirius,S.procyon,S.pollux,S.castor,S.capella,S.alcy
   [rt,30,48,'The Race Track (Ki Iyanka Ocanku)','the red valley ringing the Black Hills'],[pj(103,-1),-40,4,'Ghost Butte','the Milky Way, the spirits’ road']];
  let h='';for(const [p,dx,dy,a,b] of L){const x=p[0]+dx,y=p[1]+dy;h+=`<g transform="translate(${F(x)} ${F(y)})"><path d="M-7 3L-2 -6L1 -1L3 -4L8 3Z" fill="#c99a5b" stroke="#03050c" stroke-width="1"/><text x="12" y="2" font-size="12.5" fill="#e8c48f" stroke="#03050c" stroke-width="3" paint-order="stroke">${a}</text><text x="12" y="16" font-size="10.5" font-style="italic" fill="#cdb28a" stroke="#03050c" stroke-width="3" paint-order="stroke">${b}</text></g>`}
  return h}
+/* test (Gemini, Dec 15 4:10 PM): her Devils Tower picture laid over the Bear's Lodge, its top on Pollux and Castor, its foot level with the Twins' feet */
+const TWIMG="";
+function twSVG(){if(!TWIMG)return '';const P=S.pollux,C=S.castor,Fm=mid(S.alhena,S.tejat),a=[[105,8],[275,8],[185,300]],b=[P,C,Fm];
+ /* affine from three points */const [x1,y1]=a[0],[x2,y2]=a[1],[x3,y3]=a[2],det=x1*(y2-y3)+x2*(y3-y1)+x3*(y1-y2);
+ const co=k=>[(b[0][k]*(y2-y3)+b[1][k]*(y3-y1)+b[2][k]*(y1-y2))/det,(b[0][k]*(x3-x2)+b[1][k]*(x1-x3)+b[2][k]*(x2-x1))/det,(b[0][k]*(x2*y3-x3*y2)+b[1][k]*(x3*y1-x1*y3)+b[2][k]*(x1*y2-x2*y1))/det];
+ const X=co(0),Y=co(1);return `<image href="${TWIMG}" width="366" height="311" transform="matrix(${[X[0],Y[0],X[1],Y[1],X[2],Y[2]].map(v=>+v.toFixed(4)).join(' ')})"/>`}
 const sky=document.getElementById('sky');
 sky.innerHTML=`<defs><radialGradient id="bg" cx="50%" cy="48%" r="75%"><stop offset="0" stop-color="#0d1730"/><stop offset="1" stop-color="#03050c"/></radialGradient>
  <radialGradient id="soft"><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
@@ -181,16 +189,17 @@ sky.innerHTML=`<defs><radialGradient id="bg" cx="50%" cy="48%" r="75%"><stop off
  <g id="cons">${consSVG()}</g>
  <g id="stars">${starsSVG()}</g>
  <g id="hoop">${hoopSVG()}</g>
+ <g id="twp"></g>
  <g id="bh">${bhSVG()}</g>
  <g id="figs" font-size="12" font-style="italic" letter-spacing="1"></g>`;
 const $=id=>document.getElementById(id);
 function figsSVG(m){let h='';for(const [n,p,,star] of FIG){const q=ap(m,p);h+=`<g transform="translate(${F(q[0])} ${F(q[1])})"><circle r="4" fill="none" stroke="#fff3d6" stroke-width="1.2"/><text x="8" y="-8" fill="#fff3d6" stroke="#03050c" stroke-width="3" paint-order="stroke">${n}</text><text x="8" y="7" font-size="10" fill="#d9cfb6" stroke="#03050c" stroke-width="3" paint-order="stroke">with ${star}</text></g>`}return h}
 function draw(){const m=pmat();$('apom').setAttribute('transform',`matrix(${[m[0],m[2],m[1],m[3],m[4],m[5]].map(x=>+x.toFixed(5)).join(' ')})`);
  $('apo').setAttribute('opacity',V.apo/100);$('hoop').setAttribute('opacity',V.hoop/100);$('cons').setAttribute('opacity',V.con/100);
- $('cnames').style.display=V.cn?'':'none';$('bh').style.display=V.bh?'':'none';$('figs').innerHTML=V.fig&&V.apo>0?figsSVG(m):'';$('figs').setAttribute('opacity',Math.min(1,.35+V.apo/100));
+ $('cnames').style.display=V.cn?'':'none';$('twp').setAttribute('opacity',V.tw/100);$('lodge').style.display=V.bw?'':'none';$('o_tw').value=V.tw+'%';$('bh').style.display=V.bh?'':'none';$('figs').innerHTML=V.fig&&V.apo>0?figsSVG(m):'';$('figs').setAttribute('opacity',Math.min(1,.35+V.apo/100));
  $('o_apo').value=V.apo+'%';$('o_hoop').value=V.hoop+'%';$('o_con').value=V.con+'%';$('o_rot').value=V.rot+'°';$('o_sz').value=V.sz+'%'}
-for(const [id,k] of [['s_apo','apo'],['s_hoop','hoop'],['s_con','con'],['s_rot','rot'],['s_sz','sz']]){const el=$(id);el.value=V[k];el.addEventListener('input',()=>{V[k]=+el.value;draw();save()})}
-for(const [id,k] of [['c_fig','fig'],['c_cn','cn'],['c_bh','bh']]){const el=$(id);el.checked=!!V[k];el.addEventListener('change',()=>{V[k]=el.checked?1:0;draw();save()})}
+for(const [id,k] of [['s_tw','tw'],['s_apo','apo'],['s_hoop','hoop'],['s_con','con'],['s_rot','rot'],['s_sz','sz']]){const el=$(id);el.value=V[k];el.addEventListener('input',()=>{V[k]=+el.value;draw();save()})}
+for(const [id,k] of [['c_fig','fig'],['c_cn','cn'],['c_bh','bh'],['c_bw','bw']]){const el=$(id);el.checked=!!V[k];el.addEventListener('change',()=>{V[k]=el.checked?1:0;draw();save()})}
 $('reset').onclick=()=>{V=Object.assign({},DEF);for(const [id,k] of [['s_apo','apo'],['s_hoop','hoop'],['s_con','con'],['s_rot','rot'],['s_sz','sz']])$(id).value=V[k];$('c_fig').checked=$('c_cn').checked=$('c_bh').checked=true;draw();save()};
 const fold=on=>{const p=$('panel');p.classList.toggle('min',on);$('minb').textContent=on?'+':'–'};
 $('minb').onclick=()=>fold(!$('panel').classList.contains('min'));
@@ -205,6 +214,7 @@ const up=()=>{if(dg){dg=null;sky.classList.remove('drag');save()}};sky.addEventL
 const srcOpen=on=>{$('srcs').hidden=!on};$('srcb').onclick=()=>srcOpen(true);$('srcx').onclick=()=>srcOpen(false);$('srcs').addEventListener('click',e=>{if(e.target.id==='srcs')srcOpen(false)});
 const inapp=window.parent!==window;if(inapp)document.documentElement.classList.add('inapp');const bye=()=>window.parent.postMessage('sacredhoop-close','*');
 $('xb').onclick=bye;addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('srcs').hidden){srcOpen(false);return}if(inapp)bye()});
+if(TWIMG){$('twp').innerHTML=twSVG();$('r_tw').style.display='';$('l_bw').style.display=''}
 draw();
 window.SACRED_HOOP={fit:FIT,figs:FIG};
 </script>
