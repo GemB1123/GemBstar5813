@@ -7,7 +7,7 @@
 <style>
 :root{--bg:#04070f;--ink:#e9e3d2;--dim:#9aa3b5;--gold:#f3d98b;--panel:rgba(10,16,30,.8);--line:rgba(243,217,139,.28)}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 Georgia,"Times New Roman",serif;overflow:hidden}
+html,body{-webkit-user-select:none;user-select:none;margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 Georgia,"Times New Roman",serif;overflow:hidden}
 #frame{position:fixed;left:50%;top:50%;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));transform:translate(-50%,-50%);overflow:hidden;background:#000}
 .stage{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
 .stage.on{opacity:1;pointer-events:auto}

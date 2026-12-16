@@ -35,7 +35,7 @@ html.inapp #title{left:56px}
 
 a.btn{display:inline-block;text-decoration:none}
 html.journey #panel,html.journey #title,html.journey #credit,html.journey #xb{display:none!important}
-html.journey #sky g[id]{transition:opacity 1.4s ease}
+html.journey #sky g[id]{transition:opacity 1.4s ease}html.journey,html.journey *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -148,7 +148,7 @@ sky.innerHTML=`<rect x="-2000" y="-2000" width="5400" height="5000" fill="#03050
  <g id="fm">${fmSVG()}</g>`;
 const $=id=>document.getElementById(id);
 const DEF={gl:1,ring:0,mw:75,gx:100,my:100,nk:100,con:45,fm:1,pr:1,cn:1,mn:1};
-let V=Object.assign({},DEF);try{Object.assign(V,JSON.parse(localStorage.getItem('goldengate')||'{}'))}catch(e){}
+let V=Object.assign({},DEF);if(!/journey/.test(location.search))try{Object.assign(V,JSON.parse(localStorage.getItem('goldengate')||'{}'))}catch(e){}
 const JOURNEY=/journey/.test(location.search);if(JOURNEY)document.documentElement.classList.add('journey');
 const save=()=>{if(JOURNEY)return;try{localStorage.setItem('goldengate',JSON.stringify(V))}catch(e){}};
 function draw(){$('mw').style.opacity=V.mw/100;$('gx').style.opacity=V.gx/100;$('my').style.opacity=V.my/100;$('nk').style.opacity=V.nk/100;$('cons').style.opacity=V.con/100;

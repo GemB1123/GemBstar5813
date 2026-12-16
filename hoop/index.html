@@ -35,7 +35,7 @@ html.inapp #title{left:56px}
 @media (max-width:760px),(max-height:620px){#credit{display:none}#panel{width:250px;padding:8px 10px 6px;font-size:13px}#panel h2{margin:0}.row{grid-template-columns:92px 1fr 32px;margin:3px 0}#title{font-size:11px}#title small{font-size:10px}}
 #panel.min{width:auto;padding:6px 10px}#panel.min h2{margin:0;gap:10px}
 html.journey #panel,html.journey #title,html.journey #credit,html.journey #xb{display:none!important}
-html.journey #sky g[id]{transition:opacity 1.4s ease}
+html.journey #sky g[id]{transition:opacity 1.4s ease}html.journey,html.journey *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -114,7 +114,8 @@ function fit(){const n=FIG.length,P=FIG.map(f=>f[1]),Q=FIG.map(f=>f[2]);let best
 const FIT=fit();
 const ap=(m,[x,y])=>[m[0]*x+m[1]*y+m[4],m[2]*x+m[3]*y+m[5]];
 const DEF={sg:1,fm:1,tw:85,bw:0,apo:45,hoop:100,con:55,fig:1,cn:1,bh:1,rot:0,sz:100,dx:0,dy:0};
-let V=Object.assign({},DEF);try{Object.assign(V,JSON.parse(localStorage.getItem('sacredhoop')||'{}'))}catch(e){}
+/* the slideshow always starts from the defaults and never moves the painting (Gemini, Dec 15 7:22 PM: it slid off on her phone) */
+let V=Object.assign({},DEF);if(!/journey/.test(location.search))try{Object.assign(V,JSON.parse(localStorage.getItem('sacredhoop')||'{}'))}catch(e){}
 const JOURNEY=/journey/.test(location.search);if(JOURNEY)document.documentElement.classList.add('journey');
 const save=()=>{if(JOURNEY)return;try{localStorage.setItem('sacredhoop',JSON.stringify(V))}catch(e){}};
 /* the painting's matrix: the fit, then her fine tuning about Washington */
@@ -230,7 +231,7 @@ const small=()=>innerWidth<=760||innerHeight<=620;if(small())fold(true);
 let VB=[0,0,W,H];function fitView(){if(JOURNEY){VB=[-189,0,1778,1000];sky.setAttribute('preserveAspectRatio','xMidYMid slice');sky.setAttribute('viewBox',VB.join(' '));return}const a=innerWidth/innerHeight;if(a<1.15){const w=a<.8?820:1000,h=w/a,cx=a<.8?760:700,cy=a<.8?640:520;VB=[cx-w/2,cy-h/2,w,h]}else VB=[0,0,W,H];sky.setAttribute('viewBox',VB.map(Math.round).join(' '))}
 fitView();addEventListener('resize',fitView);
 /* drag the sky to slide the painting */
-let dg=null;sky.addEventListener('pointerdown',e=>{const k=W/sky.getBoundingClientRect().width*Math.max(1,(sky.getBoundingClientRect().width/W)/(sky.getBoundingClientRect().height/H));dg={x:e.clientX,y:e.clientY,dx:V.dx,dy:V.dy,k:Math.max(VB[2]/sky.clientWidth,VB[3]/sky.clientHeight)};sky.classList.add('drag');sky.setPointerCapture(e.pointerId)});
+let dg=null;sky.addEventListener('pointerdown',e=>{if(JOURNEY)return;const k=W/sky.getBoundingClientRect().width*Math.max(1,(sky.getBoundingClientRect().width/W)/(sky.getBoundingClientRect().height/H));dg={x:e.clientX,y:e.clientY,dx:V.dx,dy:V.dy,k:Math.max(VB[2]/sky.clientWidth,VB[3]/sky.clientHeight)};sky.classList.add('drag');sky.setPointerCapture(e.pointerId)});
 sky.addEventListener('pointermove',e=>{if(!dg)return;V.dx=Math.round(dg.dx+(e.clientX-dg.x)*dg.k);V.dy=Math.round(dg.dy+(e.clientY-dg.y)*dg.k);draw()});
 const up=()=>{if(dg){dg=null;sky.classList.remove('drag');save()}};sky.addEventListener('pointerup',up);sky.addEventListener('pointercancel',up);
 const srcOpen=on=>{$('srcs').hidden=!on};$('srcb').onclick=()=>srcOpen(true);$('srcx').onclick=()=>srcOpen(false);$('srcs').addEventListener('click',e=>{if(e.target.id==='srcs')srcOpen(false)});
