@@ -113,7 +113,7 @@ function fit(){const n=FIG.length,P=FIG.map(f=>f[1]),Q=FIG.map(f=>f[2]);let best
  return best}
 const FIT=fit();
 const ap=(m,[x,y])=>[m[0]*x+m[1]*y+m[4],m[2]*x+m[3]*y+m[5]];
-const DEF={sg:1,fm:1,tw:60,bw:1,apo:45,hoop:100,con:55,fig:1,cn:1,bh:1,rot:0,sz:100,dx:0,dy:0};
+const DEF={sg:1,fm:1,tw:85,bw:0,apo:45,hoop:100,con:55,fig:1,cn:1,bh:1,rot:0,sz:100,dx:0,dy:0};
 let V=Object.assign({},DEF);try{Object.assign(V,JSON.parse(localStorage.getItem('sacredhoop')||'{}'))}catch(e){}
 const JOURNEY=/journey/.test(location.search);if(JOURNEY)document.documentElement.classList.add('journey');
 const save=()=>{if(JOURNEY)return;try{localStorage.setItem('sacredhoop',JSON.stringify(V))}catch(e){}};
@@ -184,7 +184,7 @@ const TWIMG="data:image/webp;base64,UklGRopQAABXRUJQVlA4WAoAAAAQAAAAbQEANgEAQUxQ
 function twSVG(){if(!TWIMG)return '';const P=S.pollux,C=S.castor,Fm=mid(S.alhena,S.tejat),a=[[105,8],[275,8],[185,300]],b=[P,C,Fm];
  /* affine from three points */const [x1,y1]=a[0],[x2,y2]=a[1],[x3,y3]=a[2],det=x1*(y2-y3)+x2*(y3-y1)+x3*(y1-y2);
  const co=k=>[(b[0][k]*(y2-y3)+b[1][k]*(y3-y1)+b[2][k]*(y1-y2))/det,(b[0][k]*(x3-x2)+b[1][k]*(x1-x3)+b[2][k]*(x2-x1))/det,(b[0][k]*(x2*y3-x3*y2)+b[1][k]*(x3*y1-x1*y3)+b[2][k]*(x1*y2-x2*y1))/det];
- const X=co(0),Y=co(1);return `<image href="${TWIMG}" width="366" height="311" transform="matrix(${[X[0],Y[0],X[1],Y[1],X[2],Y[2]].map(v=>+v.toFixed(4)).join(' ')})"/>`}
+ const X=co(0),Y=co(1);return `<image href="${TWIMG}" width="366" height="311" transform="matrix(${[X[0],Y[0],X[1],Y[1],X[2],Y[2]].map(v=>+v.toFixed(4)).join(' ')})"/>`+`<text x="${F(Fm[0])}" y="${F(Fm[1]+26)}" text-anchor="middle" font-size="13" letter-spacing="2.5" fill="#9cc4f2" stroke="#03050c" stroke-width="3" paint-order="stroke">BEAR'S LODGE</text>`}
 /* the Full Moon of Dec 23, 2026, 5:28 PM PST (two days after the solstice): out of bounds at 27°18′ north, above Orion's club; the Sun stands opposite at the Galactic Cross */
 function fmSVG(){const m=pj(92.085,27.317);return `<circle cx="${F(m[0])}" cy="${F(m[1])}" r="16" fill="#e6ecff" opacity=".18"/><circle cx="${F(m[0])}" cy="${F(m[1])}" r="7" fill="#f4f6ff"/>`+
  `<g transform="translate(${F(m[0]+16)} ${F(m[1]+22)})" text-anchor="start"><text font-size="13" letter-spacing="1.5" fill="#eef2ff" stroke="#03050c" stroke-width="3" paint-order="stroke">THE FULL MOON, DEC 23, 2026</text><text y="15" font-size="11" font-style="italic" fill="#dfe6ff" stroke="#03050c" stroke-width="3" paint-order="stroke">out of bounds at 27°18′ north, above Orion’s club;</text><text y="29" font-size="11" font-style="italic" fill="#dfe6ff" stroke="#03050c" stroke-width="3" paint-order="stroke">the Sun opposite, at the Galactic Cross</text></g>`}
