@@ -91,15 +91,16 @@ function consSVG(){let d='',t='';for(const k in SKY.figs){const f=SKY.figs[k];le
 const lab=(p,dx,dy,a,b,col,anchor)=>`<g transform="translate(${F(p[0]+dx)} ${F(p[1]+dy)})" text-anchor="${anchor||'start'}"><text font-size="13" letter-spacing="1.5" fill="${col}" stroke="#03050c" stroke-width="3" paint-order="stroke">${a}</text>${b?`<text y="15" font-size="11" font-style="italic" fill="${col}" fill-opacity=".85" stroke="#03050c" stroke-width="3" paint-order="stroke">${b}</text>`:''}</g>`;
 /* the Galactic Cross: the ecliptic, the galactic equator, where they meet, and the Galactic Center */
 const CROSS=pj(...ecl(270.025)),GC=pj(...GAL.gc);
-function gxSVG(){const ec=[];for(let l=190;l<=350;l+=2)ec.push(pj(...ecl(l)));const ge=GAL.geq.map(p=>pj(...p));
+function gxSVG(){let o='<g id="gxl">';const ec=[];for(let l=190;l<=350;l+=2)ec.push(pj(...ecl(l)));const ge=GAL.geq.map(p=>pj(...p));
  let h=`<path d="${pth(ec)}" fill="none" stroke="#f3d98b" stroke-width="1.6" stroke-opacity=".85"/><path d="${pth(ge)}" fill="none" stroke="#d8e4ff" stroke-width="1.4" stroke-opacity=".75" stroke-dasharray="7 6"/>`;
  const el=pj(...ecl(250)),gl=pj(...GAL.geq.find(p=>p[1]>-12&&p[0]>270)||GAL.geq[60]);
  h+=lab(el,0,-10,'ECLIPTIC','','#f3d98b','middle')+lab(gl,14,0,'GALACTIC EQUATOR','','#d8e4ff');
  h+=`<g transform="translate(${F(CROSS[0])} ${F(CROSS[1])})"><circle r="16" fill="none" stroke="#fff2c0" stroke-width="1.6"/><path d="M-26 0H26M0 -26V26" stroke="#fff2c0" stroke-width="1.4"/></g>`;
  h+=lab(CROSS,46,-46,'THE GALACTIC CROSS','where the ecliptic meets the galactic equator, 0° Capricorn in 1998','#fff2c0');
+ h+='</g><g id="gxc">'+`<g id="gcring"><circle cx="${F(GC[0])}" cy="${F(GC[1])}" r="44" fill="none" stroke="#ffd36b" stroke-width="2.4"/><circle cx="${F(GC[0])}" cy="${F(GC[1])}" r="52" fill="none" stroke="#ffd36b" stroke-opacity=".35" stroke-width="6"/></g>`;
  h+=`<g transform="translate(${F(GC[0])} ${F(GC[1])})"><circle r="7" fill="#ffe4b0"/><circle r="13" fill="none" stroke="#ffe4b0" stroke-opacity=".7"/></g>`;
- h+=lab(GC,20,30,'GALACTIC CENTER','27°13′ Sagittarius, 5½° south of the ecliptic','#ffe4b0');
- return h}
+ h+=lab(GC,20,30,'GALACTIC CENTER','27°13′ Sagittarius, 5½° south of the ecliptic','#ffe4b0')+'</g>';
+ return o+h}
 /* precession: where the December solstice Sun stood among the stars (J2000 ecliptic, 50.29″ a year) */
 const solAt=y=>pj(...ecl(270-0.013969*(y-2000)));
 function prSVG(){const band=[];for(let y=1980;y<=2016;y++)band.push(solAt(y));let h=`<path d="${pth(band)}" fill="none" stroke="#ffd36b" stroke-width="10" stroke-opacity=".4" stroke-linecap="round"/>`;
@@ -146,19 +147,19 @@ sky.innerHTML=`<rect x="-2000" y="-2000" width="5400" height="5000" fill="#03050
  <g id="gx">${gxSVG()}<g id="pr">${prSVG()}</g></g>
  <g id="fm">${fmSVG()}</g>`;
 const $=id=>document.getElementById(id);
-const DEF={mw:75,gx:100,my:100,nk:100,con:45,fm:1,pr:1,cn:1,mn:1};
+const DEF={gl:1,ring:0,mw:75,gx:100,my:100,nk:100,con:45,fm:1,pr:1,cn:1,mn:1};
 let V=Object.assign({},DEF);try{Object.assign(V,JSON.parse(localStorage.getItem('goldengate')||'{}'))}catch(e){}
 const JOURNEY=/journey/.test(location.search);if(JOURNEY)document.documentElement.classList.add('journey');
 const save=()=>{if(JOURNEY)return;try{localStorage.setItem('goldengate',JSON.stringify(V))}catch(e){}};
 function draw(){$('mw').style.opacity=V.mw/100;$('gx').style.opacity=V.gx/100;$('my').style.opacity=V.my/100;$('nk').style.opacity=V.nk/100;$('cons').style.opacity=V.con/100;
- $('fm').style.opacity=V.fm;$('fmmoon').style.opacity=V.mn;$('pr').style.opacity=V.pr;$('cnames').style.display=V.cn?'':'none';
+ $('fm').style.opacity=V.fm;$('gxl').style.opacity=V.gl;$('gcring').style.opacity=V.ring;$('fmmoon').style.opacity=V.mn;$('pr').style.opacity=V.pr;$('cnames').style.display=V.cn?'':'none';
  for(const k of ['mw','gx','my','nk','con'])$('o_'+k).value=V[k]+'%'}
 for(const k of ['mw','gx','my','nk','con']){const el=$('s_'+k);el.value=V[k];el.addEventListener('input',()=>{V[k]=+el.value;draw();save()})}
 for(const k of ['fm','pr','cn']){const el=$('c_'+k);el.checked=!!V[k];el.addEventListener('change',()=>{V[k]=el.checked?1:0;draw();save()})}
 const fold=on=>{const p=$('panel');p.classList.toggle('min',on);$('minb').textContent=on?'+':'–'};
 $('minb').onclick=()=>fold(!$('panel').classList.contains('min'));
 if(innerWidth<=760||innerHeight<=620)fold(true);
-let VB=[0,0,W,H];function fitView(){const a=innerWidth/innerHeight;if(a<1.15){const w=a<.8?900:1100,h=w/a,cx=700,cy=a<.8?560:500;VB=[cx-w/2,cy-h/2,w,h]}else VB=[0,0,W,H];sky.setAttribute('viewBox',VB.map(Math.round).join(' '))}
+let VB=[0,0,W,H];function fitView(){if(JOURNEY){VB=[0,195,W,W*9/16];sky.setAttribute('preserveAspectRatio','xMidYMid slice');sky.setAttribute('viewBox',VB.join(' '));return}const a=innerWidth/innerHeight;if(a<1.15){const w=a<.8?900:1100,h=w/a,cx=700,cy=a<.8?560:500;VB=[cx-w/2,cy-h/2,w,h]}else VB=[0,0,W,H];sky.setAttribute('viewBox',VB.map(Math.round).join(' '))}
 fitView();addEventListener('resize',fitView);
 const srcOpen=on=>{$('srcs').hidden=!on};$('srcb').onclick=()=>srcOpen(true);$('srcx').onclick=()=>srcOpen(false);$('srcs').addEventListener('click',e=>{if(e.target.id==='srcs')srcOpen(false)});
 const inapp=window.parent!==window;if(inapp){document.documentElement.classList.add('inapp');$('other').style.display='none'}const bye=()=>window.parent.postMessage('sacredhoop-close','*');

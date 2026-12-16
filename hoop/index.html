@@ -53,6 +53,7 @@ html.journey #sky g[id]{transition:opacity 1.4s ease}
   <label class="ck"><input id="c_cn" type="checkbox" checked> Constellation Names</label>
   <label class="ck" id="l_bw" style="display:none"><input id="c_bw" type="checkbox" checked> Beadwork Tower</label>
   <label class="ck"><input id="c_bh" type="checkbox" checked> Black Hills Sites</label>
+  <label class="ck"><input id="c_sg" type="checkbox" checked> The Silver Gate</label>
   <label class="ck"><input id="c_fm" type="checkbox" checked> Solstice Full Moon 2026</label>
   <button class="btn" id="srcb">Sources</button> <a class="btn" id="other" href="../goldengate/" style="display:inline-block;text-decoration:none">The Other Side: Golden Gate</a>
   <details id="ft"><summary>Fine Tune The Painting</summary>
@@ -112,7 +113,7 @@ function fit(){const n=FIG.length,P=FIG.map(f=>f[1]),Q=FIG.map(f=>f[2]);let best
  return best}
 const FIT=fit();
 const ap=(m,[x,y])=>[m[0]*x+m[1]*y+m[4],m[2]*x+m[3]*y+m[5]];
-const DEF={fm:1,tw:60,bw:1,apo:45,hoop:100,con:55,fig:1,cn:1,bh:1,rot:0,sz:100,dx:0,dy:0};
+const DEF={sg:1,fm:1,tw:60,bw:1,apo:45,hoop:100,con:55,fig:1,cn:1,bh:1,rot:0,sz:100,dx:0,dy:0};
 let V=Object.assign({},DEF);try{Object.assign(V,JSON.parse(localStorage.getItem('sacredhoop')||'{}'))}catch(e){}
 const JOURNEY=/journey/.test(location.search);if(JOURNEY)document.documentElement.classList.add('journey');
 const save=()=>{if(JOURNEY)return;try{localStorage.setItem('sacredhoop',JSON.stringify(V))}catch(e){}};
@@ -124,7 +125,7 @@ function pmat(){const c=ap(FIT.m,FIG[0][1]),t=V.rot*R,s=V.sz/100,co=Math.cos(t)*
  const tx=A[0][0]*(m[4]-c[0])+A[0][1]*(m[5]-c[1])+c[0]+V.dx,ty=A[1][0]*(m[4]-c[0])+A[1][1]*(m[5]-c[1])+c[1]+V.dy;
  return [M[0],M[1],M[2],M[3],tx,ty]}
 const COL=['#b8ccff','#e8eeff','#fff6e6','#ffe6b5','#ffc888'];
-function starsSVG(){let h='';for(let i=0;i<ST.length;i++){const s=ST[i],p=PT[i];if(p[0]<-10||p[0]>W+10||p[1]<-10||p[1]>H+10)continue;const r=Math.max(.55,2.9-.5*s[2]);
+function starsSVG(){let h='';for(let i=0;i<ST.length;i++){const s=ST[i],p=PT[i];if(p[0]<-400||p[0]>W+400||p[1]<-10||p[1]>H+10)continue;const r=Math.max(.55,2.9-.5*s[2]);
   if(s[2]<1.6)h+=`<circle cx="${F(p[0])}" cy="${F(p[1])}" r="${F(r*2.6)}" fill="${COL[s[3]]}" opacity=".12"/>`;
   h+=`<circle cx="${F(p[0])}" cy="${F(p[1])}" r="${F(r)}" fill="${COL[s[3]]}"/>`}return h}
 function consSVG(){let d='',t='';for(const k in SKY.figs){const f=SKY.figs[k];let sx=0,sy=0,n=0;for(let j=0;j+1<f.length;j+=2){const a=PT[f[j]],b=PT[f[j+1]];d+=`M${F(a[0])} ${F(a[1])}L${F(b[0])} ${F(b[1])}`;sx+=a[0]+b[0];sy+=a[1]+b[1];n+=2}
@@ -187,6 +188,18 @@ function twSVG(){if(!TWIMG)return '';const P=S.pollux,C=S.castor,Fm=mid(S.alhena
 /* the Full Moon of Dec 23, 2026, 5:28 PM PST (two days after the solstice): out of bounds at 27°18′ north, above Orion's club; the Sun stands opposite at the Galactic Cross */
 function fmSVG(){const m=pj(92.085,27.317);return `<circle cx="${F(m[0])}" cy="${F(m[1])}" r="16" fill="#e6ecff" opacity=".18"/><circle cx="${F(m[0])}" cy="${F(m[1])}" r="7" fill="#f4f6ff"/>`+
  `<g transform="translate(${F(m[0]+16)} ${F(m[1]+22)})" text-anchor="start"><text font-size="13" letter-spacing="1.5" fill="#eef2ff" stroke="#03050c" stroke-width="3" paint-order="stroke">THE FULL MOON, DEC 23, 2026</text><text y="15" font-size="11" font-style="italic" fill="#dfe6ff" stroke="#03050c" stroke-width="3" paint-order="stroke">out of bounds at 27°18′ north, above Orion’s club;</text><text y="29" font-size="11" font-style="italic" fill="#dfe6ff" stroke="#03050c" stroke-width="3" paint-order="stroke">the Sun opposite, at the Galactic Cross</text></g>`}
+/* THE SILVER GATE (Gemini, Dec 15 4:47 PM): the northern Galactic Cross, where the ecliptic crosses the galactic equator near 0° Cancer,
+   between the Bull's horns and the Twins' feet: the Golden Gate's opposite. The Full Moon of Dec 23, 2026 stands just north of it. */
+function eclq(l){const e=23.4393*R;l*=R;return [((Math.atan2(Math.sin(l)*Math.cos(e),Math.cos(l))/R)%360+360)%360,Math.asin(Math.sin(e)*Math.sin(l))/R]}
+function gal2eq(l,b){l*=R;b*=R;const dG=27.12825*R,aG=192.85948,lN=122.93192*R,sd=Math.sin(b)*Math.sin(dG)+Math.cos(b)*Math.cos(dG)*Math.cos(lN-l);
+ const a=Math.atan2(Math.cos(b)*Math.sin(lN-l),Math.sin(b)*Math.cos(dG)-Math.cos(b)*Math.sin(dG)*Math.cos(lN-l));return [((aG+a/R)%360+360)%360,Math.asin(sd)/R]}
+function sgSVG(){const P2=a=>'M'+a.map(p=>F(p[0])+' '+F(p[1])).join('L'),ec=[],ge=[];for(let l=20;l<=170;l+=2)ec.push(pj(...eclq(l)));for(let l=130;l<=250;l+=2)ge.push(pj(...gal2eq(l,0)));
+ const X=pj(...eclq(90.025)),el=pj(...eclq(124)),gl=pj(...gal2eq(150,0));
+ return `<path d="${P2(ec)}" fill="none" stroke="#f3d98b" stroke-width="1.6" stroke-opacity=".8"/><path d="${P2(ge)}" fill="none" stroke="#d8e4ff" stroke-width="1.4" stroke-opacity=".75" stroke-dasharray="7 6"/>`+
+  `<g transform="translate(${F(X[0])} ${F(X[1])})"><circle r="15" fill="none" stroke="#e4ecff" stroke-width="1.6"/><path d="M-25 0H25M0 -25V25" stroke="#e4ecff" stroke-width="1.4"/></g>`+
+  `<g transform="translate(${F(X[0]+44)} ${F(X[1]+60)})" text-anchor="start"><text font-size="14" letter-spacing="2" fill="#e4ecff" stroke="#03050c" stroke-width="3" paint-order="stroke">THE SILVER GATE</text><text y="16" font-size="11.5" font-style="italic" fill="#e4ecff" stroke="#03050c" stroke-width="3" paint-order="stroke">the northern Galactic Cross, 0° Cancer</text></g>`+
+  `<text x="${F(el[0])}" y="${F(el[1]-9)}" text-anchor="middle" font-size="12" letter-spacing="2" fill="#f3d98b" stroke="#03050c" stroke-width="3" paint-order="stroke">ECLIPTIC</text>`+
+  `<text x="${F(gl[0]+12)}" y="${F(gl[1])}" font-size="12" letter-spacing="2" fill="#d8e4ff" stroke="#03050c" stroke-width="3" paint-order="stroke">GALACTIC EQUATOR</text>`}
 const sky=document.getElementById('sky');
 sky.innerHTML=`<defs><radialGradient id="bg" cx="50%" cy="48%" r="75%"><stop offset="0" stop-color="#0d1730"/><stop offset="1" stop-color="#03050c"/></radialGradient>
  <radialGradient id="soft"><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
@@ -197,6 +210,7 @@ sky.innerHTML=`<defs><radialGradient id="bg" cx="50%" cy="48%" r="75%"><stop off
  <g id="stars">${starsSVG()}</g>
  <g id="hoop">${hoopSVG()}</g>
  <g id="twp"></g>
+ <g id="sg">${sgSVG()}</g>
  <g id="fmn">${fmSVG()}</g>
  <g id="bh">${bhSVG()}</g>
  <g id="figs" font-size="12" font-style="italic" letter-spacing="1"></g>`;
@@ -204,16 +218,16 @@ const $=id=>document.getElementById(id);
 function figsSVG(m){let h='';for(const [n,p,,star] of FIG){const q=ap(m,p);h+=`<g transform="translate(${F(q[0])} ${F(q[1])})"><circle r="4" fill="none" stroke="#fff3d6" stroke-width="1.2"/><text x="8" y="-8" fill="#fff3d6" stroke="#03050c" stroke-width="3" paint-order="stroke">${n}</text><text x="8" y="7" font-size="10" fill="#d9cfb6" stroke="#03050c" stroke-width="3" paint-order="stroke">with ${star}</text></g>`}return h}
 function draw(){const m=pmat();$('apom').setAttribute('transform',`matrix(${[m[0],m[2],m[1],m[3],m[4],m[5]].map(x=>+x.toFixed(5)).join(' ')})`);
  $('apo').style.opacity=V.apo/100;$('hoop').style.opacity=V.hoop/100;$('cons').style.opacity=V.con/100;
- $('cnames').style.display=V.cn?'':'none';$('fmn').style.opacity=V.fm;$('twp').style.opacity=V.tw/100;$('lodge').style.display=V.bw?'':'none';$('o_tw').value=V.tw+'%';$('bh').style.opacity=V.bh;$('figs').innerHTML=V.fig&&V.apo>0?figsSVG(m):'';$('figs').style.opacity=Math.min(1,.35+V.apo/100);
+ $('cnames').style.display=V.cn?'':'none';$('fmn').style.opacity=V.fm;$('sg').style.opacity=V.sg;$('twp').style.opacity=V.tw/100;$('lodge').style.display=V.bw?'':'none';$('o_tw').value=V.tw+'%';$('bh').style.opacity=V.bh;$('figs').innerHTML=V.fig&&V.apo>0?figsSVG(m):'';$('figs').style.opacity=Math.min(1,.35+V.apo/100);
  $('o_apo').value=V.apo+'%';$('o_hoop').value=V.hoop+'%';$('o_con').value=V.con+'%';$('o_rot').value=V.rot+'°';$('o_sz').value=V.sz+'%'}
 for(const [id,k] of [['s_tw','tw'],['s_apo','apo'],['s_hoop','hoop'],['s_con','con'],['s_rot','rot'],['s_sz','sz']]){const el=$(id);el.value=V[k];el.addEventListener('input',()=>{V[k]=+el.value;draw();save()})}
-for(const [id,k] of [['c_fig','fig'],['c_cn','cn'],['c_bh','bh'],['c_bw','bw'],['c_fm','fm']]){const el=$(id);el.checked=!!V[k];el.addEventListener('change',()=>{V[k]=el.checked?1:0;draw();save()})}
+for(const [id,k] of [['c_fig','fig'],['c_cn','cn'],['c_bh','bh'],['c_bw','bw'],['c_fm','fm'],['c_sg','sg']]){const el=$(id);el.checked=!!V[k];el.addEventListener('change',()=>{V[k]=el.checked?1:0;draw();save()})}
 $('reset').onclick=()=>{V=Object.assign({},DEF);for(const [id,k] of [['s_apo','apo'],['s_hoop','hoop'],['s_con','con'],['s_rot','rot'],['s_sz','sz']])$(id).value=V[k];$('c_fig').checked=$('c_cn').checked=$('c_bh').checked=true;draw();save()};
 const fold=on=>{const p=$('panel');p.classList.toggle('min',on);$('minb').textContent=on?'+':'–'};
 $('minb').onclick=()=>fold(!$('panel').classList.contains('min'));
 /* phones: the panel starts folded, and a tall screen zooms to the painting and the hoop */
 const small=()=>innerWidth<=760||innerHeight<=620;if(small())fold(true);
-let VB=[0,0,W,H];function fitView(){const a=innerWidth/innerHeight;if(a<1.15){const w=a<.8?820:1000,h=w/a,cx=a<.8?760:700,cy=a<.8?640:520;VB=[cx-w/2,cy-h/2,w,h]}else VB=[0,0,W,H];sky.setAttribute('viewBox',VB.map(Math.round).join(' '))}
+let VB=[0,0,W,H];function fitView(){if(JOURNEY){VB=[-189,0,1778,1000];sky.setAttribute('preserveAspectRatio','xMidYMid slice');sky.setAttribute('viewBox',VB.join(' '));return}const a=innerWidth/innerHeight;if(a<1.15){const w=a<.8?820:1000,h=w/a,cx=a<.8?760:700,cy=a<.8?640:520;VB=[cx-w/2,cy-h/2,w,h]}else VB=[0,0,W,H];sky.setAttribute('viewBox',VB.map(Math.round).join(' '))}
 fitView();addEventListener('resize',fitView);
 /* drag the sky to slide the painting */
 let dg=null;sky.addEventListener('pointerdown',e=>{const k=W/sky.getBoundingClientRect().width*Math.max(1,(sky.getBoundingClientRect().width/W)/(sky.getBoundingClientRect().height/H));dg={x:e.clientX,y:e.clientY,dx:V.dx,dy:V.dy,k:Math.max(VB[2]/sky.clientWidth,VB[3]/sky.clientHeight)};sky.classList.add('drag');sky.setPointerCapture(e.pointerId)});
