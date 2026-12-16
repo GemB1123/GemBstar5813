@@ -657,6 +657,17 @@ html.mn-dealt .mn-spk,body:has(.mn-chs.on:not(#mn-help)) .mn-spk{opacity:0;point
 /* the icon row and its menus ride ABOVE the full wheel and the iris (Gemini, Dec 6: Games menu was covered), still under text windows (7+) */
 .mn-solo .mn-img{z-index:6}
 .mn-tiles #mn-spm.mn-sp2{width:min(600px,92vw)}   /* the Device: Your Cards in two columns, not the whole width (Dec 12) */
+
+/* ASTROLOGY settings sheet (Gemini, Dec 16): Zodiac, Houses, Displayed Planets */
+.mn-astf fieldset{border:1px solid rgba(214,205,184,.3);border-radius:10px;padding:8px 12px 10px;margin:0}
+.mn-astf legend{padding:0 6px;font-size:15px;font-weight:700;color:#f0cf7a}
+.mn-astf small{font-size:13px;color:#b9b2a0;font-weight:600}
+.mn-astf .mn-astnote{display:block;font-weight:400;margin-top:4px}
+.mn-astsub{margin:4px 0 0 24px}
+.mn-astf select{font:16px/1.3 inherit;padding:10px 11px;border-radius:8px;border:1px solid rgba(214,205,184,.4);background:#070b1a;color:#f3eddc;min-height:44px;width:100%;color-scheme:dark}
+.mn-astpre{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}.mn-astpre .mn-chrow{width:auto;flex:0 0 auto;min-height:40px;padding:6px 12px;margin:0}
+.mn-astpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));column-gap:8px}
+.mn-astf input[type=radio],.mn-astf input[type=checkbox]{width:20px;height:20px;accent-color:#e8c46a}
 </style>
 </head><body>
 <main class="mn-app">
@@ -2937,17 +2948,16 @@ function wheelCanvas() {
   if (window.EA_AT_FULL && EA_AT_FULL.isOn() && EA_AT_FULL.snapshot) return Promise.resolve(EA_AT_FULL.snapshot(2000));   /* the full 78-card wheel when it is open */
   return new Promise((ok, no) => {
     const clone = svg.cloneNode(true); clone.removeAttribute('style'); clone.setAttribute('xmlns', NS); clone.setAttribute('width', 2000); clone.setAttribute('height', 2000);
+    /* PURPLE GLOW IN THE PICTURE (Gemini, Dec 16: "purple glow where card was instead of card in copy/save"): a pulled card's tab
+       keeps only its glowing empty place, and the pulled card itself stays out of the picture; every other tab drops its hidden glow */
+    clone.querySelectorAll('.mn-tab').forEach(t => { if (t.classList.contains('out')) { [...t.children].forEach(c => { if (!c.classList.contains('mn-slot')) c.remove(); }); t.classList.remove('out'); } else t.querySelectorAll('.mn-slot').forEach(n => n.remove()); });
     clone.querySelectorAll('.out').forEach(n => n.classList.remove('out'));
-    clone.querySelectorAll('.mn-slot').forEach(n => n.remove());   /* the glowing empty places are screen-only (page CSS hides them; a picture has no CSS) */
+    clone.querySelectorAll('.mn-slot').forEach(n => n.removeAttribute('class'));
     /* HD cards are blob: URLs, which an SVG drawn as a picture cannot load (Gemini, Dec 6: the copied ring showed empty cards); use the built-in ones */
     { const SM = window.AT_SMALL_IMG, T = window.TAROT_IMG || {}, rev = {}; if (SM) { for (const k in T) rev[T[k]] = k;
       clone.querySelectorAll('image').forEach(n => { const h = n.getAttribute('href') || ''; if (!h.startsWith('data:')) { const id = rev[h]; n.setAttribute('href', (id && SM[id]) || ''); } }); } }
     const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = cv.height = 2000; const x = cv.getContext('2d'); x.drawImage(im, 0, 0, 2000, 2000);   /* clear around the ring (Gemini, Dec 1): PNG, WebP, and Copy keep the transparency; JPEG gets the navy in render() */
-      const S = rowSlots(OPEN.length), k = 2000 / 1040, w = CTR.w * k, h = CTR.h * k;   /* every card that is out goes in the picture too, in its place in the row */
-      OPEN.forEach((o, i) => { const im2 = o.n.firstChild; if (!o.landed || !im2.complete || !im2.naturalWidth) return; const cx = 1000 + S[i].x * k, cy = 1000 + S[i].y * k;
-        const rr = () => { x.beginPath(); if (x.roundRect) x.roundRect(-w / 2, -h / 2, w, h, w * .051); else x.rect(-w / 2, -h / 2, w, h); };
-        x.save(); x.translate(cx, cy); x.rotate(S[i].rot * Math.PI / 180); x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 40; x.shadowOffsetY = 18; rr(); x.fillStyle = '#000'; x.fill(); x.restore();
-        rr(); x.clip(); x.drawImage(im2, -w / 2, -h / 2, w, h); x.restore(); });
+      /* the pulled cards stay out of the picture: their places glow purple on the ring instead (Gemini, Dec 16) */
       ok(cv); };
     im.onerror = no; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
   });
@@ -3306,6 +3316,8 @@ function drawPlanets(parent) {
      ADD A WHEEL (Gemini, Dec 5): with a second chart (Present, a return, progressions) its planets take the outer lane in silver,
      glyph and degree, and the natal planets move in, glyph, degree, and sign, between a fine divider and the inner circle */
   const c2 = PL.chart && PL.chart2 && PL.chart2.pos ? PL.chart2 : null;
+  if (cuspsOn() && c.cusps && c.cusps.length >= 13 && !c.cusps.noAngles) for (let i = 1; i <= 12; i++) { const L0 = +c.cusps[i]; if (!isFinite(L0)) continue;
+    const [a, b] = [XY(134, L0), XY(R.in, L0)], big = i === 1 || i === 10; el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: big ? 'rgba(232,196,106,.85)' : 'rgba(232,196,106,.5)', 'stroke-width': big ? 2 : 1, class: 'mn-house' }, L); }
   if (c2) {
     el('circle', { r: R.in - 66, fill: 'none', stroke: PLC.soft, 'stroke-width': 1 }, L);
     plSet(L, c2, { tick: R.in, rG: R.in - 25, rD: R.in - 50, g: 27, d: 16, col: c2.color || PLC.silver, tickCol: c2.color || PLC.silver });   /* Solar Arc in Main's green */
@@ -3315,7 +3327,7 @@ function drawPlanets(parent) {
 function plSet(L, c, o) {
   const col = o.col || PLC.gold, tickCol = o.tickCol || PLC.tick;
   const gap = Math.max(o.g * 1.1 / o.rG, o.d * 1.75 / o.rD, o.rS ? o.s * 1.1 / o.rS : 0, o.rM ? o.m * 1.85 / o.rM : 0) * 57.3 + .6;
-  const list = Object.keys(c.pos).filter(k => c.pos[k] != null && window.AT_PLG && AT_PLG[PLK(k)]).map(k => ({ k, lon: ((+c.pos[k] % 360) + 360) % 360, rx: !!(c.ret && c.ret[k]) }));
+  const list = Object.keys(c.pos).filter(k => c.pos[k] != null && (!c.show || c.show.includes(k)) && window.AT_PLG && AT_PLG[PLK(k)]).map(k => ({ k, lon: ((+c.pos[k] % 360) + 360) % 360, rx: !!(c.ret && c.ret[k]) }));
   /* ANGLES (Gemini, Dec 5: the Ascendant and Midheaven of a Solar or Lunar Return): "AS" and "MC" in the planets' lane, with a longer tick */
   if (c.angles) for (const k of ['AS', 'MC']) if (c.angles[k] != null) list.push({ k, lon: ((+c.angles[k] % 360) + 360) % 360, rx: false, ang: true });
   spreadLons(list, gap);
@@ -3361,7 +3373,7 @@ if ($('set-full')) $('set-full').onclick = () => { try { localStorage.setItem('a
 if ($('set-planets')) { $('set-planets').onclick = () => setPlanets(!PL.on); const ic = $('mn-pl-ico'); if (ic && window.AT_PLG) ic.innerHTML = '<g transform="translate(50 50) scale(2.4)" fill="none" stroke="#e8c46a" color="#e8c46a" stroke-linecap="round" stroke-linejoin="round">' + AT_PLG.Sun + '</g>'; planetsBtn(); }
 /* ADD A WHEEL (Gemini, Dec 5): a second chart over the first, its own label on the right; { type: 'ea-chart2', off: true } takes it away */
 window.addEventListener('message', e => { const d = e.data; if (!d || d.type !== 'ea-chart2') return;
-  PL.chart2 = d.off || !d.pos ? null : { name: d.name || '', pos: d.pos, ret: d.ret || {}, angles: d.angles || null, color: d.color || null, kind: d.kind || '', ms: d.ms, dateText: d.dateText || '', lun: d.lun || null };
+  PL.chart2 = d.off || !d.pos ? null : { name: d.name || '', show: Array.isArray(d.show) ? d.show : null, pos: d.pos, ret: d.ret || {}, angles: d.angles || null, color: d.color || null, kind: d.kind || '', ms: d.ms, dateText: d.dateText || '', lun: d.lun || null };
   spCols(); label2(d.off ? null : d); replot(); });
 function label2(d) {
   let h = document.querySelector('.mn-head2');
@@ -3376,9 +3388,19 @@ function label2(d) {
     for (let i = 0; i < 12 && e.scrollWidth > lim + 1 && f > 11; i++) { f -= 1; e.style.fontSize = f + 'px'; } }
   requestAnimationFrame(fitPlate);
 }
-window.addEventListener('message', e => { const d = e.data; if (!d || d.type !== 'ea-chart' || !d.pos) return; PL.chart = { name: d.name || '', pos: d.pos, ret: d.ret || {}, asc: d.asc, node: d.node, timed: d.timed, dateText: d.dateText || '', full: d.full || null, lun: d.lun || null, lunNow: d.lunNow || null, moonDay: d.moonDay || null, tz: d.tz || '', color: d.color || null }; chartLabel(d); replot(); if (d.turn != null) setTurn(+d.turn || 0); });
+window.addEventListener('message', e => { const d = e.data; if (!d || d.type !== 'ea-chart' || !d.pos) return; PL.chart = { name: d.name || '', cusps: Array.isArray(d.cusps) ? d.cusps : null, show: Array.isArray(d.show) ? d.show : null, angles: d.angles || null, pos: d.pos, ret: d.ret || {}, asc: d.asc, node: d.node, timed: d.timed, dateText: d.dateText || '', full: d.full || null, lun: d.lun || null, lunNow: d.lunNow || null, moonDay: d.moonDay || null, tz: d.tz || '', color: d.color || null }; chartLabel(d); replot(); if (d.turn != null) setTurn(+d.turn || 0); });
 /* TURNED TO THE RISING SIGN (Gemini, Dec 11; Leo: as Main does): the Device sends Main's turn (its Ascendant when the wheel shows the
    Ascendant on the left, else 0 for the Natural Zodiac and untimed charts); the ring and the full wheel glide there */
+/* HOUSE CUSPS (Gemini, Dec 16: "stay with whatever house system was used in Main ... but also add house cusps if user clicks that box";
+   "default would definitely be off": AstroTarot is about decans). Thin gold lines from the inner circle to the decans, the 1st and 10th
+   a little stronger. Main sends its own cusps in its own house system; localStorage at-cusps: 'on' | (off) */
+function cuspsOn() { try { return localStorage.getItem('at-cusps') === 'on'; } catch (e) { return false; } }   /* a declaration: drawPlanets runs before this line does */
+{ const tiles = document.querySelector('#pop-set .mn-pop-b');
+  if (tiles) { const b = document.createElement('button'); b.type = 'button'; b.id = 'set-cusps'; b.className = 'mn-tile'; b.title = 'Thin house cusp lines on the ring, in the house system of the chart';
+    b.innerHTML = '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><g fill="none" stroke="#e8c46a" stroke-width="4" stroke-linecap="round"><circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="12"/><path d="M14 50h24M62 50h24M50 14v24M50 62v24M25 25l17 17M75 75l-17-17" stroke-width="2.5"/></g></svg><small></small>';
+    const dress = () => { const on = cuspsOn(); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.querySelector('small').textContent = on ? 'House Cusps On' : 'House Cusps Off'; };
+    dress(); tiles.appendChild(b);
+    b.onclick = () => { try { localStorage.setItem('at-cusps', cuspsOn() ? 'off' : 'on'); } catch (e) { } dress(); replot(); }; } }
 function setTurn(t) { t = ((t % 360) + 360) % 360; if (Math.abs(t - HOME) < 1e-6 && Math.abs(ROT - HOME) < 1e-6) return; HOME = t; window.AT_ROT = t;
   if (typeof PLAY !== 'undefined' && PLAY.busy) return;   /* a game in play comes home to it when it ends */
   const from = ROT, d = ((((t - from) % 360) + 540) % 360) - 180, calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !rotG;
@@ -4508,6 +4530,8 @@ const ICON={options:SV('<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16
  /* Telescope (Gemini, Nov 30): the star tool; the magnifier is kept for Search */
  scope:SV('<path d="M3.6 14.2 15.8 8.4l1.5 3.2-12.2 5.8z"/><path d="M15.8 8.4l3-1.4 1.6 3.3-3 1.4"/><path d="M11 14.6 7.6 21M11 14.6l3.4 6.4"/>',1.7),
  clock:SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/>'),
+ /* Music (Scotty, Dec 15): the note pair for the global Music player, left of the camera in every World */
+ music:SV('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',1.7),
  wheels:SV('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',1.7),
  /* Facing North compass rose (Kid's Moon app drawing, Gemini Nov 23: in every app, only for southern places) */
  compass:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".6"/><path d="M12 2.6 14.2 12h-4.4Z" fill="currentColor"/><path d="M12 21.4 9.8 12h4.4Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M2.6 12 12 10.3v3.4ZM21.4 12 12 10.3v3.4Z" fill="currentColor" opacity=".55"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>'};
@@ -4728,6 +4752,110 @@ const angles={METHODS:[['sal','Solar Arc In Longitude'],['mq','Mean Quotidian'],
 window.EATime={lunar,returns,angles,retKind,UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPECTS,KINDS_FROM,KINDS_TO,find,events,close,isOpen:()=>!!P};
 })();
 </script>
+<script>/* ---------- EA_LILITH: Black Moon Lilith, the Moon's apogee, for every World and every app ----------
+   Lifted from Kid's Moon app (worlds/moon-app/moon-core.js, Gemini Nov 19 and 21) so every chart uses the same math.
+   True (osculating) Lilith: the apogee of the Moon's two-body orbit at that moment, from the DE441 Moon's position and
+   velocity (EA_JPL, NASA JPL, public domain; matches Horizons' own osculating Moon elements within 0.1 arcminute): the eccentricity vector e = (v x h)/mu - r/|r|, apogee = the direction of -e,
+   on the ecliptic of date (tropical). Mean Lilith: Meeus, Astronomical Algorithms ch. 47, mean perigee plus 180°.
+   EA_LILITH.true(jdUT) / EA_LILITH.mean(jdUT) -> tropical longitude; EA_LILITH.trueAt(jdUT) -> {lon, lat}; or null when the JPL chunk for that date is not loaded. */
+(function(){'use strict';
+const R=Math.PI/180,MU=398600.4418*(1+1/81.30056822149722);   /* G(Earth + Moon), km³/s² */
+const n360=x=>((x%360)+360)%360,cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+/* geometric Earth-to-Moon vectors (no light time or aberration: those bend the velocity and moved the apogee 6 to 13 arcminutes
+   in the Moon app's first version), turned onto the true ecliptic and equinox of date, the frame EA_JPL gives the planets */
+function trueLilith(jd,o){const J=window.EA_JPL;if(!J)return null;const tt=J.ttOf(jd),f=J.frame(jd);if(!f)return null;
+ const c=Math.cos(f.eps),s=Math.sin(f.eps),M=f.NP.map((row,i)=>i===0?row:i===1?[0,1,2].map(k=>c*f.NP[1][k]+s*f.NP[2][k]):[0,1,2].map(k=>-s*f.NP[1][k]+c*f.NP[2][k]));
+ const g=t=>{const m=J.bary('Moon',t,{tt:true}),e=J.bary('Earth',t,{tt:true});if(!m||!e)return null;const v=[m[0]-e[0],m[1]-e[1],m[2]-e[2]];return M.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2])};
+ const h=0.001,r=g(tt),p=g(tt+h),m=g(tt-h);if(!r||!p||!m)return null;
+ const v=[0,1,2].map(i=>(p[i]-m[i])/(2*h*86400)),H=cr(r,v),vh=cr(v,H),rl=Math.hypot(...r),e=[0,1,2].map(i=>vh[i]/MU-r[i]/rl);
+ return o&&o.full?{lon:n360(Math.atan2(-e[1],-e[0])/R),lat:Math.atan2(-e[2],Math.hypot(e[0],e[1]))/R}:n360(Math.atan2(-e[1],-e[0])/R)}   /* {full:true}: also the apogee's ecliptic latitude (on the Moon's tilted orbit, up to about 5°) */
+function meanLilith(jd){if(!window.EA_JPL)return null;const T=(EA_JPL.ttOf(jd)-2451545)/36525;return n360(83.3532465+4069.0137287*T-0.01032*T*T-T*T*T/80053+T**4/18999000+180)}
+window.EA_LILITH={true:trueLilith,trueAt:jd=>trueLilith(jd,{full:true}),mean:meanLilith,source:'NASA JPL DE441 Moon (public domain), osculating apogee'};
+})();
+</script>
+<script>/* ---------- EAAyan: the sidereal zodiacs, one ayanamsa for every World and every app ----------
+   Gemini (Dec 16): Zodiac = Tropical, Fagan-Bradley, Lahiri, Krishnamurti (KP, her pick) and Draconic, in the Device's
+   Settings > Astrology and in the AstroTarot app. Leo (Painter) owns Main's menu; the keys and names below are the same everywhere.
+   Each ayanamsa is fixed at its own epoch, as the Swiss Ephemeris defines it (swephlib.c, ayanamsa[] table), then carried
+   forward by the general precession in longitude (IAU 2006, Capitaine et al. 2003). value() is the TRUE ayanamsa, the mean one
+   plus the nutation in longitude, so it can be taken straight off apparent tropical positions (EA_JPL, Main's positions()):
+   sidereal = tropical - EAAyan.value(jd, key), for planets, angles, and cusps alike.
+     Fagan-Bradley   SVP 335°57'28.64" at 1950.0 (Fagan/Bradley), ayanamsa 24.042044444° at JD 2433282.42346
+     Lahiri          23.250182778° - 0.004658035° at JD 2435553.5 (Indian Astronomical Ephemeris, 1956 Mar 21)
+     Krishnamurti    22.363889° (360° - 337.636111°) at J1900 (K. S. Krishnamurti, Reader 1)
+   CHECK VALUES against the Swiss Ephemeris 2.10.03 (swe_get_ayanamsa_ex, true ayanamsa), degrees:
+                     J1900 (2415020.0)   1950 Jan 1 (2433282.5)   J2000 (2451545.0)   2026 Jan 1 (2461406.5)   1600 Jan 1 (2305447.5)
+     Fagan-Bradley   23.348537           24.041015                24.736430           25.120404                19.161950
+     Lahiri          22.465330           23.157808                23.853222           24.237197                18.278743
+     Krishnamurti    22.368477           23.060955                23.756370           24.140344                18.181890
+   This file agrees with every value above, and with 1 CE (about -3.06°), to within 1 arcsecond, even with the short nutation
+   series below (node check, Dec 16 2026).
+   Draconic is listed so menus share one list; its math lives in EAWheel.draconic (the chart's own Node at 0° Aries). */
+(function () {
+  const AY = {   /* key: [epoch JD (TT), ayanamsa at that epoch in degrees] */
+    fagan: [2433282.42346, 24.042044444],
+    lahiri: [2435553.5, 23.250182778 - 0.004658035],
+    kp: [2415020.0, 360 - 337.636111]
+  };
+  /* general precession in longitude since J2000, in degrees (IAU 2006 p_A) */
+  const pA = jd => { const T = (jd - 2451545) / 36525; return (5028.796195 * T + 1.1054348 * T * T + 0.00007964 * T ** 3 - 0.000023857 * T ** 4 - 0.0000000383 * T ** 5) / 3600; };
+  /* nutation in longitude, degrees: EA_JPL's full series when that century is loaded, else the four largest terms (Meeus ch. 22) */
+  function dpsi(jd) {
+    try { const f = window.EA_JPL && EA_JPL.frame && EA_JPL.frame(jd); if (f && isFinite(f.dpsi)) return f.dpsi * 180 / Math.PI; } catch (e) { }
+    const T = (jd - 2451545) / 36525, r = Math.PI / 180, O = (125.04452 - 1934.136261 * T) * r, L = (280.4665 + 36000.7698 * T) * r, Lm = (218.3165 + 481267.8813 * T) * r;
+    return (-17.20 * Math.sin(O) - 1.32 * Math.sin(2 * L) - 0.23 * Math.sin(2 * Lm) + 0.21 * Math.sin(2 * O)) / 3600;
+  }
+  function mean(jd, key) { const a = AY[key]; return a ? a[1] + pA(jd) - pA(a[0]) : 0; }
+  window.EAAyan = {
+    LIST: [['trop', 'Tropical'], ['fagan', 'Fagan-Bradley'], ['lahiri', 'Lahiri'], ['kp', 'Krishnamurti (KP)'], ['drac', 'Draconic']],
+    SIDEREAL: ['fagan', 'lahiri', 'kp'],
+    isSidereal: key => !!AY[key],
+    name: key => { const x = window.EAAyan.LIST.find(l => l[0] === key); return x ? x[1] : 'Tropical'; },
+    mean,
+    value: (jd, key) => AY[key] ? mean(jd, key) + dpsi(jd) : 0,   /* 0 for Tropical and Draconic */
+    /* a longitude moved into the chosen sidereal zodiac */
+    lon: (l, jd, key) => { if (l == null || !AY[key]) return l; const v = l - window.EAAyan.value(jd, key); return ((v % 360) + 360) % 360; }
+  };
+})();
+</script>
+<script>(function(){const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI,n360=x=>((x%360)+360)%360;
+function meanNode(jd){return n360(125.04452-1934.136261*(jd-2451545)/36525)}
+function cuspsFor(jd,lat,lon){const T=(jd-2451545)/36525,th=n360(280.46061837+360.98564736629*(jd-2451545)+lon),eps=rad(23.4392911-0.0130042*T),t=rad(th);
+ const mc=n360(deg(Math.atan2(Math.sin(t),Math.cos(eps)*Math.cos(t))));
+ const asc=n360(deg(Math.atan2(Math.cos(t),-(Math.sin(t)*Math.cos(eps)+Math.tan(rad(lat))*Math.sin(eps)))));
+ function cusp(frac,below){let lam=th;for(let k=0;k<40;k++){const dec=Math.asin(Math.sin(eps)*Math.sin(rad(lam)));let x=-Math.tan(rad(lat))*Math.tan(dec);x=Math.max(-1,Math.min(1,x));const dsa=deg(Math.acos(x)),nsa=180-dsa;const ra=th+(below?dsa+nsa*frac:dsa*frac);lam=n360(deg(Math.atan2(Math.sin(rad(ra)),Math.cos(rad(ra))*Math.cos(eps))))}return lam}
+ const c=new Array(13).fill(0);c[1]=asc;c[10]=mc;c[11]=cusp(1/3,false);c[12]=cusp(2/3,false);c[2]=cusp(1/3,true);c[3]=cusp(2/3,true);
+ c[4]=n360(mc+180);c[7]=n360(asc+180);c[5]=n360(c[11]+180);c[6]=n360(c[12]+180);c[8]=n360(c[2]+180);c[9]=n360(c[3]+180);return c}
+const HOUSE_SYS=[['placidus','Placidus'],['whole','Whole Sign'],['equal','Equal'],['natural','Natural Zodiac'],['regio','Regiomontanus'],['alcabitius','Alcabitius'],['campanus','Campanus'],['koch','Koch'],['morinus','Morinus'],['sun1','Sun on 1st'],['sun10','Sun on 10th'],['sun7','Sun on 7th'],['sun4','Sun on 4th'],['moonph','Moon Phase'],['solarsign','Solar Sign'],['porphyry','Porphyry']];
+function sunHouses(h,sys,sun,moon){const off={sun1:0,sun10:90,sun7:180,sun4:270};let a=off[sys];
+ if(sys==='moonph')a=((moon-sun)%360+360)%360<180?180:0;
+ const n=new Array(13).fill(0);if(sys==='solarsign'){for(let i=1;i<=12;i++)n[i]=n360(Math.floor(sun/30)*30+30*(i-1));n.noAngles=true;n.even=true;return n}
+ /* no AS or MC; the Sun's axis is thick: horizontal (1st/7th) for Sun on 1st and 7th, vertical (4th/10th) for Sun on 10th and 4th */
+ for(let i=1;i<=12;i++)n[i]=n360(sun+a+30*(i-1));n.noAngles=true;n.thick=a%180?[4,10]:[1,7];return n}
+function naturalHouses(h){const n=Array.from({length:13},(_,i)=>i?(i-1)*30:0);n.noAngles=true;n.even=true;if(h&&h[1]!=null){n.realAsc=h[1];n.realMc=h[10]}return n}
+function houseSystem(h,sys,sun,moon){if(!sys||sys==='placidus')return h;if(sys==='natural')return naturalHouses(h);
+ if(/^sun|^moonph|^solarsign/.test(sys))return sun==null?h:sunHouses(h,sys,sun,moon);
+ const R=Math.PI/180,eps=23.4393*R,asc=h[1],mc=h[10],n=new Array(13).fill(0),lab=sys==='equal'||sys==='whole'||sys==='morinus';
+ const t=n360(Math.atan2(Math.sin(mc*R)*Math.cos(eps),Math.cos(mc*R))/R),tr=t*R,ta=Math.tan(asc*R);
+ let tphi=Math.abs(ta)<1e-9?0:(-Math.cos(tr)/ta-Math.sin(tr)*Math.cos(eps))/Math.sin(eps);const phi=Math.atan(tphi);
+ const lam=(Rdeg,P)=>n360(Math.atan2(Math.sin(Rdeg*R),Math.cos(Rdeg*R)*Math.cos(eps)-Math.tan(P)*Math.sin(eps))/R);
+ const ascAt=ra=>lam(ra+90,phi);
+ if(sys==='equal')for(let i=1;i<=12;i++)n[i]=n360(asc+30*(i-1));
+ else if(sys==='whole')for(let i=1;i<=12;i++)n[i]=n360(Math.floor(asc/30)*30+30*(i-1));
+ /* Morinus: the equator in 30 degree steps from the RAMC, carried to the ecliptic along circles through the ecliptic poles */
+ else if(sys==='morinus')for(let i=1;i<=12;i++){const H=(t+90+30*(i-1))*R;n[i]=n360(Math.atan2(Math.sin(H)*Math.cos(eps),Math.cos(H))/R)}
+ else{n[1]=asc;n[10]=mc;
+  if(sys==='porphyry'){const q1=((asc-mc)%360+360)%360,q2=180-q1;n[11]=n360(mc+q1/3);n[12]=n360(mc+2*q1/3);n[2]=n360(asc+q2/3);n[3]=n360(asc+2*q2/3)}
+  else if(sys==='regio'||sys==='campanus'){const c=F=>{const Fr=F*R;if(sys==='regio')return lam(t+F,Math.atan(Math.tan(phi)*Math.sin(Fr)));let dR=Math.atan2(Math.sin(Fr)*Math.cos(phi),Math.cos(Fr))/R;return lam(t+dR,Math.asin(Math.sin(phi)*Math.sin(Fr)))};
+   n[11]=c(30);n[12]=c(60);n[2]=c(120);n[3]=c(150)}
+  /* Alcabitius: the Ascendant degree's semi-arcs split in three along the equator, carried to the ecliptic along hour circles */
+  else if(sys==='alcabitius'){const ra=x=>n360(Math.atan2(Math.sin(x*R)*Math.cos(eps),Math.cos(x*R))/R),toL=r=>lam(r,0),d=((ra(asc)-t)%360+360)%360,nn=180-d,ra1=ra(asc);
+   n[11]=toL(t+d/3);n[12]=toL(t+2*d/3);n[2]=toL(ra1+nn/3);n[3]=toL(ra1+2*nn/3)}
+  else if(sys==='koch'){const dec=Math.asin(Math.sin(eps)*Math.sin(mc*R)),x=Math.max(-1,Math.min(1,Math.tan(phi)*Math.tan(dec))),dsa=90+Math.asin(x)/R;
+   n[11]=ascAt(t-2*dsa/3);n[12]=ascAt(t-dsa/3);n[2]=ascAt(t+dsa/3);n[3]=ascAt(t+2*dsa/3)}
+  n[4]=n360(n[10]+180);n[7]=n360(n[1]+180);n[5]=n360(n[11]+180);n[6]=n360(n[12]+180);n[8]=n360(n[2]+180);n[9]=n360(n[3]+180)}
+ if(lab){n.angleLabels=true;n.realAS=asc;n.realMC=mc;n.asc=asc;n.mc=mc}if(sys==='whole')n.even=true;return n}
+window.AT_HOUSES={cuspsFor,houseSystem,HOUSE_SYS,meanNode};})();</script>
 <script>/* AstroTarot SOLO (Gemini, Dec 4): the stand-alone and phone app. Without the Device around it, the ring casts its own
    charts: a Charts sheet (saved charts, Now, New Chart with Time Unknown and every GeoNames place), and the same
    'ea-chart' message the Device sends, so every spread reads the chart exactly as it does inside the Device.
@@ -4840,11 +4968,83 @@ window.EATime={lunar,returns,angles,retKind,UNITS,step,unitName,speeds,STAR_TARG
       b.innerHTML = '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><g fill="none" stroke="#e8c46a" stroke-width="4" stroke-linejoin="round"><path d="M50 88C34 66 24 52 24 38a26 26 0 0 1 52 0c0 14-10 28-26 50z"/><circle cx="50" cy="38" r="9"/></g></svg><small>Location</small>';
       b.onclick = locOpen; tiles.appendChild(b); } }
 
+
+  /* ---- ASTROLOGY SETTINGS (Gemini, Dec 16: "settings can have an astrology settings menu where user can chose zodiac (tropical,
+     Fagan-Bradley, Lahiri, one other popular sidereal [Krishnamurti, her pick], and Draconic), houses, and displayed planets ... into AstroTarot
+     app as well"). Same keys, names, and defaults as Main (Leo): Zodiac EAAyan.LIST, Draconic Node True or Mean; House System Main's list,
+     Placidus default, House Cusps lines OFF by default (localStorage at-cusps, shared with the ring's tile); Displayed Planets all on
+     (Chiron, True Lilith, both TRUE Nodes), Ascendant and Midheaven off, presets Traditional, Visible, Inner, Outer, All Planets.
+     Every chart the app sends passes through astro(): a sidereal zodiac or Draconic moves every longitude (planets, angles, cusps,
+     lunations), so the decan cards and every reading follow the chosen zodiac. localStorage at-astro. ---- */
+  const AKEY = 'at-astro', PLS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Node', 'SNode', 'Chiron', 'Lilith'];
+  const PLN = { Node: 'North Node', SNode: 'South Node', Lilith: 'True Lilith' }, V7 = PLS.slice(0, 7);
+  const PRESETS = [['Traditional', V7.concat(['Node', 'SNode'])], ['Visible', V7], ['Inner', PLS.slice(0, 5)], ['Outer', ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']], ['All Planets', PLS.slice()]];
+  const ZODS = (window.EAAyan && EAAyan.LIST) || [['trop', 'Tropical'], ['drac', 'Draconic']];
+  const HS = (window.AT_HOUSES && AT_HOUSES.HOUSE_SYS) || [['placidus', 'Placidus']];
+  const AST = Object.assign({ zod: 'trop', dn: 'true', hs: 'placidus', pl: PLS.slice(), AS: false, MC: false }, (() => { try { return JSON.parse(localStorage.getItem(AKEY) || '{}'); } catch (e) { return {}; } })());
+  const astSave = () => { try { localStorage.setItem(AKEY, JSON.stringify(AST)); } catch (e) { } };
+  const cuspsOn = () => { try { return localStorage.getItem('at-cusps') === 'on'; } catch (e) { return false; } };
+  const meanNode = jd => n360(125.04452 - 1934.136261 * (jd - 2451545) / 36525);
+  let natal = null;   /* the inner chart's node and moment, for Draconic on the added wheel */
+  function astro(m) {
+    if (!m || (m.type !== 'ea-chart' && m.type !== 'ea-chart2' && m.type !== 'ea-pair') || m.off) return m;
+    m = JSON.parse(JSON.stringify(m)); const jdM = x => x && x.ms != null ? jdOf(x.ms) : (natal ? natal.jd : jdOf(Date.now()));
+    const nodeOf = (x, own) => { const jd = jdM(x); return AST.dn === 'mean' ? meanNode(own ? jd : natal ? natal.jd : jd) : own ? (x.pos && x.pos.Node != null ? x.pos.Node : x.node) : natal ? natal.node : x.node; };
+    const shiftOf = (x, own) => AST.zod === 'drac' ? (nodeOf(x, own) || 0) : window.EAAyan && EAAyan.isSidereal(AST.zod) ? EAAyan.value(jdM(x), AST.zod) : 0;
+    const mv = (o, d) => { if (o) for (const k in o) if (typeof o[k] === 'number') o[k] = n360(o[k] - d); };
+    const move = (x, d) => { if (!d) return; mv(x.pos, d); mv(x.full, d); mv(x.angles, d); if (x.asc != null) x.asc = n360(x.asc - d); if (x.node != null) x.node = n360(x.node - d);
+      for (const L of [x.lun, x.lunNow]) if (Array.isArray(L)) L.forEach(q => { if (q.moon != null) q.moon = n360(q.moon - d); }); if (x.moonDay) x.moonDay = null; };   /* the Moon's day by decans is worked tropically: left out in another zodiac */
+    if (m.type === 'ea-pair') { if (m.a) move(m.a, shiftOf(m.a, true)); if (m.b) move(m.b, shiftOf(m.b, true)); return m; }
+    if (m.type === 'ea-chart') natal = { node: AST.dn === 'mean' ? meanNode(jdM(m)) : m.node, jd: jdM(m) };
+    /* houses and angles before the shift, so they move with everything else */
+    if (m.type === 'ea-chart' && m.timed && m.geo && window.AT_HOUSES) { const jd = jdM(m); try { const h = AT_HOUSES.houseSystem(AT_HOUSES.cuspsFor(jd, m.geo.lat, m.geo.lon), AST.hs, m.pos.Sun, m.pos.Moon);
+      if (h && !h.noAngles) m.cusps = Array.from(h); const A = {}; if (AST.AS && m.asc != null) A.AS = m.asc; if (AST.MC) { const mc = mcOf(jd, m.geo.lon); if (mc != null) A.MC = mc; } if (A.AS != null || A.MC != null) m.angles = A; } catch (e) { } }
+    if (m.type === 'ea-chart2' && m.angles) { if (!AST.AS) delete m.angles.AS; if (!AST.MC) delete m.angles.MC; }
+    const d = shiftOf(m, m.type === 'ea-chart' || m.kind === 'syn'); move(m, d); if (d && m.cusps) m.cusps = m.cusps.map((c, i) => i ? n360(c - d) : c);
+    m.show = AST.pl.slice(); m.zod = AST.zod; return m;
+  }
+  const post = (m, o) => window.postMessage(astro(m), o || '*');
+  const recast = () => { cast(curRec || null); };
+  /* the sheet */
+  const ast = document.createElement('div'); ast.id = 'mn-ast'; ast.className = 'mn-chs'; ast.hidden = true; ast.setAttribute('role', 'dialog'); ast.setAttribute('aria-labelledby', 'mn-ast-h');
+  document.body.appendChild(ast);
+  const radio = (name, v, lbl, on, dis) => '<label class="mn-chtick"><input type="radio" name="' + name + '" value="' + v + '"' + (on ? ' checked' : '') + (dis ? ' disabled' : '') + '> ' + esc(lbl) + '</label>';
+  const tick = (data, lbl, on) => '<label class="mn-chtick"><input type="checkbox" data-' + data + (on ? ' checked' : '') + '> ' + esc(lbl) + '</label>';
+  function astRender() {
+    const cur = PRESETS.find(([, L]) => L.length === AST.pl.length && L.every(x => AST.pl.includes(x)));
+    ast.innerHTML = '<div class="mn-chin"><button type="button" class="mn-x" id="mn-astx" aria-label="Close Astrology">&times;</button><h2 id="mn-ast-h">Astrology</h2><div class="mn-chf mn-astf">'
+      + '<fieldset><legend>Zodiac</legend>' + ZODS.map(([k, n]) => radio('at-zod', k, n, AST.zod === k)).join('')
+      + (AST.zod === 'drac' ? '<div class="mn-astsub"><small>Draconic Node</small>' + radio('at-dn', 'true', 'True Node', AST.dn !== 'mean') + radio('at-dn', 'mean', 'Mean Node', AST.dn === 'mean') + '</div>' : '') + '</fieldset>'
+      + '<fieldset><legend>Houses</legend>' + tick('cusps', 'House Cusps on the ring', cuspsOn())
+      + '<label>House System<select id="mn-asths">' + HS.map(([k, n]) => '<option value="' + k + '"' + (AST.hs === k ? ' selected' : '') + '>' + esc(n) + (k === 'placidus' ? ' (Default)' : '') + '</option>').join('') + '</select></label>'
+      + '<small class="mn-astnote">Houses need a birth time and place. Present and charts with no birth time have none.</small></fieldset>'
+      + '<fieldset><legend>Displayed Planets</legend><div class="mn-astpre">' + PRESETS.map(([n]) => '<button type="button" class="mn-chrow' + (cur && cur[0] === n ? ' on' : '') + '" data-pre="' + n + '"><b>' + n + '</b></button>').join('') + '</div>'
+      + '<div class="mn-astpl">' + PLS.map(k => tick('pl="' + k + '"', PLN[k] || k, AST.pl.includes(k))).join('') + '</div>'
+      + '<small>Angles</small><div class="mn-astpl">' + tick('ang="AS"', 'Ascendant', AST.AS) + tick('ang="MC"', 'Midheaven', AST.MC) + '</div>'
+      + '<small class="mn-astnote">Hidden planets still count in every reading.</small></fieldset></div></div>';
+  }
+  function astOpen() { const ps = $('pop-set'); if (ps) ps.hidden = true; astRender(); ast.hidden = false; requestAnimationFrame(() => ast.classList.add('on')); const f = ast.querySelector('input:checked'); if (f) f.focus(); }
+  function astClose() { ast.classList.remove('on'); ast.hidden = true; }
+  ast.addEventListener('click', e => { const t = e.target; if (t === ast || t.closest('#mn-astx')) { astClose(); return; }
+    const pr = t.closest('[data-pre]'); if (pr) { AST.pl = PRESETS.find(([n]) => n === pr.dataset.pre)[1].slice(); astSave(); astRender(); recast(); } });
+  ast.addEventListener('change', e => { const t = e.target;
+    if (t.name === 'at-zod') { AST.zod = t.value; astSave(); astRender(); recast(); const f = ast.querySelector('input[name=at-zod]:checked'); if (f) f.focus(); }
+    else if (t.name === 'at-dn') { AST.dn = t.value; astSave(); recast(); }
+    else if (t.id === 'mn-asths') { AST.hs = t.value; astSave(); recast(); }
+    else if (t.hasAttribute('data-cusps')) { try { localStorage.setItem('at-cusps', t.checked ? 'on' : 'off'); } catch (er) { } const c = $('set-cusps'); if (c) { c.setAttribute('aria-pressed', t.checked ? 'true' : 'false'); c.querySelector('small').textContent = t.checked ? 'House Cusps On' : 'House Cusps Off'; } recast(); }
+    else if (t.hasAttribute('data-pl')) { const k = t.dataset.pl; AST.pl = t.checked ? PLS.filter(x => x === k || AST.pl.includes(x)) : AST.pl.filter(x => x !== k); astSave(); astRender(); recast(); const f = ast.querySelector('[data-pl="' + k + '"]'); if (f) f.focus(); }
+    else if (t.hasAttribute('data-ang')) { AST[t.dataset.ang] = t.checked; astSave(); recast(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ast.hidden) { e.stopPropagation(); astClose(); } }, true);
+  { const tiles = document.querySelector('#pop-set .mn-pop-b');
+    if (tiles) { const b = document.createElement('button'); b.type = 'button'; b.id = 'set-astro'; b.className = 'mn-tile'; b.title = 'Zodiac, houses, and displayed planets';
+      b.innerHTML = '<svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><g fill="none" stroke="#e8c46a" stroke-width="4"><circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="24"/><path d="M50 12v14M50 74v14M12 50h14M74 50h14M23 23l10 10M77 77l-10-10M77 23l-10 10M23 77l10-10" stroke-width="3"/><circle cx="50" cy="50" r="6" fill="#e8c46a"/></g></svg><small>Astrology</small>';
+      b.onclick = astOpen; tiles.insertBefore(b, tiles.firstChild); } }
   /* FONTS and ONE MENU AT A TIME now live in applook.js, in the Device too (Gemini, Dec 12) */
   /* CHIRON (Gemini, Dec 5: "Can we Chiron?", as in Soul Song): the NASA JPL Horizons table (src/chiron.js, 1800 to 2150) joins every
      chart the app casts; red when retrograde; outside the table it is simply left out. Chiron only, no Lilith. */
   const posAt = jd => { const p = EA_JPL.positions(jd); if (!p) return p; const o = Object.assign({}, p), c = window.EA_CHIRON && EA_CHIRON.lon(jd); if (c != null) o.Chiron = c;
-    /* LUNAR NODES (Gemini, Dec 5; global rule: both TRUE Nodes on every chart) */ const n = trueNode(jd); if (n != null && isFinite(n)) { o.Node = n; o.SNode = (n + 180) % 360; } return o; };
+    /* LUNAR NODES (Gemini, Dec 5; global rule: both TRUE Nodes on every chart) */ const n = trueNode(jd); if (n != null && isFinite(n)) { o.Node = n; o.SNode = (n + 180) % 360; }
+    /* TRUE BLACK MOON LILITH (global default, Gemini Dec 1; Dec 16: the app's Displayed Planets match Main's) */ const l = window.EA_LILITH && EA_LILITH.true(jd); if (l != null && isFinite(l)) o.Lilith = l; return o; };
   /* ---- cast a chart record and hand it to the ring ---- */
   async function cast(rec) {
     let m; lastName = !rec || rec.now ? 'Present' : rec.name;
@@ -4861,8 +5061,9 @@ window.EATime={lunar,returns,angles,retKind,UNITS,step,unitName,speeds,STAR_TARG
       m = { type: 'ea-chart', name: rec.name + (rl ? ' (relocated)' : ''), pos: p, ret: rets(jd, p), ms, tz: rec.place.tz, place: at.label, asc, node: trueNode(jd), timed: !rec.unknown,
         dateText: String(mo).padStart(2, '0') + '/' + String(d).padStart(2, '0') + '/' + y, full: pick(p), lun: lunation(jd), lunNow: lunation(now) };
       if (rec.unknown) m.moonDay = moonDay(y, mo, d, rec.place.tz);
+      if (!rec.unknown && at.lat != null) m.geo = { lat: at.lat, lon: at.lon };   /* for the houses (Astrology settings, Dec 16) */
     }
-    window.postMessage(m, '*'); curRec = rec && !rec.now ? rec : null; ciShow(); second();
+    post(m, '*'); curRec = rec && !rec.now ? rec : null; ciShow(); second();
   }
   /* ADD A WHEEL (Gemini, Dec 5: "a transit wheel over a natal chart, to look at solar returns, etc.", in the Charts menu): over a saved
      chart, Present (the transits now), the Solar Return or Lunar Return in force now (the last return before today), or the secondary
@@ -4920,30 +5121,30 @@ window.EATime={lunar,returns,angles,retKind,UNITS,step,unitName,speeds,STAR_TARG
     if (getW2() !== k || curRec !== a) return;
     const pa = posAt(ja), pb = posAt(jb2); if (!pa || !pb) return off();
     const D = { month: '2-digit', day: '2-digit', year: 'numeric' }, T = { hour: 'numeric', minute: '2-digit' }, both = !a.unknown && !b.unknown;
-    window.postMessage({ type: 'ea-pair', a: { name: a.name, pos: pa }, b: { name: b.name, pos: pb } }, '*');   /* for Shared and Complementary Cards */
+    post({ type: 'ea-pair', a: { name: a.name, pos: pa }, b: { name: b.name, pos: pb } }, '*');   /* for Shared and Complementary Cards */
     if (k === 'syn') {
       if (altMain) { altMain = false; await cast(a); return; }
       const [y2, mo2, d2] = b.date.split('-').map(Number), [h2, mi2] = b.unknown ? [12, 0] : (b.time || '12:00').split(':').map(Number), ms = localToMs(y2, mo2, d2, h2, mi2, b.place.tz), tz = b.place.tz;
-      window.postMessage({ type: 'ea-chart2', kind: 'syn', name: b.name, pos: pb, ret: rets(jb2, pb), ms, tz, color: PARTNER, angles: angAt(b, jb2),
+      post({ type: 'ea-chart2', kind: 'syn', name: b.name, pos: pb, ret: rets(jb2, pb), ms, tz, color: PARTNER, angles: angAt(b, jb2),
         note: dTxt(ms, tz, D) + (b.unknown ? '' : ' \u00b7 ' + dTxt(ms, tz, T)) + '\n' + placeOf(b).label, dateText: dTxt(ms, tz, D), lun: lunation(jb2) }, '*');
       return;
     }
     off(); altMain = true; const nm = a.name + ' & ' + b.name;
     if (k === 'comp') { const p = {}; for (const n in pa) if (pb[n] != null && isFinite(pa[n]) && isFinite(pb[n])) p[n] = midA(pa[n], pb[n]);
       const A1 = angAt(a, ja), A2 = angAt(b, jb2), asc = both && A1 && A2 ? midA(A1.AS, A2.AS) : null;
-      window.postMessage({ type: 'ea-chart', name: 'Composite: ' + nm, pos: p, ret: {}, sub: 'Midpoints of the pair\nno single moment', asc, node: p.Node, timed: asc != null, dateText: '', full: pick(p), lun: null, lunNow: null, color: PARTNER }, '*');
+      post({ type: 'ea-chart', name: 'Composite: ' + nm, pos: p, ret: {}, sub: 'Midpoints of the pair\nno single moment', asc, node: p.Node, timed: asc != null, dateText: '', full: pick(p), lun: null, lunNow: null, color: PARTNER }, '*');
       return; }
     /* Davison: a real chart for the midpoint instant, at the mean latitude and the longitude halfway the short way round */
     const A = placeOf(a), B = placeOf(b), lat = (A.lat + B.lat) / 2, lon = A.lon + ((((B.lon - A.lon) % 360) + 540) % 360 - 180) / 2, p = posAt(jm); if (!p) return;
     const ms = msOfJd(jm), asc = both ? ascOf(jm, lat, lon) : null;
-    window.postMessage({ type: 'ea-chart', name: 'Davison: ' + nm, pos: p, ret: rets(jm, p), ms, tz: 'UTC', place: 'Davison of ' + a.name + ' and ' + b.name + ' (UT)', asc, node: trueNode(jm), timed: asc != null,
+    post({ type: 'ea-chart', name: 'Davison: ' + nm, geo: asc != null ? { lat, lon } : null, pos: p, ret: rets(jm, p), ms, tz: 'UTC', place: 'Davison of ' + a.name + ' and ' + b.name + ' (UT)', asc, node: trueNode(jm), timed: asc != null,
       dateText: dTxt(ms, 'UTC', D), full: pick(p), lun: lunation(jm), lunNow: lunation(jdOf(Date.now())), color: PARTNER }, '*');
   }
   async function second() {
-    const k = getW2(), off = () => window.postMessage({ type: 'ea-chart2', off: true }, '*');
+    const k = getW2(), off = () => post({ type: 'ea-chart2', off: true }, '*');
     if (altMain && k !== 'comp' && k !== 'dav' && curRec) { altMain = false; return cast(curRec); }   /* back from a Composite or Davison to the birth chart */
-    if (!k || !curRec) { tmRender(''); window.postMessage({ type: 'ea-pair', off: true }, '*'); return off(); }
-    if (k !== 'syn' && k !== 'comp' && k !== 'dav') window.postMessage({ type: 'ea-pair', off: true }, '*');
+    if (!k || !curRec) { tmRender(''); post({ type: 'ea-pair', off: true }, '*'); return off(); }
+    if (k !== 'syn' && k !== 'comp' && k !== 'dav') post({ type: 'ea-pair', off: true }, '*');
     if (k === 'syn' || k === 'comp' || k === 'dav') return relWheel(k, off);
     const r = curRec, [y, mo, d] = r.date.split('-').map(Number), [h, mi] = r.unknown ? [12, 0] : (r.time || '12:00').split(':').map(Number);
     const jb = jdOf(localToMs(y, mo, d, h, mi, r.place.tz)), now = jdOf(tmT != null ? tmT : Date.now()); await needAll([jb, now, now - 30, now - 366]);
@@ -4988,7 +5189,7 @@ window.EATime={lunar,returns,angles,retKind,UNITS,step,unitName,speeds,STAR_TARG
     /* for the added chart's own cards (Your Cards, right column): its kind, date, and lunation */
     m.kind = k; try { m.dateText = new Date(m.ms).toLocaleDateString('en-US', { timeZone: m.tz, month: '2-digit', day: '2-digit', year: 'numeric' }); } catch (e) { m.dateText = ''; }
     try { m.lun = lunation(k === 'sa' || k === 'pr' ? now : j); } catch (e) { m.lun = null; }
-    tmRetMs = k === 'sr' || k === 'lr' ? msOfJd(j) : null; window.postMessage(m, '*'); tmRender(k, jb, now, m.tz);
+    tmRetMs = k === 'sr' || k === 'lr' ? msOfJd(j) : null; post(m, '*'); tmRender(k, jb, now, m.tz);
   }
 
   /* TIME MACHINE ROW (Gemini, Dec 5: "when a second chart is added, a time machine row above the current menu row"; layout from Leo,
@@ -5134,7 +5335,7 @@ window.EATime={lunar,returns,angles,retKind,UNITS,step,unitName,speeds,STAR_TARG
     } finally { tmBusy = false; } });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !tmSheet.hidden) tmClose(); });
   const pick = p => ({ Moon: p.Moon, Mercury: p.Mercury, Venus: p.Venus, Sun: p.Sun, Mars: p.Mars });
-  function rets(jd, p) { const q = EA_JPL.positions(jd + 0.5), r = {}; if (q) for (const n in p) if (n !== 'Sun' && n !== 'Moon' && q[n] != null && ((q[n] - p[n] + 540) % 360) - 180 < 0) r[n] = true;
+  function rets(jd, p) { const q = EA_JPL.positions(jd + 0.5), r = {}; if (q) for (const n in p) if (n !== 'Sun' && n !== 'Moon' && n !== 'Lilith' && q[n] != null && ((q[n] - p[n] + 540) % 360) - 180 < 0) r[n] = true;
     if (p.Chiron != null && window.EA_CHIRON) { const c = EA_CHIRON.at(jd); if (c && c.retro) r.Chiron = true; } return r; }
 
   /* ---- saved charts ---- */
