@@ -52,7 +52,8 @@ html.journey #sky g[id]{transition:opacity 1.4s ease}html.journey,html.journey *
   <div class="row"><label for="s_con">Constellations</label><input id="s_con" type="range" min="0" max="100" value="55"><output id="o_con"></output></div>
   <label class="ck"><input id="c_fig" type="checkbox" checked> Painting Figure Names</label>
   <label class="ck"><input id="c_cn" type="checkbox" checked> Constellation Names</label>
-  <div class="seg" id="l_bw" style="display:none" role="group" aria-label="Bear's Lodge"><button id="b_bw1" aria-pressed="false">Beadwork Lodge</button><button id="b_bw0" aria-pressed="true">Lodge Photo</button></div>
+  <label class="ck" id="l_bw" style="display:none"><input id="c_bw" type="checkbox"> Beadwork Lodge</label>
+  <label class="ck" id="l_lp" style="display:none"><input id="c_lp" type="checkbox" checked> Lodge Photo</label>
   <label class="ck"><input id="c_bh" type="checkbox" checked> Black Hills Sites</label>
   <label class="ck"><input id="c_sg" type="checkbox" checked> The Silver Gate</label>
   <label class="ck"><input id="c_fm" type="checkbox" checked> Solstice Full Moon 2026</label>
@@ -115,7 +116,7 @@ function fit(){const n=FIG.length,P=FIG.map(f=>f[1]),Q=FIG.map(f=>f[2]);let best
  return best}
 const FIT=fit();
 const ap=(m,[x,y])=>[m[0]*x+m[1]*y+m[4],m[2]*x+m[3]*y+m[5]];
-const DEF={sg:1,fm:1,mw:60,bw:0,apo:45,hoop:100,con:55,fig:1,cn:1,bh:1,rot:0,sz:100,dx:0,dy:0};
+const DEF={sg:1,fm:1,mw:60,bw:0,lp:1,apo:45,hoop:100,con:55,fig:1,cn:1,bh:1,rot:0,sz:100,dx:0,dy:0};
 /* the slideshow always starts from the defaults and never moves the painting (Gemini, Dec 15 7:22 PM: it slid off on her phone) */
 let V=Object.assign({},DEF);if(!/journey/.test(location.search))try{Object.assign(V,JSON.parse(localStorage.getItem('sacredhoop')||'{}'))}catch(e){}
 const JOURNEY=/journey/.test(location.search);if(JOURNEY)document.documentElement.classList.add('journey');
@@ -222,11 +223,11 @@ const $=id=>document.getElementById(id);
 function figsSVG(m){let h='';for(const [n,p,,star] of FIG){const q=ap(m,p);h+=`<g transform="translate(${F(q[0])} ${F(q[1])})"><circle r="4" fill="none" stroke="#fff3d6" stroke-width="1.2"/><text x="8" y="-8" fill="#fff3d6" stroke="#03050c" stroke-width="3" paint-order="stroke">${n}</text><text x="8" y="7" font-size="10" fill="#d9cfb6" stroke="#03050c" stroke-width="3" paint-order="stroke">with ${star}</text></g>`}return h}
 function draw(){const m=pmat();$('apom').setAttribute('transform',`matrix(${[m[0],m[2],m[1],m[3],m[4],m[5]].map(x=>+x.toFixed(5)).join(' ')})`);
  $('apo').style.opacity=V.apo/100;$('hoop').style.opacity=V.hoop/100;$('cons').style.opacity=V.con/100;
- $('cnames').style.display=V.cn?'':'none';$('fmn').style.opacity=V.fm;$('sg').style.opacity=V.sg;/* the Lodge rides the Sacred Hoop slider (Gemini, Dec 16 5:27 AM); the photo at 85% of it */$('twp').style.opacity=V.bw?0:.85*V.hoop/100;$('lodge').style.display=V.bw||!TWIMG?'':'none';$('b_bw1').setAttribute('aria-pressed',!!V.bw);$('b_bw0').setAttribute('aria-pressed',!V.bw);$('mw').style.opacity=V.mw/100;$('o_mw').value=V.mw+'%';$('bh').style.opacity=V.bh;$('figs').innerHTML=V.fig&&V.apo>0?figsSVG(m):'';$('figs').style.opacity=Math.min(1,.35+V.apo/100);
+ $('cnames').style.display=V.cn?'':'none';$('fmn').style.opacity=V.fm;$('sg').style.opacity=V.sg;/* the Lodge rides the Sacred Hoop slider (Gemini, Dec 16 5:27 AM); the photo at 85% of it *//* each Lodge has its own tick box (Gemini, Dec 16 5:55 AM) */$('twp').style.opacity=V.lp?.85*V.hoop/100:0;$('lodge').style.display=V.bw||!TWIMG?'':'none';$('mw').style.opacity=V.mw/100;$('o_mw').value=V.mw+'%';$('bh').style.opacity=V.bh;$('figs').innerHTML=V.fig&&V.apo>0?figsSVG(m):'';$('figs').style.opacity=Math.min(1,.35+V.apo/100);
  $('o_apo').value=V.apo+'%';$('o_hoop').value=V.hoop+'%';$('o_con').value=V.con+'%';$('o_rot').value=V.rot+'°';$('o_sz').value=V.sz+'%'}
 for(const [id,k] of [['s_mw','mw'],['s_apo','apo'],['s_hoop','hoop'],['s_con','con'],['s_rot','rot'],['s_sz','sz']]){const el=$(id);el.value=V[k];el.addEventListener('input',()=>{V[k]=+el.value;draw();save()})}
-for(const [id,k] of [['c_fig','fig'],['c_cn','cn'],['c_bh','bh'],['c_fm','fm'],['c_sg','sg']]){const el=$(id);el.checked=!!V[k];el.addEventListener('change',()=>{V[k]=el.checked?1:0;draw();save()})}
-$('reset').onclick=()=>{V=Object.assign({},DEF);for(const [id,k] of [['s_mw','mw'],['s_apo','apo'],['s_hoop','hoop'],['s_con','con'],['s_rot','rot'],['s_sz','sz']])$(id).value=V[k];$('c_fig').checked=$('c_cn').checked=$('c_bh').checked=true;draw();save()};
+for(const [id,k] of [['c_fig','fig'],['c_cn','cn'],['c_bh','bh'],['c_bw','bw'],['c_lp','lp'],['c_fm','fm'],['c_sg','sg']]){const el=$(id);el.checked=!!V[k];el.addEventListener('change',()=>{V[k]=el.checked?1:0;draw();save()})}
+$('reset').onclick=()=>{V=Object.assign({},DEF);for(const [id,k] of [['s_mw','mw'],['s_apo','apo'],['s_hoop','hoop'],['s_con','con'],['s_rot','rot'],['s_sz','sz']])$(id).value=V[k];$('c_fig').checked=$('c_cn').checked=$('c_bh').checked=$('c_lp').checked=true;$('c_bw').checked=false;draw();save()};
 const fold=on=>{const p=$('panel');p.classList.toggle('min',on);$('minb').textContent=on?'+':'–'};
 $('minb').onclick=()=>fold(!$('panel').classList.contains('min'));
 /* phones: the panel starts folded, and a tall screen zooms to the painting and the hoop */
@@ -240,7 +241,7 @@ const up=()=>{if(dg){dg=null;sky.classList.remove('drag');save()}};sky.addEventL
 const srcOpen=on=>{$('srcs').hidden=!on};$('srcb').onclick=()=>srcOpen(true);$('srcx').onclick=()=>srcOpen(false);$('srcs').addEventListener('click',e=>{if(e.target.id==='srcs')srcOpen(false)});
 const inapp=window.parent!==window;if(inapp){document.documentElement.classList.add('inapp');$('other').style.display='none'}const bye=()=>window.parent.postMessage('sacredhoop-close','*');
 $('xb').onclick=bye;addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('srcs').hidden){srcOpen(false);return}if(inapp)bye()});
-if(TWIMG){$('twp').innerHTML=twSVG();$('l_bw').style.display=''};$('b_bw1').onclick=()=>{V.bw=1;draw();save()};$('b_bw0').onclick=()=>{V.bw=0;draw();save()};window.EA_SCENE=o=>{Object.assign(V,o);draw()};
+if(TWIMG){$('twp').innerHTML=twSVG();$('l_bw').style.display=''};$('l_lp').style.display='';window.EA_SCENE=o=>{Object.assign(V,o);draw()};
 draw();
 window.SACRED_HOOP={fit:FIT,figs:FIG};
 </script>
