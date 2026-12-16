@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sacred Hoop tower test</title>
+<title>Sacred Hoop</title>
 <style>
 :root{--bg:#04070f;--ink:#e9e3d2;--dim:#9aa3b5;--gold:#f3d98b;--panel:rgba(10,16,30,.78);--line:rgba(243,217,139,.28)}
 *{box-sizing:border-box}
@@ -34,6 +34,8 @@ html.inapp #xb{display:block}
 html.inapp #title{left:56px}
 @media (max-width:760px),(max-height:620px){#credit{display:none}#panel{width:250px;padding:8px 10px 6px;font-size:13px}#panel h2{margin:0}.row{grid-template-columns:92px 1fr 32px;margin:3px 0}#title{font-size:11px}#title small{font-size:10px}}
 #panel.min{width:auto;padding:6px 10px}#panel.min h2{margin:0;gap:10px}
+html.journey #panel,html.journey #title,html.journey #credit,html.journey #xb{display:none!important}
+html.journey #sky g[id]{transition:opacity 1.4s ease}
 </style>
 </head>
 <body>
@@ -112,7 +114,8 @@ const FIT=fit();
 const ap=(m,[x,y])=>[m[0]*x+m[1]*y+m[4],m[2]*x+m[3]*y+m[5]];
 const DEF={fm:1,tw:60,bw:1,apo:45,hoop:100,con:55,fig:1,cn:1,bh:1,rot:0,sz:100,dx:0,dy:0};
 let V=Object.assign({},DEF);try{Object.assign(V,JSON.parse(localStorage.getItem('sacredhoop')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('sacredhoop',JSON.stringify(V))}catch(e){}};
+const JOURNEY=/journey/.test(location.search);if(JOURNEY)document.documentElement.classList.add('journey');
+const save=()=>{if(JOURNEY)return;try{localStorage.setItem('sacredhoop',JSON.stringify(V))}catch(e){}};
 /* the painting's matrix: the fit, then her fine tuning about Washington */
 function pmat(){const c=ap(FIT.m,FIG[0][1]),t=V.rot*R,s=V.sz/100,co=Math.cos(t)*s,si=Math.sin(t)*s,m=FIT.m;
  const a=[co,si,-si,co];   /* svg rotate: x' = cos x - sin y */
@@ -200,8 +203,8 @@ sky.innerHTML=`<defs><radialGradient id="bg" cx="50%" cy="48%" r="75%"><stop off
 const $=id=>document.getElementById(id);
 function figsSVG(m){let h='';for(const [n,p,,star] of FIG){const q=ap(m,p);h+=`<g transform="translate(${F(q[0])} ${F(q[1])})"><circle r="4" fill="none" stroke="#fff3d6" stroke-width="1.2"/><text x="8" y="-8" fill="#fff3d6" stroke="#03050c" stroke-width="3" paint-order="stroke">${n}</text><text x="8" y="7" font-size="10" fill="#d9cfb6" stroke="#03050c" stroke-width="3" paint-order="stroke">with ${star}</text></g>`}return h}
 function draw(){const m=pmat();$('apom').setAttribute('transform',`matrix(${[m[0],m[2],m[1],m[3],m[4],m[5]].map(x=>+x.toFixed(5)).join(' ')})`);
- $('apo').setAttribute('opacity',V.apo/100);$('hoop').setAttribute('opacity',V.hoop/100);$('cons').setAttribute('opacity',V.con/100);
- $('cnames').style.display=V.cn?'':'none';$('fmn').style.display=V.fm?'':'none';$('twp').setAttribute('opacity',V.tw/100);$('lodge').style.display=V.bw?'':'none';$('o_tw').value=V.tw+'%';$('bh').style.display=V.bh?'':'none';$('figs').innerHTML=V.fig&&V.apo>0?figsSVG(m):'';$('figs').setAttribute('opacity',Math.min(1,.35+V.apo/100));
+ $('apo').style.opacity=V.apo/100;$('hoop').style.opacity=V.hoop/100;$('cons').style.opacity=V.con/100;
+ $('cnames').style.display=V.cn?'':'none';$('fmn').style.opacity=V.fm;$('twp').style.opacity=V.tw/100;$('lodge').style.display=V.bw?'':'none';$('o_tw').value=V.tw+'%';$('bh').style.opacity=V.bh;$('figs').innerHTML=V.fig&&V.apo>0?figsSVG(m):'';$('figs').style.opacity=Math.min(1,.35+V.apo/100);
  $('o_apo').value=V.apo+'%';$('o_hoop').value=V.hoop+'%';$('o_con').value=V.con+'%';$('o_rot').value=V.rot+'°';$('o_sz').value=V.sz+'%'}
 for(const [id,k] of [['s_tw','tw'],['s_apo','apo'],['s_hoop','hoop'],['s_con','con'],['s_rot','rot'],['s_sz','sz']]){const el=$(id);el.value=V[k];el.addEventListener('input',()=>{V[k]=+el.value;draw();save()})}
 for(const [id,k] of [['c_fig','fig'],['c_cn','cn'],['c_bh','bh'],['c_bw','bw'],['c_fm','fm']]){const el=$(id);el.checked=!!V[k];el.addEventListener('change',()=>{V[k]=el.checked?1:0;draw();save()})}
@@ -219,7 +222,7 @@ const up=()=>{if(dg){dg=null;sky.classList.remove('drag');save()}};sky.addEventL
 const srcOpen=on=>{$('srcs').hidden=!on};$('srcb').onclick=()=>srcOpen(true);$('srcx').onclick=()=>srcOpen(false);$('srcs').addEventListener('click',e=>{if(e.target.id==='srcs')srcOpen(false)});
 const inapp=window.parent!==window;if(inapp){document.documentElement.classList.add('inapp');$('other').style.display='none'}const bye=()=>window.parent.postMessage('sacredhoop-close','*');
 $('xb').onclick=bye;addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('srcs').hidden){srcOpen(false);return}if(inapp)bye()});
-if(TWIMG){$('twp').innerHTML=twSVG();$('r_tw').style.display='';$('l_bw').style.display=''}
+if(TWIMG){$('twp').innerHTML=twSVG();$('r_tw').style.display='';$('l_bw').style.display=''};window.EA_SCENE=o=>{Object.assign(V,o);draw()};
 draw();
 window.SACRED_HOOP={fit:FIT,figs:FIG};
 </script>

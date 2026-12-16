@@ -34,6 +34,8 @@ html.inapp #xb{display:block}
 html.inapp #title{left:56px}
 
 a.btn{display:inline-block;text-decoration:none}
+html.journey #panel,html.journey #title,html.journey #credit,html.journey #xb{display:none!important}
+html.journey #sky g[id]{transition:opacity 1.4s ease}
 </style>
 </head>
 <body>
@@ -119,7 +121,7 @@ function fmSVG(){const s=pj(272.023,-23.426),so=solAt(2026.97),r=.267*R*SC;let r
  let h=`<circle cx="${F(so[0])}" cy="${F(so[1])}" r="${F(r)}" fill="none" stroke="#ffb347" stroke-width="1.4" stroke-dasharray="3 3"/>`
  h+=`<g transform="translate(${F(s[0])} ${F(s[1])})"><circle r="${F(r)}" fill="#ffcf5a"/><path d="${ray}" stroke="#ffcf5a" stroke-width="1.6" stroke-linecap="round"/></g>`;
  h+=lab(s,-6,-58,'THE SUN AT THE FULL MOON','Dec 23, 2026, 5:28 PM PST: 1°50′ past the Cross, two days after the solstice (dashed)','#ffcf5a','end');
- h+=lab(s,-6,-96,'The Moon stands opposite, out of bounds,','27°18′ north, above Orion’s club','#e6ecff','end');return h}
+ h+='<g id="fmmoon">'+lab(s,-6,-96,'The Moon stands opposite, out of bounds,','27°18′ north, above Orion’s club','#e6ecff','end')+'</g>';return h}
 /* the lunar mansions here, in the sidereal zodiac (Lahiri: 0° sidereal Aries = 23°51′ of the J2000 ecliptic), each 13°20′:
    their spans along the ecliptic, and their stars (Jyotish tradition) */
 const NK=[['JYESHTHA','the Eldest · Indra',226+2/3,[[245.297,-25.593],[247.352,-26.432],[248.971,-28.216]],'#ff8a7a'],
@@ -144,11 +146,12 @@ sky.innerHTML=`<rect x="-2000" y="-2000" width="5400" height="5000" fill="#03050
  <g id="gx">${gxSVG()}<g id="pr">${prSVG()}</g></g>
  <g id="fm">${fmSVG()}</g>`;
 const $=id=>document.getElementById(id);
-const DEF={mw:75,gx:100,my:100,nk:100,con:45,fm:1,pr:1,cn:1};
+const DEF={mw:75,gx:100,my:100,nk:100,con:45,fm:1,pr:1,cn:1,mn:1};
 let V=Object.assign({},DEF);try{Object.assign(V,JSON.parse(localStorage.getItem('goldengate')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('goldengate',JSON.stringify(V))}catch(e){}};
-function draw(){$('mw').setAttribute('opacity',V.mw/100);$('gx').setAttribute('opacity',V.gx/100);$('my').setAttribute('opacity',V.my/100);$('nk').setAttribute('opacity',V.nk/100);$('cons').setAttribute('opacity',V.con/100);
- $('fm').style.display=V.fm?'':'none';$('pr').style.display=V.pr?'':'none';$('cnames').style.display=V.cn?'':'none';
+const JOURNEY=/journey/.test(location.search);if(JOURNEY)document.documentElement.classList.add('journey');
+const save=()=>{if(JOURNEY)return;try{localStorage.setItem('goldengate',JSON.stringify(V))}catch(e){}};
+function draw(){$('mw').style.opacity=V.mw/100;$('gx').style.opacity=V.gx/100;$('my').style.opacity=V.my/100;$('nk').style.opacity=V.nk/100;$('cons').style.opacity=V.con/100;
+ $('fm').style.opacity=V.fm;$('fmmoon').style.opacity=V.mn;$('pr').style.opacity=V.pr;$('cnames').style.display=V.cn?'':'none';
  for(const k of ['mw','gx','my','nk','con'])$('o_'+k).value=V[k]+'%'}
 for(const k of ['mw','gx','my','nk','con']){const el=$('s_'+k);el.value=V[k];el.addEventListener('input',()=>{V[k]=+el.value;draw();save()})}
 for(const k of ['fm','pr','cn']){const el=$('c_'+k);el.checked=!!V[k];el.addEventListener('change',()=>{V[k]=el.checked?1:0;draw();save()})}
@@ -159,7 +162,7 @@ let VB=[0,0,W,H];function fitView(){const a=innerWidth/innerHeight;if(a<1.15){co
 fitView();addEventListener('resize',fitView);
 const srcOpen=on=>{$('srcs').hidden=!on};$('srcb').onclick=()=>srcOpen(true);$('srcx').onclick=()=>srcOpen(false);$('srcs').addEventListener('click',e=>{if(e.target.id==='srcs')srcOpen(false)});
 const inapp=window.parent!==window;if(inapp){document.documentElement.classList.add('inapp');$('other').style.display='none'}const bye=()=>window.parent.postMessage('sacredhoop-close','*');
-$('xb').onclick=bye;addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('srcs').hidden){srcOpen(false);return}if(inapp)bye()});
+$('xb').onclick=bye;addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('srcs').hidden){srcOpen(false);return}if(inapp)bye()});;window.EA_SCENE=o=>{Object.assign(V,o);draw()};
 draw();
 </script>
 </body>
