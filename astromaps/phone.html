@@ -9035,7 +9035,7 @@ const AMP_CFG={
  modes:{mundo:'In Mundo',zodiaco:'In Zodiaco'},   /* In Mundo (default): the planet where it really is, latitude and all; In Zodiaco: the planet's zodiac degree, as if on the ecliptic */
  map:{y:128,below:146,maxZoom:24,streetZoom:16384,osmNames:16,rasW:720,fullEvery:140},
  labels:{sideGap:30,tbGap:26,topY:22,botY:44},   /* label spacing (Gemini, Nov 12: side labels were crunched) */   /* street maps fade in from 16x to 32x and allow zoom to street level, where OpenFreeMap answers (Gemini, Nov 11) */   /* room on every side for the line labels, all off the map (Gemini, Nov 11) */      /* equirectangular, 2:1; wraps east and west without end (Gemini, Nov 11). Natural Earth 1:50m is drawn in 0.2° steps, so coasts turn blocky past about 24x */
- globe:{maxZoom:6,antiMs:11000,eqMs:1500,keyDeg:60},
+ globe:{maxZoom:6,antiMs:11000,eqMs:1500,keyDeg:24},
  /* cities and towns from the Device's place list (GeoNames, largest first): more appear as you zoom in */
  cities:{rank:z=>Math.round(320*z*z),max:z=>Math.min(900,90+70*z),cell:16,labels:z=>Math.min(90,14+8*z)},
   orbs:[300,500,700,1000],                      /* miles: lines closer than this are listed as strong */
@@ -9724,7 +9724,7 @@ function cityLabel(r){const G=window.GemBPlaces;try{const f=G.nearest(r.la,r.lo)
 if(!window.__ampObs&&typeof MutationObserver!=='undefined'){const st=document.getElementById('stage');if(st){window.__ampObs=true;let was=st.classList.contains('nomenu');new MutationObserver(()=>{const now=st.classList.contains('nomenu');if(now!==was){was=now;if(S.gv==='amap')renderAll()}}).observe(st,{attributes:true,attributeFilter:['class']})}}
 /* the globe's keys (Gemini, Dec 16): the arrows turn it from where it is (Up and Down go on over the poles), E looks from above the
    equator with north up, C goes over the chart's place, A turns it slowly west to east to the antipode (A again stops). The map view pans with the arrows. */
-/* smooth turning (Gemini, Dec 16): holding an arrow turns the globe every frame, easing in and easing out, instead of jumping a step per key repeat */
+/* smooth turning (Gemini, Dec 16): at the A turn's top speed (24° a second at 1x), holding an arrow turns the globe every frame, easing in and easing out, instead of jumping a step per key repeat */
 const ARROWS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]},HELD=new Set();let ARR=null;
 function arrowHold(k){HELD.add(k);if(ARR)return;const A={v:0,d:[0,0],last:performance.now()};ARR=A;
  const go=now=>{if(ARR!==A)return;const dt=Math.min(.05,(now-A.last)/1000);A.last=now;
