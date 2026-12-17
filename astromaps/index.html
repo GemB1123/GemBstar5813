@@ -9612,12 +9612,16 @@ function spinRun(ms,step,done){spinStop();HELD.clear();ARR=null;const sv0=STAGE&
  const go=now=>{if(me.stop)return;const t=Math.min(1,(now-t0)/ms);step(t);const sv=STAGE&&STAGE.querySelector('svg.amp');if(sv)fastGlobe(sv);if(t<1)requestAnimationFrame(go);else{SPIN=null;ST.vb=null;if(done)done();redraw(1.5)}};requestAnimationFrame(go)}
 const toGlobe=()=>{if(ST.view!=='globe'){ST.view='globe';renderAll()}view()};
 /* E: from above the equator, north up, south down, over the longitude now in the middle (Gemini, Dec 16) */
-function keyEquator(){toGlobe();const up=upside(),lon=up?w180(ST.rot[0]+180):ST.rot[0],to=[lon,0],T=turnBetween(basisOf(ST.rot),basisOf(to));
- spinRun(AMP_CFG.globe.eqMs,t=>{const e=t*t*(3-2*t);ST.vb=T(e)},()=>{ST.rot=to})}
+/* a key pressed while a fly is still turning aims from where that fly is headed, and turns on from where the globe is now (Gemini, Dec 16: Z then E, Z then E then A) */
+const aimRot=()=>SPIN&&SPIN.to?SPIN.to.slice():ST.rot.slice(),nowBasis=()=>ST.vb||basisOf(ST.rot);
+function keyEquator(){toGlobe();const r=aimRot();ST.rot=r;const up=upside(),lon=up?w180(r[0]+180):r[0],to=[lon,0],T=turnBetween(nowBasis(),basisOf(to));
+ spinRun(AMP_CFG.globe.eqMs,t=>{const e=t*t*(3-2*t);ST.vb=T(e)},()=>{ST.rot=to});if(SPIN)SPIN.to=to}
 /* C: straight over the chart's place, north up (Gemini, Dec 16); C then A goes on to the chart's antipode */
 /* a smooth turn of the globe until (lon, lat) is in the middle, north up */
-function flyOver(lon,lat,ms){if(ST.view!=='globe'){ST.rot=[lon,Math.max(-60,Math.min(60,lat))];return}view();const to=[lon,Math.max(-85,Math.min(85,lat))],T=turnBetween(basisOf(ST.rot),basisOf(to));
- spinRun(ms||1100,t=>{const e=t*t*(3-2*t);ST.vb=T(e)},()=>{ST.rot=to})}
+function flyOver(lon,lat,ms){if(ST.view!=='globe'){ST.rot=[lon,Math.max(-60,Math.min(60,lat))];return}view();const to=[lon,Math.max(-85,Math.min(85,lat))],T=turnBetween(nowBasis(),basisOf(to));
+ spinRun(ms||1100,t=>{const e=t*t*(3-2*t);ST.vb=T(e)},()=>{ST.rot=to});if(SPIN)SPIN.to=to}
+/* Z: to the Sun's zenith, the place where the Sun stands straight overhead at the map's moment (Gemini, Dec 16) */
+function keySun(){const c=chart();if(!c){return}toGlobe();try{const q=subPt('Sun',mjd());flyOver(q[0],q[1],1400)}catch(e){toast('The Sun could not be placed.')}}
 function keyChart(){const c=chart();if(!c||c.lat==null){toast('This chart has no place to fly to.');return}toGlobe();flyOver(c.lon,c.lat)}
 /* CLEAR AND RETURN (Gemini, Dec 16): X (or Clear Relocation) clears the relocation and travels back to the chart's place; Shift+X releases it
    where the globe is; R returns to the most recent relocation */
@@ -9630,7 +9634,7 @@ function backToReloc(){const L=ST.lastReloc;if(!L){toast('No relocation to retur
  if(L.rec&&r){const nm=ST.chart&&ST.chart.name,rot=ST.rot;try{setChart(Object.assign({},r,{reloc:L.rec}));if(nm)ST.chart.name=nm}catch(e){}ST.rot=rot;renderAll();flyOver(+L.rec.lon,+L.rec.lat,1400);return}
  if(L.place){ST.place=L.place.slice();ST.placeName=L.name||'';ST.placeTz=L.tz||'';ST.placeTzAt=ST.place;reading();renderAll();flyOver(L.place[0],L.place[1],1400)}}
 /* A: a slow turn west to east, the way the Earth turns, to the far side of the Earth (the antipode of the place now in the middle) (Gemini, Dec 16) */
-function keyAntipode(){if(SPIN&&SPIN.kind==='anti'){spinStop();ST.rot=ST.rotNow||ST.rot;redraw(1.5);return}toGlobe();const r0=ST.rot.slice();
+function keyAntipode(){if(SPIN&&SPIN.kind==='anti'){spinStop();ST.rot=ST.rotNow||ST.rot;redraw(1.5);return}toGlobe();const r0=aimRot();ST.rot=r0;
  spinRun(AMP_CFG.globe.antiMs,t=>{const e=t*t*(3-2*t);ST.rot=ST.rotNow=[w180(r0[0]-180*e),r0[1]*(1-2*e)]},null);if(SPIN)SPIN.kind='anti'}
 function globeRaster(V,scale){const M=masks();if(!M)return '';const I=TH(),F=FR(),c=chart();
  const x0=Math.max(0,Math.floor(V.cx-V.r)),x1=Math.min(F.w,Math.ceil(V.cx+V.r)),y0=Math.max(70,Math.floor(V.cy-V.r)),y1=Math.min(F.h-DOCK()-4,Math.ceil(V.cy+V.r));
@@ -9752,6 +9756,7 @@ function globeKey(e){if(e.metaKey||e.ctrlKey||e.altKey)return false;const k=e.ke
  if(k==='a'||k==='A'){e.preventDefault();keyAntipode();return true}
  if(k==='c'||k==='C'){e.preventDefault();keyChart();return true}
  if((k==='x'||k==='X')&&relocTxt(chart())){e.preventDefault();clearReloc(e.shiftKey);return true}   /* X: Clear Relocation and travel home; Shift+X: release it here (Gemini, Dec 16) */
+ if((k==='z'||k==='Z')&&!e.shiftKey){e.preventDefault();keySun();return true}
  if(k==='r'||k==='R'){e.preventDefault();backToReloc();return true}   /* R: back to the most recent relocation */
  const m=ARROWS[k];if(!m)return false;e.preventDefault();spinStop();
  if(ST.view!=='map'){if(!e.repeat)arrowHold(k);return true}
@@ -10030,7 +10035,7 @@ function box(){const seg=(act,v,t,on)=>`<button class="seg ${on?'on':''}" aria-p
  readingHTML()+
  `<div class="cap">LINES WITHIN</div><div class="segs" role="group" aria-label="Lines within">${AMP_CFG.orbs.map(o=>seg('amporb',o,ST.units==='km'?Math.round(o/0.621371/50)*50+' km':o+' mi',ST.orb===o)).join('')}</div>
  <div class="segs" role="group" aria-label="Units">${seg('ampunits','mi','Miles',ST.units==='mi')}${seg('ampunits','km','Kilometers',ST.units==='km')}</div>`+
- (ST.view==='globe'?`<div class="cap">GLOBE</div><div class="segs" role="group" aria-label="Globe">${seg('ampcenter','birth','Turn To Birthplace',false)}${seg('ampzoom','-1','Zoom Out',false)}${seg('ampzoom','1','Zoom In',false)}</div><small class="note">Drag the globe to turn it, pinch or double tap to zoom in, or use the keys: the arrows turn it (Up and Down carry on over the poles), + and − zoom, E looks from above the equator with north up, C flies straight over the chart's place, and A turns it slowly west to east to the far side of the Earth from the middle of the view (A again stops; C then A reaches the chart's antipode).</small>`:'')+
+ (ST.view==='globe'?`<div class="cap">GLOBE</div><div class="segs" role="group" aria-label="Globe">${seg('ampcenter','birth','Turn To Birthplace',false)}${seg('ampzoom','-1','Zoom Out',false)}${seg('ampzoom','1','Zoom In',false)}</div><small class="note">Drag the globe to turn it, pinch or double tap to zoom in, or use the keys: the arrows turn it (Up and Down carry on over the poles), + and − zoom, E looks from above the equator with north up, C flies straight over the chart's place, Z flies to the Sun's zenith (where the Sun stands overhead), and A turns it slowly west to east to the far side of the Earth from the middle of the view (A again stops; C then A reaches the chart's antipode).</small>`:'')+
  `<div class="cap">PLANETS</div><div class="segs cpsegs" role="group" aria-label="Planet sets">${PRESETS.map(([k,t,L])=>seg('ampset',k,t,L.length===ST.on.size&&L.every(x=>ST.on.has(x)))).join('')}</div><div class="agr-chips" role="group" aria-label="Planets on the map">${chips}</div>
  <div class="cap">ANGLES</div><div class="segs amp-angs" role="group" aria-label="Angles">${angs}</div>
  <small class="note">Rise (AS): where the planet was rising at the chart's moment. Rest (DS): where the planet was setting. Reach (MC): where the planet stood highest, on the meridian above. Root (IC): where the planet stood lowest, on the meridian below.</small>
