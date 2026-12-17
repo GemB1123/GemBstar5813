@@ -1461,6 +1461,7 @@ const HOSTQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){retur
 const AUTOBI=HOSTQ.get('view')==='bi';
 if(PART)document.documentElement.dataset.ccPart=PART;
 /* ?button= renames the tucked entry's button (the homepage says Cast Your Earthstrology Chart) */
+const CASTNEW=(()=>{try{const u=new URLSearchParams(location.search).get('castnew')||'';return /^https:\/\/[^\s]+$/i.test(u)?u:''}catch(e){return ''}})();
 const BTN=(()=>{try{return (new URLSearchParams(location.search).get('button')||'').slice(0,40)}catch(e){return ''}})();
 const R=Math.PI/180,n360=x=>((x%360)+360)%360,wrap=x=>((x+540)%360)-180;
 const $=s=>document.querySelector(s);
@@ -2195,7 +2196,10 @@ function setup(){const f=$('#cc-form');
   en.insertBefore(ob,en.firstChild);en.classList.add('cc-tucked');
   /* once a chart is cast the entry tucks away again and the button reads Cast Another (Gemini, Dec 8) */
   retuck=()=>{const cl=$('#cc-clear');if(cl)cl.hidden=false;en.classList.remove('cc-opening');en.classList.add('cc-tucked');ob.textContent='Cast Another';ob.setAttribute('aria-expanded','false');tellHeight()};
-  {const cr=$('#cc-cast-row');if(cr&&CASTLINK){cr.hidden=false;document.body.classList.add('cc-rowdesk','cc-castlink');cr.addEventListener('click',()=>{try{window.parent.postMessage({type:'earthstrology-open-cast'},'*')}catch(e){}})}}
+  {const cr=$('#cc-cast-row');if(cr&&CASTLINK){cr.hidden=false;document.body.classList.add('cc-rowdesk','cc-castlink');if(BTN)cr.textContent=BTN;
+   /* data-cast-new (Gemini, Dec 18 launch): the homepage button opens Earthstrology.com in a NEW TAB, opened from inside the frame so the tap
+      counts as the visitor's own (no popup blocker); otherwise the host page goes to data-cast-url as before */
+   const nu=CASTNEW;cr.addEventListener('click',()=>{if(nu){const w=window.open(nu,'_blank');if(w){try{w.opener=null}catch(e){}return}}try{window.parent.postMessage({type:'earthstrology-open-cast'},'*')}catch(e){}})}}
   {const jb=$('#cc-join');if(jb&&JOINASK)jb.addEventListener('click',()=>{try{window.parent.postMessage({type:'earthstrology-join'},'*')}catch(e){}})}
   {const cr=$('#cc-cast-row');if(cr&&PART!=='chart'&&!CASTLINK){cr.hidden=false;document.body.classList.add('cc-rowdesk');
    cr.addEventListener('click',()=>{ob.click();setTimeout(()=>{const r=en.getBoundingClientRect();if(window.parent!==window)try{window.parent.postMessage({type:'earthstrology-cast-chart-scroll',top:Math.max(0,r.top+window.scrollY)},'*')}catch(e){}else en.scrollIntoView({behavior:'smooth',block:'start'})},120)});
