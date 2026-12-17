@@ -124,7 +124,7 @@ function mySVG(){const rf=GAL.rift.map(p=>pj(...p));let h=`<path d="${pth(rf)}" 
 /* the solstice Sun at the Galactic Cross, 1998, the heart of the alignment era (Gemini, Dec 17) */
 function sxSVG(){const s=solAt(1998),r=.267*R*SC;let ray='';for(let k=0;k<12;k++){const a=k*Math.PI/6;ray+=`M${F((r+3)*Math.cos(a))} ${F((r+3)*Math.sin(a))}L${F((r+9)*Math.cos(a))} ${F((r+9)*Math.sin(a))}`}
  return `<g transform="translate(${F(s[0])} ${F(s[1])})"><circle r="${F(r)}" fill="#ffcf5a"/><path d="${ray}" stroke="#ffcf5a" stroke-width="1.6" stroke-linecap="round"/></g>`+
-  lab(s,-6,-58,'THE SOLSTICE SUN AT THE CROSS','December solstice, Dec 21, 1998, 5:56 PM PST, the heart of the alignment era','#ffcf5a','end')}
+  lab(s,-6,-58,'THE SOLSTICE SUN AT THE CROSS','','#ffcf5a','end')}
 /* the Full Moon of Dec 23, 2026, 5:28 PM PST: the Sun 1°50′ past the Cross, two days after the solstice (Dec 21, 12:50 PM PST) */
 function fmSVG(){const s=pj(272.023,-23.426),so=solAt(2026.97),r=.267*R*SC;let ray='';for(let k=0;k<12;k++){const a=k*Math.PI/6;ray+=`M${F((r+3)*Math.cos(a))} ${F((r+3)*Math.sin(a))}L${F((r+9)*Math.cos(a))} ${F((r+9)*Math.sin(a))}`}
  let h=`<circle cx="${F(so[0])}" cy="${F(so[1])}" r="${F(r)}" fill="none" stroke="#ffb347" stroke-width="1.4" stroke-dasharray="3 3"/>`
