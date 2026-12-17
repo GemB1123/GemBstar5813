@@ -9035,7 +9035,7 @@ const AMP_CFG={
  modes:{mundo:'In Mundo',zodiaco:'In Zodiaco'},   /* In Mundo (default): the planet where it really is, latitude and all; In Zodiaco: the planet's zodiac degree, as if on the ecliptic */
  map:{y:128,below:146,maxZoom:24,streetZoom:16384,osmNames:16,rasW:720,fullEvery:140},
  labels:{sideGap:30,tbGap:26,topY:22,botY:44},   /* label spacing (Gemini, Nov 12: side labels were crunched) */   /* street maps fade in from 16x to 32x and allow zoom to street level, where OpenFreeMap answers (Gemini, Nov 11) */   /* room on every side for the line labels, all off the map (Gemini, Nov 11) */      /* equirectangular, 2:1; wraps east and west without end (Gemini, Nov 11). Natural Earth 1:50m is drawn in 0.2° steps, so coasts turn blocky past about 24x */
- globe:{maxZoom:6,antiMs:11000,eqMs:1500,keyDeg:24},
+ globe:{maxZoom:6,antiMs:11000,minMs:900,eqMs:1500,keyDeg:24},
  /* cities and towns from the Device's place list (GeoNames, largest first): more appear as you zoom in */
  cities:{rank:z=>Math.round(320*z*z),max:z=>Math.min(900,90+70*z),cell:16,labels:z=>Math.min(90,14+8*z)},
   orbs:[300,500,700,1000],                      /* miles: lines closer than this are listed as strong */
@@ -9615,13 +9615,15 @@ function spinRun(ms,step,done){spinStop();HELD.clear();ARR=null;const sv0=STAGE&
 const toGlobe=()=>{if(ST.view!=='globe'){ST.view='globe';renderAll()}view()};
 /* E: from above the equator, north up, south down, over the longitude now in the middle (Gemini, Dec 16) */
 /* a key pressed while a fly is still turning aims from where that fly is headed, and turns on from where the globe is now (Gemini, Dec 16: Z then E, Z then E then A) */
+/* FAST TRAVEL (Gemini, Dec 16): every key flight (C, Z, E, X, R) goes at A's easy pace, 180 degrees in antiMs, so a short hop is short and a long trip is unhurried */
+function paceMs(B0,B1){let tr=0;for(let k=0;k<3;k++)for(let i=0;i<3;i++)tr+=B1[k][i]*B0[k][i];const th=Math.acos(Math.max(-1,Math.min(1,(tr-1)/2)));return Math.max(AMP_CFG.globe.minMs,th/Math.PI*AMP_CFG.globe.antiMs)}
 const aimRot=()=>SPIN&&SPIN.to?SPIN.to.slice():ST.rot.slice(),nowBasis=()=>ST.vb||basisOf(ST.rot);
-function keyEquator(){toGlobe();const r=aimRot();ST.rot=r;const up=upside(),lon=up?w180(r[0]+180):r[0],to=[lon,0],T=turnBetween(nowBasis(),basisOf(to));
- spinRun(AMP_CFG.globe.eqMs,t=>{const e=t*t*(3-2*t);ST.vb=T(e)},()=>{ST.rot=to});if(SPIN)SPIN.to=to}
+function keyEquator(){toGlobe();const r=aimRot();ST.rot=r;const up=upside(),lon=up?w180(r[0]+180):r[0],to=[lon,0],B0=nowBasis(),B1=basisOf(to),T=turnBetween(B0,B1);
+ spinRun(paceMs(B0,B1),t=>{const e=t*t*(3-2*t);ST.vb=T(e)},()=>{ST.rot=to});if(SPIN)SPIN.to=to}
 /* C: straight over the chart's place, north up (Gemini, Dec 16); C then A goes on to the chart's antipode */
 /* a smooth turn of the globe until (lon, lat) is in the middle, north up */
-function flyOver(lon,lat,ms){if(ST.view!=='globe'){ST.rot=[lon,Math.max(-60,Math.min(60,lat))];return}view();const to=[lon,Math.max(-85,Math.min(85,lat))],T=turnBetween(nowBasis(),basisOf(to));
- spinRun(ms||1100,t=>{const e=t*t*(3-2*t);ST.vb=T(e)},()=>{ST.rot=to});if(SPIN)SPIN.to=to}
+function flyOver(lon,lat,ms){if(ST.view!=='globe'){ST.rot=[lon,Math.max(-60,Math.min(60,lat))];return}view();const to=[lon,Math.max(-85,Math.min(85,lat))],B0=nowBasis(),B1=basisOf(to),T=turnBetween(B0,B1);
+ spinRun(paceMs(B0,B1),t=>{const e=t*t*(3-2*t);ST.vb=T(e)},()=>{ST.rot=to});if(SPIN)SPIN.to=to}
 /* Z: to the Sun's zenith, the place where the Sun stands straight overhead at the map's moment (Gemini, Dec 16) */
 function keySun(){const c=chart();if(!c){return}toGlobe();try{const q=subPt('Sun',mjd());flyOver(q[0],q[1],1400)}catch(e){toast('The Sun could not be placed.')}}
 function keyChart(){const c=chart();if(!c||c.lat==null){toast('This chart has no place to fly to.');return}toGlobe();flyOver(c.lon,c.lat)}
