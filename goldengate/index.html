@@ -51,6 +51,7 @@ html.journey #sky g[id]{transition:opacity 1.4s ease}html.journey,html.journey *
   <div class="row"><label for="s_nk">Nakshatras</label><input id="s_nk" type="range" min="0" max="100" value="100"><output id="o_nk"></output></div>
   <div class="row"><label for="s_con">Constellations</label><input id="s_con" type="range" min="0" max="100" value="45"><output id="o_con"></output></div>
   <label class="ck"><input id="c_fm" type="checkbox" checked> Solstice Full Moon 2026</label>
+  <label class="ck"><input id="c_sx" type="checkbox"> Solstice Sun At The Cross, 1998</label>
   <label class="ck"><input id="c_pr" type="checkbox" checked> Precession Marks</label>
   <label class="ck"><input id="c_cn" type="checkbox" checked> Constellation Names</label>
   <button class="btn" id="srcb">Sources</button> <a class="btn" id="other" href="../hoop/">The Other Side: Sacred Hoop</a>
@@ -59,6 +60,7 @@ html.journey #sky g[id]{transition:opacity 1.4s ease}html.journey,html.journey *
 <div id="srcs" role="dialog" aria-label="Sources" hidden><div class="in"><button id="srcx" aria-label="Close">×</button><h3>Sources</h3>
 <p><b>The Galactic Alignment and the Maya sky</b></p><ul>
 <li>John Major Jenkins, <i>Maya Cosmogenesis 2012</i> (Bear &amp; Company, 1998); <i>Galactic Alignment</i> (Bear &amp; Company, 2002); <i>The 2012 Story</i> (Tarcher/Penguin, 2009). Xibalba be as the dark rift, the Cosmic Mother's birth canal, and the Izapa ballcourt reading.</li>
+<li>Daniel Giamario, Turning of the Ages Mystery School: the Galactic Alignment and the Shamanic Astrology teaching of the turning of the ages.</li>
 <li>Anthony Aveni, <i>The End of Time: The Maya Mystery of 2012</i> (University Press of Colorado, 2009), a scholar's critique: the Maya record shows no clear knowledge of precession or the Galactic Center.</li>
 <li>Macrobius, <i>Commentary on the Dream of Scipio</i> (c. 430), for the old gates of souls where the Milky Way meets the zodiac. Older star lore (R. H. Allen, <i>Star Names</i>, 1899) is often quoted for a "Golden Gate of the Ecliptic" between the Pleiades and the Hyades; here the name follows Gemini's usage for the Galactic Center side.</li></ul>
 <p><b>The sky and the numbers</b></p><ul>
@@ -105,7 +107,9 @@ function gxSVG(){let o='<g id="gxl">';const ec=[];for(let l=190;l<=350;l+=2)ec.p
 const solAt=y=>pj(...ecl(270-0.013969*(y-2000)));
 function prSVG(){const band=[];for(let y=1980;y<=2016;y++)band.push(solAt(y));let h=`<path d="${pth(band)}" fill="none" stroke="#ffd36b" stroke-width="10" stroke-opacity=".4" stroke-linecap="round"/>`;
  for(const y of [500,1000,1500,2500,3000,3500]){const p=solAt(y);h+=`<path d="M${F(p[0])} ${F(p[1]-7)}V${F(p[1]+7)}" stroke="#ffd36b" stroke-width="1.5"/>`+lab(p,0,24,y+' CE','','#ffd36b','middle')}
- h+=lab(solAt(1998),26,76,'THE ALIGNMENT ERA, 1980 TO 2016','the solstice Sun touching the Cross','#ffd36b');
+ /* the alignment range (Gemini, Dec 17): a bracket under the ecliptic from 1980 to 2016, about one Sun's width */
+ {const a=solAt(1980),b=solAt(2016),y=Math.max(a[1],b[1])+42;h+=`<path d="M${F(a[0])} ${F(a[1]+28)}V${F(y)}H${F(b[0])}V${F(b[1]+28)}" fill="none" stroke="#ffd36b" stroke-width="2"/>`;
+  h+=lab([b[0],y],14,10,'THE ALIGNMENT ERA, 1980 TO 2016','the solstice Sun touching the Cross: the whole era spans about one Sun’s width of sky','#ffd36b')}
  h+=lab(solAt(1000),0,56,'WHERE THE SOLSTICE SUN STOOD','precession, about 1° every 72 years','#ffd36b','middle');return h}
 const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
 /* the Maya sky after Jenkins: Xibalba be, the road to the underworld, is the dark rift; the ballcourt's goal ring is the Cross */
@@ -117,6 +121,10 @@ function mySVG(){const rf=GAL.rift.map(p=>pj(...p));let h=`<path d="${pth(rf)}" 
  let notch='';for(let k=0;k<12;k++){const a=k*Math.PI/6;notch+=`M${F(31*Math.cos(a))} ${F(31*Math.sin(a))}L${F(37*Math.cos(a))} ${F(37*Math.sin(a))}`}
  h+=`<g transform="translate(${F(CROSS[0])} ${F(CROSS[1])})"><circle r="34" fill="none" stroke="#b9a27a" stroke-width="9" stroke-opacity=".55"/><circle r="34" fill="none" stroke="#e5d3a8" stroke-width="1" stroke-opacity=".8"/><path d="${notch}" stroke="#5b4a2e" stroke-width="2"/></g>`;
  h+=lab(CROSS,-46,62,'THE BALLCOURT RING','the Sun is the ball (Izapa)','#e5d3a8','end');return h}
+/* the solstice Sun at the Galactic Cross, 1998, the heart of the alignment era (Gemini, Dec 17) */
+function sxSVG(){const s=solAt(1998),r=.267*R*SC;let ray='';for(let k=0;k<12;k++){const a=k*Math.PI/6;ray+=`M${F((r+3)*Math.cos(a))} ${F((r+3)*Math.sin(a))}L${F((r+9)*Math.cos(a))} ${F((r+9)*Math.sin(a))}`}
+ return `<g transform="translate(${F(s[0])} ${F(s[1])})"><circle r="${F(r)}" fill="#ffcf5a"/><path d="${ray}" stroke="#ffcf5a" stroke-width="1.6" stroke-linecap="round"/></g>`+
+  lab(s,-6,-58,'THE SOLSTICE SUN AT THE CROSS','December solstice, 1998, the heart of the alignment era','#ffcf5a','end')}
 /* the Full Moon of Dec 23, 2026, 5:28 PM PST: the Sun 1°50′ past the Cross, two days after the solstice (Dec 21, 12:50 PM PST) */
 function fmSVG(){const s=pj(272.023,-23.426),so=solAt(2026.97),r=.267*R*SC;let ray='';for(let k=0;k<12;k++){const a=k*Math.PI/6;ray+=`M${F((r+3)*Math.cos(a))} ${F((r+3)*Math.sin(a))}L${F((r+9)*Math.cos(a))} ${F((r+9)*Math.sin(a))}`}
  let h=`<circle cx="${F(so[0])}" cy="${F(so[1])}" r="${F(r)}" fill="none" stroke="#ffb347" stroke-width="1.4" stroke-dasharray="3 3"/>`
@@ -147,17 +155,18 @@ sky.innerHTML=`<rect x="-2000" y="-2000" width="5400" height="5000" fill="#03050
  <g id="nk">${nkSVG()}</g>
  <g id="my">${mySVG()}</g>
  <g id="gx">${gxSVG()}<g id="pr">${prSVG()}</g></g>
- <g id="fm">${fmSVG()}</g>`;
+ <g id="fm">${fmSVG()}</g>
+ <g id="sx">${sxSVG()}</g>`;
 const $=id=>document.getElementById(id);
-const DEF={gl:1,ring:0,mw:75,gx:100,my:100,nk:100,con:45,fm:1,pr:1,cn:1,mn:1};
+const DEF={gl:1,ring:0,mw:75,gx:100,my:100,nk:100,con:45,fm:1,pr:1,cn:1,mn:1,sx:0};
 let V=Object.assign({},DEF);if(!/journey/.test(location.search))try{Object.assign(V,JSON.parse(localStorage.getItem('goldengate')||'{}'))}catch(e){}
 const JOURNEY=/journey/.test(location.search);if(JOURNEY)document.documentElement.classList.add('journey');
 const save=()=>{if(JOURNEY)return;try{localStorage.setItem('goldengate',JSON.stringify(V))}catch(e){}};
 function draw(){$('mw').style.opacity=V.mw/100;$('gx').style.opacity=V.gx/100;$('my').style.opacity=V.my/100;$('nk').style.opacity=V.nk/100;$('cons').style.opacity=V.con/100;
- $('fm').style.opacity=V.fm;$('gxl').style.opacity=V.gl;$('gcring').style.opacity=V.ring;$('fmmoon').style.opacity=V.mn;$('pr').style.opacity=V.pr;$('cnames').style.display=V.cn?'':'none';
+ $('fm').style.opacity=V.fm;$('sx').style.opacity=V.sx;$('gxl').style.opacity=V.gl;$('gcring').style.opacity=V.ring;$('fmmoon').style.opacity=V.mn;$('pr').style.opacity=V.pr;$('cnames').style.display=V.cn?'':'none';
  for(const k of ['mw','gx','my','nk','con'])$('o_'+k).value=V[k]+'%'}
 for(const k of ['mw','gx','my','nk','con']){const el=$('s_'+k);el.value=V[k];el.addEventListener('input',()=>{V[k]=+el.value;draw();save()})}
-for(const k of ['fm','pr','cn']){const el=$('c_'+k);el.checked=!!V[k];el.addEventListener('change',()=>{V[k]=el.checked?1:0;draw();save()})}
+for(const k of ['fm','sx','pr','cn']){const el=$('c_'+k);el.checked=!!V[k];el.addEventListener('change',()=>{V[k]=el.checked?1:0;draw();save()})}
 const fold=on=>{const p=$('panel');p.classList.toggle('min',on);$('minb').textContent=on?'+':'–'};
 $('minb').onclick=()=>fold(!$('panel').classList.contains('min'));
 if(innerWidth<=760||innerHeight<=620)fold(true);
