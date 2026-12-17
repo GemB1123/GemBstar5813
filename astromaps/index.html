@@ -9058,11 +9058,13 @@ const AMP_CFG={
  /* planet colors (Gemini, Nov 11): Sun gold, Moon silver, Mercury light blue, Venus green, Mars bright red, Jupiter orange, Saturn grey, Uranus electric blue, Neptune aqua, Pluto dark grey */
  color:{Sun:'#e8b021',Moon:'#cdd2dc',Mercury:'#8fd3ff',Venus:'#43c46e',Mars:'#ff3b30',Jupiter:'#ff9326',Saturn:'#9ea3ab',Uranus:'#2f6bff',Neptune:'#2fe0cf',Pluto:'#6f737c',Node:'#c9a0ff',SNode:'#a98ad8'},
  themes:{
-  night:{name:'Night',bg:'#0a0d17',ocean:[14,30,58],ocean2:[6,14,30],land:[38,74,50],land2:[58,98,64],ice:[206,220,226],coast:[150,196,160],border:'#ffffff26',landStroke:'#9cc4a4',grat:'#ffffff1c',gratStrong:'#ffffff38',tropic:'#e0a52666',ecl:'#f2c650',text:'#efe6d2',dim:'#a99b80',night:'#0b1446',nightOp:.5,place:'#ffd166',birth:'#ffd166',city:'#f3e7c4',geoOp:.42},
+  night:{name:'Night',bg:'#0a0d17',ocean:[14,30,58],ocean2:[6,14,30],land:[38,74,50],land2:[58,98,64],ice:[206,220,226],coast:[150,196,160],border:'#ffffff26',landStroke:'#9cc4a4',grat:'#ffffff1c',gratStrong:'#ffffff38',tropic:'#e0a52666',ecl:'#f2c650',text:'#efe6d2',dim:'#a99b80',night:'#0b1446',nightOp:.5,
+   /* GLOBE DAY AND NIGHT (Gemini, Dec 16): day side blue seas and brighter continents; night side a black globe with dimmed continents and city lights */
+   gOcean:[46,112,200],gOcean2:[26,72,146],gLand:[74,140,86],gLand2:[102,162,106],gNight:'#000000',gNightLand:[40,50,44],gNightOp:.94,place:'#ffd166',birth:'#ffd166',city:'#f3e7c4',geoOp:.42},
   antique:{name:'Antique',bg:'#efe6cf',ocean:[200,190,160],ocean2:[170,158,124],land:[240,228,196],land2:[226,208,166],coast:[120,92,56],border:'#7a5f3a55',landStroke:'#7a5f3a',grat:'#7a5f3a22',gratStrong:'#7a5f3a55',tropic:'#a86f0088',ecl:'#9a6200',text:'#2b2116',dim:'#6b5a3a',night:'#2b2160',nightOp:.24,place:'#a8321e',birth:'#a86f00',city:'#3b2c18',geoOp:.22,
    color:{Sun:'#b07c00',Moon:'#6c7480',Mercury:'#2186cc',Venus:'#1f8f45',Mars:'#d0201a',Jupiter:'#d96a00',Saturn:'#6f747c',Uranus:'#1f4fd8',Neptune:'#0d9488',Pluto:'#3f434a',Node:'#7b4fc4',SNode:'#5e3fa0'}},
   /* Light mode (Gemini, Nov 11): the Device's silver Earth (Wheel Display > Earth Look: Silver), land in silver white, seas in slate */
-  light:{name:'Light',bg:'#eef0f4',ocean:[170,180,198],ocean2:[146,156,177],land:[244,246,249],land2:[220,224,232],coast:[88,96,116],border:'#4a526870',landStroke:'#7c8496',grat:'#2a304226',gratStrong:'#2a304266',tropic:'#a87a08a0',ecl:'#9c7000',text:'#1b1f2b',dim:'#4f566a',night:'#1d2a6c',nightOp:.3,place:'#c0392b',birth:'#9a6b00',city:'#262b3a',geoOp:.24,
+  light:{name:'Light',bg:'#eef0f4',ocean:[170,180,198],ocean2:[146,156,177],land:[244,246,249],land2:[220,224,232],coast:[88,96,116],border:'#4a526870',landStroke:'#7c8496',grat:'#2a304226',gratStrong:'#2a304266',tropic:'#a87a08a0',ecl:'#9c7000',text:'#1b1f2b',dim:'#4f566a',night:'#1d2a6c',nightOp:.3,gNight:'#262a34',gNightLand:[92,96,106],gNightOp:.6,place:'#c0392b',birth:'#9a6b00',city:'#262b3a',geoOp:.24,
    color:{Sun:'#b07c00',Moon:'#6c7480',Mercury:'#2186cc',Venus:'#1f8f45',Mars:'#d0201a',Jupiter:'#d96a00',Saturn:'#6f747c',Uranus:'#1f4fd8',Neptune:'#0d9488',Pluto:'#3f434a',Node:'#7b4fc4',SNode:'#5e3fa0'}}},
  show:{labels:['Planet Glyphs On The Lines',true],daynight:['Day And Night',true],lights:['City Lights On The Night Side (Globe)',true],cities:['Cities And Towns',true],birth:['Birthplace',true],borders:['Country Borders',true],grat:['Grid',true],equator:['The Equator',true],tropics:['Tropics And Polar Circles',true],ecliptic:['The Ecliptic',true],houses:['House Cusp Lines',false],cusps:['Sign Cusp Lines',true],gores:['MC Sign Zones (Zodiac Gores)',false],asGores:['Rising Sign Zones (Sign On The AS)',false],signDec:['Sign Declination Bands',false],zenith:['Zenith Circles On The MC Lines',true],nadir:['Anti-Zenith Circles On The IC Lines',true],localSpace:['Local Space Lines From The Chosen Place',false]},
  defaults:{view:'globe',theme:'night',units:'mi',orb:700,on:['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto','Node','SNode'],ang:['AS','DS','MC','IC']}
@@ -9640,18 +9642,18 @@ function globeRaster(V,scale){const M=masks();if(!M)return '';const I=TH(),F=FR(
  const x0=Math.max(0,Math.floor(V.cx-V.r)),x1=Math.min(F.w,Math.ceil(V.cx+V.r)),y0=Math.max(70,Math.floor(V.cy-V.r)),y1=Math.min(F.h-DOCK()-4,Math.ceil(V.cy+V.r));
  const W=Math.max(1,Math.round((x1-x0)*scale)),H=Math.max(1,Math.round((y1-y0)*scale)),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),img=g.createImageData(W,H),o=img.data;
  const sp=c&&c.jd!=null&&SH('daynight')?sunPoint(mjd()):null,sv=sp?[Math.cos(sp[1]*R)*Math.cos(sp[0]*R),Math.cos(sp[1]*R)*Math.sin(sp[0]*R),Math.sin(sp[1]*R)]:null;
- const SL=skyShades().concat(zoneShades(true)),PP=[0,0,0],bgc=hex(I.bg),nc=hex(I.night),borders=SH('borders'),NL=sv&&SH('lights')?nightLights():null;
+ const SL=skyShades().concat(zoneShades(true)),PP=[0,0,0],bgc=hex(I.bg),nc=hex(I.gNight||I.night),ncL=I.gNightLand||nc,nOp=I.gNightOp||I.nightOp*1.15,OC=I.gOcean||I.ocean,OC2=I.gOcean2||I.ocean2,LN=I.gLand||I.land,LN2=I.gLand2||I.land2,borders=SH('borders'),NL=sv&&SH('lights')?nightLights():null;
  for(let j=0;j<H;j++){const y=y0+(j+.5)/scale,v=(V.cy-y)/V.r;for(let i=0;i<W;i++){const x=x0+(i+.5)/scale,u=(x-V.cx)/V.r,w=1-u*u-v*v,q=(j*W+i)*4;
   if(w<0){o[q]=bgc[0];o[q+1]=bgc[1];o[q+2]=bgc[2];o[q+3]=255;continue}
   const z=Math.sqrt(w),px=z*V.f[0]+u*V.e[0]+v*V.n[0],py=z*V.f[1]+u*V.e[1]+v*V.n[1],pz=z*V.f[2]+u*V.e[2]+v*V.n[2];
   const lo=Math.atan2(py,px),la=Math.asin(Math.max(-1,Math.min(1,pz))),mx=Math.min(M.W-1,Math.floor((lo/Math.PI+1)/2*M.W)),my=Math.min(M.H-1,Math.max(0,Math.floor((.5-la/Math.PI)*M.H))),m=(my*M.W+mx)*4;
   const land=M.d[m]>127,coast=M.d[m+2]>60,bord=borders&&M.d[m+1]>60;
-  let a=land?I.land:I.ocean,b=land?I.land2:I.ocean2,t=land?Math.abs(la)/1.4:.5+.5*(1-z);let r=a[0]+(b[0]-a[0])*t,gg=a[1]+(b[1]-a[1])*t,bb=a[2]+(b[2]-a[2])*t;
+  let a=land?LN:OC,b=land?LN2:OC2,t=land?Math.abs(la)/1.4:.5+.5*(1-z);let r=a[0]+(b[0]-a[0])*t,gg=a[1]+(b[1]-a[1])*t,bb=a[2]+(b[2]-a[2])*t;
   if(land&&I.ice){const d=Math.abs(la)/R,k=Math.max(0,Math.min(1,(d-AMP_CFG.ice.start)/(AMP_CFG.ice.full-AMP_CFG.ice.start)));if(k>0){r+=(I.ice[0]-r)*k;gg+=(I.ice[1]-gg)*k;bb+=(I.ice[2]-bb)*k}}
   if(coast){const k=land?.55:.35;r+=(I.coast[0]-r)*k;gg+=(I.coast[1]-gg)*k;bb+=(I.coast[2]-bb)*k}
   if(bord&&!coast){const k=.22;r+=(I.coast[0]-r)*k;gg+=(I.coast[1]-gg)*k;bb+=(I.coast[2]-bb)*k}
   const lit=.62+.38*(.55*z+.45*Math.max(0,.6*v-.4*u+.5*z));r*=lit;gg*=lit;bb*=lit;
-  if(sv){const s=px*sv[0]+py*sv[1]+pz*sv[2],dk=Math.max(0,Math.min(1,(.06-s)/.16)),nt=dk*I.nightOp*1.15;r+=(nc[0]-r)*nt;gg+=(nc[1]-gg)*nt;bb+=(nc[2]-bb)*nt;
+  if(sv){const s=px*sv[0]+py*sv[1]+pz*sv[2],dk=Math.max(0,Math.min(1,(.06-s)/.16)),nt=dk*nOp,N=land?ncL:nc;r+=(N[0]-r)*nt;gg+=(N[1]-gg)*nt;bb+=(N[2]-bb)*nt;
    if(NL&&dk>0){const fx=(lo/Math.PI+1)/2*NL.w-.5,fy=(.5-la/Math.PI)*NL.h-.5,ix=Math.floor(fx),iy=Math.max(0,Math.min(NL.h-2,Math.floor(fy))),u=fx-ix,w2=fy-iy,a0=((ix%NL.w)+NL.w)%NL.w,a1=(a0+1)%NL.w,k0=(iy*NL.w+a0)*4,k1=(iy*NL.w+a1)*4,k2=((iy+1)*NL.w+a0)*4,k3=((iy+1)*NL.w+a1)*4,f=dk*1.35,smp=c=>((NL.d[k0+c]*(1-u)+NL.d[k1+c]*u)*(1-w2)+(NL.d[k2+c]*(1-u)+NL.d[k3+c]*u)*w2)*f;r+=smp(0);gg+=smp(1);bb+=smp(2)*.85}}
   if(SL.length){PP[0]=px;PP[1]=py;PP[2]=pz;for(const L of SL){const t=L.a(PP);if(t>0){r+=(L.c[0]-r)*t;gg+=(L.c[1]-gg)*t;bb+=(L.c[2]-bb)*t}}}
   const edge=Math.min(1,z*9);o[q]=bgc[0]+(r-bgc[0])*edge;o[q+1]=bgc[1]+(gg-bgc[1])*edge;o[q+2]=bgc[2]+(bb-bgc[2])*edge;o[q+3]=255}}
