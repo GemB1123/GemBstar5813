@@ -9035,7 +9035,7 @@ const AMP_CFG={
  modes:{mundo:'In Mundo',zodiaco:'In Zodiaco'},   /* In Mundo (default): the planet where it really is, latitude and all; In Zodiaco: the planet's zodiac degree, as if on the ecliptic */
  map:{y:128,below:146,maxZoom:24,streetZoom:16384,osmNames:16,rasW:720,fullEvery:140},
  labels:{sideGap:30,tbGap:26,topY:22,botY:44},   /* label spacing (Gemini, Nov 12: side labels were crunched) */   /* street maps fade in from 16x to 32x and allow zoom to street level, where OpenFreeMap answers (Gemini, Nov 11) */   /* room on every side for the line labels, all off the map (Gemini, Nov 11) */      /* equirectangular, 2:1; wraps east and west without end (Gemini, Nov 11). Natural Earth 1:50m is drawn in 0.2° steps, so coasts turn blocky past about 24x */
- globe:{maxZoom:6,antiMs:16000},
+ globe:{maxZoom:6,antiMs:11000,eqMs:1500,keyDeg:60},
  /* cities and towns from the Device's place list (GeoNames, largest first): more appear as you zoom in */
  cities:{rank:z=>Math.round(320*z*z),max:z=>Math.min(900,90+70*z),cell:16,labels:z=>Math.min(90,14+8*z)},
   orbs:[300,500,700,1000],                      /* miles: lines closer than this are listed as strong */
@@ -9461,7 +9461,7 @@ const signLine=i=>mixHex(SFILL[i%4],'#ffffff',.5),signFill=i=>mixHex(SFILL[i%4],
 function eclPt(lam,jd){const q=toEq(n360(lam),0,obl(jd));return [w180(q[0]-gmst(jd)),q[1],q[0]]}
 let zmemo={k:'',v:null};
 function skyLines(){const jd=mjd(),key=JSON.stringify([jd,pjd(),kind(),SH('ecliptic'),SH('cusps'),SH('houses'),String(rplace()),SH('signDec'),ST.pll,ST.pllOrb,ST.pllTight,[...ST.on],ST.mode,ST.theme,[...ST.hiMC],[...ST.hiAS]]);if(zmemo.k===key)return zmemo.v;const I=TH(),out=[],eps=obl(jd),G=gmst(jd),C=AMP_CFG.zod;
- if(SH('ecliptic')){const p=[];for(let l=0;l<=360;l+=1)p.push(eclPt(l,jd));out.push({pts:p,st:`fill="none" stroke="${I.ecl||I.tropic}" stroke-width="2" opacity=".95"`,name:'Ecliptic'})}   /* the ecliptic in its own bright gold, apart from the faint tropics, so its wave from the Tropic of Cancer (0° Cancer overhead) to the Tropic of Capricorn (0° Capricorn overhead) stands out (Gemini, Dec 16) */
+ if(SH('ecliptic')){const p=[];for(let l=0;l<=360;l+=1)p.push(eclPt(l,jd));out.push({pts:p,st:`fill="none" stroke="${I.ecl||I.tropic}" stroke-width="1.6" opacity=".95"`,name:'Ecliptic'})}   /* the ecliptic in its own bright gold, apart from the faint tropics, so its wave from the Tropic of Cancer (0° Cancer overhead) to the Tropic of Capricorn (0° Capricorn overhead) stands out (Gemini, Dec 16) */
  if(SH('cusps'))for(let i=0;i<12;i++){const q=toEq(30*i,0,eps),mc=w180(q[0]-G),td=Math.tan(q[1]*R),lim=90-Math.abs(q[1])-1e-6,H0=la=>Math.acos(Math.max(-1,Math.min(1,-Math.tan(la*R)*td)))/R,st=`fill="none" stroke="${signLine(i)}" stroke-width="${C.cuspWidth}" opacity="${C.cuspOp}"`;
   const m=[];for(let la=-89;la<=89;la+=1)m.push([mc,la]);out.push({pts:m,st,cusp:i,mer:mc});
   const a=[];for(let la=-lim;la<=lim;la+=.5)a.push([w180(q[0]-H0(la)-G),la]);out.push({pts:a,st:st+' stroke-dasharray="5 4"',cusp:i})}
@@ -9608,12 +9608,12 @@ function turnBetween(B0,B1){const M=[[0,0,0],[0,0,0],[0,0,0]];for(let k=0;k<3;k+
 let SPIN=null;
 function spinStop(){if(SPIN){SPIN.stop=true;SPIN=null;ST.vb=null}}
 /* run a globe turn over ms; step(e) sets the view for 0..1; any drag, key, or tap stops it */
-function spinRun(ms,step,done){spinStop();const sv0=STAGE&&STAGE.querySelector('svg.amp');if(!sv0)return;const me={stop:false};SPIN=me;const t0=performance.now();
+function spinRun(ms,step,done){spinStop();HELD.clear();ARR=null;const sv0=STAGE&&STAGE.querySelector('svg.amp');if(!sv0)return;const me={stop:false};SPIN=me;const t0=performance.now();
  const go=now=>{if(me.stop)return;const t=Math.min(1,(now-t0)/ms);step(t);const sv=STAGE&&STAGE.querySelector('svg.amp');if(sv)fastGlobe(sv);if(t<1)requestAnimationFrame(go);else{SPIN=null;ST.vb=null;if(done)done();redraw(1.5)}};requestAnimationFrame(go)}
 const toGlobe=()=>{if(ST.view!=='globe'){ST.view='globe';renderAll()}view()};
 /* E: from above the equator, north up, south down, over the longitude now in the middle (Gemini, Dec 16) */
 function keyEquator(){toGlobe();const up=upside(),lon=up?w180(ST.rot[0]+180):ST.rot[0],to=[lon,0],T=turnBetween(basisOf(ST.rot),basisOf(to));
- spinRun(900,t=>{const e=t*t*(3-2*t);ST.vb=T(e)},()=>{ST.rot=to})}
+ spinRun(AMP_CFG.globe.eqMs,t=>{const e=t*t*(3-2*t);ST.vb=T(e)},()=>{ST.rot=to})}
 /* C: straight over the chart's place, north up (Gemini, Dec 16); C then A goes on to the chart's antipode */
 function keyChart(){const c=chart();if(!c||c.lat==null){toast('This chart has no place to fly to.');return}toGlobe();const to=[c.lon,Math.max(-85,Math.min(85,c.lat))],T=turnBetween(basisOf(ST.rot),basisOf(to));
  spinRun(1100,t=>{const e=t*t*(3-2*t);ST.vb=T(e)},()=>{ST.rot=to})}
@@ -9724,11 +9724,23 @@ function cityLabel(r){const G=window.GemBPlaces;try{const f=G.nearest(r.la,r.lo)
 if(!window.__ampObs&&typeof MutationObserver!=='undefined'){const st=document.getElementById('stage');if(st){window.__ampObs=true;let was=st.classList.contains('nomenu');new MutationObserver(()=>{const now=st.classList.contains('nomenu');if(now!==was){was=now;if(S.gv==='amap')renderAll()}}).observe(st,{attributes:true,attributeFilter:['class']})}}
 /* the globe's keys (Gemini, Dec 16): the arrows turn it from where it is (Up and Down go on over the poles), E looks from above the
    equator with north up, C goes over the chart's place, A turns it slowly west to east to the antipode (A again stops). The map view pans with the arrows. */
+/* smooth turning (Gemini, Dec 16): holding an arrow turns the globe every frame, easing in and easing out, instead of jumping a step per key repeat */
+const ARROWS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]},HELD=new Set();let ARR=null;
+function arrowHold(k){HELD.add(k);if(ARR)return;const A={v:0,d:[0,0],last:performance.now()};ARR=A;
+ const go=now=>{if(ARR!==A)return;const dt=Math.min(.05,(now-A.last)/1000);A.last=now;
+  if(HELD.size){let dx=0,dy=0;for(const h of HELD){dx+=ARROWS[h][0];dy+=ARROWS[h][1]}A.d=[dx,dy]}
+  const on=HELD.size>0;A.v+=((on?1:0)-A.v)*Math.min(1,dt*(on?5:6));
+  if(!on&&A.v<.02){ARR=null;redraw(1.5);return}
+  const st=AMP_CFG.globe.keyDeg*A.v*dt/ST.gz;turnBy(A.d[0]*st,A.d[1]*st,true);const sv=STAGE&&STAGE.querySelector('svg.amp');if(sv)fastGlobe(sv);requestAnimationFrame(go)};
+ requestAnimationFrame(go)}
+document.addEventListener('keyup',e=>{if(HELD.delete(e.key)&&!HELD.size&&ARR)e.preventDefault()});
+addEventListener('blur',()=>HELD.clear());
 function globeKey(e){if(e.metaKey||e.ctrlKey||e.altKey)return false;const k=e.key;
  if(k==='e'||k==='E'){e.preventDefault();keyEquator();return true}
  if(k==='a'||k==='A'){e.preventDefault();keyAntipode();return true}
  if(k==='c'||k==='C'){e.preventDefault();keyChart();return true}
- const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[k];if(!m)return false;e.preventDefault();spinStop();
+ const m=ARROWS[k];if(!m)return false;e.preventDefault();spinStop();
+ if(ST.view!=='map'){if(!e.repeat)arrowHold(k);return true}
  if(ST.view==='map'){const st=60/MV().s;ST.mc=[ST.mc[0]+m[0]*st,ST.mc[1]+m[1]*st];clampMap()}else{const st=8/ST.gz;turnBy(m[0]*st,m[1]*st,true)}
  redraw(1.5);return true}
 if(!window.__ampKeys){window.__ampKeys=true;document.addEventListener('keydown',e=>{if(S.gv!=='amap'||e.defaultPrevented||window.EA_PHONE)return;const t=e.target;
