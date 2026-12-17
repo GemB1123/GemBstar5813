@@ -9615,8 +9615,20 @@ const toGlobe=()=>{if(ST.view!=='globe'){ST.view='globe';renderAll()}view()};
 function keyEquator(){toGlobe();const up=upside(),lon=up?w180(ST.rot[0]+180):ST.rot[0],to=[lon,0],T=turnBetween(basisOf(ST.rot),basisOf(to));
  spinRun(AMP_CFG.globe.eqMs,t=>{const e=t*t*(3-2*t);ST.vb=T(e)},()=>{ST.rot=to})}
 /* C: straight over the chart's place, north up (Gemini, Dec 16); C then A goes on to the chart's antipode */
-function keyChart(){const c=chart();if(!c||c.lat==null){toast('This chart has no place to fly to.');return}toGlobe();const to=[c.lon,Math.max(-85,Math.min(85,c.lat))],T=turnBetween(basisOf(ST.rot),basisOf(to));
- spinRun(1100,t=>{const e=t*t*(3-2*t);ST.vb=T(e)},()=>{ST.rot=to})}
+/* a smooth turn of the globe until (lon, lat) is in the middle, north up */
+function flyOver(lon,lat,ms){if(ST.view!=='globe'){ST.rot=[lon,Math.max(-60,Math.min(60,lat))];return}view();const to=[lon,Math.max(-85,Math.min(85,lat))],T=turnBetween(basisOf(ST.rot),basisOf(to));
+ spinRun(ms||1100,t=>{const e=t*t*(3-2*t);ST.vb=T(e)},()=>{ST.rot=to})}
+function keyChart(){const c=chart();if(!c||c.lat==null){toast('This chart has no place to fly to.');return}toGlobe();flyOver(c.lon,c.lat)}
+/* CLEAR AND RETURN (Gemini, Dec 16): X (or Clear Relocation) clears the relocation and travels back to the chart's place; Shift+X releases it
+   where the globe is; R returns to the most recent relocation */
+function clearReloc(stay){ST.cbOpen=null;const r=ST.chartRec;
+ if(ST.place)ST.lastReloc={place:ST.place.slice(),name:ST.placeName,tz:ST.placeTz};else if(r&&r.reloc)ST.lastReloc={rec:r.reloc};
+ ST.place=null;ST.placeName='';ST.placeTz='';ST.hits=[];
+ if(r&&r.reloc){const nm=ST.chart&&ST.chart.name,rot=ST.rot;try{setChart(Object.assign({},r,{reloc:null}));if(nm)ST.chart.name=nm}catch(e){}ST.rot=rot}
+ const c=chart();renderAll();if(!stay&&c&&c.lat!=null)flyOver(c.lon,c.lat,1400);toast('Relocation cleared. The chart is back at '+((c&&c.place)||'its own place')+'.')}
+function backToReloc(){const L=ST.lastReloc;if(!L){toast('No relocation to return to yet.');return}const r=ST.chartRec;
+ if(L.rec&&r){const nm=ST.chart&&ST.chart.name,rot=ST.rot;try{setChart(Object.assign({},r,{reloc:L.rec}));if(nm)ST.chart.name=nm}catch(e){}ST.rot=rot;renderAll();flyOver(+L.rec.lon,+L.rec.lat,1400);return}
+ if(L.place){ST.place=L.place.slice();ST.placeName=L.name||'';ST.placeTz=L.tz||'';ST.placeTzAt=ST.place;reading();renderAll();flyOver(L.place[0],L.place[1],1400)}}
 /* A: a slow turn west to east, the way the Earth turns, to the far side of the Earth (the antipode of the place now in the middle) (Gemini, Dec 16) */
 function keyAntipode(){if(SPIN&&SPIN.kind==='anti'){spinStop();ST.rot=ST.rotNow||ST.rot;redraw(1.5);return}toGlobe();const r0=ST.rot.slice();
  spinRun(AMP_CFG.globe.antiMs,t=>{const e=t*t*(3-2*t);ST.rot=ST.rotNow=[w180(r0[0]-180*e),r0[1]*(1-2*e)]},null);if(SPIN)SPIN.kind='anti'}
@@ -9739,7 +9751,8 @@ function globeKey(e){if(e.metaKey||e.ctrlKey||e.altKey)return false;const k=e.ke
  if(k==='e'||k==='E'){e.preventDefault();keyEquator();return true}
  if(k==='a'||k==='A'){e.preventDefault();keyAntipode();return true}
  if(k==='c'||k==='C'){e.preventDefault();keyChart();return true}
- if((k==='x'||k==='X')&&relocTxt(chart())){e.preventDefault();act('ampclr');renderAll();return true}   /* X: Clear Relocation (Gemini, Dec 16) */
+ if((k==='x'||k==='X')&&relocTxt(chart())){e.preventDefault();clearReloc(e.shiftKey);return true}   /* X: Clear Relocation and travel home; Shift+X: release it here (Gemini, Dec 16) */
+ if(k==='r'||k==='R'){e.preventDefault();backToReloc();return true}   /* R: back to the most recent relocation */
  const m=ARROWS[k];if(!m)return false;e.preventDefault();spinStop();
  if(ST.view!=='map'){if(!e.repeat)arrowHold(k);return true}
  if(ST.view==='map'){const st=60/MV().s;ST.mc=[ST.mc[0]+m[0]*st,ST.mc[1]+m[1]*st];clampMap()}else{const st=8/ST.gz;turnBy(m[0]*st,m[1]*st,true)}
@@ -10056,8 +10069,7 @@ function act(a,id){
  else if(a==='amptheme'){if(AMP_CFG.themes[id])ST.theme=id}
  else if(a==='ampunits')ST.units=id==='km'?'km':'mi';
  else if(a==='amporb')ST.orb=+id||700;
- else if(a==='ampclr'){ST.cbOpen=null;ST.place=null;ST.placeName='';ST.placeTz='';ST.hits=[];   /* Clear Relocation (Gemini, Dec 16; Main's wording): back to the place the chart was cast for, a chart relocated in Main included */
-  const r=ST.chartRec;if(r&&r.reloc){const nm=ST.chart&&ST.chart.name;try{setChart(Object.assign({},r,{reloc:null}));if(nm)ST.chart.name=nm}catch(e){}}const c=chart();if(ST.view==='globe'&&c&&c.lat!=null)ST.rot=[c.lon,Math.max(-60,Math.min(60,c.lat))];toast('Relocation cleared. The chart is back at '+((c&&c.place)||'its own place')+'.')}
+ else if(a==='ampclr'){clearReloc(id==='stay');return}   /* Clear Relocation (Gemini, Dec 16; Main's wording): back to the place the chart was cast for, a chart relocated in Main included */
  else if(a==='ampgo'){const r=found()[+id];if(r){goPlace(r);return}}
  else if(a==='ampzoom'){if(id==='0'){if(ST.view==='map'){ST.mz=1;ST.mc=[ST.mc[0],0]}else ST.gz=1}else{animZoom(+id>0?2:.5,null);return}}
  else if(a==='ampcenter'){const c=chart();if(id==='place'&&ST.place)ST.rot=[ST.place[0],Math.max(-60,Math.min(60,ST.place[1]))];else if(c&&c.lat!=null)ST.rot=[c.lon,Math.max(-60,Math.min(60,c.lat))]}
