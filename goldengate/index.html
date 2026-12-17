@@ -105,11 +105,11 @@ function gxSVG(){let o='<g id="gxl">';const ec=[];for(let l=190;l<=350;l+=2)ec.p
  return o+h}
 /* precession: where the December solstice Sun stood among the stars (J2000 ecliptic, 50.29″ a year) */
 const solAt=y=>pj(...ecl(270-0.013969*(y-2000)));
-function prSVG(){const band=[];for(let y=1980;y<=2016;y++)band.push(solAt(y));let h=`<path d="${pth(band)}" fill="none" stroke="#ffd36b" stroke-width="10" stroke-opacity=".4" stroke-linecap="round"/>`;
+function prSVG(){const band=[];for(let y=1962;y<=2034;y++)band.push(solAt(y));let h=`<path d="${pth(band)}" fill="none" stroke="#ffd36b" stroke-width="10" stroke-opacity=".4" stroke-linecap="round"/>`;
  for(const y of [500,1000,1500,2500,3000,3500]){const p=solAt(y);h+=`<path d="M${F(p[0])} ${F(p[1]-7)}V${F(p[1]+7)}" stroke="#ffd36b" stroke-width="1.5"/>`+lab(p,0,24,y+' CE','','#ffd36b','middle')}
- /* the alignment range (Gemini, Dec 17): a bracket under the ecliptic from 1980 to 2016, about one Sun's width */
- {const a=solAt(1980),b=solAt(2016),y=Math.max(a[1],b[1])+42;h+=`<path d="M${F(a[0])} ${F(a[1]+28)}V${F(y)}H${F(b[0])}V${F(b[1]+28)}" fill="none" stroke="#ffd36b" stroke-width="2"/>`;
-  h+=lab([b[0],y],14,10,'THE ALIGNMENT ERA, 1980 TO 2016','the solstice Sun touching the Cross: the whole era spans about one Sun’s width of sky','#ffd36b')}
+ /* the alignment range (Gemini, Dec 17): a bracket under the ecliptic; Dec 17 8:43 AM doubled to 1962-2034 (36 years each side of 1998) */
+ {const a=solAt(1962),b=solAt(2034),y=Math.max(a[1],b[1])+42;h+=`<path d="M${F(a[0])} ${F(a[1]+28)}V${F(y)}H${F(b[0])}V${F(b[1]+28)}" fill="none" stroke="#ffd36b" stroke-width="2"/>`;
+  h+=lab([b[0],y],14,10,'THE ALIGNMENT ERA, 1962 TO 2034','36 years each side of 1998: the solstice Sun moves about one degree, two Sun widths','#ffd36b')}
  h+=lab(solAt(1000),0,56,'WHERE THE SOLSTICE SUN STOOD','precession, about 1° every 72 years','#ffd36b','middle');return h}
 const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
 /* the Maya sky after Jenkins: Xibalba be, the road to the underworld, is the dark rift; the ballcourt's goal ring is the Cross */
@@ -124,7 +124,7 @@ function mySVG(){const rf=GAL.rift.map(p=>pj(...p));let h=`<path d="${pth(rf)}" 
 /* the solstice Sun at the Galactic Cross, 1998, the heart of the alignment era (Gemini, Dec 17) */
 function sxSVG(){const s=solAt(1998),r=.267*R*SC;let ray='';for(let k=0;k<12;k++){const a=k*Math.PI/6;ray+=`M${F((r+3)*Math.cos(a))} ${F((r+3)*Math.sin(a))}L${F((r+9)*Math.cos(a))} ${F((r+9)*Math.sin(a))}`}
  return `<g transform="translate(${F(s[0])} ${F(s[1])})"><circle r="${F(r)}" fill="#ffcf5a"/><path d="${ray}" stroke="#ffcf5a" stroke-width="1.6" stroke-linecap="round"/></g>`+
-  lab(s,-6,-58,'THE SOLSTICE SUN AT THE CROSS','December solstice, 1998, the heart of the alignment era','#ffcf5a','end')}
+  lab(s,-6,-58,'THE SOLSTICE SUN AT THE CROSS','December solstice, Dec 21, 1998, 5:56 PM PST, the heart of the alignment era','#ffcf5a','end')}
 /* the Full Moon of Dec 23, 2026, 5:28 PM PST: the Sun 1°50′ past the Cross, two days after the solstice (Dec 21, 12:50 PM PST) */
 function fmSVG(){const s=pj(272.023,-23.426),so=solAt(2026.97),r=.267*R*SC;let ray='';for(let k=0;k<12;k++){const a=k*Math.PI/6;ray+=`M${F((r+3)*Math.cos(a))} ${F((r+3)*Math.sin(a))}L${F((r+9)*Math.cos(a))} ${F((r+9)*Math.sin(a))}`}
  let h=`<circle cx="${F(so[0])}" cy="${F(so[1])}" r="${F(r)}" fill="none" stroke="#ffb347" stroke-width="1.4" stroke-dasharray="3 3"/>`
