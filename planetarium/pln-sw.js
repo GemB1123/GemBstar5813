@@ -1,7 +1,7 @@
 /* Earthstrology Planetarium, installed (Gemini + Savannah, Dec 18 2026): the app page is checked fresh when online
    (a quick "has it changed?" ask, so an unchanged 13 MB page isn't downloaded again) and kept for offline use, with
    its place list, icons, and fonts. */
-const C = 'pln-app-v2', PRE = ['app.html', 'places.txt', 'planetarium.webmanifest', 'pln-icon-192.png', 'pln-icon-512.png', 'pln-icon-180.png'];
+const C = 'pln-app-v3', PRE = ['app.html', 'places.txt', 'planetarium.webmanifest', 'pln-icon-192.png', 'pln-icon-512.png', 'pln-icon-180.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(PRE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('pln-app-') && n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
