@@ -11,7 +11,7 @@
    data-button="Cast Your Earthstrology Chart" on the entry div renames its button. The chart frame may ask for the visitor's location
    (only when they tap Relocate, then Use My Location). */
 (function(){
- var BASE='https://gemb1123.github.io/GemBstar5813/cast-chart/',s=document.currentScript;
+ var BASE='https://app.earthstrology.com/cast-chart/',s=document.currentScript;
  if(s&&s.src)BASE=s.src.replace(/embed\.js(\?.*)?$/,'');
  var ORIGIN;try{ORIGIN=new URL(BASE,location.href).origin}catch(e){ORIGIN='*'}
  function mount(el){if(el.getAttribute('data-cc-done'))return;el.setAttribute('data-cc-done','1');
