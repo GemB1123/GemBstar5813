@@ -769,6 +769,9 @@ window.EA_CHARTS=API})();
        pictures p => [{a,b,c,color}]  midpoint pictures, drawn instead of aspects (Symmetry)
        setLabel short name of the aspect set (e.g. 'Major'), for screen readers; showSetLabel:true also writes it at the foot of the aspect circle
        big      true draws the large aspect circle
+       rays     [keys] draw these bodies' Seven Rays (sextiles, squares, trines, opposition) instead of the aspects (Gemini, Dec 20)
+       cuspBand 16 (default): width of the cusp degree ring when it sits inside the sign ring or alone (Simple Wheel); cuspScale 1: its text size.
+                Phones (Gemini, Dec 20): a wider band and bigger cusp text, e.g. cuspBand 26, cuspScale 1.45; the planets move toward the center by themselves
        focus    [keys] selected bodies: only aspects that touch one of them are drawn (Gemini, Dec 20, global; empty = all)
        pins     [{a,b,color}] longitudes of aspects to lift: drawn over the Earth with a glow, other aspect lines dimmed (Aspect Grid pins, Nov 25)
        theme    'light' (default) or 'dark'
@@ -884,7 +887,7 @@ function svg0(chart,opts){opts=opts||{};const T0=THEMES[opts.theme]||THEMES.ligh
     (signs style), planets down to RH, house numbers RH..RI, aspects inside RI. Double tap makes the aspect circle large. */
  const sty=opts.ringStyle||'signs',uni=!(chart.rings&&chart.rings.some(r=>r&&r.pos)),xr=uni?[opts.decans?'dec':null,opts.bounds?'bnd':null].filter(Boolean):[];   /* Decans and Bounds only on a single wheel (Gemini, Nov 13) */
  /* Signs off (Gemini, Nov 24): the rings inside (decans, bounds, the cusp ring, the planets) move out to the outer edge, no gap */
- const RB=194.5,R0=190,R1=sty!=='houses'&&opts.signRing===false?R0:sty==='houses'&&opts.cuspRingW?R0-opts.cuspRingW:168,RX0=R1-13*xr.length,RC=RX0-8,NCB=sty!=='houses'&&(!cu||opts.cuspRing===false||cu.even||cu.slice(1,13).every(c=>Math.abs(n360(c+1e-7)%30)<1e-6)),RP=sty==='houses'||NCB?RX0:RX0-16,RI=big?Math.min(128,RP-12):opts.hubR?opts.hubR-14:56,RH=big||opts.houseNums===false?RI:opts.hubR||70;   /* opts.houseNums:false hides the House Numbers ring; the planets take its room (Gemini, Dec 1) */   /* opts.hubR: a smaller house number ring (two planet rings trial, Gemini Nov 26: keep the size of space) */
+ const RB=194.5,R0=190,R1=sty!=='houses'&&opts.signRing===false?R0:sty==='houses'&&opts.cuspRingW?R0-opts.cuspRingW:168,RX0=R1-13*xr.length,CBW=opts.cuspBand||16,RC=RX0-CBW/2,NCB=sty!=='houses'&&(!cu||opts.cuspRing===false||cu.even||cu.slice(1,13).every(c=>Math.abs(n360(c+1e-7)%30)<1e-6)),RP=sty==="houses"||NCB?RX0:RX0-CBW,RI=big?Math.min(128,RP-12):opts.hubR?opts.hubR-14:56,RH=big||opts.houseNums===false?RI:opts.hubR||70;   /* opts.houseNums:false hides the House Numbers ring; the planets take its room (Gemini, Dec 1) */   /* opts.hubR: a smaller house number ring (two planet rings trial, Gemini Nov 26: keep the size of space) */
  const glyph=opts.glyph,sign=opts.sign,ink=T.ink;
  const sg=(i,x,y,sz,col)=>sign?sign(i,x,y,sz,col):`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" font-size="${sz}" fill="${col}">${SGN[i]}︎</text>`;
  const pg=(k,x,y,sz,col)=>{const g=glyph&&glyph(k);return g?`<g transform="translate(${f(x)} ${f(y)}) scale(${(sz/30).toFixed(3)})" fill="none" stroke="${col}" color="${col.startsWith('url')?T.gold:col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${g}</g>`:`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" font-size="${sz}" fill="${col}">${PGT[k]||k}︎</text>`};
@@ -958,11 +961,11 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
    /* cusp labels (Gemini, Nov 23: "Always deg on left, minutes on right"): Degree, Sign, Minutes read left to right on every cusp, as in
        AstroGold, whichever way the wheel turns (Facing North too). The 1st and 7th cusps (AS and DS) stack degree above, minutes below
        ("1st and 7th... degrees above, minutes below") */
-   const hs=sty==='houses',CK=hs&&opts.cuspTextScale||1,rc=hs?(R0+R1)/2:RC,sp0=hs?4.2*(opts.cuspGap||CK*CK):4.4,q=dms(cu[i]),e0=xy(cu[i]-sp0,rc),e1=xy(cu[i]+sp0,rc),dx=e1[0]-e0[0],dy=e1[1]-e0[1],sp=((i===1||i===7)&&!cu.even?dy<0:Math.abs(dx)>.02*Math.abs(dy)?dx<0:dy<0)?-sp0:sp0,pd=xy(cu[i]-sp,rc),
+   const hs=sty==='houses',CK=(hs?opts.cuspTextScale:opts.cuspScale)||1,rc=hs?(R0+R1)/2:RC,sp0=hs?4.2*(opts.cuspGap||CK*CK):4.4*CK,q=dms(cu[i]),e0=xy(cu[i]-sp0,rc),e1=xy(cu[i]+sp0,rc),dx=e1[0]-e0[0],dy=e1[1]-e0[1],sp=((i===1||i===7)&&!cu.even?dy<0:Math.abs(dx)>.02*Math.abs(dy)?dx<0:dy<0)?-sp0:sp0,pd=xy(cu[i]-sp,rc),
     /* the metal cusp ring is light at the top and dark at the bottom, so its text turns white past the middle */
     dk=MET&&!T.metLight&&(pd[1]+ME)/(2*ME)>.55,cI=MET?(dk?'#ffffff':'#14161b'):hs?(opts.cuspTextInk==='el'?cEl[q.s%4]:opts.cuspTextInk||null):cIn,cE=MET?(dk?ELD:ELC):hs?T.el:cEl,ps=xy(cu[i]-.1,rc),pm=xy(cu[i]+sp,rc),cc=ax?T.axis:T.soft;
    if(hs&&!(ax&&opts.ringAxes===false)){const t0=xy(cu[i],R0),t1=xy(cu[i],R1);h+=`<line x1="${f(t0[0])}" y1="${f(t0[1])}" x2="${f(t1[0])}" y2="${f(t1[1])}" stroke="${ax?T.axis:T.ringEdge}" stroke-width="${ax?1.6:.6}" opacity=".5"/>`}
-   if(!NCB)h+=txd(T,opts,q.d+'°',pd[0],pd[1],hs?11*CK:9.5,cI||(ax?T.axis:ink),ax?800:600)+sgb(q.s,ps[0],ps[1],hs?13*CK:10.5,cE[q.s%4])+tx(String(q.m).padStart(2,'0')+'′',pm[0],pm[1],hs?9*CK:8,cI||cc,ax?700:400);
+   if(!NCB)h+=txd(T,opts,q.d+'°',pd[0],pd[1],(hs?11:9.5)*CK,cI||(ax?T.axis:ink),ax?800:600)+sgb(q.s,ps[0],ps[1],(hs?13:10.5)*CK,cE[q.s%4])+tx(String(q.m).padStart(2,'0')+'′',pm[0],pm[1],(hs?9:8)*CK,cI||cc,ax?700:400);
    if(!big&&opts.houseNums!==false){const nx=cu[i%12+1],mid=cu[i]+n360(nx-cu[i])/2,n=xy(mid,(RH+RI)/2);h+=tx(i,n[0],n[1],8.5,T.soft,600)}}
   /* Gemini, Nov 18 (global): arrowheads on the AS and MC ends of the angle lines, as on the Device wheel, instead of dots */
   /* an AS or MC axis that is not a cusp: its own line, across the planet zone and faintly out to the zodiac ring */
@@ -1187,6 +1190,12 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
  const at=k=>pp[k]!=null?xy(pp[k],RI-2):null;
  h+=`<g data-eaw="asp" tabindex="0" role="button" aria-label="Aspects${opts.setLabel?': '+opts.setLabel:''}. Click for the next aspect set, double-click to change the Earth" style="cursor:pointer;touch-action:pan-y;outline:none"><title>Click: next aspects (Standard, 7 Rays, Vibrational Astrology, Symmetry, None). Double-click: Earth small, large, or none.</title><circle r="${RI}" fill="${T.aspBg}" stroke="${T.line}" stroke-width="1"/>`;
  if(opts.pictures){for(const q of opts.pictures(pp)||[]){const a=at(q.a),b=at(q.b),c=at(q.c);if(!a||!b||!c)continue;h+=`<path d="M${f(a[0])} ${f(a[1])}L${f(c[0])} ${f(c[1])}L${f(b[0])} ${f(b[1])}" fill="none" stroke="${q.color||T.axis}" stroke-width="${big?1.2:.9}" opacity="${PINS?.2:.8}"/>`}}
+ else if(opts.rays&&opts.rays.length){   /* SEVEN RAYS (Gemini, Dec 20): instead of its aspects, a selected planet casts its seven rays (both sextiles, both squares,
+   both trines and the opposition) to the degrees they reach, whether or not a planet is there; a soft dot marks each ray's degree */
+  const RAYS=[[60,'Sextile','#6f78d6'],[-60,'Sextile','#6f78d6'],[90,'Square','#cc5a4e'],[-90,'Square','#cc5a4e'],[120,'Trine','#6f78d6'],[-120,'Trine','#6f78d6'],[180,'Opposition','#cc5a4e']],SGL=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+  for(const k of opts.rays){if(pp[k]==null)continue;const a=at(k);h+=`<circle cx="${f(a[0])}" cy="${f(a[1])}" r="3.2" fill="${T.gold}"><title>${k}</title></circle>`;
+   for(const [d,n,c] of RAYS){const l=n360(pp[k]+d),b=xy(l,RI-2),dg=Math.floor(l%30),mn=Math.floor(l%1*60);
+    h+=`<g class="eawray"><title>${k} ${n} ray · ${dg}°${String(mn).padStart(2,'0')}′ ${SGL[Math.floor(l/30)%12]}</title><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${c}" stroke-width="${big?1.8:1.3}" stroke-linecap="round"/><circle cx="${f(b[0])}" cy="${f(b[1])}" r="4.4" fill="${c}" opacity=".3"/><circle cx="${f(b[0])}" cy="${f(b[1])}" r="2.3" fill="${c}"/></g>`}}}
  else if(opts.aspects!==false){for(const A of (opts.aspects||(q=>findAspects(q,opts.aspectTypes,opts.aspectAngles)))(pp)||[]){if(!A.angle)continue;if(opts.focus&&opts.focus.length&&!opts.focus.includes(A.a)&&!opts.focus.includes(A.b))continue;   /* SELECTED PLANETS (Gemini, Dec 20, global): only aspects touching a selected body */const a=at(A.a),b=at(A.b);if(!a||!b)continue;
   if(opts.aspectStyle!=='plain')aspStyle(A,pp,opts.theme==='dark');
   h+=`<line class="eawa"${PINS?' opacity=".22"':''} x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${A.color||T.line}" stroke-width="${f((A.width!=null?A.width:A.minor?.6:1.1)*(big?1.4:1))}"><title>${A.a} ${A.name||A.angle+'°'} ${A.b}${A.orb!=null?' · orb '+Math.floor(A.orb)+'°'+String(Math.round(A.orb%1*60)).padStart(2,'0')+"'":''}</title></line>`}}
@@ -3380,7 +3389,7 @@ function swOpts(){const S=CHO.sw,col={};if(S.el.some(Boolean))col.el=S.el.slice(
  const pics=CHO.asp==='sym'?p=>{const P=Object.keys(p).filter(k=>k!=='SNode').map(k=>({k,lon:p[k]}));return chPictures(P).map(q=>({a:q.a.k,b:q.b.k,c:q.c.k,color:chFamCol(q.fn)}))}:null;
  if(S.pc==='one')col.gold=S.pg;const pcol=S.pc==='element'?'element':S.pc==='planet'?'planet':'gold',o={theme:CHO.theme,planetColors:pcol,colors:col,glyph:swGlyph,sign,aspects:asp,label:'Chart wheel'};o.ringStyle=CHO.rs;
  /* SIMPLE WHEEL on the phone (Gemini, Dec 20, as Main's Simple Wheel): the house ring only; Whole Sign or Natural Zodiac keep the sign ring and drop the house ring */
- if(ST.hsys==='whole'||ST.hsys==='natural'){o.signRing=true;o.cuspRing=false}else o.signRing=false;
+ if(ST.hsys==='whole'||ST.hsys==='natural'){o.signRing=true;o.cuspRing=false}else o.signRing=false;o.cuspBand=26;o.cuspScale=1.45;/* thicker cusp ring, larger cusp text on the phone (Gemini Dec 20; Leo PR 547) */
  /* the Lunar Nodes on Sky's charts (Gemini, Nov 18): the shared wheel draws them only when listed; Displayed Planets still hides either */
  o.planets=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto','Node','SNode'].filter(k=>!CHO.hide.includes(k));if(CHO.asp==='custom'){const T={};for(const A of (EAWheel.ASPECTS||[]))T[A.key]=chAtV(A);o.aspectTypes=T;delete o.aspects}if(!(CHR.rings&&CHR.rings.length)&&!CHR.mode){if(CHO.dec)o.decans=CHO.dec;if(CHO.bnd)o.bounds=CHO.bnd}if(pics)o.pictures=pics;return o}
 /* pinch to zoom and drag to pan the wheel (Gemini: imperative on mobile); double tap goes back to fit */
