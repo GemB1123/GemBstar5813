@@ -122,6 +122,7 @@ html.pln-space #wheel,html.pln-space #wheel>svg,html.pln-space #wheel>svg *,html
   <button type="button" id="ss-rmoon" class="ss-b ss-t" data-watch="Moon" title="Riding with Earth: watch the Moon instead of the Sun (M)">Watch The Moon</button>
   <button type="button" class="ss-b ss-t" data-view="sun" title="Ride With The Sun (4)">Ride With The Sun</button>
   <button type="button" class="ss-b ss-t" data-view="earth" title="Inside Earth (5)">Inside Earth</button>
+  <button type="button" class="ss-b ss-t" data-view="nat" title="Natural Zodiac (6)">Natural Zodiac</button>
  </span>
  <span class="ss-g">
   <button type="button" class="ss-b ss-t" data-geo="0" title="Heliocentric: the Sun in the middle (H)">Heliocentric</button>
@@ -272,7 +273,10 @@ function tex(k){if(TEX[k]!==undefined)return TEX[k]||blank;TEX[k]=null;const src
 /* stars and figures, on a unit sky sphere around the camera */
 const SKY=window.EA_PLN_SKY||{stars:[],figs:{}},SC=[[169,195,255],[230,237,255],[255,246,227],[255,217,168],[255,185,138]];
 const STARS=(()=>{const P=[],C=[];for(const s of SKY.stars){const m=s[2];P.push(...eq2ec(s[0]*D,s[1]*D));const c=SC[s[3]]||SC[1],b=Math.min(1,Math.pow(10,-.4*(m-1.5))+.3),sz=Math.max(1.5,5.6-.66*m);C.push(c[0]/255*b,c[1]/255*b,c[2]/255*b,sz)}
- const v=gl.createVertexArray();gl.bindVertexArray(v);const pb=buf(P,3,gl.getAttribLocation(PP.p,'p')),cb=buf(C,4,gl.getAttribLocation(PP.p,'c'));gl.bindVertexArray(null);return {v,n:P.length/3,pb,cb,P0:P,C0:C}})();
+ const v=gl.createVertexArray();gl.bindVertexArray(v);const pb=buf(P,3,gl.getAttribLocation(PP.p,'p')),cb=buf(C,4,gl.getAttribLocation(PP.p,'c'));gl.bindVertexArray(null);return {v,n:P.length/3,pb,cb,P0:P,C0:C,C:C,M:SKY.stars.map(s=>s[2]),lim:null}})();
+/* Space's stars follow the sky's Stars To Magnitude slider (Gemini, Dec 19 11:09 PM) */
+function starLim(){const L=window.EA_PLN,v0=L&&L.val?L.val('starLim'):null,v=v0==null?.6:+v0;return v>=1?99:1.5+5.1*Math.max(0,v)}
+function starLimApply(){const lim=starLim();if(lim===STARS.lim)return;STARS.lim=lim;const C=STARS.C.slice();for(let i=0;i<STARS.M.length;i++)if(STARS.M[i]>lim)C[i*4+3]=0;gl.bindBuffer(gl.ARRAY_BUFFER,STARS.cb);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(C))}
 const MWS=(()=>{const P=[],I=[],nl=72,nb=36;for(let j=0;j<=nb;j++){const th=Math.PI/2-Math.PI*j/nb;for(let i=0;i<=nl;i++){const f=TAU*i/nl;P.push(Math.cos(f)*Math.cos(th),Math.sin(f)*Math.cos(th),Math.sin(th))}}
  for(let j=0;j<nb;j++)for(let i=0;i<nl;i++){const a=j*(nl+1)+i,b=a+nl+1;I.push(a,b,a+1,a+1,b,b+1)}
  const v=gl.createVertexArray();gl.bindVertexArray(v);buf(P,3,gl.getAttribLocation(PM.p,'p'));const e=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);gl.bindVertexArray(null);return {v,n:I.length}})();
@@ -302,10 +306,10 @@ const solMag=O=>{const d=V.len(O);return d<.01?-26.7:4.83+5*Math.log10(d/32.616)
 function oriDir(O){let a=[0,0,0];for(const i of ORI){const p=TR.pos[i];if(p)a=V.add(a,V.nrm(V.sub(p,O)))}return V.nrm(a)}
 /* re-aim every star from where we stand: direction, and brightness by the inverse square of the new distance */
 function tripSky(){tripLy();const O=TR.O,home=V.len(O)<1e-6,dir=[],P=[],C=[];
- SKY.stars.forEach((st,i)=>{const q=TR.pos[i];let v,m=st[2];
+ const MM=[];SKY.stars.forEach((st,i)=>{const q=TR.pos[i];let v,m=st[2];
   if(home||!q)v=eq2ec(st[0]*D,st[1]*D);else{const w=V.sub(q,O),d=V.len(w);if(d<.3){v=[0,0,1];m=99}else{v=V.mul(w,1/d);m=st[2]+5*Math.log10(d/TR.ly[i])}}
-  dir.push(v);P.push(v[0],v[1],v[2]);const c=SC[st[3]]||SC[1],b=m>50?0:Math.min(1,Math.pow(10,-.4*(m-1.5))+.3),sz=m>50?0:Math.min(9,Math.max(1.5,5.6-.66*m));C.push(c[0]/255*b,c[1]/255*b,c[2]/255*b,sz)});
- TR.dir=home?null:dir;gl.bindBuffer(gl.ARRAY_BUFFER,STARS.pb);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(P));gl.bindBuffer(gl.ARRAY_BUFFER,STARS.cb);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(C));
+  MM.push(m);dir.push(v);P.push(v[0],v[1],v[2]);const c=SC[st[3]]||SC[1],b=m>50?0:Math.min(1,Math.pow(10,-.4*(m-1.5))+.3),sz=m>50?0:Math.min(9,Math.max(1.5,5.6-.66*m));C.push(c[0]/255*b,c[1]/255*b,c[2]/255*b,sz)});
+ STARS.C=C;STARS.M=MM;STARS.lim=null;TR.dir=home?null:dir;gl.bindBuffer(gl.ARRAY_BUFFER,STARS.pb);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(P));gl.bindBuffer(gl.ARRAY_BUFFER,STARS.cb);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(C));
  /* away from home, other figures keep only short segments (a figure stretched across the sky would streak); Orion is always whole */
  const cut=home?-2:Math.cos(14*D);for(const F of [FIGZ,FIGO,FIGORI]){const Q=[];for(const k of F.keys){const f=SKY.figs[k]||[];for(let i=0;i+1<f.length;i+=2){const a=starV(f[i]),b=starV(f[i+1]);if(a&&b&&(F===FIGORI||V.dot(a,b)>cut))Q.push(...a,...b)}}gl.bindBuffer(gl.ARRAY_BUFFER,F.ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(Q));F.nt=Q.length/6}
  for(const z of ZLAB){const f=SKY.figs[z.k]||[];let a=[0,0,0];f.forEach(i=>{const v=starV(i);if(v)a=V.add(a,v)});z.v=V.nrm(a)}
@@ -346,7 +350,7 @@ function bandRGB(i){const L=window.EA_PLN;return L&&L.bandCol?cssRGB(L.bandCol(i
 function cssRGB(c){if(/^#[0-9a-f]{3}$/i.test(c))c='#'+c.slice(1).split('').map(x=>x+x).join('');if(/^#[0-9a-f]{6}$/i.test(c))return hexRGB(c);const m=/(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c||'');return m?[m[1]/255,m[2]/255,m[3]/255]:[.8,.7,.4]}
 function signRGB(i){const L=window.EA_PLN;let c=L&&L.signCol?L.signCol(i):ZFALL[i%4];if(/^#[0-9a-f]{3}$/i.test(c))c='#'+c.slice(1).split('').map(x=>x+x).join('');if(/^#[0-9a-f]{6}$/i.test(c))return hexRGB(c);const m=/(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c||'');return m?[m[1]/255,m[2]/255,m[3]/255]:hexRGB(ZFALL[i%4])}
 function zodStart(){const T=TC(S.ms),L=window.EA_PLN;let a=-1.3969713*T;if(L&&L.val&&L.val('zod')==='sid'&&L.ayan)a+=L.ayan(jdOf(S.ms));return a}
-const zodR=()=>RIDE()?1.6:Math.max(1.4,S.dist*.42);
+const zodR=()=>RIDE()?1.6:S.view==='nat'?S.dist*Math.tan(FOVY()/2)*Math.min(1,W/H)*.78:Math.max(1.4,S.dist*.42);   /* Natural Zodiac: the whole ring always fits the screen, as in the Observatory; zoom only brings Earth closer (Gemini, Dec 19 11:12 PM) */
 /* ECLIPTIC PLANE (hold E): the plane of Earth's orbit, running out toward infinity */
 function EPLD_pts(r){const pts=[[0,0,0]];for(let i=0;i<=96;i++){const a=TAU*i/96;pts.push([r*Math.cos(a),r*Math.sin(a),0])}return pts}
 const EPLD=(()=>{const pts=[[0,0,0]];for(let i=0;i<=96;i++){const a=TAU*i/96;pts.push([Math.cos(a),Math.sin(a),0])}return lineVao(pts)})();
@@ -403,7 +407,7 @@ function draw(){const P=scene(),T=TC(S.ms),days=jdOf(S.ms)-2451545;orbits(T);res
  /* sky */
  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  if(S.mw&&MWT.t&&!TR.on){gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.useProgram(PM.p);gl.uniformMatrix4fv(PM.u.VP,false,VPsky);gl.uniformMatrix3fv(PM.u.E,false,EQM);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,MWT.t);gl.uniform1i(PM.u.T,0);gl.uniform1f(PM.u.k,.55*S.sbr);gl.bindVertexArray(MWS.v);gl.drawElements(gl.TRIANGLES,MWS.n,gl.UNSIGNED_SHORT,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
- if(S.stars){gl.useProgram(PP.p);gl.uniformMatrix4fv(PP.u.VP,false,VPsky);gl.uniform1f(PP.u.dpr,dpr);gl.uniform1f(PP.u.sc,S.ssz);gl.uniform1f(PP.u.br,S.sbr*1.15);gl.bindVertexArray(STARS.v);gl.drawArrays(gl.POINTS,0,STARS.n)}
+ if(S.stars){starLimApply();gl.useProgram(PP.p);gl.uniformMatrix4fv(PP.u.VP,false,VPsky);gl.uniform1f(PP.u.dpr,dpr);gl.uniform1f(PP.u.sc,S.ssz);gl.uniform1f(PP.u.br,S.sbr*1.15);gl.bindVertexArray(STARS.v);gl.drawArrays(gl.POINTS,0,STARS.n)}
  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(PL.p);gl.uniformMatrix4fv(PL.u.VP,false,VPsky);
  if(S.figs){gl.useProgram(PT.p);gl.uniformMatrix4fv(PT.u.VP,false,VPsky);gl.uniform2f(PT.u.vp,cv.width/2,cv.height/2);gl.uniform1f(PT.u.w,S.fw*dpr);const fb=S.fb;
   gl.uniform4f(PT.u.col,.44,.53,.8,Math.min(1,.3*fb));gl.bindVertexArray(FIGO.v);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,FIGO.nt??FIGO.n);gl.uniform4f(PT.u.col,.55,.65,.95,Math.min(1,.7*fb));gl.bindVertexArray(FIGZ.v);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,FIGZ.nt??FIGZ.n);if(TR.on){gl.uniform4f(PT.u.col,1,.82,.45,Math.min(1,.85*fb));gl.bindVertexArray(FIGORI.v);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,FIGORI.nt??FIGORI.n)}gl.useProgram(PL.p);gl.uniformMatrix4fv(PL.u.VP,false,VPsky)}
@@ -412,7 +416,7 @@ function draw(){const P=scene(),T=TC(S.ms),days=jdOf(S.ms)-2451545;orbits(T);res
  /* orbits */
  gl.enable(gl.DEPTH_TEST);gl.depthMask(false);gl.uniformMatrix4fv(PL.u.VP,false,VP);
  if(S.orb&&S.orbM!=='moon'&&S.geo){geoPaths(TC(S.ms),P);for(const k in GEOP){if(S.orbOff[k])continue;const c=k==='Sun'?[1,.8,.4]:hexRGB(ORBC[k]);gl.uniform4f(PL.u.col,c[0],c[1],c[2],k==='Sun'?.7:.55);gl.bindVertexArray(GEOP[k].v);gl.drawArrays(gl.LINE_STRIP,0,GEOP[k].n)}}
- if(S.orb||S.zod||S.epl){for(const k in ORB){if(S.orbOff[k]||S.geo)continue;if(k==='Earth'?!S.zod:!(S.orb&&S.orbM!=='moon'))continue;   /* Earth's orbit rides with E, the rest with O (Gemini, Dec 19 11:04 PM) */const c=hexRGB(ORBC[k]);gl.uniform4f(PL.u.col,c[0],c[1],c[2],k==='Earth'?.75:.45);gl.bindVertexArray(ORB[k].v);gl.drawArrays(gl.LINE_STRIP,0,ORB[k].n)}
+ if(S.orb||S.zod||S.epl){for(const k in ORB){if(S.orbOff[k]||S.geo)continue;if(k==='Earth'?!S.zod:!(S.orb&&S.orbM!=='moon'))continue;if(k==='Earth'&&S.view==='nat'){/* in the Natural Zodiac the Sun's orbit around Earth stands in for Earth's around the Sun */const E=P.Earth,sp=orbitPts('Earth',T,180).map(q=>V.sub(E,q)),lv=lineVao(sp);gl.uniform4f(PL.u.col,1,.8,.4,.7);gl.bindVertexArray(lv.v);gl.drawArrays(gl.LINE_STRIP,0,lv.n);gl.deleteBuffer(lv.b);gl.deleteVertexArray(lv.v);continue}   /* Earth's orbit rides with E, the rest with O (Gemini, Dec 19 11:04 PM) */const c=hexRGB(ORBC[k]);gl.uniform4f(PL.u.col,c[0],c[1],c[2],k==='Earth'?.75:.45);gl.bindVertexArray(ORB[k].v);gl.drawArrays(gl.LINE_STRIP,0,ORB[k].n)}
   if((S.orb&&!S.orbOff.Moon)||S.epl){const mo=[];for(let i=0;i<=192;i++){const m=moonGeo(T+i/192*27.55/36525-13.8/36525);mo.push(V.add(P.Earth,V.mul(m,MOONX)))}
    if(S.epl){/* above the ecliptic plane bright, below it dim: watch her cross her nodes */const up=[],dn=[];for(let i=0;i<192;i++){const a=mo[i],b=mo[i+1];((a[2]+b[2])/2>=P.Earth[2]?up:dn).push(a,b)}
     for(const [L,c] of [[up,[.85,.9,1,.8]],[dn,[.55,.6,.75,.35]]]){if(!L.length)continue;const v=lineVao(L);gl.bindVertexArray(v.v);gl.uniform4f(PL.u.col,...c);gl.drawArrays(gl.LINES,0,v.n);gl.deleteBuffer(v.b);gl.deleteVertexArray(v.v)}
@@ -477,7 +481,7 @@ function labels(P){g2.setTransform(dpr,0,0,dpr,0,0);g2.clearRect(0,0,W,H);g2.tex
  if(S.figs&&S.cnames&&IN('cnames'))for(const z of ZLAB){const q=xf(VPsky,z.v);if(q[2]<=0||Math.abs(q[0])>1.05||Math.abs(q[1])>1.05)continue;g2.fillStyle='rgba(150,170,230,.7)';g2.font='500 13px Inter, system-ui, sans-serif';g2.fillText(ZNAME[z.k],(q[0]+1)/2*W,(1-q[1])/2*H)}
  if(S.zring){const c=P.Earth,R=zodR()*1.06,a0=zodStart()*D,sid=window.EA_PLN&&EA_PLN.val&&EA_PLN.val('zod')==='sid';g2.font='600 12px Inter, system-ui, sans-serif';g2.shadowColor='rgba(0,0,0,.95)';g2.shadowBlur=4;
   const GD=window.APP_GLYD,R0=zodR();for(let i=0;i<12;i++){const a=a0+(i*30+15)*D,q=xf(VP,V.add(c,[R0*Math.cos(a),R0*Math.sin(a),0]));if(q[2]<=0||Math.abs(q[0])>1.05||Math.abs(q[1])>1.05)continue;const x=(q[0]+1)/2*W,y=(1-q[1])/2*H;
-   if(GD&&GD[i]){/* our own vector sign glyphs, sized to the band's height on screen, as on Earth */const u=xf(VP,V.add(c,[R0*Math.cos(10*D)*Math.cos(a),R0*Math.cos(10*D)*Math.sin(a),R0*Math.sin(10*D)])),hpx=u[2]>0?Math.hypot((u[0]-q[0])/2*W,(u[1]-q[1])/2*H):20,sz=Math.max(14,Math.min(44,hpx*1.1)),k=sz/96,col=signRGB(i).map(v=>Math.round(Math.min(255,v*255*1.25)));
+   if(GD&&GD[i]){/* our own vector sign glyphs, sized to the band's height on screen, as on Earth */const u=xf(VP,V.add(c,[R0*Math.cos(10*D)*Math.cos(a),R0*Math.cos(10*D)*Math.sin(a),R0*Math.sin(10*D)])),hpx=u[2]>0?Math.hypot((u[0]-q[0])/2*W,(u[1]-q[1])/2*H):20,sz=S.view==='nat'?Math.max(26,Math.min(40,zodR()/S.dist*H*.09)):Math.max(14,Math.min(44,hpx*1.1)),k=sz/96,col=signRGB(i).map(v=>Math.round(Math.min(255,v*255*1.25)));
     g2.save();g2.translate(x-sz/2,y-sz/2);g2.scale(k,k);const p2=new Path2D(GD[i]);g2.fillStyle=g2.strokeStyle=`rgb(${col})`;g2.lineWidth=6;g2.lineJoin='round';g2.fill(p2,'evenodd');g2.stroke(p2);g2.restore()}
    else{g2.fillStyle='rgba(255,220,150,.92)';g2.fillText(SIGNS[i],x,y+4)}}
   if(sid){const q=xf(VP,V.add(c,[R*1.12*Math.cos(a0),R*1.12*Math.sin(a0),0]));if(q[2]>0){g2.fillStyle='rgba(255,220,150,.7)';g2.font='500 11px Inter, system-ui, sans-serif';g2.fillText('Sidereal',(q[0]+1)/2*W,(1-q[1])/2*H+4)}}g2.shadowBlur=0}
@@ -519,14 +523,14 @@ let drag=null;
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,az:S.az,el:S.el,ly:S.lk.y,lp:S.lk.p,moved:false};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;
  if(TR.on){const r=V.cr(TR.look,[0,0,1]);if(!drag.lk)drag.lk=TR.look.slice();const yaw=-dx*.004,pit=dy*.004,c=Math.cos(yaw),sn=Math.sin(yaw);let v=drag.lk;v=[v[0]*c-v[1]*sn,v[0]*sn+v[1]*c,v[2]];v=V.nrm(V.add(v,[0,0,pit]));TR.look=v;TR.lk=null;S.dirty=true;return}
- if(RIDE()){S.lk={y:drag.ly-dx*.004,p:drag.lp+dy*.004};S.dirty=true;return}S.az=drag.az-dx*.006;S.el=Math.max(-89.9*D,Math.min(89.9*D,drag.el+dy*.006));S.dirty=true});
+ if(RIDE()){S.lk={y:drag.ly-dx*.004,p:drag.lp+dy*.004};S.dirty=true;return}S.az=drag.az-dx*.006;if(S.view==='nat')return;if(S.view==='above'){S.dirty=true;return}   /* From Above stays above: a drag only spins it (Gemini, Dec 19 11:07 PM) */S.el=Math.max(-89.9*D,Math.min(89.9*D,drag.el+dy*.006));S.dirty=true});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&!d.moved&&!TR.on&&!RIDE()){const r=cv.getBoundingClientRect();pick(e.clientX-r.left,e.clientY-r.top)}});
 cv.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(e.deltaY*.0012);if(RIDE()){S.ride=Math.max(.25,Math.min(6,S.ride*f))}else S.dist=Math.max(.05,Math.min(120,S.dist*f));S.dirty=true},{passive:false});
 function pick(x,y){let best=null;for(const b of LAB){if(b._sx==null)continue;const d=Math.hypot(b._sx-x,b._sy-y);if(d<b._sr+14&&(!best||d<best.d))best={b,d}}
  if(best){focus(best.b.k)}}
 function glide(){if(S.cam)S.tw={e:S.cam.e,t:S.cam.t,u:S.cam.u,fy:S.cam.fy,k:0}}
 function focus(k){glide();if(RIDE())setView('above',true);S.tgt=k;S.ease=.02;const b=BK[k];S.dist=k==='Sun'?Math.max(S.dist,1.2):Math.max(.12,b.r*S.size*9);S.dirty=true;syncUI()}
-function setView(v,keepT){S.lk={y:0,p:0};if(v!==S.view)glide();if(v!=='ride'&&S.watch!=='Sun')setWatch('Sun',true);S.view=v;if(v==='above'){S.el=88*D;S.az=-90*D;if(!keepT){S.tgt=S.geo?'Earth':'Sun';S.dist=S.geo?4.2:3.6}}else if(v==='tilt'){S.el=22*D;S.az=-100*D;if(!keepT){S.tgt=S.geo?'Earth':'Sun';S.dist=S.geo?4:3.4}}else if(S.geo){S.geo=false}
+function setView(v,keepT){S.lk={y:0,p:0};if(v!==S.view)glide();if(v!=='ride'&&S.watch!=='Sun')setWatch('Sun',true);S.view=v;if(v==='above'){S.el=88*D;S.az=-90*D;if(!keepT){S.tgt=S.geo?'Earth':'Sun';S.dist=S.geo?4.2:3.6}}else if(v==='nat'){/* NATURAL ZODIAC (Gemini, Dec 19 11:10 PM): looking down from the ecliptic's north pole, turned like a chart: 0 Aries on the left (Ascendant), Capricorn at the top, the signs counterclockwise; it holds still */S.el=89.95*D;S.az=90*D;S.zring=true;S.geo=false;S.tgt='Earth';S.ease=.02;S.dist=4.6}   /* Earth at the heart (Gemini, 11:11 PM): the planets circle the Sun while the Sun circles Earth */else if(v==='tilt'){S.el=22*D;S.az=-100*D;if(!keepT){S.tgt=S.geo?'Earth':'Sun';S.dist=S.geo?4:3.4}}else if(S.geo){S.geo=false}
  if(!keepT)S.ease=.02;S.dirty=true;syncUI()}
 /* tap G = Geocentric, tap H = Heliocentric (Gemini, Dec 19): snap back and forth, Earth or the Sun in the middle */
 function setGeo(on){if(!on&&RIDE()){syncUI();return}S.geo=on;if(RIDE())setView(on?'tilt':'above');else{glide();S.tgt=on?'Earth':'Sun';S.ease=.02;S.dist=on?Math.max(S.dist,3):S.dist}S.dirty=true;syncUI()}
@@ -559,13 +563,13 @@ $('ss-sbr').addEventListener('input',e=>{S.sbr=+e.target.value/100;S.dirty=true}
 addEventListener('resize',()=>S.dirty=true);
 /* keys (Gemini, Dec 19: shortcuts to shift between views): V = next view, Option+1/2/3 = From Above, Tilted, Ride With Earth,
    as the Observatory's V and Option+1..6. Inside the Observatory they win while space is showing; time keys stay the Observatory's. */
-const VIEWS=['above','tilt','ride','sun','earth'];
+const VIEWS=['above','tilt','ride','sun','earth','nat'];
 /* tap and hold keys (Gemini, Dec 19): G tap = Geocentric view, hold = geocentric chart up or away; H the same for heliocentric;
    E tap = Ecliptic, hold = the Ecliptic Plane. W stays the Observatory's (chart wheel; hold = chart menu). */
 const HOLDMS=900,HELD={},pwT=id=>{const L=window.EA_PLN;if(!L)return;L.set({[id]:!L.get(id)});pwSync()};
 const HK={KeyG:{tap:()=>setGeo(true),hold:()=>pwT('cw')},KeyH:{tap:()=>setGeo(false),hold:()=>pwT('cwh')},KeyZ:{tap:()=>{S.zring=!S.zring;S.dirty=true;syncUI()},hold:()=>{S.zsph=!S.zsph;S.dirty=true;syncUI()}},KeyE:{tap:()=>{S.zod=!S.zod;S.dirty=true;syncUI()},hold:()=>{S.epl=!S.epl;S.dirty=true;syncUI()}}};
 /* Watch The Moon opens with the Ecliptic Plane on (Gemini, Dec 19); hold E turns it off; back to the Sun restores what was there */
-function setWatch(k,quiet){S.watch=k;if(k!=='Sun'){if(S.eplWas==null)S.eplWas=S.epl;S.epl=true}else if(S.eplWas!=null){S.epl=S.eplWas;S.eplWas=null}if(!quiet){if(S.view!=='ride')setView('ride');else glide()}S.dirty=true;syncUI()}
+function setWatch(k,quiet){S.watch=k;S.lk={y:0,p:0};if(k!=='Sun'){if(S.eplWas==null)S.eplWas=S.epl;S.epl=true}else if(S.eplWas!=null){S.epl=S.eplWas;S.eplWas=null}if(!quiet){if(S.view!=='ride')setView('ride');else glide()}S.dirty=true;syncUI()}
 /* M = Watch The Moon or the Sun while riding with Earth (Gemini, Dec 19: no meridian in space) */
 HK.KeyS={tap:()=>{S.stars=!S.stars;S.dirty=true;syncUI()},hold:()=>{const m=$('ss-menu');if(!(window.EA_SOLAR&&m))return;if(!m.hidden){EA_SOLAR.menu(false);return}EA_SOLAR.menu(true);const r=$('ss-ssz');if(r){const a=r.getBoundingClientRect(),b=m.getBoundingClientRect();m.scrollTop+=a.top-b.top-m.clientHeight/2}}};   /* scroll only inside the menu: scrollIntoView also slid the whole page sideways (Gemini's screenshot, 10:37 PM) */   /* hold S = the Solar menu at the star sliders, like hold S = Heaven in the sky (Gemini, Dec 19 10:28 PM) */
 HK.KeyM={tap:()=>setWatch(S.view==='ride'&&S.watch!=='Sun'?'Sun':'Moon'),hold:()=>{const m=$('ss-menu');if(window.EA_SOLAR&&m)EA_SOLAR.menu(m.hidden)}};   /* hold M = Solar System menu (Gemini, Dec 19) */
@@ -579,16 +583,18 @@ const SAMEKEY={S:'stars',c:'figs',C:'figs',y:'mw',Y:'mw'};
 /* O steps All Orbits > No Orbits > Only The Moon's Orbit (Gemini, Dec 19 11:04 PM); Earth's orbit stays with E */
 function orbStep(){if(S.orb&&S.orbM!=='moon'){S.orb=false}else if(!S.orb){S.orb=true;S.orbM='moon'}else{S.orbM='all'}S.dirty=true;syncUI()}
 KEYS.push(e=>{if(HOST&&!HOST.shown())return;if(typing(e))return;
- const stop=()=>{e.preventDefault();e.stopImmediatePropagation()},dg=/^Digit([1-5])$/.exec(e.code);
+ const stop=()=>{e.preventDefault();e.stopImmediatePropagation()},dg=/^Digit([1-6])$/.exec(e.code);
  if(e.altKey&&dg&&!e.metaKey&&!e.ctrlKey){setView(VIEWS[+dg[1]-1]);stop()}
  else if(!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&HK[e.code]){if(!e.repeat&&!HELD[e.code]){const c=e.code;HELD[c]={tm:setTimeout(()=>{HELD[c].done=true;HK[c].hold()},HOLDMS)}}stop()}
  else if((e.key==='v'||e.key==='V')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){if(!e.repeat)setView(VIEWS[(VIEWS.indexOf(S.view)+1)%VIEWS.length]);stop()}
  else if(e.altKey&&!e.metaKey&&!e.ctrlKey&&(e.code==='KeyP'||e.code==='KeyC')){if(!e.repeat){const k=e.code==='KeyP'?'names':'cnames';S[k]=!S[k];S.dirty=true;syncUI()}stop()}
+ else if(/^Arrow(Left|Right|Up|Down)$/.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!TR.on){/* arrow keys look around (Gemini, Dec 19 11:07 PM): in the ride views turn the gaze, elsewhere circle the scene */const st=e.shiftKey?.12:.04,dx=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0,dy=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;
+  if(S.view==='nat'){stop();return}if(RIDE())S.lk={y:S.lk.y+dx*st,p:Math.max(-1.5,Math.min(1.5,S.lk.p+dy*st))};else{S.az-=dx*st*1.5;if(S.view!=='above')S.el=Math.max(-89.9*D,Math.min(89.9*D,S.el-dy*st*1.5))}S.dirty=true;stop()}
  else if(!e.altKey&&!e.metaKey&&!e.ctrlKey&&(e.key==='o'||e.key==='O')){if(!e.repeat)orbStep();stop()}
  else if(!e.altKey&&!e.metaKey&&!e.ctrlKey&&SAMEKEY[e.key]){if(!e.repeat){const k=SAMEKEY[e.key];S[k]=!S[k];S.dirty=true;syncUI()}stop()}
  else if(HOST){const home=S.geo?'Earth':'Sun';if(e.key==='Escape'&&S.tgt!==home&&!RIDE()){focus(home);stop()}}
  else if(e.key===' '){e.preventDefault();S.play=!S.play;S.last=0;syncUI()}
- else if(e.key==='1')setView('above');else if(e.key==='2')setView('tilt');else if(e.key==='3')setView('ride');else if(e.key==='4')setView('sun');else if(e.key==='5')setView('earth');
+ else if(e.key==='1')setView('above');else if(e.key==='2')setView('tilt');else if(e.key==='3')setView('ride');else if(e.key==='4')setView('sun');else if(e.key==='5')setView('earth');else if(e.key==='6')setView('nat');
  else if(e.key==='8'){S.ms=Date.now();S.dirty=true}else if(e.key==='Escape'&&S.tgt!=='Sun'){focus('Sun')}});
 if(S.view==='above')setView('above');else syncUI();
 /* ---------- Synodic Dance: Kepler's Planetary Tables geometry (src/app.js synFrame, synCycleDays), drawn in space ----------
