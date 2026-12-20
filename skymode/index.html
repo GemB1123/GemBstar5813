@@ -2614,13 +2614,14 @@ const iClock=t=>{const q=zparts(t);return `${iPad(q.h%12||12,2)}:${String(q.mi).
 function iRTS(radec,h0){const ms=Date.now()+TOFF,q=zparts(ms),day0=ms-((q.h*60+q.mi)*60000)-(ms%60000),j0=day0/864e5+2440587.5;
  const node=[];for(let i=0;i<=24;i++){const p=radec(j0+i/24);if(!p)return '';node.push(p)}
  const at=f=>{const x=f*24,i=Math.min(23,Math.floor(x)),t=x-i,a=node[i],b=node[i+1];return [a[0]+(((b[0]-a[0]+540)%360)-180)*t,a[1]+(b[1]-a[1])*t]};
- let rise=null,set=null,cul=null,pa=null,ph=null,up=0;
+ let rise=null,set=null,cul=null,low=null,pa=null,ph=null,up=0;
  for(let i=0;i<=288;i++){const f=i/288,jd=j0+f,p=at(f),[al,H]=iAlt(p[0],p[1],jd),a=al-h0;if(a>0)up++;
   if(pa!=null){const fr=pa/(pa-a),t=day0+(f-1/288+fr/288)*864e5;if(pa<0&&a>=0&&rise==null)rise=t;if(pa>0&&a<=0&&set==null)set=t}
+  if(ph!=null&&ph>90&&H<-90&&low==null){const H2=H+360;low=day0+(f-1/288+((180-ph)/(H2-ph))/288)*864e5}
   if(ph!=null&&ph<0&&H>=0&&cul==null)cul=day0+(f-1/288+(-ph/(H-ph))/288)*864e5;pa=a;ph=H}
  const tf=t=>t==null?'—':iClock(t);
- if(rise==null&&set==null)return up?'Up all day (never sets)':'Below the horizon all day';
- return `Rise ${tf(rise)} · Top ${tf(cul)} · Set ${tf(set)}`}
+ if(rise==null&&set==null)return (up?'Up all day (never rests)':'Below the horizon all day')+(cul!=null||low!=null?` · Reach ${tf(cul)} · Root ${tf(low)}`:'');
+ return `Rise ${tf(rise)} · Reach ${tf(cul)} · Rest ${tf(set)} · Root ${tf(low)}`}   /* the four Rs (Gemini, Dec 20): Root = lowest point, under our feet */
 /* the house a longitude falls in, by the chosen system */
 function iHouse(lon,jd){try{const c=houseSystem(cuspsFor(jd,ST.lat,ST.lon),ST.hsys);for(let i=1;i<=12;i++){const a=c[i],b=c[i%12+1];if(((lon-a+360)%360)<((b-a+360)%360||360))return `${iOrd(i)} (${(CFG.houses.find(h=>h[0]===ST.hsys)||[0,'Placidus'])[1]})`}}catch(e){}return ''}
 function iElong(l,b,sl){const dl=((l-sl+540)%360)-180;return {e:deg(Math.acos(Math.max(-1,Math.min(1,Math.cos(rad(b))*Math.cos(rad(dl)))))),east:dl>0}}
