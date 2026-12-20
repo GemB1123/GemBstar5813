@@ -740,7 +740,7 @@ if(HOST)(()=>{const SV='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" 
   info:{nm:'Info (I)',side:'r',fn:()=>HK.KeyI.hold()},
   syn:{nm:'Synodic Dance (D)',side:'r',fn:()=>$q('#ss-synb').click(),svg:()=>$q('#ss-synb svg').innerHTML,on:()=>{const p=$q('#ss-syn');return p&&!p.hidden}},
   trip:{nm:'Star Trip',side:'r',fn:()=>$q('#ss-tripb').click(),svg:()=>$q('#ss-tripb svg').innerHTML,on:()=>TR.on},
-  back:{nm:'Back To Earth',side:'r',fn:()=>{const b=$q('#pa-bar [data-pa="solar"]');if(b)b.click();else HOST.close()},img:1}};   /* five on each side; Back To Earth is a picture of the globe, bottom right (Gemini, Dec 19 11:30 PM) */
+  back:{nm:'Back To Earth',side:'r',fn:()=>{const b=$q('#pa-bar [data-pa="solar"]');if(b)b.click();else HOST.close()},svg:()=>'<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></g>'}};   /* five on each side; Back To Earth is a line-drawn globe in the same style as the other tiles, bottom right (Gemini, Dec 19 11:38 PM) */
  /* build the pop-ups, moving the existing controls into them (their handlers are on the document, so they keep working) */
  const PAN={};for(const k in G){const g=G[k];if(g.fn)continue;const p=document.createElement('section');p.className='ss-pan ss-spop';p.setAttribute('role','dialog');p.setAttribute('aria-label',g.nm);p.hidden=true;
   p.innerHTML=`<header><h2>${g.nm}</h2><button type="button" class="ss-x" aria-label="Close">&times;</button></header><div class="sm-list"></div>`;document.body.appendChild(p);mv(p.querySelector('.sm-list'),g.items().filter(Boolean));PAN[k]=p;
