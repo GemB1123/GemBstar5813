@@ -123,10 +123,11 @@ html.plnapp-void #ss-side-r,html.plnapp-void .ss-spop,html.plnapp-void #ss-inf,h
   <button type="button" class="ss-b ss-t sm-i" data-tg="zring" title="Zodiac: the signs around Earth, tied to her poles (Z)">Zodiac</button>
   <button type="button" class="ss-b ss-t sm-i" data-tg="zsph" title="Zodiac Sphere: the signs painted all the way around Earth, like a beach ball (Hold Z)">Zodiac Sphere</button>
   <button type="button" class="ss-b ss-t sm-i" data-tg="mw" title="Milky Way (Y)">Milky Way</button>
-  <label class="ss-sz sm-sz">Star Size<input id="ss-ssz" type="range" min="40" max="300" value="100" aria-label="Star Size"></label>
-  <label class="ss-sz sm-sz">Constellation Thickness<input id="ss-fw" type="range" min="5" max="60" value="16" aria-label="Constellation Thickness"></label>
-  <label class="ss-sz sm-sz">Constellation Brightness<input id="ss-fb" type="range" min="20" max="300" value="100" aria-label="Constellation Brightness"></label>
-  <label class="ss-sz sm-sz">Star Brightness<input id="ss-sbr" type="range" min="30" max="250" value="100" aria-label="Star Brightness"></label>
+  <label class="ss-sz sm-sz">Star Size<input id="ss-ssz" type="range" min="40" max="600" value="260" aria-label="Star Size"></label>
+  <label class="ss-sz sm-sz">Constellation Thickness<input id="ss-fw" type="range" min="5" max="60" value="21" aria-label="Constellation Thickness"></label>
+  <label class="ss-sz sm-sz">Constellation Brightness<input id="ss-fb" type="range" min="20" max="300" value="125" aria-label="Constellation Brightness"></label>
+  <label class="ss-sz sm-sz">Star Brightness<input id="ss-sbr" type="range" min="30" max="250" value="115" aria-label="Star Brightness"></label>
+  <label class="ss-sz sm-sz">Milky Way Brightness<input id="ss-mwb" type="range" min="0" max="250" value="100" aria-label="Milky Way Brightness"></label>
   <label class="ss-sz sm-sz">Planet Size<input id="ss-size" type="range" min="30" max="300" value="100" aria-label="Planet Size"></label>
   <h3 class="sm-h3 sm-emb">Charts</h3>
   <div class="sm-row2 sm-emb"><button type="button" class="ss-b ss-t" data-pw="cw" title="Geocentric chart wheel (Hold G)">Geocentric</button><button type="button" class="ss-b ss-t" data-pw="cwh" title="Heliocentric chart wheel (Hold H)">Heliocentric</button></div>
@@ -245,7 +246,7 @@ function mm(a,b){const o=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){
 function xf(m,p){const x=p[0],y=p[1],z=p[2],w=m[3]*x+m[7]*y+m[11]*z+m[15];return [(m[0]*x+m[4]*y+m[8]*z+m[12])/w,(m[1]*x+m[5]*y+m[9]*z+m[13])/w,w]}
 /* ---------- state ---------- */
 const Q=new URLSearchParams(location.search);
-const S={ms:+Q.get('t')||Date.now(),play:false,rate:1,az:-90*D,el:62*D,dist:3.6,tgt:'Sun',tp:[0,0,0],view:Q.get('view')||'ride',size:1,orb:true,names:true,figs:true,stars:true,zod:true,mw:true,cnames:true,es:true,trop:true,geo:false,zring:true,epl:false,zsph:false,watch:'Sun',swatch:'Earth',spos:'inside',lk:{y:0,p:0},sbr:1,ssz:1,fw:1.6,fb:1,orbOff:{},namOff:{},orbM:'all',info:true,inf:{names:true,cnames:true,sunIn:true,earthIn:false,over:true,nodes:true,read:true},dirty:true,last:0};   /* I = info on/off, hold I = which info (Gemini, Dec 19 10:59 PM; Earth In off by default) */
+const S={ms:+Q.get('t')||Date.now(),play:false,rate:1,az:-90*D,el:62*D,dist:3.6,tgt:'Sun',tp:[0,0,0],view:Q.get('view')||'ride',size:1,orb:true,names:true,figs:true,stars:true,zod:true,mw:true,cnames:true,es:true,trop:true,geo:false,zring:true,epl:false,zsph:false,watch:'Sun',swatch:'Earth',spos:'inside',lk:{y:0,p:0},sbr:1.15,mwb:1,ssz:2.6,fw:2.1,fb:1.25,orbOff:{},namOff:{},orbM:'all',info:true,inf:{names:true,cnames:true,sunIn:true,earthIn:false,over:true,nodes:true,read:true},dirty:true,last:0};   /* I = info on/off, hold I = which info (Gemini, Dec 19 10:59 PM; Earth In off by default) */
 const IN=k=>S.info&&S.inf[k];
 /* Star Trip (Gemini, Dec 19): fly to other stars and look back at Orion and at Sol. O = where we are, in light-years (ecliptic frame) */
 const TR={on:false,O:[0,0,0],dir:null,fl:null,lk:null,look:[0,1,0],at:'Sol',q:[],qt:0,ly:null};
@@ -429,7 +430,7 @@ function draw(){const P=scene(),T=TC(S.ms),days=jdOf(S.ms)-2451545;orbits(T);res
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,.008,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  /* sky */
  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
- if(S.mw&&MWT.t&&!TR.on){gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.useProgram(PM.p);gl.uniformMatrix4fv(PM.u.VP,false,VPsky);gl.uniformMatrix3fv(PM.u.E,false,EQM);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,MWT.t);gl.uniform1i(PM.u.T,0);gl.uniform1f(PM.u.k,.55*S.sbr);gl.bindVertexArray(MWS.v);gl.drawElements(gl.TRIANGLES,MWS.n,gl.UNSIGNED_SHORT,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
+ if(S.mw&&MWT.t&&!TR.on){gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.useProgram(PM.p);gl.uniformMatrix4fv(PM.u.VP,false,VPsky);gl.uniformMatrix3fv(PM.u.E,false,EQM);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,MWT.t);gl.uniform1i(PM.u.T,0);gl.uniform1f(PM.u.k,.55*S.mwb);gl.bindVertexArray(MWS.v);gl.drawElements(gl.TRIANGLES,MWS.n,gl.UNSIGNED_SHORT,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
  if(S.stars){starLimApply();gl.useProgram(PP.p);gl.uniformMatrix4fv(PP.u.VP,false,VPsky);gl.uniform1f(PP.u.dpr,dpr);gl.uniform1f(PP.u.sc,S.ssz);gl.uniform1f(PP.u.br,S.sbr*1.15);gl.bindVertexArray(STARS.v);gl.drawArrays(gl.POINTS,0,STARS.n)}
  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(PL.p);gl.uniformMatrix4fv(PL.u.VP,false,VPsky);
  if(S.figs){gl.useProgram(PT.p);gl.uniformMatrix4fv(PT.u.VP,false,VPsky);gl.uniform2f(PT.u.vp,cv.width/2,cv.height/2);gl.uniform1f(PT.u.w,S.fw*dpr);const fb=S.fb;
@@ -591,6 +592,7 @@ for(const [id,k,f] of [['ss-ssz','ssz',100],['ss-fw','fw',10],['ss-fb','fb',100]
  g.addEventListener('change',e=>{const t=e.target;if(t.dataset.po)S.orbOff[t.dataset.po]=!t.checked;if(t.dataset.pn)S.namOff[t.dataset.pn]=!t.checked;if(t.checked){if(t.dataset.po)S.orb=true;if(t.dataset.pn)S.names=true;syncUI()}S.dirty=true});
  g.addEventListener('click',e=>{const t=e.target.closest('[data-pall]');if(!t)return;const o=S[t.dataset.pall],on=Object.values(o).some(Boolean);L.forEach(k=>o[k]=!on);g.querySelectorAll(t.dataset.pall==='orbOff'?'[data-po]':'[data-pn]').forEach(c=>c.checked=on);if(on){if(t.dataset.pall==='orbOff')S.orb=true;else S.names=true;syncUI()}S.dirty=true})})();
 $('ss-sbr').addEventListener('input',e=>{S.sbr=+e.target.value/100;S.dirty=true});
+$('ss-mwb').addEventListener('input',e=>{S.mwb=+e.target.value/100;S.dirty=true});   /* the Milky Way photo has its own brightness (Gemini, Dec 20 12:11 AM) */
 addEventListener('resize',()=>S.dirty=true);
 /* keys (Gemini, Dec 19: shortcuts to shift between views): V = next view, Option+1/2/3 = From Above, Tilted, Ride With Earth,
    as the Observatory's V and Option+1..6. Inside the Observatory they win while space is showing; time keys stay the Observatory's. */
@@ -746,7 +748,7 @@ if(HOST)(()=>{const SV='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" 
   views:{nm:'Views',side:'l',items:()=>[$q('#ss-bar [data-view]')&&$q('#ss-bar [data-view]').parentNode,h3('Center'),...document.querySelectorAll('#ss-bar [data-geo]'),prevH3('.sm-watch'),$q('.sm-watch:not(.sm-spos)'),prevH3('.sm-spos'),$q('.sm-spos'),h3('Watch From The Sun'),$q('[data-swatch]')&&$q('[data-swatch]').parentNode]},
   planets:{nm:'Planets And Orbits',side:'l',items:()=>[$q('#ss-menu [data-tg="orb"]'),$q('#ss-menu [data-tg="names"]'),$q('#ss-size')&&$q('#ss-size').parentNode,prevH3('#ss-pgrid'),$q('#ss-pgrid')]},
   zodiac:{nm:'Zodiac',side:'l',items:()=>[$q('#ss-menu [data-tg="zring"]'),$q('#ss-menu [data-tg="zsph"]'),$q('#ss-menu [data-tg="es"]')]},
-  stars:{nm:'Stars And Constellations',side:'l',items:()=>[$q('#ss-menu [data-tg="figs"]'),$q('#ss-menu [data-tg="cnames"]'),$q('#ss-menu [data-tg="mw"]'),mag,...['#ss-ssz','#ss-sbr','#ss-fw','#ss-fb'].map(i=>$q(i)&&$q(i).parentNode)]},
+  stars:{nm:'Stars And Constellations',side:'l',items:()=>[$q('#ss-menu [data-tg="figs"]'),$q('#ss-menu [data-tg="cnames"]'),$q('#ss-menu [data-tg="mw"]'),mag,...['#ss-ssz','#ss-sbr','#ss-mwb','#ss-fw','#ss-fb'].map(i=>$q(i)&&$q(i).parentNode)]},
   planes:{nm:'Planes And Grids',side:'l',items:()=>[$q('#ss-menu [data-tg="zod"]'),$q('#ss-menu [data-tg="epl"]'),$q('#ss-menu [data-tg="trop"]')]},
   charts:{nm:'Charts',side:'l',items:()=>[$q('#ss-menu .sm-row2')]},
   info:{nm:'Info (I)',side:'l',fn:()=>HK.KeyI.hold()},
