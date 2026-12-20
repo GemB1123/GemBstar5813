@@ -64,7 +64,7 @@ html.pln-space #wheel,html.pln-space #wheel>svg,html.pln-space #wheel>svg *,html
 html.pln-space #pa-bar .pa-b:not(.ss-sb):not([data-pa="solar"]){display:none!important}
 html:not(.pln-space) .ss-sb,html:not(.pln-space) #ss-side-r,html:not(.pln-space) .ss-spop{display:none!important}
 html.pln-space #ss-root #ss-bar,html.pln-space #ss-root #ss-menu{display:none!important}
-#ss-side-r{position:fixed;right:24px;top:30%;z-index:2147481900;display:flex;flex-direction:column;gap:5px;padding:6px 5px;border-radius:12px;background:linear-gradient(160deg,#5b5d64,#3d3e44);border:1.5px solid #9a9ca6;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#ss-side-r{position:fixed;right:24px;top:auto;bottom:96px;z-index:2147481900;display:flex;flex-direction:column;gap:5px;padding:6px 5px;border-radius:12px;background:linear-gradient(160deg,#5b5d64,#3d3e44);border:1.5px solid #9a9ca6;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #ss-side-r .pa-b{width:62px;height:60px;border-radius:13px;border:1.5px solid #9a9ca6;background:none;color:#c4c6ce;display:grid;place-items:center;cursor:pointer;padding:0}
 #ss-side-r .pa-b svg{width:34px;height:34px}
 #ss-side-r .pa-b.on,#pa-bar .ss-sb.on{color:#eef0f5;border-color:#d9dbe2;background:rgba(217,219,226,.12)}
@@ -74,7 +74,6 @@ html.pln-space #ss-root #ss-bar,html.pln-space #ss-root #ss-menu{display:none!im
 .ss-spop .ss-g{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .ss-spop .ss-b{width:100%;justify-content:start;text-align:left;place-items:center start}
 .ss-spop .sm-watch .ss-b,.ss-spop .sm-row2 .ss-b{width:auto}
-@media (max-height:760px){#ss-side-r .pa-b{width:46px;height:44px}#ss-side-r .pa-b svg{width:26px;height:26px}}
 html.pln-space #ss-syn,html.pln-space #ss-trip{right:112px}
 </style></head>
 <body>
@@ -756,7 +755,9 @@ if(HOST)(()=>{const SV='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" 
  addEventListener('resize',()=>{if(openK)place(openK,document.querySelector(`[data-ssp="${openK}"]`))});
  /* hold M and hold S open these pop-ups now (the old all-in-one Solar menu is retired in the Observatory) */
  SIDE.open=(k,v)=>{const p=PAN[k];if(!p)return;if(v===false||(v==null&&!p.hidden)){shut(k);return}if(p.hidden)openP(k)};SIDE.seat=seat;SIDE.paint=paint;
- const t=setInterval(()=>{seat();if(L0&&document.contains(L0)){}},700);seat()})();
+ /* the right column lands opposite the left one: same bottom, same distance from the edge (Gemini, Dec 19 11:28 PM) */
+ function land(){if(!HOST.shown())return;const bar=document.getElementById('pa-bar');if(!bar)return;const b=bar.getBoundingClientRect();if(!b.height)return;const h=R.offsetHeight;R.style.right=Math.round(b.left)+'px';R.style.bottom='auto';R.style.top=Math.round(b.bottom-h)+'px'}
+ setInterval(()=>{seat();land()},500);addEventListener('resize',land);seat()})();
 window.EA_SOLAR={launch,menu:v=>{if(SIDE.open){SIDE.open('views',v?true:false);return}const b=document.getElementById('ss-menub'),m=document.getElementById('ss-menu');if(m&&m.hidden!==!v)b.click()},S,scene,helio,moonGeo,setView,focus,draw:()=>{S.dirty=true},SY,conjs,cycDays};
 requestAnimationFrame(tick);}
 if(EMBED)window.EA_SOLAR_MAIN=main;else main(null);
