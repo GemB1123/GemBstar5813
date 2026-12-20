@@ -80,6 +80,9 @@ html.pln-space #ss-syn,html.pln-space #ss-trip{right:112px}
 html.plnapp-void #ss-side-r,html.plnapp-void .ss-spop,html.plnapp-void #ss-inf,html.plnapp-void #ss-syn,html.plnapp-void #ss-trip{opacity:0!important;pointer-events:none!important;transition:opacity .5s}
 #ss-side-r,.ss-spop{transition:opacity .35s}
 #ss-side-r[hidden]{display:none!important}
+html:not(.pln-space) body>#ss-inf,html:not(.pln-space) body>#ss-syn,html:not(.pln-space) body>#ss-trip{display:none!important}
+body>#ss-inf,body>#ss-syn,body>#ss-trip{z-index:2147481950}
+body>#ss-inf,body>#ss-syn,body>#ss-trip{font:13px/1.3 Inter,system-ui,-apple-system,sans-serif;color:#eef0f5}
 </style></head>
 <body>
 <canvas id="ss-gl" aria-label="The Solar System, centered on the Sun. Drag to turn it, scroll to zoom, click a planet to go to it." role="img"></canvas>
@@ -569,7 +572,7 @@ function setGeo(on){if(!on&&RIDE()){syncUI();return}S.geo=on;if(RIDE())setView(o
 const $=id=>document.getElementById(id);
 function syncUI(){document.querySelectorAll('[data-spos]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.spos===S.spos));document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===S.view));$('ss-play').setAttribute('aria-pressed',S.play);$('ss-play').innerHTML=S.play?'<svg viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="5" width="4" height="14" fill="currentColor"/><rect x="14" y="5" width="4" height="14" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>';
  $('ss-play').setAttribute('aria-label',S.play?'Pause':'Play');document.querySelectorAll('[data-tg]').forEach(b=>b.setAttribute('aria-pressed',!!S[b.dataset.tg]));document.querySelectorAll('[data-swatch]').forEach(b=>b.setAttribute('aria-pressed',S.view==='sun'&&b.dataset.swatch===S.swatch));document.querySelectorAll('[data-watch]').forEach(b=>b.setAttribute('aria-pressed',S.view==='ride'&&b.dataset.watch===S.watch));document.querySelectorAll('[data-geo]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.geo==='1')===!!S.geo))}
-document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||HOST&&!HOST.root.contains(t)&&!t.closest('.ss-spop'))return;
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||HOST&&!HOST.root.contains(t)&&!t.closest('.ss-spop,.ss-pan'))return;
  if(t.dataset.spos){S.spos=t.dataset.spos;S.lk={y:0,p:0};if(S.view!=='sun')setView('sun');else glide();S.dirty=true;syncUI()}
  if(t.dataset.view){if(t.dataset.view==='sun'&&S.view==='sun'){const L=['inside','through','beside'];S.spos=L[(L.indexOf(S.spos)+1)%3];S.lk={y:0,p:0};glide();S.dirty=true;syncUI()}else setView(t.dataset.view)}
  else if(t.dataset.geo)setGeo(t.dataset.geo==='1');
@@ -682,14 +685,14 @@ function synUI(){const p=document.getElementById('ss-syn'),btn=document.getEleme
  document.getElementById('sy-rose').textContent=`Path Seen From ${SY.a}`;document.getElementById('sy-clear').hidden=SY.mode!=='trace';synInfo()}
 function synOpen(v){const p=document.getElementById('ss-syn');if(p)p.hidden=!v;if(v)synUI()}
 function synReset(){SY.key='';SY.c0=null;SY.t0=null;S.dirty=true}
-document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||HOST&&!HOST.root.contains(t)&&!t.closest('.ss-spop'))return;
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||HOST&&!HOST.root.contains(t)&&!t.closest('.ss-spop,.ss-pan'))return;
  if(t.id==='ss-synb'){const p=document.getElementById('ss-syn');if(SY.on&&p&&p.hidden)synOpen(true);else{SY.on=!SY.on;S.synLock=SY.on;synOpen(SY.on);if(SY.on){setView('above');S.az=90*D;synReset();S.dist=(patR()+(S.geo?0:1))/natK()}   /* turned like the Natural Zodiac: 0 Aries on the left (Gemini, Dec 19 11:43 PM) */S.dirty=true}synUI()}   /* the Dance opens From Above and stays there; G and H still switch centers (Gemini, Dec 19 11:19 PM) */
  else if(t.id==='sy-x')synOpen(false);
  else if(t.dataset.sym){SY.mode=t.dataset.sym;synReset();synUI()}
  else if(t.dataset.syt){SY[t.dataset.syt]=!SY[t.dataset.syt];SY.key='';S.dirty=true;synUI()}
  else if(t.id==='sy-clear'){SY.t0=S.ms;SY.key='';S.dirty=true}});
 document.addEventListener('change',e=>{const id=e.target.id;if(id==='sy-a'||id==='sy-b'){SY[id==='sy-a'?'a':'b']=e.target.value;synReset();synUI()}else if(id==='sy-step'){SY.step=+e.target.value;SY.key='';S.dirty=true;synInfo()}});
-document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||HOST&&!HOST.root.contains(t)&&!t.closest('.ss-spop'))return;
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||HOST&&!HOST.root.contains(t)&&!t.closest('.ss-spop,.ss-pan'))return;
  if(t.id==='ss-tripb')tripOn(!TR.on);else if(t.id==='tr-x'||t.id==='tr-home'){if(t.id==='tr-home'&&V.len(TR.O)>.01){TR.q=[];tripGo('Sol')}else tripOn(false)}
  else if(t.dataset.trgo){TR.q=[];tripGo(t.dataset.trgo)}else if(t.dataset.trlook){TR.q=[];tripLook(t.dataset.trlook)}else if(t.id==='tr-run'){tripRun()}});
 KEYS.push(e=>{if(HOST&&!HOST.shown())return;if(typing(e))return;
@@ -770,6 +773,8 @@ if(HOST)(()=>{const SV='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" 
 
  const mk=k=>{const g=G[k],b=document.createElement('button');b.type='button';b.className='pa-b ss-sb';b.dataset.ssp=k;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',g.nm);b.dataset.nm=g.nm;if(g.side==='r')b.title=g.nm;
   b.innerHTML=g.img?`<img class="ss-globe" alt="" src="${(window.APP_PLT&&APP_PLT.Earth)||''}">`:g.svg?`<svg viewBox="0 0 24 24" aria-hidden="true">${g.svg()}</svg>`:SV+IC[k]+'</svg>';return b};
+ /* the Info, Synodic Dance, and Star Trip panels live on the page itself, not inside the sky's scaled stage, so they open on screen at any window size (Gemini, Dec 20 12:21 AM) */
+ for(const id of ['ss-inf','ss-syn','ss-trip']){const el=document.getElementById(id);if(el)document.body.appendChild(el)}
  const R=document.createElement('nav');R.id='ss-side-r';R.setAttribute('aria-label','Space tools');for(const k in G)if(G[k].side==='r')R.appendChild(mk(k));document.body.appendChild(R);R.hidden=!R.children.length;
  let L0=null;function seat(){const bar=document.getElementById('pa-bar');if(!bar||bar.querySelector('.ss-sb'))return;const back=bar.querySelector('[data-pa="solar"]');for(const k in G)if(G[k].side==='l')bar.insertBefore(mk(k),back||null);L0=bar}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ssp]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.ssp,g=G[k];if(g.fn){g.fn();setTimeout(paint,60)}else openP(k,b)},true);
