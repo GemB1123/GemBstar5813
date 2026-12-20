@@ -360,7 +360,7 @@ function camera(P){const as=W/H;let eye,tgt,up=[0,0,1];let fy=FOVY0();
  if(TR.on){eye=[0,0,0];tgt=TR.look;fy=60*D;const u=V.cr(V.cr(TR.look,[0,0,1]),TR.look);up=V.dot(u,u)>1e-6?V.nrm(u):[0,1,0]}
  else if(S.view==='ride'&&S.watch!=='Sun'&&P[S.watch]){/* Ride With Earth, watching the Moon or a planet (Gemini, Dec 19): stand behind Earth and follow it across the ecliptic plane */const e=P.Earth,w=P[S.watch],d=V.nrm(V.sub(w,e));eye=V.add(V.sub(e,V.mul(d,.09*S.ride)),[0,0,.12*S.ride]);tgt=S.watch==='Moon'?V.lerp(e,w,.85):w}
  else if(S.view==='ride'){const e=P.Earth,dir=V.nrm(e),side=V.nrm(V.cr([0,0,1],dir));eye=V.add(V.add(e,V.mul(dir,.62*S.ride)),[0,0,.2*S.ride]);tgt=[0,0,0]}
- else if(S.view==='sun'){/* Ride With The Sun (Gemini, Dec 19): stand by the Sun and watch Earth (or another planet, hold M) move through the constellations behind it */const e=P[S.swatch]||P.Earth,r=V.len(e),dir=V.nrm(e);eye=V.add(V.sub(e,V.mul(dir,.42*S.ride*r)),[0,0,.045*S.ride*r]);tgt=e}
+ else if(S.view==='sun'){/* Ride With The Sun (Gemini, Dec 19): stand by the Sun and watch Earth (or another planet, hold M) move through the constellations behind it */const e=P[S.swatch]||P.Earth,dir=V.nrm(e);eye=V.mul(dir,sunR()*.93);tgt=e}   /* inside the Sun, right at the edge facing the watched body (Gemini, Dec 19 10:30 PM) */
  else{const t=P[S.tgt]||[0,0,0];S.tp=V.lerp(S.tp,t,S.ease?S.ease:1);tgt=S.tp;eye=V.add(tgt,[S.dist*Math.cos(S.el)*Math.cos(S.az),S.dist*Math.cos(S.el)*Math.sin(S.az),S.dist*Math.sin(S.el)]);if(Math.abs(Math.sin(S.el))>.999)up=[-Math.cos(S.az),-Math.sin(S.az),0]}
  /* views glide into each other (Gemini: change views while the animation runs): blend from where the camera was */
  if(S.tw){const k=S.tw.k,s=k*k*(3-2*k);eye=V.lerp(S.tw.e,eye,s);tgt=V.lerp(S.tw.t,tgt,s);const u=V.lerp(S.tw.u,up,s);up=V.dot(u,u)>1e-6?V.nrm(u):up;fy=S.tw.fy+(fy-S.tw.fy)*s}
@@ -371,6 +371,9 @@ S.ride=1;
 /* BLAST OFF AND COME HOME (Gemini, Dec 19 9:22 PM): from the sky to space, rise from your own town: the ground falls away,
    Earth becomes a globe, and the camera settles into Ride With Earth. Coming back reverses it: down through the blue air to
    your town, looking up, and the sky view fades in. S.fly={dir,t,dur,done}; HOST.where() gives the place. */
+function sunR(){return BK.Sun.r*Math.min(1.6,Math.max(.6,S.size))*szLv('Sun')}
+/* inside the Sun: a warm golden rim around the edge of the view */
+function sunRim(){if(!CAM||V.len(CAM)>=sunR())return;g2.setTransform(dpr,0,0,dpr,0,0);const R=Math.hypot(W,H)/2,gr=g2.createRadialGradient(W/2,H/2,R*.55,W/2,H/2,R);gr.addColorStop(0,'rgba(255,170,60,0)');gr.addColorStop(.7,'rgba(255,150,40,.22)');gr.addColorStop(1,'rgba(255,120,20,.55)');g2.fillStyle=gr;g2.fillRect(0,0,W,H)}
 function flyAir(P){if(!S.fly)return;const F=S.fly,t=F.dir==='up'?F.t:1-F.t,o=surf(P),h=o.r*(.004*Math.pow(1500,sm(0,.62,t))),a=Math.max(0,1-Math.log(h/(o.r*.004))/Math.log(60)),day=V.dot(o.z,V.nrm(V.mul(P.Earth,-1)))>-.1;
  if(a<=0)return;g2.setTransform(dpr,0,0,dpr,0,0);const gr=g2.createLinearGradient(0,0,0,H);gr.addColorStop(0,day?`rgba(70,130,210,${.75*a})`:`rgba(14,26,58,${.7*a})`);gr.addColorStop(1,day?`rgba(150,195,240,${.85*a})`:`rgba(30,44,80,${.75*a})`);g2.fillStyle=gr;g2.fillRect(0,0,W,H)}
 function surf(P){const b=BK.Earth,w=HOST&&HOST.where?HOST.where():{lat:37.8,lon:-122.27},fr=frameOf(b,P,0),r=b.r*S.size*szLv('Earth'),g=gmst(S.ms)+w.lon*D,la=w.lat*D;
@@ -428,7 +431,7 @@ function draw(){const P=scene(),T=TC(S.ms),days=jdOf(S.ms)-2451545;orbits(T);res
  gl.depthMask(true);gl.disable(gl.BLEND);
  /* bodies */
  gl.useProgram(PS.p);gl.uniformMatrix4fv(PS.u.VP,false,VP);gl.bindVertexArray(SPH.v);LAB=[];
- for(const b of B){const p=P[b.k];if(!p)continue;const r=b.r*(b.k==='Sun'?Math.min(1.6,Math.max(.6,S.size)):S.size)*szLv(b.k);
+ for(const b of B){const p=P[b.k];if(!p)continue;const r=b.r*(b.k==='Sun'?Math.min(1.6,Math.max(.6,S.size)):S.size)*szLv(b.k);if(b.k==='Sun'&&V.len(V.sub(CAM,p))<r){b._p=p;b._r=r;continue}
   const ang=b.k==='Earth'?gmst(S.ms)-Math.PI:b.k==='Moon'?Math.PI:TAU*((days/b.rot)%1);const fr=frameOf(b,P,ang);
   gl.uniformMatrix4fv(PS.u.M,false,model(fr,r,p));gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex(b.tex||b.k));gl.uniform1i(PS.u.T,0);
   gl.uniform1i(PS.u.em,b.k==='Sun'?1:0);gl.uniform1i(PS.u.ni,b.k==='Earth'?1:0);if(b.k==='Earth'){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex('earthNight'));gl.uniform1i(PS.u.N,1)}
@@ -446,7 +449,7 @@ function draw(){const P=scene(),T=TC(S.ms),days=jdOf(S.ms)-2451545;orbits(T);res
  {gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.disable(gl.DEPTH_TEST);gl.useProgram(PG.p);const c=VP,cen=[c[12],c[13],c[14],c[15]],rs=BK.Sun._r*6.5,k=1/Math.tan(FOVY()/2);
   gl.uniform4fv(PG.u.cen,cen);gl.uniform2f(PG.u.sz,rs*k/(W/H),rs*k);gl.uniform3f(PG.u.col,1,.78,.42);gl.uniform1f(PG.u.k,.55);gl.bindVertexArray(GLOW);if(cen[3]>0)gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.bindVertexArray(null);
- labels(P);readout(P);flyAir(P)}
+ labels(P);readout(P);sunRim();flyAir(P)}
 /* names drawn on the 2D layer above */
 function labels(P){g2.setTransform(dpr,0,0,dpr,0,0);g2.clearRect(0,0,W,H);g2.textAlign='center';g2.font='600 12px Inter, system-ui, sans-serif';
  if(TR.on){const put=(v,t,c,dot)=>{const q=xf(VPsky,v);if(q[2]<=0||Math.abs(q[0])>1.05||Math.abs(q[1])>1.05)return;const x=(q[0]+1)/2*W,y=(1-q[1])/2*H;g2.shadowColor='rgba(0,0,0,.9)';g2.shadowBlur=4;if(dot){g2.fillStyle=c;g2.beginPath();g2.arc(x,y,dot,0,TAU);g2.fill()}g2.fillStyle=c;g2.fillText(t,x,y-12);g2.shadowBlur=0};
