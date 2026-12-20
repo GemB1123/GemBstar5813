@@ -543,12 +543,13 @@ const HK={KeyG:{tap:()=>setGeo(true),hold:()=>pwT('cw')},KeyH:{tap:()=>setGeo(fa
 /* Watch The Moon opens with the Ecliptic Plane on (Gemini, Dec 19); hold E turns it off; back to the Sun restores what was there */
 function setWatch(k,quiet){S.watch=k;if(k!=='Sun'){if(S.eplWas==null)S.eplWas=S.epl;S.epl=true}else if(S.eplWas!=null){S.epl=S.eplWas;S.eplWas=null}if(!quiet){if(S.view!=='ride')setView('ride');else glide()}S.dirty=true;syncUI()}
 /* M = Watch The Moon or the Sun while riding with Earth (Gemini, Dec 19: no meridian in space) */
+HK.KeyS={tap:()=>{S.stars=!S.stars;S.dirty=true;syncUI()},hold:()=>{const m=$('ss-menu');if(!(window.EA_SOLAR&&m))return;if(m.hidden)EA_SOLAR.menu(true);const r=$('ss-ssz');if(r){r.scrollIntoView({block:'center'});r.focus()}}};   /* hold S = the Solar menu at the star sliders, like hold S = Heaven in the sky (Gemini, Dec 19 10:28 PM) */
 HK.KeyM={tap:()=>setWatch(S.view==='ride'&&S.watch!=='Sun'?'Sun':'Moon'),hold:()=>{const m=$('ss-menu');if(window.EA_SOLAR&&m)EA_SOLAR.menu(m.hidden)}};   /* hold M = Solar System menu (Gemini, Dec 19) */
 addEventListener('keyup',e=>{const h=HELD[e.code];if(!h)return;clearTimeout(h.tm);delete HELD[e.code];if(!h.done&&(!HOST||HOST.shown()))HK[e.code].tap();e.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{for(const c in HELD){clearTimeout(HELD[c].tm);delete HELD[c]}});
 /* the Observatory's own keys mean the same here (Gemini, Dec 19): E Ecliptic, S Stars, C Constellations, O Orbits, Y Milky Way,
    Option+P Planet Names, Option+C Constellation Names */
-const SAMEKEY={s:'stars',S:'stars',c:'figs',C:'figs',o:'orb',O:'orb',y:'mw',Y:'mw'};
+const SAMEKEY={S:'stars',c:'figs',C:'figs',o:'orb',O:'orb',y:'mw',Y:'mw'};
 KEYS.push(e=>{if(HOST&&!HOST.shown())return;if(e.target.closest&&e.target.closest('input,select,textarea'))return;
  const stop=()=>{e.preventDefault();e.stopImmediatePropagation()},dg=/^Digit([1-4])$/.exec(e.code);
  if(e.altKey&&dg&&!e.metaKey&&!e.ctrlKey){setView(VIEWS[+dg[1]-1]);stop()}
