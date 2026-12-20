@@ -763,6 +763,7 @@ window.EA_CHARTS=API})();
        pictures p => [{a,b,c,color}]  midpoint pictures, drawn instead of aspects (Symmetry)
        setLabel short name of the aspect set (e.g. 'Major'), for screen readers; showSetLabel:true also writes it at the foot of the aspect circle
        big      true draws the large aspect circle
+       focus    [keys] selected bodies: only aspects that touch one of them are drawn (Gemini, Dec 20, global; empty = all)
        pins     [{a,b,color}] longitudes of aspects to lift: drawn over the Earth with a glow, other aspect lines dimmed (Aspect Grid pins, Nov 25)
        theme    'light' (default) or 'dark'
        colors   overrides for any theme color: {bg, rim:[4 stops, Sun-side gold to night gray: the outer bezel], bezel:[4 stops, Mercury to iron], cuspBand:[light, dark] (the ring with the cusp degrees), cuspInk, metLight (a pale metal band: dark ink all the way round, for Print), cuspEl:[4],
@@ -994,7 +995,7 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
  const band=(Pp,RXp,t,ci,main,ri)=>{if(RING2&&!main&&opts.ring2Style!=='planet')ci='#cfd5de';const list=((ri?((chart.rings||[]).filter(r=>r&&r.pos)[ri-1]||{}).planets:chart.planets)||opts.planets||DEF_PL)   /* each chart on the wheel may show its own planets: chart.planets, rings[i].planets (Gemini, Nov 25) */.filter(k=>Pp[k]!=null).map(k=>({k,l:n360(Pp[k])}));
   const mode=big?'big':RING2?'compact':nb===1?(RP-RH<(RING||opts.centerLabels===false?75:46)?'compact':'full'):nb===2?'bi':'tri';
   /* Gemini, Nov 24: degree, sign, and minutes sit closer to the planet and to each other (still with breathing room; tightened again Nov 24 evening), freeing room for stellium cusp bends */
-  const R={big:{g:140},full:{g:t-16,d:t-29,s:t-40,m:t-50.5,gs:22,ds:13.5,ss:13.5,ms:10.5},compact:{g:t-12,d:t-24,s:t-34.5,gs:19,ds:12.5,ss:12},bi:{g:t-11,d:t-25,s:t-35,gs:17,ds:11,ss:10},tri:{g:t-9,d:t-20.5,gs:14.5,ds:9.5}}[mode];
+  const R={big:{g:140},full:{g:t-16,d:t-29.5,s:t-42.5,m:t-55,gs:22,ds:13.5,ss:13.5,ms:10.5},compact:{g:t-12,d:t-24.5,s:t-36.5,gs:19,ds:12.5,ss:12},bi:{g:t-11,d:t-25,s:t-35,gs:17,ds:11,ss:10},tri:{g:t-9,d:t-20.5,gs:14.5,ds:9.5}}[mode];
   /* opts.glyphScale (Solar Return, Gemini Nov 18: "everything smaller for breathing room"; default .85 for every chart, global) shrinks glyphs, numbers and ticks;
      opts.ticksOnDivider puts an outer ring's ticks on the circle it shares with the chart inside it, and mirrors that ring's
      stack so its glyphs sit beside their ticks (both rings' ticks on one circle, Gemini Nov 18; on by default, ticksOnDivider:false turns it off) */
@@ -1008,7 +1009,7 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
   if(GS!==1&&!R.gs)R.gs=17*GS;
   if(inv)for(const k of ['g','d','s','m'])if(R[k])R[k]=tb+(t-R[k]);
   /* centered units in a narrow band (Gemini, Dec 1: "plenty of room for longitudes if the pointers go away"): degree, sign, and minutes draw a little closer to the glyph so the minutes stay */
-  if(main&&mode==='full'&&!RING&&!RING2&&!DO&&opts.centerLabels!==false){const pad=.62*(R.gs+R.ms),sp=R.g-R.m,room=t-RH-4-pad;if(room<sp){const k=Math.max(.7,room/sp);for(const q of ['d','s','m'])R[q]=R.g-(R.g-R[q])*k}}
+  if(main&&mode==='full'&&!RING&&!RING2&&!DO&&opts.centerLabels!==false){const pad=.62*(R.gs+R.ms),sp=R.g-R.m,room=t-RH-4-pad;if(room<sp){const k=Math.max(.82,room/sp);for(const q of ['d','s','m'])R[q]=R.g-(R.g-R[q])*k}}
   /* spacing (Gemini, Nov 16: as close as possible without overlap, so a conjunction still looks like one): the widest piece of the
      glyph stack, measured as an angle at its own radius, plus a hair; inner rings sit at a smaller radius so they get more */
   const CEN0=main&&!RING&&!(typeof RING2!=='undefined'&&RING2)&&!DO&&opts.centerLabels!==false&&(mode==='full'||mode==='compact'),SD0=CEN0?(()=>{const out=R.g+(R.gs||17)*.62,inn=mode==='full'?R.m-R.ms*.62:R.s-R.ss*.62;return Math.max(RH+2-inn,(t+RH)/2-(out+inn)/2)})():0,
@@ -1160,7 +1161,7 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
    if(DO){let d=at(x,R.g-Math.max(R.g-R.d,gs*.56+R.ds*xk*.62)+SD);if(RING2){   /* degrees beside the glyph when its neighbor leaves room (Gemini, Nov 26), on the later-degree side first; in a crowded run they tuck under the glyph */
      const need=(gs*.5+R.ds*xk*1.3+gs*.5)/R.g*57.3,ds=list.filter(y=>y!==x).map(y=>((y.d-x.d+540)%360)-180),nx=Math.min(360,...ds.filter(v=>v>=0)),pv=Math.min(360,...ds.filter(v=>v<0).map(v=>-v)),side=nx>=need?1:pv>=2*need?-1:0;   /* the earlier side only when the earlier neighbor's own degree can't be there too (Leo, Dec 15) */
      if(side){const a=at(x,R.g),b=xy(x.d+side,R.g),c0=xy(x.d,R.g),tx0=b[0]-c0[0],ty0=b[1]-c0[1],L=Math.hypot(tx0,ty0)||1,o=gs*.5+R.ds*xk*.62;d=[a[0]+tx0/L*o,a[1]+ty0/L*o]}}   /* degree only rounds: 30 minutes or more goes up (Gemini, Nov 24), held at 29 so it never reads as the next sign */h+=txd(T,opts,Math.min(29,q.d+(q.m>=30?1:0))+'°',d[0],d[1],R.ds*xk,rx?T.ret:ink,700,1)}
-   else if(mode==='full'){const d=at(x,R.d+SD),s2=at(x,R.s+SD),m=at(x,R.m+SD);h+=txd(T,opts,q.d+'°',d[0],d[1],R.ds*xk,rx?T.ret:ink,700,1)+sgb(q.s,s2[0],s2[1],R.ss*xk,scol(q.s)||c)+tx(String(q.m).padStart(2,'0')+'′',m[0],m[1],R.ms*xk,rx?T.ret:T.soft,500)}
+   else if(mode==='full'){const d=at(x,R.d+SD),s2=at(x,R.s+SD),m=at(x,R.m+SD);h+=txd(T,opts,q.d+'°',d[0],d[1],R.ds*xk,rx?T.ret:ink,700,1)+sgb(q.s,s2[0],s2[1],R.ss*xk,scol(q.s)||c)+tx(String(q.m).padStart(2,'0')+'′',m[0],m[1],R.ms*xk,rx?T.ret:opts.theme==='dark'?'#ffffff':ink,500)}   /* minutes in the same ink as the degrees (white on dark wheels), with more room between degree, sign and minutes (Gemini, Dec 20, global) */
    else if(mode==='bi'||mode==='compact'){const d=at(x,R.d+SD),s2=at(x,R.s+SD);h+=txd(T,opts,Math.min(29,q.d+(q.m>=30?1:0))+'°',d[0],d[1],R.ds*xk,rx?T.ret:ink,700,1)+sgb(q.s,s2[0],s2[1],R.ss*xk,scol(q.s)||c)}
    else if(mode==='tri'){const d=xy(x.d,R.d);h+=txd(T,opts,Math.min(29,q.d+(q.m>=30?1:0))+'°',d[0],d[1],R.ds*xk,rx?T.ret:ink,700,1)}
    else if(rx){const d=xy(x.d,R.g-12);h+=tx('℞',d[0],d[1],7,T.ret,700)}
@@ -1180,7 +1181,7 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
  const at=k=>pp[k]!=null?xy(pp[k],RI-2):null;
  h+=`<g data-eaw="asp" tabindex="0" role="button" aria-label="Aspects${opts.setLabel?': '+opts.setLabel:''}. Click for the next aspect set, double-click to change the Earth" style="cursor:pointer;touch-action:pan-y;outline:none"><title>Click: next aspects (Standard, 7 Rays, Vibrational Astrology, Symmetry, None). Double-click: Earth small, large, or none.</title><circle r="${RI}" fill="${T.aspBg}" stroke="${T.line}" stroke-width="1"/>`;
  if(opts.pictures){for(const q of opts.pictures(pp)||[]){const a=at(q.a),b=at(q.b),c=at(q.c);if(!a||!b||!c)continue;h+=`<path d="M${f(a[0])} ${f(a[1])}L${f(c[0])} ${f(c[1])}L${f(b[0])} ${f(b[1])}" fill="none" stroke="${q.color||T.axis}" stroke-width="${big?1.2:.9}" opacity="${PINS?.2:.8}"/>`}}
- else if(opts.aspects!==false){for(const A of (opts.aspects||(q=>findAspects(q,opts.aspectTypes,opts.aspectAngles)))(pp)||[]){if(!A.angle)continue;const a=at(A.a),b=at(A.b);if(!a||!b)continue;
+ else if(opts.aspects!==false){for(const A of (opts.aspects||(q=>findAspects(q,opts.aspectTypes,opts.aspectAngles)))(pp)||[]){if(!A.angle)continue;if(opts.focus&&opts.focus.length&&!opts.focus.includes(A.a)&&!opts.focus.includes(A.b))continue;   /* SELECTED PLANETS (Gemini, Dec 20, global): only aspects touching a selected body */const a=at(A.a),b=at(A.b);if(!a||!b)continue;
   if(opts.aspectStyle!=='plain')aspStyle(A,pp,opts.theme==='dark');
   h+=`<line class="eawa"${PINS?' opacity=".22"':''} x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${A.color||T.line}" stroke-width="${f((A.width!=null?A.width:A.minor?.6:1.1)*(big?1.4:1))}"><title>${A.a} ${A.name||A.angle+'°'} ${A.b}${A.orb!=null?' · orb '+Math.floor(A.orb)+'°'+String(Math.round(A.orb%1*60)).padStart(2,'0')+"'":''}</title></line>`}}
  /* the Earth in the center, over the aspect lines (Gemini, Nov 13): Small or Large; Large still leaves a ring of aspect lines */
