@@ -233,7 +233,7 @@ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShade
 const prog=(vs,fs)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'#version 300 es\n'+vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,'#version 300 es\nprecision highp float;\n'+fs));gl.linkProgram(p);
  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return {p,u}};
 const PS=prog(`in vec3 p;in vec2 t;uniform mat4 M,VP;out vec3 wp,wn;out vec2 uv;void main(){vec4 w=M*vec4(p,1.);wp=w.xyz;wn=mat3(M)*p;uv=t;gl_Position=VP*w;}`,
- `in vec3 wp,wn;in vec2 uv;uniform sampler2D T,N;uniform int em,ni;out vec4 o;void main(){vec3 c=texture(T,uv).rgb;if(em==1){o=vec4(c*1.25,1.);return;}
+ `in vec3 wp,wn;in vec2 uv;uniform sampler2D T,N;uniform int em,ni;out vec4 o;void main(){vec3 c=texture(T,uv).rgb;if(em==1){o=vec4(c*1.25,1.);return;}if(em==2){o=vec4(c*1.25,.15);return;}
  vec3 n=normalize(wn),L=normalize(-wp);float d=dot(n,L),l=max(d,0.);vec3 r=c*(.05+1.08*l);if(ni==1)r+=texture(N,uv).rgb*(1.-smoothstep(-.12,.18,d))*.9;o=vec4(r,1.);}`);
 const PR=prog(`in vec3 p;in vec2 t;uniform mat4 M,VP;out vec3 wp;out vec2 uv;void main(){vec4 w=M*vec4(p,1.);wp=w.xyz;uv=t;gl_Position=VP*w;}`,
  `in vec3 wp;in vec2 uv;uniform sampler2D T;uniform vec3 C;uniform float R;out vec4 o;void main(){vec4 c=texture(T,vec2(uv.x,.5));
@@ -355,18 +355,18 @@ function model(fr,r,p){const [x,y,z]=fr;return [x[0]*r,x[1]*r,x[2]*r,0,y[0]*r,y[
 /* ---------- camera ---------- */
 const RIDE=()=>S.view==='ride'||S.view==='sun';
 const FOVY0=()=>(S.view==='ride'?(S.watch!=='Sun'?50:48):S.view==='sun'?34:42)*D,FOVY=()=>S.fy||FOVY0();
-let VP,VPsky,CAM=[0,0,4],W=1,H=1,dpr=1;
+let SEE=false,VP,VPsky,CAM=[0,0,4],W=1,H=1,dpr=1;
 function camera(P){const as=W/H;let eye,tgt,up=[0,0,1];let fy=FOVY0();
  if(TR.on){eye=[0,0,0];tgt=TR.look;fy=60*D;const u=V.cr(V.cr(TR.look,[0,0,1]),TR.look);up=V.dot(u,u)>1e-6?V.nrm(u):[0,1,0]}
  else if(S.view==='ride'&&S.watch!=='Sun'&&P[S.watch]){/* Ride With Earth, watching the Moon or a planet (Gemini, Dec 19): stand behind Earth and follow it across the ecliptic plane */const e=P.Earth,w=P[S.watch],d=V.nrm(V.sub(w,e));eye=V.add(V.sub(e,V.mul(d,.09*S.ride)),[0,0,.12*S.ride]);tgt=S.watch==='Moon'?V.lerp(e,w,.85):w}
  else if(S.view==='ride'){const e=P.Earth,dir=V.nrm(e),side=V.nrm(V.cr([0,0,1],dir));eye=V.add(V.add(e,V.mul(dir,.62*S.ride)),[0,0,.2*S.ride]);tgt=[0,0,0]}
- else if(S.view==='sun'){/* Ride With The Sun (Gemini, Dec 19): stand by the Sun and watch Earth (or another planet, hold M) move through the constellations behind it */const e=P[S.swatch]||P.Earth,dir=V.nrm(e);eye=V.mul(dir,sunR()*.93);tgt=e}   /* inside the Sun, right at the edge facing the watched body (Gemini, Dec 19 10:30 PM) */
+ else if(S.view==='sun'){/* Ride With The Sun (Gemini, Dec 19): stand by the Sun and watch Earth (or another planet, hold M) move through the constellations behind it */const e=P[S.swatch]||P.Earth,dir=V.nrm(e);eye=V.add(V.mul(dir,-sunR()*2.2),[0,0,sunR()*.12]);tgt=e}   /* behind the Sun, looking through it (15% opacity) at the watched body (Gemini, Dec 19 10:34 PM) */
  else{const t=P[S.tgt]||[0,0,0];S.tp=V.lerp(S.tp,t,S.ease?S.ease:1);tgt=S.tp;eye=V.add(tgt,[S.dist*Math.cos(S.el)*Math.cos(S.az),S.dist*Math.cos(S.el)*Math.sin(S.az),S.dist*Math.sin(S.el)]);if(Math.abs(Math.sin(S.el))>.999)up=[-Math.cos(S.az),-Math.sin(S.az),0]}
  /* views glide into each other (Gemini: change views while the animation runs): blend from where the camera was */
  if(S.tw){const k=S.tw.k,s=k*k*(3-2*k);eye=V.lerp(S.tw.e,eye,s);tgt=V.lerp(S.tw.t,tgt,s);const u=V.lerp(S.tw.u,up,s);up=V.dot(u,u)>1e-6?V.nrm(u):up;fy=S.tw.fy+(fy-S.tw.fy)*s}
  if(S.fly){const f=flyCam(P,eye,tgt,up,fy);if(f){eye=f.e;tgt=f.t;up=f.u;fy=f.fy}}
  S.cam={e:eye,t:tgt,u:up,fy};S.fy=fy;
- CAM=eye;const Vw=look(eye,tgt,up),Pm=persp(fy,as,.001,400);VP=mm(Pm,Vw);const Vr=Vw.slice();Vr[12]=Vr[13]=Vr[14]=0;VPsky=mm(Pm,Vr)}
+ CAM=eye;SEE=S.view==='sun';const Vw=look(eye,tgt,up),Pm=persp(fy,as,.001,400);VP=mm(Pm,Vw);const Vr=Vw.slice();Vr[12]=Vr[13]=Vr[14]=0;VPsky=mm(Pm,Vr)}
 S.ride=1;
 /* BLAST OFF AND COME HOME (Gemini, Dec 19 9:22 PM): from the sky to space, rise from your own town: the ground falls away,
    Earth becomes a globe, and the camera settles into Ride With Earth. Coming back reverses it: down through the blue air to
@@ -431,11 +431,12 @@ function draw(){const P=scene(),T=TC(S.ms),days=jdOf(S.ms)-2451545;orbits(T);res
  gl.depthMask(true);gl.disable(gl.BLEND);
  /* bodies */
  gl.useProgram(PS.p);gl.uniformMatrix4fv(PS.u.VP,false,VP);gl.bindVertexArray(SPH.v);LAB=[];
- for(const b of B){const p=P[b.k];if(!p)continue;const r=b.r*(b.k==='Sun'?Math.min(1.6,Math.max(.6,S.size)):S.size)*szLv(b.k);if(b.k==='Sun'&&V.len(V.sub(CAM,p))<r){b._p=p;b._r=r;continue}
+ for(const b of B){const p=P[b.k];if(!p)continue;const r=b.r*(b.k==='Sun'?Math.min(1.6,Math.max(.6,S.size)):S.size)*szLv(b.k);if(b.k==='Sun'&&(SEE||V.len(V.sub(CAM,p))<r)){b._p=p;b._r=r;continue}
   const ang=b.k==='Earth'?gmst(S.ms)-Math.PI:b.k==='Moon'?Math.PI:TAU*((days/b.rot)%1);const fr=frameOf(b,P,ang);
   gl.uniformMatrix4fv(PS.u.M,false,model(fr,r,p));gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex(b.tex||b.k));gl.uniform1i(PS.u.T,0);
   gl.uniform1i(PS.u.em,b.k==='Sun'?1:0);gl.uniform1i(PS.u.ni,b.k==='Earth'?1:0);if(b.k==='Earth'){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex('earthNight'));gl.uniform1i(PS.u.N,1)}
   gl.drawElements(gl.TRIANGLES,SPH.n,gl.UNSIGNED_SHORT,0);b._p=p;b._r=r;b._fr=fr;LAB.push(b)}
+ if(SEE){const b=BK.Sun;gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniformMatrix4fv(PS.u.M,false,model(frameOf(b,P,TAU*((days/b.rot)%1)),b._r,b._p));gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex('Sun'));gl.uniform1i(PS.u.em,2);gl.drawElements(gl.TRIANGLES,SPH.n,gl.UNSIGNED_SHORT,0);gl.depthMask(true);gl.disable(gl.BLEND)}   /* the see-through Sun */
  /* Earth's equator and tropics, and where the Sun stands overhead (Gemini, Dec 19: watch the Sun dance between the tropics) */
  if(S.trop){const b=BK.Earth,fr=b._fr;if(fr){const [x,y,z]=fr,c=b._p,r=b._r*1.006;gl.useProgram(PL.p);gl.uniformMatrix4fv(PL.u.VP,false,VP);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   for(const [lat,col] of [[0,[.9,.93,1,.85]],[EPS,[1,.78,.35,.95]],[-EPS,[1,.78,.35,.95]]]){const cz=V.add(c,V.mul(z,r*Math.sin(lat))),rr=r*Math.cos(lat),pts=[];for(let i=0;i<=96;i++){const a=TAU*i/96;pts.push(V.add(cz,V.add(V.mul(x,rr*Math.cos(a)),V.mul(y,rr*Math.sin(a)))))}
@@ -447,7 +448,7 @@ function draw(){const P=scene(),T=TC(S.ms),days=jdOf(S.ms)-2451545;orbits(T);res
   gl.bindVertexArray(RING.v);gl.drawArrays(gl.TRIANGLE_STRIP,0,RING.n);gl.depthMask(true)}}
  /* the Sun's glow */
  {gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.disable(gl.DEPTH_TEST);gl.useProgram(PG.p);const c=VP,cen=[c[12],c[13],c[14],c[15]],rs=BK.Sun._r*6.5,k=1/Math.tan(FOVY()/2);
-  gl.uniform4fv(PG.u.cen,cen);gl.uniform2f(PG.u.sz,rs*k/(W/H),rs*k);gl.uniform3f(PG.u.col,1,.78,.42);gl.uniform1f(PG.u.k,.55);gl.bindVertexArray(GLOW);if(cen[3]>0)gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+  gl.uniform4fv(PG.u.cen,cen);gl.uniform2f(PG.u.sz,rs*k/(W/H),rs*k);gl.uniform3f(PG.u.col,1,.78,.42);gl.uniform1f(PG.u.k,SEE?.08:.55);gl.bindVertexArray(GLOW);if(cen[3]>0)gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.bindVertexArray(null);
  labels(P);readout(P);sunRim();flyAir(P)}
 /* names drawn on the 2D layer above */
