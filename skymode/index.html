@@ -461,6 +461,7 @@ body.night{filter:grayscale(1) sepia(1) saturate(9) hue-rotate(-40deg) brightnes
   #sp-ntime{padding:0 6px 6px 25px;font-size:11.5px;color:#a99b80;font-variant-numeric:tabular-nums;min-height:15px}
   .sp-ctl{display:flex;gap:6px;padding:2px 6px 6px}
   .sp-ctl button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:12.5px;padding:7px 8px;border-radius:9px;border:1px solid #d1ab7466;background:rgba(10,13,23,.35);color:#efe6d2;cursor:pointer;transition:background-color 1s ease,border-color 1s ease,color 1s ease}
+  #sp-play{flex:1.3!important}.sp-ctl button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
   .sp-ctl button:hover{border-color:#e6c27a;color:#fff3cf;background:rgba(214,205,184,.12)}
   #sp-play.sp-on{border-color:#e6c27a;color:#f0cf7a}
   .sp-tog{display:block;width:100%;text-align:left;font:inherit;font-size:13px;padding:7px 10px 7px 26px;position:relative;border:0;border-radius:7px;background:none;color:#efe6d2;cursor:pointer;transition:background-color 1s ease}
@@ -480,7 +481,7 @@ body.night{filter:grayscale(1) sepia(1) saturate(9) hue-rotate(-40deg) brightnes
   #sp-foot{border-top:1px solid #d1ab7433;padding:6px 4px 0}
   #sp-order{display:block;font-size:13px;padding:7px 10px;border-radius:7px;color:#f0cf7a;text-decoration:none;white-space:pre-line;line-height:1.35;transition:background-color 1s ease}#sp-order:hover{background:rgba(214,205,184,.15)}
   #sp-panel button:focus{outline:none}#sp-panel button:focus-visible,#sp-panel a:focus-visible,#sp-panel input:focus-visible,.sp-row:focus-visible{outline:2px solid #fff3cf;outline-offset:1px}
-  @media (max-width:640px){#sp-back,#sp-next{display:none}#sp-panel{right:8px;left:8px;width:auto;bottom:80px}}
+  @media (max-width:640px){#sp-panel{right:8px;left:8px;width:auto;bottom:80px}}
   @media (prefers-reduced-motion:reduce){#sp-wrap,.sp-row,#sp-now{transition:none}}`;
   let wrap = null, panelEl = null, lastUserScroll = 0;
   const $ = id => document.getElementById(id);
@@ -492,9 +493,9 @@ body.night{filter:grayscale(1) sepia(1) saturate(9) hue-rotate(-40deg) brightnes
     wrap.innerHTML = '<div id="sp-panel" role="dialog" aria-label="Music">' +
       '<div id="sp-top"><button type="button" id="sp-close" aria-label="Close (The Music Keeps Playing)" title="Close (Esc): the music keeps playing">&times;</button></div>' +
       '<div id="sp-nowbox"><div class="sp-h">Now Playing</div><div id="sp-now" aria-live="polite"></div><div id="sp-ntime"></div>' +
-        '<div class="sp-ctl"><button type="button" id="sp-play" aria-label="Play Or Stop"></button>' +
-        '<button type="button" id="sp-back" aria-label="Back: The Song Before">' + BACK + ' Back</button>' +
-        '<button type="button" id="sp-next" aria-label="Next Song">Next ' + NEXT + '</button></div>' +
+        '<div class="sp-ctl"><button type="button" id="sp-back" aria-label="Back: The Song Before. Hold To Rewind">' + BACK + ' Back</button>' +
+        '<button type="button" id="sp-play" aria-label="Play Or Stop"></button>' +
+        '<button type="button" id="sp-next" aria-label="Next Song. Hold To Fast Forward">Next ' + NEXT + '</button></div>' +
         '<button type="button" class="sp-tog" id="sp-shuffle" role="switch"></button>' +
         '<label class="sp-vol"><span>Volume</span><input type="range" min="0" max="100" step="1" aria-label="Music Volume"></label></div>' +
       '<div class="sp-h">Songs</div><div id="sp-list"></div>' +
@@ -502,8 +503,15 @@ body.night{filter:grayscale(1) sepia(1) saturate(9) hue-rotate(-40deg) brightnes
     document.body.appendChild(wrap); panelEl = $('sp-panel');
     const list = $('sp-list');
     ['wheel', 'touchmove', 'keydown'].forEach(ev => list.addEventListener(ev, () => { lastUserScroll = Date.now(); }, {passive: true}));
-    $('sp-next').onclick = () => goNext(); $('sp-back').onclick = goBack; $('sp-play').onclick = playStop;
-    $('sp-shuffle').onclick = () => { if (S.shuffle && W.innerWidth <= 640) { goNext(); return; } setShuffle(!S.shuffle); };   /* phones: Shuffle again skips to another random song */
+    $('sp-next').onclick = () => { if (!scrubbed()) goNext(); }; $('sp-back').onclick = () => { if (!scrubbed()) goBack(); }; $('sp-play').onclick = playStop;
+    /* hold Back or Next to scrub through the song (Gemini, Dec 20): after a short hold it steps 5 s, speeding up the longer you hold */
+    let sT = 0, sI = 0, sDid = 0; const scrubbed = () => { const d = sDid; sDid = 0; return d; };
+    const sEnd = () => { clearTimeout(sT); clearInterval(sI); sT = sI = 0; };
+    [['sp-back', -1], ['sp-next', 1]].forEach(([id, dir]) => { const b = $(id);
+      b.addEventListener('pointerdown', () => { sEnd(); sDid = 0; sT = setTimeout(() => { let n = 0; sI = setInterval(() => { const a = audio; if (!a || !want || !isFinite(a.currentTime)) return; sDid = 1; n++;
+        const step = n < 12 ? 5 : n < 30 ? 10 : 20, d = a.duration; let t = a.currentTime + dir * step; if (isFinite(d)) t = Math.min(d - 1, t); a.currentTime = Math.max(0, t); }, 160); }, 380); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, sEnd)); b.addEventListener('contextmenu', e => e.preventDefault()); });
+    $('sp-shuffle').onclick = () => { setShuffle(!S.shuffle); };
     $('sp-close').onclick = close;
     const vi = wrap.querySelector('.sp-vol input'); vi.value = Math.round(S.vol * 100); vi.oninput = () => volume(vi.value / 100);
     wrap.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
