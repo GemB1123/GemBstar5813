@@ -2671,9 +2671,9 @@ function infoRows(sel){const jd=K.jd,rows=[],add=(a,b)=>rows.push([a,b]),topo={l
 let ISEL=null,IJD=0;
 function infoShow(sel){if(sel)ISEL=sel;if(!ISEL||!K)return;const el=$('info');let d=null;try{d=infoRows(ISEL)}catch(e){console.error(e)}IJD=K.jd;
  const gi=ISEL.t==='p'?pglyph(ISEL.k):null;   /* the Device's own planet glyphs (Gemini, Nov 13) */
- el.innerHTML=d?`<div class="ih"><b>${gi?`<img src="${gi.src}" alt="" style="width:22px;height:22px;vertical-align:-5px;margin-right:4px">`:''}${iEsc(d.title)}</b><span>${iEsc(d.sub)}</span><button class="x" id="infox" aria-label="Close information">×</button></div>${iBtns()}<dl>${d.rows.map(r=>`<dt>${iEsc(r[0])}</dt><dd>${iEsc(r[1])}</dd>`).join('')}</dl>${ISEL.t==='p'?'<p class="jcred">Positions: NASA JPL DE441 ephemeris</p>':''}`
+ el.innerHTML=d?`<div class="ih"><b>${gi?`<img src="${gi.src}" alt="" style="width:22px;height:22px;vertical-align:-5px;margin-right:4px">`:''}${iEsc(d.title)}</b><span>${iEsc(d.sub)}</span><button class="x" id="infox" aria-label="Close information">×</button></div>${iBtns()}<dl>${d.rows.map(r=>`<dt>${iEsc(r[0])}</dt><dd>${iEsc(r[1])}</dd>`).join('')}</dl>${ISEL.t==='p'?'<p class="jcred">Positions: NASA JPL DE441 ephemeris</p>':''}<div class="remf"><button class="reml" data-rem="txt"></button></div>`
   :`<div class="ih"><b>${iEsc(ISEL.k||'Star')}</b><button class="x" id="infox" aria-label="Close information">×</button></div><p class="sub">Loading NASA data…</p>`;
- el.hidden=false;$('infox').onclick=infoClose;iAim()}
+ el.hidden=false;$('infox').onclick=infoClose;if(typeof txUI==='function')txUI();iAim()}
 function infoClose(){ISEL=null;$('info').hidden=true;iUnaim()}
 function infoTick(){if(ISEL&&K&&Math.abs(K.jd-IJD)>1/1440)infoShow()}
 /* a gold ring around what is selected */
