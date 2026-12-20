@@ -87,6 +87,8 @@ html.pln-space #wheel,html.pln-space #wheel>svg,html.pln-space #wheel>svg *,html
  <div class="sm-list">
   <h3 class="sm-h3">Watch From Earth</h3>
   <div class="sm-watch"><button type="button" class="ss-b ss-t" data-watch="Sun">Sun</button><button type="button" class="ss-b ss-t" data-watch="Moon">Moon</button><button type="button" class="ss-b ss-t" data-watch="Mercury">Mercury</button><button type="button" class="ss-b ss-t" data-watch="Venus">Venus</button><button type="button" class="ss-b ss-t" data-watch="Mars">Mars</button><button type="button" class="ss-b ss-t" data-watch="Jupiter">Jupiter</button><button type="button" class="ss-b ss-t" data-watch="Saturn">Saturn</button><button type="button" class="ss-b ss-t" data-watch="Uranus">Uranus</button><button type="button" class="ss-b ss-t" data-watch="Neptune">Neptune</button><button type="button" class="ss-b ss-t" data-watch="Pluto">Pluto</button></div>
+  <h3 class="sm-h3">Ride With The Sun</h3>
+  <div class="sm-watch sm-spos"><button type="button" class="ss-b ss-t" data-spos="through" title="Behind the Sun, looking through it">Through The Sun</button><button type="button" class="ss-b ss-t" data-spos="inside" title="Just inside the Sun's edge">Inside The Sun</button><button type="button" class="ss-b ss-t" data-spos="beside" title="Out from the Sun, toward Earth">Beside The Sun</button></div>
   <h3 class="sm-h3">Watch From The Sun</h3>
   <div class="sm-watch"><button type="button" class="ss-b ss-t" data-swatch="Earth">Earth</button><button type="button" class="ss-b ss-t" data-swatch="Mercury">Mercury</button><button type="button" class="ss-b ss-t" data-swatch="Venus">Venus</button><button type="button" class="ss-b ss-t" data-swatch="Mars">Mars</button><button type="button" class="ss-b ss-t" data-swatch="Jupiter">Jupiter</button><button type="button" class="ss-b ss-t" data-swatch="Saturn">Saturn</button><button type="button" class="ss-b ss-t" data-swatch="Uranus">Uranus</button><button type="button" class="ss-b ss-t" data-swatch="Neptune">Neptune</button><button type="button" class="ss-b ss-t" data-swatch="Pluto">Pluto</button></div>
   <button type="button" class="ss-b ss-t sm-i" data-tg="orb" title="Orbits (O)">Orbits</button>
@@ -221,7 +223,7 @@ function mm(a,b){const o=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){
 function xf(m,p){const x=p[0],y=p[1],z=p[2],w=m[3]*x+m[7]*y+m[11]*z+m[15];return [(m[0]*x+m[4]*y+m[8]*z+m[12])/w,(m[1]*x+m[5]*y+m[9]*z+m[13])/w,w]}
 /* ---------- state ---------- */
 const Q=new URLSearchParams(location.search);
-const S={ms:+Q.get('t')||Date.now(),play:false,rate:1,az:-90*D,el:62*D,dist:3.6,tgt:'Sun',tp:[0,0,0],view:Q.get('view')||'ride',size:1,orb:true,names:true,figs:true,stars:true,zod:true,mw:true,cnames:true,es:true,trop:true,geo:false,zring:true,epl:false,zsph:false,watch:'Sun',swatch:'Earth',sbr:1,ssz:1,fw:1.6,fb:1,orbOff:{},namOff:{},dirty:true,last:0};
+const S={ms:+Q.get('t')||Date.now(),play:false,rate:1,az:-90*D,el:62*D,dist:3.6,tgt:'Sun',tp:[0,0,0],view:Q.get('view')||'ride',size:1,orb:true,names:true,figs:true,stars:true,zod:true,mw:true,cnames:true,es:true,trop:true,geo:false,zring:true,epl:false,zsph:false,watch:'Sun',swatch:'Earth',spos:'through',lk:{y:0,p:0},sbr:1,ssz:1,fw:1.6,fb:1,orbOff:{},namOff:{},dirty:true,last:0};
 /* Star Trip (Gemini, Dec 19): fly to other stars and look back at Orion and at Sol. O = where we are, in light-years (ecliptic frame) */
 const TR={on:false,O:[0,0,0],dir:null,fl:null,lk:null,look:[0,1,0],at:'Sol',q:[],qt:0,ly:null};
 const RATES=[['1 Hour',1/24],['6 Hours',.25],['1 Day',1],['1 Week',7],['1 Month',30.44],['1 Year',365.25]];S.rate=1;
@@ -360,13 +362,15 @@ function camera(P){const as=W/H;let eye,tgt,up=[0,0,1];let fy=FOVY0();
  if(TR.on){eye=[0,0,0];tgt=TR.look;fy=60*D;const u=V.cr(V.cr(TR.look,[0,0,1]),TR.look);up=V.dot(u,u)>1e-6?V.nrm(u):[0,1,0]}
  else if(S.view==='ride'&&S.watch!=='Sun'&&P[S.watch]){/* Ride With Earth, watching the Moon or a planet (Gemini, Dec 19): stand behind Earth and follow it across the ecliptic plane */const e=P.Earth,w=P[S.watch],d=V.nrm(V.sub(w,e));eye=V.add(V.sub(e,V.mul(d,.09*S.ride)),[0,0,.12*S.ride]);tgt=S.watch==='Moon'?V.lerp(e,w,.85):w}
  else if(S.view==='ride'){const e=P.Earth,dir=V.nrm(e),side=V.nrm(V.cr([0,0,1],dir));eye=V.add(V.add(e,V.mul(dir,.62*S.ride)),[0,0,.2*S.ride]);tgt=[0,0,0]}
- else if(S.view==='sun'){/* Ride With The Sun (Gemini, Dec 19): stand by the Sun and watch Earth (or another planet, hold M) move through the constellations behind it */const e=P[S.swatch]||P.Earth,dir=V.nrm(e);eye=V.add(V.mul(dir,-sunR()*2.2),[0,0,sunR()*.12]);tgt=e}   /* behind the Sun, looking through it (15% opacity) at the watched body (Gemini, Dec 19 10:34 PM) */
+ else if(S.view==='sun'){/* Ride With The Sun (Gemini, Dec 19): stand by the Sun and watch Earth (or another planet, hold M) move through the constellations behind it */const e=P[S.swatch]||P.Earth,dir=V.nrm(e);const rs=sunR(),r=V.len(e);eye=S.spos==='beside'?V.add(V.sub(e,V.mul(dir,.42*S.ride*r)),[0,0,.045*S.ride*r]):S.spos==='inside'?V.mul(dir,rs*.93):V.add(V.mul(dir,-rs*2.2),[0,0,rs*.12]);tgt=e}   /* three places to stand (Gemini, Dec 19 10:37 PM: all three for now): Beside The Sun, Inside The Sun, Through The Sun */   /* behind the Sun, looking through it (15% opacity) at the watched body (Gemini, Dec 19 10:34 PM) */
  else{const t=P[S.tgt]||[0,0,0];S.tp=V.lerp(S.tp,t,S.ease?S.ease:1);tgt=S.tp;eye=V.add(tgt,[S.dist*Math.cos(S.el)*Math.cos(S.az),S.dist*Math.cos(S.el)*Math.sin(S.az),S.dist*Math.sin(S.el)]);if(Math.abs(Math.sin(S.el))>.999)up=[-Math.cos(S.az),-Math.sin(S.az),0]}
+ /* look around inside the ride views by dragging (Gemini, Dec 19 10:38 PM: dragging used to fall back to Tilted) */
+ if(RIDE()&&!TR.on&&(S.lk.y||S.lk.p)){const d=V.sub(tgt,eye),L=V.len(d),n=V.mul(d,1/L),az=Math.atan2(n[1],n[0])+S.lk.y,el=Math.max(-1.5,Math.min(1.5,Math.asin(Math.max(-1,Math.min(1,n[2])))+S.lk.p));tgt=V.add(eye,V.mul([Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)],L))}
  /* views glide into each other (Gemini: change views while the animation runs): blend from where the camera was */
  if(S.tw){const k=S.tw.k,s=k*k*(3-2*k);eye=V.lerp(S.tw.e,eye,s);tgt=V.lerp(S.tw.t,tgt,s);const u=V.lerp(S.tw.u,up,s);up=V.dot(u,u)>1e-6?V.nrm(u):up;fy=S.tw.fy+(fy-S.tw.fy)*s}
  if(S.fly){const f=flyCam(P,eye,tgt,up,fy);if(f){eye=f.e;tgt=f.t;up=f.u;fy=f.fy}}
  S.cam={e:eye,t:tgt,u:up,fy};S.fy=fy;
- CAM=eye;SEE=S.view==='sun';const Vw=look(eye,tgt,up),Pm=persp(fy,as,.001,400);VP=mm(Pm,Vw);const Vr=Vw.slice();Vr[12]=Vr[13]=Vr[14]=0;VPsky=mm(Pm,Vr)}
+ CAM=eye;SEE=S.view==='sun'&&S.spos==='through';const Vw=look(eye,tgt,up),Pm=persp(fy,as,.001,400);VP=mm(Pm,Vw);const Vr=Vw.slice();Vr[12]=Vr[13]=Vr[14]=0;VPsky=mm(Pm,Vr)}
 S.ride=1;
 /* BLAST OFF AND COME HOME (Gemini, Dec 19 9:22 PM): from the sky to space, rise from your own town: the ground falls away,
    Earth becomes a globe, and the camera settles into Ride With Earth. Coming back reverses it: down through the blue air to
@@ -497,25 +501,26 @@ function tick(t){if(HOST&&!HOST.shown()){S.last=0;requestAnimationFrame(tick);re
  requestAnimationFrame(tick)}
 /* ---------- controls ---------- */
 let drag=null;
-cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,az:S.az,el:S.el,moved:false};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,az:S.az,el:S.el,ly:S.lk.y,lp:S.lk.p,moved:false};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;
  if(TR.on){const r=V.cr(TR.look,[0,0,1]);if(!drag.lk)drag.lk=TR.look.slice();const yaw=-dx*.004,pit=dy*.004,c=Math.cos(yaw),sn=Math.sin(yaw);let v=drag.lk;v=[v[0]*c-v[1]*sn,v[0]*sn+v[1]*c,v[2]];v=V.nrm(V.add(v,[0,0,pit]));TR.look=v;TR.lk=null;S.dirty=true;return}
- if(RIDE()){return}S.az=drag.az-dx*.006;S.el=Math.max(-89.9*D,Math.min(89.9*D,drag.el+dy*.006));S.dirty=true});
-cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&!d.moved&&!TR.on){const r=cv.getBoundingClientRect();pick(e.clientX-r.left,e.clientY-r.top)}});
+ if(RIDE()){S.lk={y:drag.ly-dx*.004,p:drag.lp+dy*.004};S.dirty=true;return}S.az=drag.az-dx*.006;S.el=Math.max(-89.9*D,Math.min(89.9*D,drag.el+dy*.006));S.dirty=true});
+cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&!d.moved&&!TR.on&&!RIDE()){const r=cv.getBoundingClientRect();pick(e.clientX-r.left,e.clientY-r.top)}});
 cv.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(e.deltaY*.0012);if(RIDE()){S.ride=Math.max(.25,Math.min(6,S.ride*f))}else S.dist=Math.max(.05,Math.min(120,S.dist*f));S.dirty=true},{passive:false});
 function pick(x,y){let best=null;for(const b of LAB){if(b._sx==null)continue;const d=Math.hypot(b._sx-x,b._sy-y);if(d<b._sr+14&&(!best||d<best.d))best={b,d}}
  if(best){focus(best.b.k)}}
 function glide(){if(S.cam)S.tw={e:S.cam.e,t:S.cam.t,u:S.cam.u,fy:S.cam.fy,k:0}}
 function focus(k){glide();if(RIDE())setView('above',true);S.tgt=k;S.ease=.02;const b=BK[k];S.dist=k==='Sun'?Math.max(S.dist,1.2):Math.max(.12,b.r*S.size*9);S.dirty=true;syncUI()}
-function setView(v,keepT){if(v!==S.view)glide();if(v!=='ride'&&S.watch!=='Sun')setWatch('Sun',true);S.view=v;if(v==='above'){S.el=88*D;S.az=-90*D;if(!keepT){S.tgt=S.geo?'Earth':'Sun';S.dist=S.geo?4.2:3.6}}else if(v==='tilt'){S.el=22*D;S.az=-100*D;if(!keepT){S.tgt=S.geo?'Earth':'Sun';S.dist=S.geo?4:3.4}}else if(S.geo){S.geo=false}
+function setView(v,keepT){S.lk={y:0,p:0};if(v!==S.view)glide();if(v!=='ride'&&S.watch!=='Sun')setWatch('Sun',true);S.view=v;if(v==='above'){S.el=88*D;S.az=-90*D;if(!keepT){S.tgt=S.geo?'Earth':'Sun';S.dist=S.geo?4.2:3.6}}else if(v==='tilt'){S.el=22*D;S.az=-100*D;if(!keepT){S.tgt=S.geo?'Earth':'Sun';S.dist=S.geo?4:3.4}}else if(S.geo){S.geo=false}
  if(!keepT)S.ease=.02;S.dirty=true;syncUI()}
 /* tap G = Geocentric, tap H = Heliocentric (Gemini, Dec 19): snap back and forth, Earth or the Sun in the middle */
 function setGeo(on){if(!on&&RIDE()){syncUI();return}S.geo=on;if(RIDE())setView(on?'tilt':'above');else{glide();S.tgt=on?'Earth':'Sun';S.ease=.02;S.dist=on?Math.max(S.dist,3):S.dist}S.dirty=true;syncUI()}
 const $=id=>document.getElementById(id);
-function syncUI(){document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===S.view));$('ss-play').setAttribute('aria-pressed',S.play);$('ss-play').innerHTML=S.play?'<svg viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="5" width="4" height="14" fill="currentColor"/><rect x="14" y="5" width="4" height="14" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>';
+function syncUI(){document.querySelectorAll('[data-spos]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.spos===S.spos));document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===S.view));$('ss-play').setAttribute('aria-pressed',S.play);$('ss-play').innerHTML=S.play?'<svg viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="5" width="4" height="14" fill="currentColor"/><rect x="14" y="5" width="4" height="14" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>';
  $('ss-play').setAttribute('aria-label',S.play?'Pause':'Play');document.querySelectorAll('[data-tg]').forEach(b=>b.setAttribute('aria-pressed',!!S[b.dataset.tg]));document.querySelectorAll('[data-swatch]').forEach(b=>b.setAttribute('aria-pressed',S.view==='sun'&&b.dataset.swatch===S.swatch));document.querySelectorAll('[data-watch]').forEach(b=>b.setAttribute('aria-pressed',S.view==='ride'&&b.dataset.watch===S.watch));document.querySelectorAll('[data-geo]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.geo==='1')===!!S.geo))}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||HOST&&!HOST.root.contains(t))return;
- if(t.dataset.view)setView(t.dataset.view);
+ if(t.dataset.spos){S.spos=t.dataset.spos;S.lk={y:0,p:0};if(S.view!=='sun')setView('sun');else glide();S.dirty=true;syncUI()}
+ if(t.dataset.view){if(t.dataset.view==='sun'&&S.view==='sun'){const L=['through','inside','beside'];S.spos=L[(L.indexOf(S.spos)+1)%3];S.lk={y:0,p:0};glide();S.dirty=true;syncUI()}else setView(t.dataset.view)}
  else if(t.dataset.geo)setGeo(t.dataset.geo==='1');
  else if(t.id==='ss-play'){S.play=!S.play;S.last=0}
  else if(t.id==='ss-now'){S.ms=Date.now();S.dirty=true}
@@ -547,14 +552,16 @@ const HK={KeyG:{tap:()=>setGeo(true),hold:()=>pwT('cw')},KeyH:{tap:()=>setGeo(fa
 /* Watch The Moon opens with the Ecliptic Plane on (Gemini, Dec 19); hold E turns it off; back to the Sun restores what was there */
 function setWatch(k,quiet){S.watch=k;if(k!=='Sun'){if(S.eplWas==null)S.eplWas=S.epl;S.epl=true}else if(S.eplWas!=null){S.epl=S.eplWas;S.eplWas=null}if(!quiet){if(S.view!=='ride')setView('ride');else glide()}S.dirty=true;syncUI()}
 /* M = Watch The Moon or the Sun while riding with Earth (Gemini, Dec 19: no meridian in space) */
-HK.KeyS={tap:()=>{S.stars=!S.stars;S.dirty=true;syncUI()},hold:()=>{const m=$('ss-menu');if(!(window.EA_SOLAR&&m))return;if(m.hidden)EA_SOLAR.menu(true);const r=$('ss-ssz');if(r){r.scrollIntoView({block:'center'});r.focus()}}};   /* hold S = the Solar menu at the star sliders, like hold S = Heaven in the sky (Gemini, Dec 19 10:28 PM) */
+HK.KeyS={tap:()=>{S.stars=!S.stars;S.dirty=true;syncUI()},hold:()=>{const m=$('ss-menu');if(!(window.EA_SOLAR&&m))return;if(!m.hidden){EA_SOLAR.menu(false);return}EA_SOLAR.menu(true);const r=$('ss-ssz');if(r){const a=r.getBoundingClientRect(),b=m.getBoundingClientRect();m.scrollTop+=a.top-b.top-m.clientHeight/2}}};   /* scroll only inside the menu: scrollIntoView also slid the whole page sideways (Gemini's screenshot, 10:37 PM) */   /* hold S = the Solar menu at the star sliders, like hold S = Heaven in the sky (Gemini, Dec 19 10:28 PM) */
 HK.KeyM={tap:()=>setWatch(S.view==='ride'&&S.watch!=='Sun'?'Sun':'Moon'),hold:()=>{const m=$('ss-menu');if(window.EA_SOLAR&&m)EA_SOLAR.menu(m.hidden)}};   /* hold M = Solar System menu (Gemini, Dec 19) */
 addEventListener('keyup',e=>{const h=HELD[e.code];if(!h)return;clearTimeout(h.tm);delete HELD[e.code];if(!h.done&&(!HOST||HOST.shown()))HK[e.code].tap();e.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{for(const c in HELD){clearTimeout(HELD[c].tm);delete HELD[c]}});
 /* the Observatory's own keys mean the same here (Gemini, Dec 19): E Ecliptic, S Stars, C Constellations, O Orbits, Y Milky Way,
    Option+P Planet Names, Option+C Constellation Names */
+/* a focused slider or tick box keeps its own arrow keys, but letters and Escape still reach Space (Gemini, Dec 19 10:36 PM: "menu is stuck") */
+function typing(e){const t=e.target.closest&&e.target.closest('input,select,textarea');if(!t)return false;if(t.type==='range'||t.type==='checkbox')return /^(Arrow|Page|Home|End)/.test(e.key);return true}
 const SAMEKEY={S:'stars',c:'figs',C:'figs',o:'orb',O:'orb',y:'mw',Y:'mw'};
-KEYS.push(e=>{if(HOST&&!HOST.shown())return;if(e.target.closest&&e.target.closest('input,select,textarea'))return;
+KEYS.push(e=>{if(HOST&&!HOST.shown())return;if(typing(e))return;
  const stop=()=>{e.preventDefault();e.stopImmediatePropagation()},dg=/^Digit([1-4])$/.exec(e.code);
  if(e.altKey&&dg&&!e.metaKey&&!e.ctrlKey){setView(VIEWS[+dg[1]-1]);stop()}
  else if(!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&HK[e.code]){if(!e.repeat&&!HELD[e.code]){const c=e.code;HELD[c]={tm:setTimeout(()=>{HELD[c].done=true;HK[c].hold()},HOLDMS)}}stop()}
@@ -622,7 +629,7 @@ document.addEventListener('change',e=>{const id=e.target.id;if(id==='sy-a'||id==
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||HOST&&!HOST.root.contains(t))return;
  if(t.id==='ss-tripb')tripOn(!TR.on);else if(t.id==='tr-x'||t.id==='tr-home'){if(t.id==='tr-home'&&V.len(TR.O)>.01){TR.q=[];tripGo('Sol')}else tripOn(false)}
  else if(t.dataset.trgo){TR.q=[];tripGo(t.dataset.trgo)}else if(t.dataset.trlook){TR.q=[];tripLook(t.dataset.trlook)}else if(t.id==='tr-run'){tripRun()}});
-KEYS.push(e=>{if(HOST&&!HOST.shown())return;if(e.target.closest&&e.target.closest('input,select,textarea'))return;
+KEYS.push(e=>{if(HOST&&!HOST.shown())return;if(typing(e))return;
  if(e.key==='Escape'&&TR.on){tripOn(false);e.preventDefault();e.stopImmediatePropagation();return}
  if((e.key==='d'||e.key==='D')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){if(!e.repeat)document.getElementById('ss-synb').click();e.preventDefault();e.stopImmediatePropagation()}
  else if(e.key==='Escape'){const p=document.getElementById('ss-syn');if(p&&!p.hidden){p.hidden=true;e.stopImmediatePropagation()}}});
@@ -637,7 +644,7 @@ KEYS.push(e=>{if(HOST&&!HOST.shown())return;if(e.target.closest&&e.target.closes
   const mv=ev=>{if(pan===m)moved=true;pan.style.right='auto';pan.style.left=Math.max(0,Math.min(innerWidth-40,ev.clientX-x0))+'px';pan.style.top=Math.max(0,Math.min(innerHeight-30,ev.clientY-y0))+'px'};
   const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up)};h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)})};
  drag(m);drag(document.getElementById('ss-syn'));
- KEYS.push(e=>{if(HOST&&!HOST.shown())return;if(e.target.closest&&e.target.closest('input,select,textarea'))return;
+ KEYS.push(e=>{if(HOST&&!HOST.shown())return;if(typing(e))return;
   if(e.key==='Escape'&&!m.hidden&&document.getElementById('ss-syn').hidden){open(false);e.stopImmediatePropagation()}})})();
 /* Charts (inside the Observatory): the geocentric and heliocentric pop-up wheels, alone or together */
 const pwSync=()=>{const L=window.EA_PLN;document.querySelectorAll('[data-pw]').forEach(b=>b.setAttribute('aria-pressed',!!(L&&L.get(b.dataset.pw))))};
