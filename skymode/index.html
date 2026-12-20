@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#04060f">
-<title>Sky Mode</title>
+<title>Earthstrology Sky</title>
 <link rel="apple-touch-icon" href="sky-icon-180.png">
 <link rel="icon" href="sky-icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Earthstrology Sky">
@@ -34,6 +34,7 @@ button.on,button[aria-pressed="true"]{background:var(--gold);color:#1b1408;borde
 .sheet input[type=search]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#0b0d16;border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-bottom:8px}
 .sheet .pl{display:block;width:100%;text-align:left;margin-bottom:4px;font-weight:500}.sheet .pl small{color:var(--dim)}
 .sheet[hidden]{display:none}
+body.tx1 :is(.sheet,#info,#plist,#alist,#calov){zoom:1.2}body.tx2 :is(.sheet,#info,#plist,#alist,#calov){zoom:1.4}
 /* sub-menu rows (Gemini, Nov 12): holding Armillary or Orion slides up a row of smaller icons above the bar; tap = on/off, hold = its panel */
 /* camera overlays (Gemini, Nov 12): seen on screen only, never in photos or videos (those draw from the canvas) */
 .mixov{position:fixed;right:8px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:6px;z-index:2;opacity:.55;color:#d1ab74;font-size:15px}
@@ -2995,15 +2996,19 @@ window.__sky&&(window.__sky.tour=TOUR,window.__sky.cal=CAL,window.__sky.ill=ILL)
    each time, plus the buttons in the Sky panel. Start fresh keeps the place and calibration; Restore Defaults keeps only the place. */
 function REMEMBER_NOW(){try{return localStorage.getItem('skymode-remember')!=='0'}catch(e){return true}}
 const REMS=['hou','camm','charts','s-circ','s-agrid','s-zod','s-grids','s-div','s-decn','s-cons','s-stars','s-plan','s-mw','s-sky'];
-for(const id of REMS){const el=$(id);if(!el)continue;const f=document.createElement('div');f.className='remf';f.innerHTML='<button class="reml" data-rem="tog" role="switch"></button> · <button class="reml" data-rem="def">Restore Defaults</button>';el.appendChild(f)}
+for(const id of REMS){const el=$(id);if(!el)continue;const f=document.createElement('div');f.className='remf';f.innerHTML='<button class="reml" data-rem="tog" role="switch"></button> · <button class="reml" data-rem="def">Restore Defaults</button><br><button class="reml" data-rem="txt"></button>';el.appendChild(f)}
+/* Text Size for older eyes (Gemini, Dec 20): Standard, Large, Largest, in every menu footer; kept even through Restore Defaults. */
+const TXN=['Standard','Large','Largest'];let TXI=0;try{TXI=Math.min(2,+(localStorage.getItem('skymode-text')||0)||0)}catch(e){}
+function txUI(){document.body.classList.remove('tx1','tx2');if(TXI)document.body.classList.add('tx'+TXI);for(const b of document.querySelectorAll('.remf [data-rem="txt"]'))b.textContent='Text Size: '+TXN[TXI]}
+function txTog(){TXI=(TXI+1)%3;try{localStorage.setItem('skymode-text',TXI)}catch(e){}txUI()}
 function remUI(){const on=REMEMBER_NOW();$('remb').setAttribute('aria-pressed',on);for(const b of document.querySelectorAll('.remf [data-rem="tog"]')){b.textContent='Keep My Setup: '+(on?'On':'Off');b.setAttribute('aria-checked',on)}}
 function remTog(){const on=!REMEMBER_NOW();try{localStorage.setItem('skymode-remember',on?'1':'0')}catch(e){}remUI();say(on?'Keep My Setup is on: your setup will be here next time.':'Keep My Setup is off: next time Sky opens at its defaults, with your place and calibration.',4000)}
 function remDef(b,label){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to restore';setTimeout(()=>{b.dataset.sure='';b.textContent=label},3500);return}
  try{const keep={lat:ST.lat,lon:ST.lon,place:ST.place,tz:ST.tz};for(const k of ['skymode-chart','skymode-illum','skymode-tour'])localStorage.removeItem(k);localStorage.setItem('skymode',JSON.stringify(keep));localStorage.setItem('skymode-opened','1')}catch(e){}
  location.reload()}
 $('remb').onclick=remTog;$('defb').onclick=()=>remDef($('defb'),'Restore Defaults');
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rem]');if(!b)return;e.stopPropagation();if(b.dataset.rem==='tog')remTog();else remDef(b,'Restore Defaults')},true);
-remUI();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rem]');if(!b)return;e.stopPropagation();if(b.dataset.rem==='txt')txTog();else if(b.dataset.rem==='tog')remTog();else remDef(b,'Restore Defaults')},true);
+remUI();txUI();
 
 /* Double tap anywhere to close (Gemini, Nov 17): the backup to every X. While a menu, list, or info panel is open, a double tap
    on anything that is not a control (buttons, sliders, fields, list rows) closes the top one, just like Escape. */
