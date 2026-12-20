@@ -372,7 +372,7 @@ function zodStart(){const T=TC(S.ms),L=window.EA_PLN;let a=-1.3969713*T;if(L&&L.
 /* the Synodic Dance's pattern stays inside Earth's zodiac ring: no zoom lets the ring cut through it (Gemini, Dec 19 11:32 PM) */
 const patR=()=>{if(typeof SY==='undefined'||!SY.on)return 0;let m=0;for(const k of [SY.a,SY.b])if(EL[k])m=Math.max(m,EL[k][0]);return (1+m)*1.1};
 const natK=()=>Math.tan(FOVY()/2)*Math.min(1,W/H)*.78;
-const zodR=()=>RIDE()?1.6:S.view==='nat'?S.dist*natK():Math.max(1.4,S.dist*.42,patR());   /* Natural Zodiac: the whole ring always fits the screen, as in the Observatory; zoom only brings Earth closer (Gemini, Dec 19 11:12 PM) */
+const zodR=()=>RIDE()?1.6:S.view==='nat'?S.dist*natK():(patR()||Math.max(1.4,S.dist*.42));   /* with the Dance on the ring holds just outside the pattern while you zoom out (Gemini, Dec 19 11:43 PM) */   /* Natural Zodiac: the whole ring always fits the screen, as in the Observatory; zoom only brings Earth closer (Gemini, Dec 19 11:12 PM) */
 /* ECLIPTIC PLANE (hold E): the plane of Earth's orbit, running out toward infinity */
 function EPLD_pts(r){const pts=[[0,0,0]];for(let i=0;i<=96;i++){const a=TAU*i/96;pts.push([r*Math.cos(a),r*Math.sin(a),0])}return pts}
 const EPLD=(()=>{const pts=[[0,0,0]];for(let i=0;i<=96;i++){const a=TAU*i/96;pts.push([Math.cos(a),Math.sin(a),0])}return lineVao(pts)})();
@@ -445,7 +445,7 @@ function draw(){const P=scene(),T=TC(S.ms),days=jdOf(S.ms)-2451545;orbits(T);res
     const st=[];for(let i=0;i<=192;i+=4){st.push(mo[i],[mo[i][0],mo[i][1],P.Earth[2]])}const sv=lineVao(st);gl.bindVertexArray(sv.v);gl.uniform4f(PL.u.col,.7,.75,.9,.18);gl.drawArrays(gl.LINES,0,sv.n);gl.deleteBuffer(sv.b);gl.deleteVertexArray(sv.v)}
    else{const mv=lineVao(mo);gl.bindVertexArray(mv.v);gl.uniform4f(PL.u.col,.8,.82,.88,.35);gl.drawArrays(gl.LINE_STRIP,0,mv.n);gl.deleteBuffer(mv.b);gl.deleteVertexArray(mv.v)}}}
  synDraw(P);gl.useProgram(PL.p);
- if(S.es){const e=P.Earth,u=V.nrm(e),L=90;/* Earth -> Sun -> on to the zodiac (gold), Sun -> Earth -> on to the zodiac (blue) */
+ if(S.es&&!SY.on){const e=P.Earth,u=V.nrm(e),L=90;   /* the Dance draws its own rays instead *//* Earth -> Sun -> on to the zodiac (gold), Sun -> Earth -> on to the zodiac (blue) */
   gl.uniformMatrix4fv(PL.u.VP,false,VP);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);const sv=lineVao([e,V.mul(u,-L)]);gl.bindVertexArray(sv.v);gl.uniform4f(PL.u.col,1,.8,.4,.55);gl.drawArrays(gl.LINES,0,2);gl.deleteBuffer(sv.b);gl.deleteVertexArray(sv.v);
   if(!(SY.on&&S.geo)){const ev=lineVao([[0,0,0],V.mul(u,L)]);gl.bindVertexArray(ev.v);gl.uniform4f(PL.u.col,.45,.7,1,.55);gl.drawArrays(gl.LINES,0,2);gl.deleteBuffer(ev.b);gl.deleteVertexArray(ev.v)}}   /* no Sun-through-Earth line in the geocentric Dance (Gemini, Dec 19 11:21 PM) */
  if(S.epl){gl.uniformMatrix4fv(PL.u.VP,false,VP);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.CULL_FACE);gl.bindVertexArray(EPLD.v);
@@ -548,6 +548,8 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,
  if(RIDE()){S.lk={y:drag.ly-dx*.004,p:drag.lp+dy*.004};S.dirty=true;return}S.az=drag.az-dx*.006;if(S.view==='nat')return;if(S.view==='above'){S.dirty=true;return}   /* From Above stays above: a drag only spins it (Gemini, Dec 19 11:07 PM) */S.el=Math.max(-89.9*D,Math.min(89.9*D,drag.el+dy*.006));S.dirty=true});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&!d.moved&&!TR.on&&!RIDE()){const r=cv.getBoundingClientRect();pick(e.clientX-r.left,e.clientY-r.top)}});
 cv.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(e.deltaY*.0012);if(RIDE()){S.ride=Math.max(.25,Math.min(6,S.ride*f))}else S.dist=Math.max(minDist(),Math.min(120,S.dist*f));S.dirty=true},{passive:false});
+/* the Time Machine's Stop (and its step buttons) also stop Space's own Space-bar play, so one Stop stops everything */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#dock [data-act="tr"]');if(b&&S.play&&/^(stop|back|fwd)$/.test(b.dataset.id)){S.play=false;S.dirty=true;syncUI()}},true);
 function minDist(){const p=patR();if(!p)return .05;return S.view==="nat"?p/natK():.05}   /* with the Dance on, zoom stops where the zodiac ring still frames the whole pattern */
 function pick(x,y){let best=null;for(const b of LAB){if(b._sx==null)continue;const d=Math.hypot(b._sx-x,b._sy-y);if(d<b._sr+14&&(!best||d<best.d))best={b,d}}
  if(best){focus(best.b.k)}}
@@ -654,8 +656,8 @@ function synDraw(P){if(!SY.on)return;if(SY.mode==='cycle'&&(S.play||window.EA_PL
  if(tot>done){gl.uniform4f(PL.u.col,.91,.77,.42,op*.28);gl.drawArrays(gl.LINES,done*2,(tot-done)*2)}
  if(SY.St.n){gl.bindVertexArray(SY.St.v);gl.uniform4f(PL.u.col,1,.9,.6,.95);gl.drawArrays(gl.LINES,0,SY.St.n)}
  if(SY.rose&&SY.R.length){const c=P[SY.a],R=[];SY.R.forEach(d=>R.push(c[0]+d[0],c[1]+d[1],c[2]+d[2]));SY.rv=dyn(SY.rv,R);const k=hexRGB(ORBC[SY.b]);gl.bindVertexArray(SY.rv.v);gl.uniform4f(PL.u.col,k[0],k[1],k[2],.85);gl.drawArrays(gl.LINE_STRIP,0,SY.rv.n)}
- if(S.geo){/* geocentric Dance (Gemini, Dec 19 11:21 PM): rays from Earth through the Sun and through the other planet, out to the zodiac */const e=P.Earth,Lz=zodR()*1.05;for(const k of ['Sun',SY.a,SY.b]){if(k==='Earth'||!P[k])continue;const d=V.sub(P[k],e),n=V.len(d);if(n<1e-9)continue;const end=V.add(e,V.mul(d,Math.max(Lz,n*1.05)/n)),c=k==='Sun'?[1,.82,.45]:hexRGB(ORBC[k]);
-   const rv=lineVao([e,end]);gl.bindVertexArray(rv.v);gl.uniform4f(PL.u.col,c[0],c[1],c[2],.95);gl.drawArrays(gl.LINES,0,2);gl.deleteBuffer(rv.b);gl.deleteVertexArray(rv.v)}gl.depthMask(true);return}
+ {/* the Dance's rays out to Earth's zodiac ring (Gemini, Dec 19 11:21 PM and 11:44 PM): geocentric = from Earth through the Sun and through the other planet; heliocentric = from the Sun through each of the two planets */const e=P.Earth,Rz=zodR()*1.02,o=S.geo?e:[0,0,0];for(const k of S.geo?['Sun',SY.a,SY.b]:[SY.a,SY.b]){if((S.geo&&k==='Earth')||!P[k])continue;const d=V.sub(P[k],o),n=V.len(d);if(n<1e-9)continue;const u=V.mul(d,1/n),w=V.sub(o,e),bq=V.dot(u,w),cq=V.dot(w,w)-Rz*Rz,t=-bq+Math.sqrt(Math.max(0,bq*bq-cq)),end=V.add(o,V.mul(u,Math.max(t,n*1.05))),c=k==='Sun'?[1,.82,.45]:k==='Earth'?[.45,.7,1]:hexRGB(ORBC[k]);
+   const rv=lineVao([o,end]);gl.bindVertexArray(rv.v);gl.uniform4f(PL.u.col,c[0],c[1],c[2],.95);gl.drawArrays(gl.LINES,0,2);gl.deleteBuffer(rv.b);gl.deleteVertexArray(rv.v)}if(S.geo){gl.depthMask(true);return}}
  SY.live=dyn(SY.live,[...P[SY.a],...P[SY.b]]);gl.bindVertexArray(SY.live.v);gl.uniform4f(PL.u.col,1,.97,.88,1);gl.drawArrays(gl.LINES,0,2)}
 function synInfo(){const sd=synDays(SY.a,SY.b),c=cycDays(SY.a,SY.b),yr=d=>d<730?Math.round(d)+' days':(d/365.25).toFixed(d<3650?1:0)+' years',st=synStep();
  SY.info=`${SY.a} and ${SY.b} line up every ${yr(sd)}${sd>=730?` (${Math.round(sd)} days)`:''}.`+(SY.mode==='cycle'?` ${c.k} meetings make the pattern, which repeats after ${yr(c.T)}.`:` Lines gather as time runs; ${SY.St&&SY.St.cs||0} meetings so far.`)+` One line every ${st} day${st===1?'':'s'}.`;
@@ -669,7 +671,7 @@ function synUI(){const p=document.getElementById('ss-syn'),btn=document.getEleme
 function synOpen(v){const p=document.getElementById('ss-syn');if(p)p.hidden=!v;if(v)synUI()}
 function synReset(){SY.key='';SY.c0=null;SY.t0=null;S.dirty=true}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||HOST&&!HOST.root.contains(t)&&!t.closest('.ss-spop'))return;
- if(t.id==='ss-synb'){const p=document.getElementById('ss-syn');if(SY.on&&p&&p.hidden)synOpen(true);else{SY.on=!SY.on;S.synLock=SY.on;synOpen(SY.on);if(SY.on){setView('above');synReset()}S.dirty=true}synUI()}   /* the Dance opens From Above and stays there; G and H still switch centers (Gemini, Dec 19 11:19 PM) */
+ if(t.id==='ss-synb'){const p=document.getElementById('ss-syn');if(SY.on&&p&&p.hidden)synOpen(true);else{SY.on=!SY.on;S.synLock=SY.on;synOpen(SY.on);if(SY.on){setView('above');S.az=90*D;synReset()}   /* turned like the Natural Zodiac: 0 Aries on the left (Gemini, Dec 19 11:43 PM) */S.dirty=true}synUI()}   /* the Dance opens From Above and stays there; G and H still switch centers (Gemini, Dec 19 11:19 PM) */
  else if(t.id==='sy-x')synOpen(false);
  else if(t.dataset.sym){SY.mode=t.dataset.sym;synReset();synUI()}
  else if(t.dataset.syt){SY[t.dataset.syt]=!SY[t.dataset.syt];SY.key='';S.dirty=true;synUI()}
