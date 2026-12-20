@@ -93,6 +93,7 @@ body>#ss-inf,body>#ss-syn,body>#ss-trip{font:13px/1.3 Inter,system-ui,-apple-sys
  <header><h2 id="sy-h">Synodic Dance</h2><button type="button" id="sy-x" class="ss-x" aria-label="Close">&times;</button></header>
  <div class="sy-row"><label>Planet<select id="sy-a"></select></label><label>And<select id="sy-b"></select></label></div>
  <div class="sy-row sy-seg" role="group" aria-label="Show"><button type="button" class="ss-b ss-t" data-sym="cycle">Whole Cycle</button><button type="button" class="ss-b ss-t" data-sym="trace">Trace As Time Runs</button></div>
+ <div class="sy-row sy-seg" role="group" aria-label="Line Colors"><button type="button" class="ss-b ss-t" data-sylc="elem">Elements</button><button type="button" class="ss-b ss-t" data-sylc="dual">Dual Elements</button><button type="button" class="ss-b ss-t" data-sylc="gold">Gold</button></div>
  <div class="sy-row"><label>Line Every<select id="sy-step"></select></label></div>
  <div class="sy-row"><button type="button" class="ss-b ss-t" data-syt="star">Meeting Star</button><button type="button" id="sy-rose" class="ss-b ss-t" data-syt="rose">Path Seen From Earth</button><button type="button" id="sy-clear" class="ss-b ss-t" title="Start the trace again from now">Clear Trace</button></div>
  <p id="sy-info" aria-live="polite"></p>
@@ -637,7 +638,7 @@ if(S.view==='above')setView('above');else syncUI();
    Two planets, a line between them every few days. Whole Cycle runs conjunction to conjunction until the pattern repeats
    (Earth and Venus: 5 meetings, 8 years, the pentagram); Trace As Time Runs gathers lines while the clock moves. */
 const PER={Mercury:87.969,Venus:224.701,Earth:365.256,Mars:686.98,Jupiter:4332.59,Saturn:10759.22,Uranus:30688.5,Neptune:60182,Pluto:90560};
-const SY={on:false,a:'Earth',b:'Venus',mode:'cycle',step:0,star:true,rose:false,t0:null,c0:null,key:'',L:null,St:null,R:null,live:null,info:''};
+const SY={on:false,a:'Earth',b:'Venus',mode:'cycle',lc:'elem',G:[],step:0,star:true,rose:false,t0:null,c0:null,key:'',L:null,St:null,R:null,live:null,info:''};
 const STEPS=[.5,1,2,3,5,7,10,15,30,60,90,180,365];
 const synDays=(a,b)=>1/Math.abs(1/PER[a]-1/PER[b]);
 function cycDays(a,b){const P1=PER[a],P2=PER[b],Sy=synDays(a,b);for(let k=1;k<=90;k++){const T=k*Sy,e1=Math.abs(T/P1-Math.round(T/P1)),e2=Math.abs(T/P2-Math.round(T/P2));if(e1<.03&&e2<.03&&T<400*365.25)return {T,k}}return {T:Math.max(Sy,Math.min(Sy*3,60*365.25)),k:Math.max(1,Math.round(Math.min(Sy*3,60*365.25)/Sy))}}
@@ -646,7 +647,7 @@ const hp=(k,ms)=>helio(k,TC(ms));
 const hlon=(k,ms)=>{const p=hp(k,ms);return Math.atan2(p[1],p[0])};
 const wrapA=x=>((x+3*Math.PI)%TAU)-Math.PI;
 /* the moments the two line up on the same side of the Sun */
-function conjs(ms0,ms1){const Sy=synDays(SY.a,SY.b),h=Sy/48*864e5,d=ms=>wrapA(hlon(SY.b,ms)-hlon(SY.a,ms)),out=[];let t=ms0,p=d(t);
+function conjs(ms0,ms1,off){const Sy=synDays(SY.a,SY.b),h=Sy/48*864e5,d=ms=>wrapA(hlon(SY.b,ms)-hlon(SY.a,ms)-(off||0)),out=[];let t=ms0,p=d(t);
  while(t<ms1){const t2=Math.min(ms1,t+h),q=d(t2);if(Math.abs(p)<1.5&&Math.abs(q)<1.5&&(p<0)!==(q<0)&&p!==q){let lo=t,hi=t2,dl=p;for(let i=0;i<40;i++){const m=(lo+hi)/2,dm=d(m);if((dm<0)===(dl<0)){lo=m;dl=dm}else hi=m}out.push((lo+hi)/2)}t=t2;p=q}return out}
 function lastConj(ms){const Sy=synDays(SY.a,SY.b)*864e5,c=conjs(ms-Sy*1.1,ms);return c.length?c[c.length-1]:ms}
 function synSpan(){if(SY.mode==='trace'){if(SY.t0==null)SY.t0=S.ms;return [Math.min(SY.t0,S.ms),Math.max(SY.t0,S.ms),S.ms]}
@@ -655,9 +656,25 @@ function dyn(o,pts){if(!o){const v=gl.createVertexArray(),b=gl.createBuffer();gl
  gl.bindBuffer(gl.ARRAY_BUFFER,o.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts),gl.DYNAMIC_DRAW);o.n=pts.length/3;return o}
 /* GEO DANCE (Gemini, Dec 20 12:05 AM): in geo the pattern is drawn as Earth sees it, around Earth: Earth's own end becomes the Sun, so the lines fill the cardioid */
 const sgp=(k,t)=>{if(!S.geo)return hp(k,t);const E=hp('Earth',t);return k==='Earth'?V.mul(E,-1):V.sub(hp(k,t),E)};
+/* LINE COLORS, as in Kepler's Planetary Tables (tables-phone.js spcCols/spcShade; Gemini, Dec 20 12:45 AM):
+   Elements = each cycle takes the element of the sign where its conjunction fell (seen from Earth when Earth is in the pair);
+   Dual Elements = the cycle's second half (from the opposition / exterior conjunction) takes that sign's element; Gold = one color.
+   Element colors are the Device's ELC (src/app.js): fire, earth, air, water. Two signs of one element: cardinal base, fixed 25% toward white, mutable 50%. */
+const SY_ELC=['#ec6a5c','#7fc79a','#e3c77c','#7fa6f0'];
+const hexMix=(c,t)=>{const v=hexRGB(c);return v.map(x=>x+(1-x)*t)};
+function synSign(ms){const o=SY.a==='Earth'?SY.b:SY.b==='Earth'?SY.a:null;let lon;if(o){const d=V.sub(hp(o,ms),hp('Earth',ms));lon=Math.atan2(d[1],d[0])}else lon=hlon(PER[SY.a]<PER[SY.b]?SY.a:SY.b,ms);return Math.floor((((lon/D)%360)+360)%360/30)%12}
+function synGroups(L,s,e,stp,n){SY.G.forEach(g=>{gl.deleteBuffer(g.o.b);gl.deleteVertexArray(g.o.v)});SY.G=[];
+ if(SY.lc==='gold'){SY.G=[{col:[.91,.77,.42],idx:null,o:SY.L}];return}
+ const Sy=synDays(SY.a,SY.b)*864e5,ev=conjs(s-Sy*1.1,e+864e5).map(t=>[t,synSign(t)]);if(SY.lc==='dual')ev.push(...conjs(s-Sy*1.1,e+864e5,Math.PI).map(t=>[t,synSign(t)]));ev.sort((x,y)=>x[0]-y[0]);
+ if(!ev.length){SY.G=[{col:[.91,.77,.42],idx:null,o:SY.L}];return}
+ const lineSg=new Int8Array(n+1);let j=0;for(let i=0;i<=n;i++){const t=s+i*stp;while(j+1<ev.length&&ev[j+1][0]<=t)j++;lineSg[i]=ev[j][0]<=t?ev[j][1]:ev[0][1]}
+ const used=new Set(lineSg),multi=el=>[...used].filter(g=>g%4===el).length>1,B={};
+ for(let i=0;i<=n;i++){const g=lineSg[i];(B[g]=B[g]||[]).push(i)}
+ for(const g in B){const k=+g,base=SY_ELC[k%4],m=k%3,col=multi(k%4)&&m?hexMix(base,m===1?.25:.5):hexRGB(base),pts=[];B[g].forEach(i=>pts.push(...L.slice(i*6,i*6+6)));SY.G.push({col,idx:B[g],o:dyn(null,pts)})}}
+const lowB=(a,x)=>{let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<x)lo=m+1;else hi=m}return lo};
 function synBuild(){const [s,e,now]=synSpan(),st=synStep()*864e5;let n=Math.floor((e-s)/st);const stp=n>20000?(e-s)/20000:st;n=Math.min(n,20000);
- const key=[SY.a,SY.b,SY.mode,s,e,stp,SY.star,SY.rose,S.geo,SY.mode==='trace'?0:''].join('|');
- if(key!==SY.key){SY.key=key;const L=[];for(let i=0;i<=n;i++){const t=s+i*stp;L.push(...sgp(SY.a,t),...sgp(SY.b,t))}SY.L=dyn(SY.L,L);SY.L.s=s;SY.L.stp=stp;
+ const key=[SY.a,SY.b,SY.mode,s,e,stp,SY.star,SY.rose,S.geo,SY.lc,SY.mode==='trace'?0:''].join('|');
+ if(key!==SY.key){SY.key=key;const L=[];for(let i=0;i<=n;i++){const t=s+i*stp;L.push(...sgp(SY.a,t),...sgp(SY.b,t))}SY.L=dyn(SY.L,L);SY.L.s=s;SY.L.stp=stp;synGroups(L,s,e,stp,n);
   const cs=SY.star?conjs(s-864e5,e+(SY.mode==='cycle'?-864e5:864e5)):[],ip=PER[SY.a]<PER[SY.b]?SY.a:SY.b,Sp=[];
   const ipp=S.geo&&ip==='Earth'?(SY.a==='Earth'?SY.b:SY.a):ip;for(let i=0;i+1<cs.length;i++)Sp.push(...sgp(ipp,cs[i]),...sgp(ipp,cs[i+1]));if(SY.mode==='cycle'&&cs.length>2)Sp.push(...sgp(ipp,cs[cs.length-1]),...sgp(ipp,cs[0]));SY.St=dyn(SY.St,Sp);SY.St.cs=cs.length;
   const R=[];if(SY.rose){const m=Math.min(4000,Math.max(200,Math.round((e-s)/864e5)));for(let i=0;i<=m;i++){const t=s+(e-s)*i/m;R.push(V.sub(hp(SY.b,t),hp(SY.a,t)))}}SY.R=R;
@@ -666,8 +683,8 @@ function synBuild(){const [s,e,now]=synSpan(),st=synStep()*864e5;let n=Math.floo
 function synDraw(P){if(!SY.on)return;if(SY.mode==='cycle'&&(S.play||window.EA_PLN_RUN)){/* the whole pattern shows while time stands still; once time runs, it draws itself from nothing (Gemini, Dec 19 11:21 PM) */SY.mode='trace';synReset();SY.t0=S.ms;synUI()}const done=synBuild(),tot=SY.L.n/2,op=Math.max(.1,Math.min(.85,30/Math.sqrt(tot+1)));
  let M=VP;if(S.geo){const e=P.Earth;M=Float32Array.from(VP);for(let r=0;r<4;r++)M[12+r]=VP[r]*e[0]+VP[4+r]*e[1]+VP[8+r]*e[2]+VP[12+r]}   /* geo pattern rides with Earth */
  gl.useProgram(PL.p);gl.uniformMatrix4fv(PL.u.VP,false,M);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
- gl.bindVertexArray(SY.L.v);gl.uniform4f(PL.u.col,.91,.77,.42,op);gl.drawArrays(gl.LINES,0,done*2);
- if(tot>done){gl.uniform4f(PL.u.col,.91,.77,.42,op*.28);gl.drawArrays(gl.LINES,done*2,(tot-done)*2)}
+ for(const g of SY.G){const c=g.col,gn=g.idx?g.idx.length:tot,gd=g.idx?lowB(g.idx,done):done,o=SY.lc==='gold'?op:Math.min(.95,op*1.35);gl.bindVertexArray(g.o.v);
+  gl.uniform4f(PL.u.col,c[0],c[1],c[2],o);gl.drawArrays(gl.LINES,0,gd*2);if(gn>gd){gl.uniform4f(PL.u.col,c[0],c[1],c[2],o*.28);gl.drawArrays(gl.LINES,gd*2,(gn-gd)*2)}}
  if(SY.St.n){gl.bindVertexArray(SY.St.v);gl.uniform4f(PL.u.col,1,.9,.6,.95);gl.drawArrays(gl.LINES,0,SY.St.n)}
  gl.uniformMatrix4fv(PL.u.VP,false,VP);
  if(SY.rose&&SY.R.length){const c=P[SY.a],R=[];SY.R.forEach(d=>R.push(c[0]+d[0],c[1]+d[1],c[2]+d[2]));SY.rv=dyn(SY.rv,R);const k=hexRGB(ORBC[SY.b]);gl.bindVertexArray(SY.rv.v);gl.uniform4f(PL.u.col,k[0],k[1],k[2],.85);gl.drawArrays(gl.LINE_STRIP,0,SY.rv.n)}
@@ -681,7 +698,7 @@ function synUI(){const p=document.getElementById('ss-syn'),btn=document.getEleme
  const pl=Object.keys(PER),opt=(v,x)=>pl.filter(k=>k!==x).map(k=>`<option${k===v?' selected':''}>${k}</option>`).join('');
  document.getElementById('sy-a').innerHTML=opt(SY.a,SY.b);document.getElementById('sy-b').innerHTML=opt(SY.b,SY.a);
  document.getElementById('sy-step').innerHTML=`<option value="0"${SY.step?'':' selected'}>Auto</option>`+STEPS.map(s=>`<option value="${s}"${s===SY.step?' selected':''}>${s===.5?'12 Hours':s===1?'1 Day':s===7?'1 Week':s===30?'1 Month':s===365?'1 Year':s+' Days'}</option>`).join('');
- p.querySelectorAll('[data-sym]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sym===SY.mode));p.querySelectorAll('[data-syt]').forEach(b=>b.setAttribute('aria-pressed',!!SY[b.dataset.syt]));
+ p.querySelectorAll('[data-sylc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sylc===SY.lc));p.querySelectorAll('[data-sym]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sym===SY.mode));p.querySelectorAll('[data-syt]').forEach(b=>b.setAttribute('aria-pressed',!!SY[b.dataset.syt]));
  document.getElementById('sy-rose').textContent=`Path Seen From ${SY.a}`;document.getElementById('sy-clear').hidden=SY.mode!=='trace';synInfo()}
 function synOpen(v){const p=document.getElementById('ss-syn');if(p)p.hidden=!v;if(v)synUI()}
 function synReset(){SY.key='';SY.c0=null;SY.t0=null;S.dirty=true}
@@ -689,6 +706,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.id==='ss-synb'){const p=document.getElementById('ss-syn');if(SY.on&&p&&p.hidden)synOpen(true);else{SY.on=!SY.on;S.synLock=SY.on;synOpen(SY.on);if(SY.on){setView('above');S.az=90*D;synReset();S.dist=(patR()+(S.geo?0:1))/natK()}   /* turned like the Natural Zodiac: 0 Aries on the left (Gemini, Dec 19 11:43 PM) */S.dirty=true}synUI()}   /* the Dance opens From Above and stays there; G and H still switch centers (Gemini, Dec 19 11:19 PM) */
  else if(t.id==='sy-x')synOpen(false);
  else if(t.dataset.sym){SY.mode=t.dataset.sym;synReset();synUI()}
+ else if(t.dataset.sylc){SY.lc=t.dataset.sylc;SY.key='';S.dirty=true;synUI()}
  else if(t.dataset.syt){SY[t.dataset.syt]=!SY[t.dataset.syt];SY.key='';S.dirty=true;synUI()}
  else if(t.id==='sy-clear'){SY.t0=S.ms;SY.key='';S.dirty=true}});
 document.addEventListener('change',e=>{const id=e.target.id;if(id==='sy-a'||id==='sy-b'){SY[id==='sy-a'?'a':'b']=e.target.value;synReset();synUI()}else if(id==='sy-step'){SY.step=+e.target.value;SY.key='';S.dirty=true;synInfo()}});
