@@ -61,7 +61,7 @@ html.pln-space #wheel,html.pln-space #wheel>svg,html.pln-space #wheel>svg *,html
 .sm-watch{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}.sm-watch .ss-b{font-size:12px;padding:5px 6px}
 
 /* Space's own side menus in the Observatory (Gemini, Dec 19 11:17 PM) */
-html.pln-space #pa-bar .pa-b:not(.ss-sb):not([data-pa="solar"]){display:none!important}
+html.pln-space #pa-bar .pa-b:not(.ss-sb){display:none!important}
 html:not(.pln-space) .ss-sb,html:not(.pln-space) #ss-side-r,html:not(.pln-space) .ss-spop{display:none!important}
 html.pln-space #ss-root #ss-bar,html.pln-space #ss-root #ss-menu{display:none!important}
 #ss-side-r{position:fixed;right:24px;top:auto;bottom:96px;z-index:2147481900;display:flex;flex-direction:column;gap:5px;padding:6px 5px;border-radius:12px;background:linear-gradient(160deg,#5b5d64,#3d3e44);border:1.5px solid #9a9ca6;box-shadow:0 6px 20px rgba(0,0,0,.4)}
@@ -75,6 +75,10 @@ html.pln-space #ss-root #ss-bar,html.pln-space #ss-root #ss-menu{display:none!im
 .ss-spop .ss-b{width:100%;justify-content:start;text-align:left;place-items:center start}
 .ss-spop .sm-watch .ss-b,.ss-spop .sm-row2 .ss-b{width:auto}
 html.pln-space #ss-syn,html.pln-space #ss-trip{right:112px}
+#ss-side-r .ss-globe{width:42px;height:42px;border-radius:50%;display:block}
+/* the Black Hole hides Space's menus too (Gemini, Dec 19 11:30 PM) */
+html.plnapp-void #ss-side-r,html.plnapp-void .ss-spop,html.plnapp-void #ss-inf,html.plnapp-void #ss-syn,html.plnapp-void #ss-trip{opacity:0!important;pointer-events:none!important;transition:opacity .5s}
+#ss-side-r,.ss-spop{transition:opacity .35s}
 </style></head>
 <body>
 <canvas id="ss-gl" aria-label="The Solar System, centered on the Sun. Drag to turn it, scroll to zoom, click a planet to go to it." role="img"></canvas>
@@ -365,7 +369,10 @@ function bandRGB(i){const L=window.EA_PLN;return L&&L.bandCol?cssRGB(L.bandCol(i
 function cssRGB(c){if(/^#[0-9a-f]{3}$/i.test(c))c='#'+c.slice(1).split('').map(x=>x+x).join('');if(/^#[0-9a-f]{6}$/i.test(c))return hexRGB(c);const m=/(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c||'');return m?[m[1]/255,m[2]/255,m[3]/255]:[.8,.7,.4]}
 function signRGB(i){const L=window.EA_PLN;let c=L&&L.signCol?L.signCol(i):ZFALL[i%4];if(/^#[0-9a-f]{3}$/i.test(c))c='#'+c.slice(1).split('').map(x=>x+x).join('');if(/^#[0-9a-f]{6}$/i.test(c))return hexRGB(c);const m=/(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c||'');return m?[m[1]/255,m[2]/255,m[3]/255]:hexRGB(ZFALL[i%4])}
 function zodStart(){const T=TC(S.ms),L=window.EA_PLN;let a=-1.3969713*T;if(L&&L.val&&L.val('zod')==='sid'&&L.ayan)a+=L.ayan(jdOf(S.ms));return a}
-const zodR=()=>RIDE()?1.6:S.view==='nat'?S.dist*Math.tan(FOVY()/2)*Math.min(1,W/H)*.78:Math.max(1.4,S.dist*.42);   /* Natural Zodiac: the whole ring always fits the screen, as in the Observatory; zoom only brings Earth closer (Gemini, Dec 19 11:12 PM) */
+/* the Synodic Dance's pattern stays inside Earth's zodiac ring: no zoom lets the ring cut through it (Gemini, Dec 19 11:32 PM) */
+const patR=()=>{if(typeof SY==='undefined'||!SY.on)return 0;let m=0;for(const k of [SY.a,SY.b])if(EL[k])m=Math.max(m,EL[k][0]);return (1+m)*1.1};
+const natK=()=>Math.tan(FOVY()/2)*Math.min(1,W/H)*.78;
+const zodR=()=>RIDE()?1.6:S.view==='nat'?S.dist*natK():Math.max(1.4,S.dist*.42,patR());   /* Natural Zodiac: the whole ring always fits the screen, as in the Observatory; zoom only brings Earth closer (Gemini, Dec 19 11:12 PM) */
 /* ECLIPTIC PLANE (hold E): the plane of Earth's orbit, running out toward infinity */
 function EPLD_pts(r){const pts=[[0,0,0]];for(let i=0;i<=96;i++){const a=TAU*i/96;pts.push([r*Math.cos(a),r*Math.sin(a),0])}return pts}
 const EPLD=(()=>{const pts=[[0,0,0]];for(let i=0;i<=96;i++){const a=TAU*i/96;pts.push([Math.cos(a),Math.sin(a),0])}return lineVao(pts)})();
@@ -540,7 +547,8 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,
  if(TR.on){const r=V.cr(TR.look,[0,0,1]);if(!drag.lk)drag.lk=TR.look.slice();const yaw=-dx*.004,pit=dy*.004,c=Math.cos(yaw),sn=Math.sin(yaw);let v=drag.lk;v=[v[0]*c-v[1]*sn,v[0]*sn+v[1]*c,v[2]];v=V.nrm(V.add(v,[0,0,pit]));TR.look=v;TR.lk=null;S.dirty=true;return}
  if(RIDE()){S.lk={y:drag.ly-dx*.004,p:drag.lp+dy*.004};S.dirty=true;return}S.az=drag.az-dx*.006;if(S.view==='nat')return;if(S.view==='above'){S.dirty=true;return}   /* From Above stays above: a drag only spins it (Gemini, Dec 19 11:07 PM) */S.el=Math.max(-89.9*D,Math.min(89.9*D,drag.el+dy*.006));S.dirty=true});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&!d.moved&&!TR.on&&!RIDE()){const r=cv.getBoundingClientRect();pick(e.clientX-r.left,e.clientY-r.top)}});
-cv.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(e.deltaY*.0012);if(RIDE()){S.ride=Math.max(.25,Math.min(6,S.ride*f))}else S.dist=Math.max(.05,Math.min(120,S.dist*f));S.dirty=true},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(e.deltaY*.0012);if(RIDE()){S.ride=Math.max(.25,Math.min(6,S.ride*f))}else S.dist=Math.max(minDist(),Math.min(120,S.dist*f));S.dirty=true},{passive:false});
+function minDist(){const p=patR();if(!p)return .05;return S.view==="nat"?p/natK():.05}   /* with the Dance on, zoom stops where the zodiac ring still frames the whole pattern */
 function pick(x,y){let best=null;for(const b of LAB){if(b._sx==null)continue;const d=Math.hypot(b._sx-x,b._sy-y);if(d<b._sr+14&&(!best||d<best.d))best={b,d}}
  if(best){focus(best.b.k)}}
 function glide(){if(S.cam)S.tw={e:S.cam.e,t:S.cam.t,u:S.cam.u,fy:S.cam.fy,k:0}}
@@ -731,7 +739,8 @@ if(HOST)(()=>{const SV='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" 
   charts:{nm:'Charts',side:'r',items:()=>[$q('#ss-menu .sm-row2')]},
   info:{nm:'Info (I)',side:'r',fn:()=>HK.KeyI.hold()},
   syn:{nm:'Synodic Dance (D)',side:'r',fn:()=>$q('#ss-synb').click(),svg:()=>$q('#ss-synb svg').innerHTML,on:()=>{const p=$q('#ss-syn');return p&&!p.hidden}},
-  trip:{nm:'Star Trip',side:'r',fn:()=>$q('#ss-tripb').click(),svg:()=>$q('#ss-tripb svg').innerHTML,on:()=>TR.on}};
+  trip:{nm:'Star Trip',side:'r',fn:()=>$q('#ss-tripb').click(),svg:()=>$q('#ss-tripb svg').innerHTML,on:()=>TR.on},
+  back:{nm:'Back To Earth',side:'r',fn:()=>{const b=$q('#pa-bar [data-pa="solar"]');if(b)b.click();else HOST.close()},img:1}};   /* five on each side; Back To Earth is a picture of the globe, bottom right (Gemini, Dec 19 11:30 PM) */
  /* build the pop-ups, moving the existing controls into them (their handlers are on the document, so they keep working) */
  const PAN={};for(const k in G){const g=G[k];if(g.fn)continue;const p=document.createElement('section');p.className='ss-pan ss-spop';p.setAttribute('role','dialog');p.setAttribute('aria-label',g.nm);p.hidden=true;
   p.innerHTML=`<header><h2>${g.nm}</h2><button type="button" class="ss-x" aria-label="Close">&times;</button></header><div class="sm-list"></div>`;document.body.appendChild(p);mv(p.querySelector('.sm-list'),g.items().filter(Boolean));PAN[k]=p;
@@ -746,7 +755,7 @@ if(HOST)(()=>{const SV='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" 
  function openP(k,tile){if(openK&&openK!==k)shut(openK);const p=PAN[k];if(!p.hidden){shut(k);return}if(k==='stars')magSync();p.hidden=false;openK=k;place(k,tile||document.querySelector(`[data-ssp="${k}"]`));syncUI();paint()}
 
  const mk=k=>{const g=G[k],b=document.createElement('button');b.type='button';b.className='pa-b ss-sb';b.dataset.ssp=k;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',g.nm);b.dataset.nm=g.nm;if(g.side==='r')b.title=g.nm;
-  b.innerHTML=g.svg?`<svg viewBox="0 0 24 24" aria-hidden="true">${g.svg()}</svg>`:SV+IC[k]+'</svg>';return b};
+  b.innerHTML=g.img?`<img class="ss-globe" alt="" src="${(window.APP_PLT&&APP_PLT.Earth)||''}">`:g.svg?`<svg viewBox="0 0 24 24" aria-hidden="true">${g.svg()}</svg>`:SV+IC[k]+'</svg>';return b};
  const R=document.createElement('nav');R.id='ss-side-r';R.setAttribute('aria-label','Space tools');for(const k in G)if(G[k].side==='r')R.appendChild(mk(k));document.body.appendChild(R);
  let L0=null;function seat(){const bar=document.getElementById('pa-bar');if(!bar||bar.querySelector('.ss-sb'))return;const back=bar.querySelector('[data-pa="solar"]');for(const k in G)if(G[k].side==='l')bar.insertBefore(mk(k),back||null);L0=bar}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ssp]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.ssp,g=G[k];if(g.fn){g.fn();setTimeout(paint,60)}else openP(k,b)},true);
