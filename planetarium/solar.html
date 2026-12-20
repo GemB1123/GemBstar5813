@@ -364,9 +364,22 @@ function camera(P){const as=W/H;let eye,tgt,up=[0,0,1];let fy=FOVY0();
  else{const t=P[S.tgt]||[0,0,0];S.tp=V.lerp(S.tp,t,S.ease?S.ease:1);tgt=S.tp;eye=V.add(tgt,[S.dist*Math.cos(S.el)*Math.cos(S.az),S.dist*Math.cos(S.el)*Math.sin(S.az),S.dist*Math.sin(S.el)]);if(Math.abs(Math.sin(S.el))>.999)up=[-Math.cos(S.az),-Math.sin(S.az),0]}
  /* views glide into each other (Gemini: change views while the animation runs): blend from where the camera was */
  if(S.tw){const k=S.tw.k,s=k*k*(3-2*k);eye=V.lerp(S.tw.e,eye,s);tgt=V.lerp(S.tw.t,tgt,s);const u=V.lerp(S.tw.u,up,s);up=V.dot(u,u)>1e-6?V.nrm(u):up;fy=S.tw.fy+(fy-S.tw.fy)*s}
+ if(S.fly){const f=flyCam(P,eye,tgt,up,fy);if(f){eye=f.e;tgt=f.t;up=f.u;fy=f.fy}}
  S.cam={e:eye,t:tgt,u:up,fy};S.fy=fy;
  CAM=eye;const Vw=look(eye,tgt,up),Pm=persp(fy,as,.001,400);VP=mm(Pm,Vw);const Vr=Vw.slice();Vr[12]=Vr[13]=Vr[14]=0;VPsky=mm(Pm,Vr)}
 S.ride=1;
+/* BLAST OFF AND COME HOME (Gemini, Dec 19 9:22 PM): from the sky to space, rise from your own town: the ground falls away,
+   Earth becomes a globe, and the camera settles into Ride With Earth. Coming back reverses it: down through the blue air to
+   your town, looking up, and the sky view fades in. S.fly={dir,t,dur,done}; HOST.where() gives the place. */
+function flyAir(P){if(!S.fly)return;const F=S.fly,t=F.dir==='up'?F.t:1-F.t,o=surf(P),h=o.r*(.004*Math.pow(1500,sm(0,.62,t))),a=Math.max(0,1-Math.log(h/(o.r*.004))/Math.log(60)),day=V.dot(o.z,V.nrm(V.mul(P.Earth,-1)))>-.1;
+ if(a<=0)return;g2.setTransform(dpr,0,0,dpr,0,0);const gr=g2.createLinearGradient(0,0,0,H);gr.addColorStop(0,day?`rgba(70,130,210,${.75*a})`:`rgba(14,26,58,${.7*a})`);gr.addColorStop(1,day?`rgba(150,195,240,${.85*a})`:`rgba(30,44,80,${.75*a})`);g2.fillStyle=gr;g2.fillRect(0,0,W,H)}
+function surf(P){const b=BK.Earth,w=HOST&&HOST.where?HOST.where():{lat:37.8,lon:-122.27},fr=frameOf(b,P,0),r=b.r*S.size*szLv('Earth'),g=gmst(S.ms)+w.lon*D,la=w.lat*D;
+ const z=V.add(V.add(V.mul(fr[0],Math.cos(la)*Math.cos(g)),V.mul(fr[1],Math.cos(la)*Math.sin(g))),V.mul(fr[2],Math.sin(la)));const n=V.nrm(V.sub(fr[2],V.mul(z,V.dot(fr[2],z))));return {c:P.Earth,r,z,n,p:V.add(P.Earth,V.mul(z,r))}}
+const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+function flyCam(P,eye,tgt,up,fy){const F=S.fly,t=F.dir==='up'?F.t:1-F.t,o=surf(P);
+ const h=o.r*(.004*Math.pow(1500,sm(0,.62,t))),ae=V.add(o.p,V.mul(o.z,h)),u=sm(.12,.5,t),at=V.lerp(V.add(ae,V.mul(o.z,o.r*2)),o.c,u),afy=(62-14*u)*D;
+ const k=sm(.6,1,t);return {e:V.lerp(ae,eye,k),t:V.lerp(at,tgt,k),u:V.dot(V.lerp(o.n,up,k),V.lerp(o.n,up,k))>1e-6?V.nrm(V.lerp(o.n,up,k)):up,fy:afy+(fy-afy)*k,h,o}}
+function launch(dir,done){if(dir==='up'){S.tw=null;if(S.view!=='ride'){S.view='ride';syncUI()}}S.fly={dir,t:0,dur:dir==='up'?4.6:3.8,done};S.dirty=true}
 /* the Observatory's size keys mean the same in space (Gemini, Dec 19): ! Sun, Shift+M Moon, Shift+P planets step Large, Medium, Small, Actual Size
    (true scale is too small to find in space, so Actual Size here is the smallest step) */
 function szLv(k){const L=window.EA_PLN;if(!L||!L.val)return 1;const v=L.val(k==='Sun'?'bigs':k==='Moon'?'bigm':'bigp'),l=v===true||v===3?3:v===1||v===2?v:0;return [1,.66,.4,.18][l]}
@@ -433,7 +446,7 @@ function draw(){const P=scene(),T=TC(S.ms),days=jdOf(S.ms)-2451545;orbits(T);res
  {gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.disable(gl.DEPTH_TEST);gl.useProgram(PG.p);const c=VP,cen=[c[12],c[13],c[14],c[15]],rs=BK.Sun._r*6.5,k=1/Math.tan(FOVY()/2);
   gl.uniform4fv(PG.u.cen,cen);gl.uniform2f(PG.u.sz,rs*k/(W/H),rs*k);gl.uniform3f(PG.u.col,1,.78,.42);gl.uniform1f(PG.u.k,.55);gl.bindVertexArray(GLOW);if(cen[3]>0)gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.bindVertexArray(null);
- labels(P);readout(P)}
+ labels(P);readout(P);flyAir(P)}
 /* names drawn on the 2D layer above */
 function labels(P){g2.setTransform(dpr,0,0,dpr,0,0);g2.clearRect(0,0,W,H);g2.textAlign='center';g2.font='600 12px Inter, system-ui, sans-serif';
  if(TR.on){const put=(v,t,c,dot)=>{const q=xf(VPsky,v);if(q[2]<=0||Math.abs(q[0])>1.05||Math.abs(q[1])>1.05)return;const x=(q[0]+1)/2*W,y=(1-q[1])/2*H;g2.shadowColor='rgba(0,0,0,.9)';g2.shadowBlur=4;if(dot){g2.fillStyle=c;g2.beginPath();g2.arc(x,y,dot,0,TAU);g2.fill()}g2.fillStyle=c;g2.fillText(t,x,y-12);g2.shadowBlur=0};
@@ -473,6 +486,7 @@ function tick(t){if(HOST&&!HOST.shown()){S.last=0;requestAnimationFrame(tick);re
  const dt=S.last?Math.min(.1,(t-S.last)/1000):0;S.last=t;
  if(HOST){const ms=HOST.ms();if(ms!==S.ms){S.ms=ms;S.dirty=true}}else if(S.play){S.ms+=dt*S.rate*864e5;S.dirty=true}
  if(TR.on)tripTick(dt);
+ if(S.fly&&!S.fly.hold){S.fly.t=Math.min(1,S.fly.t+dt/S.fly.dur);S.dirty=true;if(S.fly.t>=1){const d=S.fly.done;if(S.fly.dir==='down'){S.fly.done=null;S.fly.hold=true}else S.fly=null;if(d)setTimeout(d,0)}}
  if(S.tw){S.tw.k=Math.min(1,S.tw.k+dt/1.6);S.dirty=true;if(S.tw.k>=1)S.tw=null}
  if(S.ease&&S.ease<1){S.ease=Math.min(1,S.ease+dt*1.8);S.dirty=true}
  if(S.dirty){S.dirty=false;draw()}
@@ -624,7 +638,7 @@ KEYS.push(e=>{if(HOST&&!HOST.shown())return;if(e.target.closest&&e.target.closes
 const pwSync=()=>{const L=window.EA_PLN;document.querySelectorAll('[data-pw]').forEach(b=>b.setAttribute('aria-pressed',!!(L&&L.get(b.dataset.pw))))};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pw]');if(!b||!window.EA_PLN)return;const id=b.dataset.pw;EA_PLN.set({[id]:!EA_PLN.get(id)});pwSync()});
 document.getElementById('ss-menub').addEventListener('click',pwSync);
-window.EA_SOLAR={menu:v=>{const b=document.getElementById('ss-menub'),m=document.getElementById('ss-menu');if(m&&m.hidden!==!v)b.click()},S,scene,helio,moonGeo,setView,focus,draw:()=>{S.dirty=true},SY,conjs,cycDays};
+window.EA_SOLAR={launch,menu:v=>{const b=document.getElementById('ss-menub'),m=document.getElementById('ss-menu');if(m&&m.hidden!==!v)b.click()},S,scene,helio,moonGeo,setView,focus,draw:()=>{S.dirty=true},SY,conjs,cycDays};
 requestAnimationFrame(tick);}
 if(EMBED)window.EA_SOLAR_MAIN=main;else main(null);
 })();
