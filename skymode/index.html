@@ -3152,7 +3152,7 @@ function chZoom(f,px,py){const s0=CHZ.s,s1=Math.max(1,Math.min(6,s0*f)),top=CHTO
 function chClamp(){const m=Math.max(0,(CHZ.s-1))*Math.min(W,H)*.55;CHZ.x=Math.max(-m,Math.min(m,CHZ.x));CHZ.y=Math.max(-m,Math.min(m,CHZ.y))}
 function chPan(dx,dy){if(CHZ.s<=1)return;CHZ.x+=dx;CHZ.y+=dy;chClamp()}
 function chReset(){CHZ.s=1;CHZ.x=0;CHZ.y=0}
-function drawSimple(g){const top=CHTOP(),bot=CHBOT(),S0=Math.max(120,Math.min(W-12,H-top-bot-4)),S=S0*CHZ.s,cx=W/2+CHZ.x,cy=top+(H-top-bot)/2+CHZ.y,jd=K.jd,z=K.z,u=S/400,TH=(window.EAWheel&&EAWheel.themes[CHO.theme])||{bg:'#0b0f26'};
+function drawSimple(g){const top=CHTOP(),bot=CHBOT(),S0=Math.max(120,Math.min(W-12,H-top-bot-4)),S=S0*CHZ.s,cx=W/2+CHZ.x,cy=Math.max(top+S0/2,(H-bot)/2)+CHZ.y,/* centred on the screen (Gemini, Dec 20), never under the title */jd=K.jd,z=K.z,u=S/400,TH=(window.EAWheel&&EAWheel.themes[CHO.theme])||{bg:'#0b0f26'};
  g.fillStyle=CHO.theme==='light'?'#e6e8ec':(ST.night?'#0a0202':'#05070f');g.fillRect(0,0,W,H);
  let cu=null;try{cu=houseSystem(cuspsFor(jd,ST.lat,ST.lon),ST.hsys)}catch(e){}
  const pos={},ret={};for(const b of chVis(jd)){pos[b.k]=n360(b.lon-z);if(b.spd<0)ret[b.k]=true}chNodes(pos,jd,z);
