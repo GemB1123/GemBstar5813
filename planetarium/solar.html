@@ -79,6 +79,7 @@ html.pln-space #ss-syn,html.pln-space #ss-trip{right:112px}
 /* the Black Hole hides Space's menus too (Gemini, Dec 19 11:30 PM) */
 html.plnapp-void #ss-side-r,html.plnapp-void .ss-spop,html.plnapp-void #ss-inf,html.plnapp-void #ss-syn,html.plnapp-void #ss-trip{opacity:0!important;pointer-events:none!important;transition:opacity .5s}
 #ss-side-r,.ss-spop{transition:opacity .35s}
+#ss-side-r[hidden]{display:none!important}
 </style></head>
 <body>
 <canvas id="ss-gl" aria-label="The Solar System, centered on the Sun. Drag to turn it, scroll to zoom, click a planet to go to it." role="img"></canvas>
@@ -370,7 +371,7 @@ function cssRGB(c){if(/^#[0-9a-f]{3}$/i.test(c))c='#'+c.slice(1).split('').map(x
 function signRGB(i){const L=window.EA_PLN;let c=L&&L.signCol?L.signCol(i):ZFALL[i%4];if(/^#[0-9a-f]{3}$/i.test(c))c='#'+c.slice(1).split('').map(x=>x+x).join('');if(/^#[0-9a-f]{6}$/i.test(c))return hexRGB(c);const m=/(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c||'');return m?[m[1]/255,m[2]/255,m[3]/255]:hexRGB(ZFALL[i%4])}
 function zodStart(){const T=TC(S.ms),L=window.EA_PLN;let a=-1.3969713*T;if(L&&L.val&&L.val('zod')==='sid'&&L.ayan)a+=L.ayan(jdOf(S.ms));return a}
 /* the Synodic Dance's pattern stays inside Earth's zodiac ring: no zoom lets the ring cut through it (Gemini, Dec 19 11:32 PM) */
-const patR=()=>{if(typeof SY==='undefined'||!SY.on)return 0;let m=0;for(const k of [SY.a,SY.b])if(EL[k])m=Math.max(m,EL[k][0]);return (1+m)*1.1};
+const patR=()=>{if(typeof SY==='undefined'||!SY.on)return 0;let m=0;for(const k of [SY.a,SY.b])if(EL[k])m=Math.max(m,EL[k][0]);return (1+m)*1.05};   /* snug: just outside the pattern (Gemini, Dec 19 11:48 PM) */
 const natK=()=>Math.tan(FOVY()/2)*Math.min(1,W/H)*.78;
 const zodR=()=>RIDE()?1.6:S.view==='nat'?S.dist*natK():(patR()||Math.max(1.4,S.dist*.42));   /* with the Dance on the ring holds just outside the pattern while you zoom out (Gemini, Dec 19 11:43 PM) */   /* Natural Zodiac: the whole ring always fits the screen, as in the Observatory; zoom only brings Earth closer (Gemini, Dec 19 11:12 PM) */
 /* ECLIPTIC PLANE (hold E): the plane of Earth's orbit, running out toward infinity */
@@ -656,7 +657,7 @@ function synDraw(P){if(!SY.on)return;if(SY.mode==='cycle'&&(S.play||window.EA_PL
  if(tot>done){gl.uniform4f(PL.u.col,.91,.77,.42,op*.28);gl.drawArrays(gl.LINES,done*2,(tot-done)*2)}
  if(SY.St.n){gl.bindVertexArray(SY.St.v);gl.uniform4f(PL.u.col,1,.9,.6,.95);gl.drawArrays(gl.LINES,0,SY.St.n)}
  if(SY.rose&&SY.R.length){const c=P[SY.a],R=[];SY.R.forEach(d=>R.push(c[0]+d[0],c[1]+d[1],c[2]+d[2]));SY.rv=dyn(SY.rv,R);const k=hexRGB(ORBC[SY.b]);gl.bindVertexArray(SY.rv.v);gl.uniform4f(PL.u.col,k[0],k[1],k[2],.85);gl.drawArrays(gl.LINE_STRIP,0,SY.rv.n)}
- {/* the Dance's rays out to Earth's zodiac ring (Gemini, Dec 19 11:21 PM and 11:44 PM): geocentric = from Earth through the Sun and through the other planet; heliocentric = from the Sun through each of the two planets */const e=P.Earth,Rz=zodR()*1.02,o=S.geo?e:[0,0,0];for(const k of S.geo?['Sun',SY.a,SY.b]:[SY.a,SY.b]){if((S.geo&&k==='Earth')||!P[k])continue;const d=V.sub(P[k],o),n=V.len(d);if(n<1e-9)continue;const u=V.mul(d,1/n),w=V.sub(o,e),bq=V.dot(u,w),cq=V.dot(w,w)-Rz*Rz,t=-bq+Math.sqrt(Math.max(0,bq*bq-cq)),end=V.add(o,V.mul(u,Math.max(t,n*1.05))),c=k==='Sun'?[1,.82,.45]:k==='Earth'?[.45,.7,1]:hexRGB(ORBC[k]);
+ {/* the Dance's rays out to Earth's zodiac ring (Gemini, Dec 19 11:21 PM and 11:44 PM): geocentric = from Earth through the Sun and through the other planet; heliocentric = from the Sun through each of the two planets */const e=P.Earth,Rz=zodR(),o=S.geo?e:[0,0,0];   /* rays stop on the zodiac's center line, the ecliptic itself (Gemini, Dec 19 11:48 PM) */for(const k of S.geo?['Sun',SY.a,SY.b]:[SY.a,SY.b]){if((S.geo&&k==='Earth')||!P[k])continue;const d=V.sub(P[k],o),n=V.len(d);if(n<1e-9)continue;const u=V.mul(d,1/n),w=V.sub(o,e),bq=V.dot(u,w),cq=V.dot(w,w)-Rz*Rz,t=-bq+Math.sqrt(Math.max(0,bq*bq-cq)),end=V.add(o,V.mul(u,Math.max(t,n))),c=k==='Sun'?[1,.82,.45]:k==='Earth'?[.45,.7,1]:hexRGB(ORBC[k]);
    const rv=lineVao([o,end]);gl.bindVertexArray(rv.v);gl.uniform4f(PL.u.col,c[0],c[1],c[2],.95);gl.drawArrays(gl.LINES,0,2);gl.deleteBuffer(rv.b);gl.deleteVertexArray(rv.v)}if(S.geo){gl.depthMask(true);return}}
  SY.live=dyn(SY.live,[...P[SY.a],...P[SY.b]]);gl.bindVertexArray(SY.live.v);gl.uniform4f(PL.u.col,1,.97,.88,1);gl.drawArrays(gl.LINES,0,2)}
 function synInfo(){const sd=synDays(SY.a,SY.b),c=cycDays(SY.a,SY.b),yr=d=>d<730?Math.round(d)+' days':(d/365.25).toFixed(d<3650?1:0)+' years',st=synStep();
@@ -738,11 +739,11 @@ if(HOST)(()=>{const SV='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" 
   zodiac:{nm:'Zodiac',side:'l',items:()=>[$q('#ss-menu [data-tg="zring"]'),$q('#ss-menu [data-tg="zsph"]'),$q('#ss-menu [data-tg="es"]')]},
   stars:{nm:'Stars And Constellations',side:'l',items:()=>[$q('#ss-menu [data-tg="figs"]'),$q('#ss-menu [data-tg="cnames"]'),$q('#ss-menu [data-tg="mw"]'),mag,...['#ss-ssz','#ss-sbr','#ss-fw','#ss-fb'].map(i=>$q(i)&&$q(i).parentNode)]},
   planes:{nm:'Planes And Grids',side:'l',items:()=>[$q('#ss-menu [data-tg="zod"]'),$q('#ss-menu [data-tg="epl"]'),$q('#ss-menu [data-tg="trop"]')]},
-  charts:{nm:'Charts',side:'r',items:()=>[$q('#ss-menu .sm-row2')]},
-  info:{nm:'Info (I)',side:'r',fn:()=>HK.KeyI.hold()},
-  syn:{nm:'Synodic Dance (D)',side:'r',fn:()=>$q('#ss-synb').click(),svg:()=>$q('#ss-synb svg').innerHTML,on:()=>{const p=$q('#ss-syn');return p&&!p.hidden}},
-  trip:{nm:'Star Trip',side:'r',fn:()=>$q('#ss-tripb').click(),svg:()=>$q('#ss-tripb svg').innerHTML,on:()=>TR.on},
-  back:{nm:'Back To Earth',side:'r',fn:()=>{const b=$q('#pa-bar [data-pa="solar"]');if(b)b.click();else HOST.close()},svg:()=>'<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></g>'}};   /* five on each side; Back To Earth is a line-drawn globe in the same style as the other tiles, bottom right (Gemini, Dec 19 11:38 PM) */
+  charts:{nm:'Charts',side:'l',items:()=>[$q('#ss-menu .sm-row2')]},
+  info:{nm:'Info (I)',side:'l',fn:()=>HK.KeyI.hold()},
+  syn:{nm:'Synodic Dance (D)',side:'l',fn:()=>$q('#ss-synb').click(),svg:()=>$q('#ss-synb svg').innerHTML,on:()=>{const p=$q('#ss-syn');return p&&!p.hidden}},
+  trip:{nm:'Star Trip',side:'l',fn:()=>$q('#ss-tripb').click(),svg:()=>$q('#ss-tripb svg').innerHTML,on:()=>TR.on},
+  back:{nm:'Back To Earth',side:'l',fn:()=>{const b=$q('#pa-bar [data-pa="solar"]');if(b)b.click();else HOST.close()},svg:()=>'<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></g>'}};   /* ALL TEN IN THE LEFT COLUMN (Gemini, Dec 19 11:49 PM); was five on each side; Back To Earth is a line-drawn globe in the same style as the other tiles, bottom right (Gemini, Dec 19 11:38 PM) */
  /* build the pop-ups, moving the existing controls into them (their handlers are on the document, so they keep working) */
  const PAN={};for(const k in G){const g=G[k];if(g.fn)continue;const p=document.createElement('section');p.className='ss-pan ss-spop';p.setAttribute('role','dialog');p.setAttribute('aria-label',g.nm);p.hidden=true;
   p.innerHTML=`<header><h2>${g.nm}</h2><button type="button" class="ss-x" aria-label="Close">&times;</button></header><div class="sm-list"></div>`;document.body.appendChild(p);mv(p.querySelector('.sm-list'),g.items().filter(Boolean));PAN[k]=p;
@@ -758,7 +759,7 @@ if(HOST)(()=>{const SV='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" 
 
  const mk=k=>{const g=G[k],b=document.createElement('button');b.type='button';b.className='pa-b ss-sb';b.dataset.ssp=k;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',g.nm);b.dataset.nm=g.nm;if(g.side==='r')b.title=g.nm;
   b.innerHTML=g.img?`<img class="ss-globe" alt="" src="${(window.APP_PLT&&APP_PLT.Earth)||''}">`:g.svg?`<svg viewBox="0 0 24 24" aria-hidden="true">${g.svg()}</svg>`:SV+IC[k]+'</svg>';return b};
- const R=document.createElement('nav');R.id='ss-side-r';R.setAttribute('aria-label','Space tools');for(const k in G)if(G[k].side==='r')R.appendChild(mk(k));document.body.appendChild(R);
+ const R=document.createElement('nav');R.id='ss-side-r';R.setAttribute('aria-label','Space tools');for(const k in G)if(G[k].side==='r')R.appendChild(mk(k));document.body.appendChild(R);R.hidden=!R.children.length;
  let L0=null;function seat(){const bar=document.getElementById('pa-bar');if(!bar||bar.querySelector('.ss-sb'))return;const back=bar.querySelector('[data-pa="solar"]');for(const k in G)if(G[k].side==='l')bar.insertBefore(mk(k),back||null);L0=bar}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ssp]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.ssp,g=G[k];if(g.fn){g.fn();setTimeout(paint,60)}else openP(k,b)},true);
  function paint(){document.querySelectorAll('[data-ssp]').forEach(b=>{const k=b.dataset.ssp,g=G[k],on=g.on?!!g.on():k==='info'?!!($q('#ss-inf')&&!$q('#ss-inf').hidden):openK===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
