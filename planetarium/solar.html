@@ -88,7 +88,7 @@ html.pln-space #wheel,html.pln-space #wheel>svg,html.pln-space #wheel>svg *,html
   <h3 class="sm-h3">Watch From Earth</h3>
   <div class="sm-watch"><button type="button" class="ss-b ss-t" data-watch="Sun">Sun</button><button type="button" class="ss-b ss-t" data-watch="Moon">Moon</button><button type="button" class="ss-b ss-t" data-watch="Mercury">Mercury</button><button type="button" class="ss-b ss-t" data-watch="Venus">Venus</button><button type="button" class="ss-b ss-t" data-watch="Mars">Mars</button><button type="button" class="ss-b ss-t" data-watch="Jupiter">Jupiter</button><button type="button" class="ss-b ss-t" data-watch="Saturn">Saturn</button><button type="button" class="ss-b ss-t" data-watch="Uranus">Uranus</button><button type="button" class="ss-b ss-t" data-watch="Neptune">Neptune</button><button type="button" class="ss-b ss-t" data-watch="Pluto">Pluto</button></div>
   <h3 class="sm-h3">Ride With The Sun</h3>
-  <div class="sm-watch sm-spos"><button type="button" class="ss-b ss-t" data-spos="through" title="Behind the Sun, looking through it">Through The Sun</button><button type="button" class="ss-b ss-t" data-spos="inside" title="Just inside the Sun's edge">Inside The Sun</button><button type="button" class="ss-b ss-t" data-spos="beside" title="Out from the Sun, toward Earth">Beside The Sun</button></div>
+  <div class="sm-watch sm-spos"><button type="button" class="ss-b ss-t" data-spos="inside" title="Just inside the Sun's edge">Inside The Sun</button><button type="button" class="ss-b ss-t" data-spos="through" title="Behind the Sun, looking through it">Through The Sun</button><button type="button" class="ss-b ss-t" data-spos="beside" title="Out from the Sun, toward Earth">Beside The Sun</button></div>
   <h3 class="sm-h3">Watch From The Sun</h3>
   <div class="sm-watch"><button type="button" class="ss-b ss-t" data-swatch="Earth">Earth</button><button type="button" class="ss-b ss-t" data-swatch="Mercury">Mercury</button><button type="button" class="ss-b ss-t" data-swatch="Venus">Venus</button><button type="button" class="ss-b ss-t" data-swatch="Mars">Mars</button><button type="button" class="ss-b ss-t" data-swatch="Jupiter">Jupiter</button><button type="button" class="ss-b ss-t" data-swatch="Saturn">Saturn</button><button type="button" class="ss-b ss-t" data-swatch="Uranus">Uranus</button><button type="button" class="ss-b ss-t" data-swatch="Neptune">Neptune</button><button type="button" class="ss-b ss-t" data-swatch="Pluto">Pluto</button></div>
   <button type="button" class="ss-b ss-t sm-i" data-tg="orb" title="Orbits (O)">Orbits</button>
@@ -223,7 +223,7 @@ function mm(a,b){const o=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){
 function xf(m,p){const x=p[0],y=p[1],z=p[2],w=m[3]*x+m[7]*y+m[11]*z+m[15];return [(m[0]*x+m[4]*y+m[8]*z+m[12])/w,(m[1]*x+m[5]*y+m[9]*z+m[13])/w,w]}
 /* ---------- state ---------- */
 const Q=new URLSearchParams(location.search);
-const S={ms:+Q.get('t')||Date.now(),play:false,rate:1,az:-90*D,el:62*D,dist:3.6,tgt:'Sun',tp:[0,0,0],view:Q.get('view')||'ride',size:1,orb:true,names:true,figs:true,stars:true,zod:true,mw:true,cnames:true,es:true,trop:true,geo:false,zring:true,epl:false,zsph:false,watch:'Sun',swatch:'Earth',spos:'through',lk:{y:0,p:0},sbr:1,ssz:1,fw:1.6,fb:1,orbOff:{},namOff:{},dirty:true,last:0};
+const S={ms:+Q.get('t')||Date.now(),play:false,rate:1,az:-90*D,el:62*D,dist:3.6,tgt:'Sun',tp:[0,0,0],view:Q.get('view')||'ride',size:1,orb:true,names:true,figs:true,stars:true,zod:true,mw:true,cnames:true,es:true,trop:true,geo:false,zring:true,epl:false,zsph:false,watch:'Sun',swatch:'Earth',spos:'inside',lk:{y:0,p:0},sbr:1,ssz:1,fw:1.6,fb:1,orbOff:{},namOff:{},dirty:true,last:0};
 /* Star Trip (Gemini, Dec 19): fly to other stars and look back at Orion and at Sol. O = where we are, in light-years (ecliptic frame) */
 const TR={on:false,O:[0,0,0],dir:null,fl:null,lk:null,look:[0,1,0],at:'Sol',q:[],qt:0,ly:null};
 const RATES=[['1 Hour',1/24],['6 Hours',.25],['1 Day',1],['1 Week',7],['1 Month',30.44],['1 Year',365.25]];S.rate=1;
@@ -235,7 +235,7 @@ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShade
 const prog=(vs,fs)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'#version 300 es\n'+vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,'#version 300 es\nprecision highp float;\n'+fs));gl.linkProgram(p);
  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return {p,u}};
 const PS=prog(`in vec3 p;in vec2 t;uniform mat4 M,VP;out vec3 wp,wn;out vec2 uv;void main(){vec4 w=M*vec4(p,1.);wp=w.xyz;wn=mat3(M)*p;uv=t;gl_Position=VP*w;}`,
- `in vec3 wp,wn;in vec2 uv;uniform sampler2D T,N;uniform int em,ni;out vec4 o;void main(){vec3 c=texture(T,uv).rgb;if(em==1){o=vec4(c*1.25,1.);return;}if(em==2){o=vec4(c*1.25,.15);return;}
+ `in vec3 wp,wn;in vec2 uv;uniform sampler2D T,N;uniform int em,ni;out vec4 o;void main(){vec3 c=texture(T,uv).rgb;if(em==1){o=vec4(c*1.25,1.);return;}if(em==2){o=vec4(c*1.25,.12);return;}
  vec3 n=normalize(wn),L=normalize(-wp);float d=dot(n,L),l=max(d,0.);vec3 r=c*(.05+1.08*l);if(ni==1)r+=texture(N,uv).rgb*(1.-smoothstep(-.12,.18,d))*.9;o=vec4(r,1.);}`);
 const PR=prog(`in vec3 p;in vec2 t;uniform mat4 M,VP;out vec3 wp;out vec2 uv;void main(){vec4 w=M*vec4(p,1.);wp=w.xyz;uv=t;gl_Position=VP*w;}`,
  `in vec3 wp;in vec2 uv;uniform sampler2D T;uniform vec3 C;uniform float R;out vec4 o;void main(){vec4 c=texture(T,vec2(uv.x,.5));
@@ -520,7 +520,7 @@ function syncUI(){document.querySelectorAll('[data-spos]').forEach(b=>b.setAttri
  $('ss-play').setAttribute('aria-label',S.play?'Pause':'Play');document.querySelectorAll('[data-tg]').forEach(b=>b.setAttribute('aria-pressed',!!S[b.dataset.tg]));document.querySelectorAll('[data-swatch]').forEach(b=>b.setAttribute('aria-pressed',S.view==='sun'&&b.dataset.swatch===S.swatch));document.querySelectorAll('[data-watch]').forEach(b=>b.setAttribute('aria-pressed',S.view==='ride'&&b.dataset.watch===S.watch));document.querySelectorAll('[data-geo]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.geo==='1')===!!S.geo))}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||HOST&&!HOST.root.contains(t))return;
  if(t.dataset.spos){S.spos=t.dataset.spos;S.lk={y:0,p:0};if(S.view!=='sun')setView('sun');else glide();S.dirty=true;syncUI()}
- if(t.dataset.view){if(t.dataset.view==='sun'&&S.view==='sun'){const L=['through','inside','beside'];S.spos=L[(L.indexOf(S.spos)+1)%3];S.lk={y:0,p:0};glide();S.dirty=true;syncUI()}else setView(t.dataset.view)}
+ if(t.dataset.view){if(t.dataset.view==='sun'&&S.view==='sun'){const L=['inside','through','beside'];S.spos=L[(L.indexOf(S.spos)+1)%3];S.lk={y:0,p:0};glide();S.dirty=true;syncUI()}else setView(t.dataset.view)}
  else if(t.dataset.geo)setGeo(t.dataset.geo==='1');
  else if(t.id==='ss-play'){S.play=!S.play;S.last=0}
  else if(t.id==='ss-now'){S.ms=Date.now();S.dirty=true}
