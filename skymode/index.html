@@ -2242,7 +2242,7 @@ function infoRows(sel){const jd=K.jd,rows=[],add=(a,b)=>rows.push([a,b]),topo={l
   const st=SKY&&SKY.st[sel.i],ra=st?st.ra:s[0],de=st?st.de:s[1],[l,b]=eqToEcl(ra,de,obl(jd));
   add('Catalog',des.filter(t=>t!==name).join(' · ')||'—');add('Constellation',cn?iCN(cn):'—');iZods(add,l,jd);add('Long / Lat',`${iPad(n360(l).toFixed(2),6)}° · ${iDMS(b,1)}`);
   add('RA, Dec',`${iHMS(ra)} · ${iDMS(de,1)}`);if(K.stars[sel.i])azalt(K.stars[sel.i]);
-  const El=iElong(l,b,sl);add('Elongation',`${iDMS(El.e)} ${El.e<15?'· too close to the Sun to see':El.east?'Evening Star':'Morning Star'}`);
+  const El=iElong(l,b,sl);add('Elongation',`${iDMS(El.e)} ${El.e<15?'· too close to the Sun to see':El.east?'east of the Sun, evening sky':'west of the Sun, morning sky'}`);
   add('Magnitude',`${s[2].toFixed(2)}${vr?' (variable)':''}`);
   add('Distance',plx>0?`About ${Math.round(3.2616/plx).toLocaleString('en-US')} light-years`:'Not in this catalog yet');if(sp)add('Spectral Type',sp);
   add('Today',iRTS(()=>[ra,de],-0.5667));return {title:name,sub:'Star',rows}}
