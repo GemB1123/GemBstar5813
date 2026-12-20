@@ -1,5 +1,434 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><script>/* IDLE GUARD (window.EAIdle), shared by every Device page: the main Device and each page it opens in a frame
+   (ArcheoAstronomy, AstroSynth, Monochord, Moon, AstroTarot, Planetary Tables). build.py puts it first in each page.
+   Gemini, Dec 2, 2026: the Mac app sat at 381% CPU with the fan running hard. Pages the Device had opened kept
+   drawing 60 times a second after they were closed (ArcheoAstronomy's spinning globe alone used a full core).
+   What it does, without changing any World's own code:
+   1. Sleep: a page sleeps while the window is minimized or hidden, or while its frame is closed (hidden, display none,
+      or the iris clipped to nothing). A sleeping page's animation frames wait, and its slow timers (200 ms or more)
+      skip their turns. Everything picks up where it was the moment the page shows again.
+   2. Quiet audio: an AudioContext with nothing sounding for 4 seconds is suspended (the audio thread stops), and it
+      resumes on the next note, key, or click. Sounds that are still fading are never cut. The iPhone silent-switch
+      fix (audio session "playback" and its silent loop) is left as it is.
+   3. Readout: EAIdle.report() lists each page's loops, timers, and audio; C+Shift+L shows it on screen (Device only). */
+(function () {
+  'use strict';
+  if (window.EAIdle) return;
+  const W = window, oRAF = W.requestAnimationFrame && W.requestAnimationFrame.bind(W), oCAF = W.cancelAnimationFrame && W.cancelAnimationFrame.bind(W),
+    oSI = W.setInterval.bind(W), oCI = W.clearInterval.bind(W), oST = W.setTimeout.bind(W), oCT = W.clearTimeout.bind(W), now = () => Date.now();
+  const ST = {rafN: 0, rafRate: 0, parked: new Map(), ivs: new Map(), skipped: 0, ctxs: [], since: now()};
+  let sleepK = 0, sleepV = false;
+  /* asleep? cached for 250 ms so a running loop costs one style read four times a second at most */
+  function hiddenEl(el) {
+    for (let e = el, n = 0; e && n < 40; e = e.parentElement, n++) {
+      if (e.hidden) return true;
+      const cs = W.parent.getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return true;
+      if (/circle\(\s*0(px)?\s/.test(cs.clipPath || '')) return true;
+    }
+    return false;
+  }
+  function asleep() {
+    const t = now(); if (t - sleepK < 250) return sleepV; sleepK = t;
+    let v = !!document.hidden;
+    if (!v) try { const fe = W.frameElement; if (fe) { v = hiddenEl(fe); if (!v && W.parent.EAIdle) v = W.parent.EAIdle.asleep(); } } catch (e) {}
+    if (v !== sleepV) { sleepV = v; if (!v) wake(); }
+    return v;
+  }
+  /* 1. animation frames: a sleeping page's frame callbacks wait (once each) and run when it wakes */
+  let pid = 0, poll = 0;
+  function wake() { if (!ST.parked.size) return; const list = [...ST.parked.values()]; ST.parked.clear(); for (const p of list) p.real = oRAF(p.fn); }
+  function watch() { if (poll || !ST.parked.size) return; poll = oST(function tick() { poll = 0; if (!asleep()) wake(); else watch(); }, 500); }
+  if (oRAF) {
+    W.requestAnimationFrame = function (fn) {
+      ST.rafN++;
+      if (asleep()) { const id = -(++pid); ST.parked.set(id, {fn}); watch(); return id; }
+      return oRAF(fn);
+    };
+    W.cancelAnimationFrame = function (id) { if (id < 0) { ST.parked.delete(id); return; } return oCAF(id); };
+  }
+  document.addEventListener('visibilitychange', () => { sleepK = 0; if (!asleep()) wake(); });
+  /* slow timers (200 ms or more) skip their turns while the page sleeps; fast ones (sound schedulers) always run */
+  W.setInterval = function (fn, ms, ...a) {
+    const slow = +ms >= 200 && typeof fn === 'function', id = oSI(slow ? function () { if (asleep()) { ST.skipped++; return; } return fn.apply(this, arguments); } : fn, ms, ...a);
+    ST.ivs.set(id, +ms || 0); return id;
+  };
+  W.clearInterval = function (id) { ST.ivs.delete(id); return oCI(id); };
+  /* loops per second, for the readout */
+  oSI(() => { ST.rafRate = ST.rafN; ST.rafN = 0; }, 1000);
+  /* 2. quiet audio: count what is sounding; suspend a context that has been silent for 4 seconds */
+  const AC = W.AudioContext || W.webkitAudioContext;
+  if (AC && W.AudioScheduledSourceNode) {
+    const QUIET = 4000, live = new WeakMap(), info = c => live.get(c) || (live.set(c, {n: 0, endAt: 0, last: now(), mine: false}), live.get(c));
+    const track = c => { if (ST.ctxs.indexOf(c) < 0) ST.ctxs.push(c); return info(c); };
+    const N = function (...a) { const c = new AC(...a); track(c); return c; };
+    N.prototype = AC.prototype; try { Object.setPrototypeOf(N, AC); } catch (e) {}
+    if (W.AudioContext) W.AudioContext = N; if (W.webkitAudioContext) W.webkitAudioContext = N;
+    /* a context that plays a media element, a microphone, or its own audio code is never put to sleep */
+    ['createMediaElementSource', 'createMediaStreamSource', 'createScriptProcessor'].forEach(k => { const o = AC.prototype[k]; if (o) AC.prototype[k] = function () { track(this).keep = true; return o.apply(this, arguments); }; });
+    if (W.AudioWorkletNode) { const AW = W.AudioWorkletNode; W.AudioWorkletNode = function (c, ...a) { track(c).keep = true; return new AW(c, ...a); }; W.AudioWorkletNode.prototype = AW.prototype; }
+    const P = W.AudioScheduledSourceNode.prototype, oStart = P.start, oStop = P.stop;
+    P.start = function (when) {
+      const c = this.context, I = track(c); I.last = now();
+      if (c.state === 'suspended' && I.mine) { I.mine = false; c.resume().catch(() => {}); }
+      if (!this.__eaLive) { this.__eaLive = 1; I.n++; this.addEventListener('ended', () => { if (this.__eaLive) { this.__eaLive = 0; I.n--; I.last = now(); } }); }
+      return oStart.apply(this, arguments);
+    };
+    P.stop = function (when) { const c = this.context, I = info(c); const at = (+when || 0) - (c.currentTime || 0); I.endAt = Math.max(I.endAt, now() + Math.max(0, at) * 1000); I.last = now(); return oStop.apply(this, arguments); };
+    /* the next key, click, or touch wakes a context the guard put to sleep, before the page's own handlers play */
+    const rouse = () => { for (const c of ST.ctxs) { const I = info(c); if (c.state === 'suspended' && I.mine) { I.mine = false; c.resume().catch(() => {}); } I.last = now(); } };
+    ['pointerdown', 'keydown', 'touchstart'].forEach(t => W.addEventListener(t, rouse, true));
+    oSI(() => {
+      const t = now();
+      for (const c of ST.ctxs) {
+        if (c.state !== 'running') continue; const I = info(c);
+        if (I.keep || I.n > 0 || t < I.endAt + 1500 || t - I.last < QUIET) continue;   /* something is sounding, or still fading out */
+        I.mine = true; c.suspend().catch(() => { I.mine = false; });
+      }
+    }, 1000);
+  }
+  /* 3. readout */
+  function pages() {
+    const out = [], walk = w => { try { if (w.EAIdle) out.push(w.EAIdle.mine()); for (let i = 0; i < w.frames.length; i++) walk(w.frames[i]); } catch (e) {} };
+    walk(W); return out;
+  }
+  function mine() {
+    return {page: document.title || location.pathname.split('/').pop() || 'page', asleep: asleep(), loopsPerSec: ST.rafRate, waiting: ST.parked.size, timers: [...ST.ivs.values()].sort((a, b) => a - b), skipped: ST.skipped,
+      audio: ST.ctxs.map(c => c.state)};
+  }
+  let box = null, boxT = 0;
+  function show(on) {
+    if (on === undefined) on = !box;
+    if (!on) { if (box) box.remove(); box = null; oCI(boxT); return; }
+    box = document.createElement('div'); box.id = 'ea-idle'; box.setAttribute('role', 'status'); box.setAttribute('aria-label', 'Idle Check');
+    box.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:99999;max-width:440px;padding:10px 12px;border-radius:10px;background:rgba(8,10,24,.92);border:1px solid #c9a95a;color:#efe3c8;font:12px/1.45 ui-monospace,Menlo,monospace;pointer-events:none;white-space:pre';
+    document.body.appendChild(box);
+    const draw = () => { if (!box) return; const P = pages(); let busy = 0;
+      box.textContent = 'Idle Check  (C+Shift+L closes)\n' + P.map(p => { busy += p.asleep ? 0 : p.loopsPerSec;
+        return (p.asleep ? 'asleep ' : 'awake  ') + p.page.slice(0, 22).padEnd(22) + ' loops/s ' + String(p.loopsPerSec).padStart(3) + '  timers ' + p.timers.length + (p.waiting ? '  waiting ' + p.waiting : '') + (p.audio.length ? '  audio ' + p.audio.join(',') : ''); }).join('\n') +
+        '\n' + (busy > 2 ? 'Something is drawing every frame.' : 'Quiet: nothing is drawing.'); };
+    draw(); boxT = oSI(draw, 1000);
+  }
+  if (W === W.top) W.addEventListener('keydown', e => {
+    if (!(e.metaKey || e.ctrlKey) || !e.shiftKey || e.altKey || (e.key || '').toLowerCase() !== 'l') return;
+    const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    e.preventDefault(); show();
+  }, true);
+  W.EAIdle = {asleep, mine, report: pages, show, state: ST};
+})();
+</script><script>window.EA_MUSIC_LIST=window.EA_MUSIC_LIST||[{"title": "Equinox 2025", "credit": "Erik Deutsch with Gemini Brett", "src": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b1cb1b83fe8804b2e4fc2cb/1754280953405/Eastquinox+2025+Soul+Song+MP3.mp3"}, {"title": "ScorpiAna's Song", "credit": "Erik Deutsch with Gemini Brett", "src": "music/scorpianas-song.mp3", "url": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b1cb1b83fe8804b2e4fc2cd/1744235381054/Ana+Zaharia+Song+of+the+Soul+mp3.mp3"}, {"title": "Pua's Song", "credit": "Erik Deutsch with Gemini Brett", "src": "music/puas-song.mp3", "url": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b1cb1b83fe8804b2e4fc2cf/1754281039580/01+Amanda+Pua+Walsh+Soul+Song+mp3.mp3"}, {"title": "Heather's Song of the Soul", "credit": "Erik Deutsch with Gemini Brett", "src": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6aa9abb378c24e38db354b2f/1789504440563/Heather+Anderson+Soul+Song.mp3"}, {"title": "BlueMoonDew", "credit": "Erik Deutsch with Gemini Brett", "src": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b1cb6725cce9820ecb5875e/1797046816115/BlueMoonDew.mp3"}, {"title": "Ana Laura's Song", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/Ana-Laura-Ortega-Soul-Song-MP3.mp3"}, {"title": "Dan's Song", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/Dan-Soul-Song-MP3.mp3"}, {"title": "Doug's Song", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/Doug-Soul-Song-MP3.mp3"}, {"title": "Hillary's Song", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/Hillary-Soul-Song-MP3.mp3"}, {"title": "Kristen's Song", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/Kristen-Soul-Song-MP3.mp3"}, {"title": "Kyle's Song", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/Kyle-Soul-Song-MP3.mp3"}, {"title": "Paige's Song", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/Paige-Soul-Song-MP3.mp3"}, {"title": "Whitney's Song", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/Whitney-Soul-Song-MP3.mp3"}, {"title": "Mystic Rectangle", "credit": "Erik Deutsch with Gemini Brett", "src": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b1e1635ef7e6c49f54d9e2f/1797134139509/Marta+Ogilvie+Soul+Song.mp3"}, {"title": "Gemini Deer", "credit": "Erik Deutsch with Gemini Brett", "src": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b1e17b3da79ce4ccc505320/1797134540103/Kathleen+Schmieder+Soul+Song+MP3.mp3"}, {"title": "Lava Surfer", "credit": "Erik Deutsch with Gemini Brett", "src": "music/lava-surfer.mp3", "url": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b1e1ce73489bb6c50b3ef3f/1797175935754/Jaime+Rauch+Soul+Song.mp3"}, {"title": "John's Song", "credit": "Erik Deutsch with Gemini Brett", "src": "music/johns-song.mp3", "url": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b1ebabefec33910f4c3909c/1797277730463/01+John+P.+Conduracki+Soul+Song.mp3"}, {"title": "Beyond The Gates of Duality", "credit": "Erik Deutsch with Gemini Brett", "src": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b20494742fc260eaf1a6e2b/1797278026940/Naraya+Naserian+Soul+Song.mp3"}, {"title": "Blossoming", "credit": "Erik Deutsch with Gemini Brett", "src": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b204a04927c4f46c8810743/1797278216036/Ruchi+Das+Soul+Song.mp3"}, {"title": "Heaven and Earth", "credit": "Erik Deutsch with Gemini Brett", "src": "music/heaven-and-earth.mp3", "url": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b204a4c76284b3a3a14e59e/1797278293081/Anne+Ortelee+Soul+Song.mp3"}, {"title": "Lotus Fire", "credit": "Erik Deutsch with Gemini Brett", "src": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b204a62e6d66052e1587331/1797278311305/Rachel+Stewart+Soul+Song.mp3"}, {"title": "Sharon's Song", "credit": "Erik Deutsch with Gemini Brett", "src": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b204a7ad8f74607f7329698/1797278342337/01+Sharon+Backus+Soul+Song.mp3"}, {"title": "Blizzard Light", "credit": "Erik Deutsch with Gemini Brett", "src": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b204a9544aae56d268b0711/1797278365844/Joseph+Harrison+Soul+Song.mp3"}, {"title": "Footprints in the Sand", "credit": "Erik Deutsch with Gemini Brett", "src": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b204af41b033456b8ff8bf2/1797278455609/Sue+Dickow+Soul+Song.mp3"}, {"title": "Queen Tide Moonrise", "credit": "Erik Deutsch with Gemini Brett", "src": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b204b07001ca9346ee6fc7f/1797298272216/Caroline+Malo+Soul+Song.mp3"}, {"title": "Earth Purpose", "credit": "Erik Deutsch with Gemini Brett", "src": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b2098a81f10b21dd9408c97/1797298350360/01+Katina+Castillo+Soul+Song.mp3"}, {"title": "1.2.22 Capricorn New Moon", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/1222-Capricorn-New-Moon.mp3"}, {"title": "2.1.22 Aquarius New Moon", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/2122-Aquarius-New-Moon.mp3"}, {"title": "3.2.22 Pisces New Moon", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/3222-Pisces-New-Moon.mp3"}, {"title": "4.1.22 Aries New Moon", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/4122-Aries-New-Moon.mp3"}, {"title": "4.30.22 Taurus New Moon", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/43022-Taurus-New-Moon.mp3"}, {"title": "5.30.22 Gemini New Moon", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/53022-Gemini-New-Moon.mp3"}, {"title": "6.28.22 Cancer New Moon", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/62822-Cancer-New-Moon.mp3"}, {"title": "7.28.22 Leo New Moon", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/72822-Leo-New-Moon.mp3"}, {"title": "8.27.22 Virgo New Moon", "credit": "Erik Deutsch with Gemini Brett", "src": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b1ccf977e429625315b311f/1797050266600/8.27.22+Virgo+New+Moon.mp3"}, {"title": "9.25.22 Libra New Moon", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/9522-Libra-New-Moon.mp3"}, {"title": "10.25.22 Scorpio New Moon", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/102522-Scorpio-New-Moon.mp3"}, {"title": "11.23.22 Sagittarius New Moon", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/112322-Sagittarius-New-Moon.mp3"}, {"title": "12.23.22 Capricorn New Moon", "credit": "Erik Deutsch with Gemini Brett", "src": "https://static1.squarespace.com/static/67a26473bbe3ee228c1cdc9c/t/6b1ccfcfbe760e4ee662ee27/1797050325037/12.23.22+Capricorn+New+Moon.mp3"}, {"title": "Sagittarius New Moon 2026", "credit": "Erik Deutsch with Gemini Brett", "src": "https://www.chartsong.com/s/Sagittarius-New-Moon-2026.mp3"}];</script><script>/* MUSIC (window.EAMusic), Scotty's global music player (Gemini, Dec 15, 2026): one player for the whole Device, in every World.
+   The player behaves like Savannah's Soul Song Player (the chartsong.com Soul Song Playlist player; her handoff, Dec 15) and
+   looks like the Device's camera (Image) menu (Gemini's reference, Dec 15): a dark brown panel with a thin warm-gold border,
+   a round X, small gold section labels (NOW PLAYING, SONGS), cream words, and gold ring-and-dot toggles.
+   - the Music button sits LEFT of the camera in every World (Leo); a click opens the player just above it; closing keeps the music going
+   - the songs keep Gemini's playlist order; each row shows its title and the credit line; tap a song to play it, tap it again to pause
+   - Shuffle (a toggle, on to start); Next (wraps to the first song); Back retraces the songs actually heard; Stop rewinds
+   - every stop, pause, Back, and Next FADES (1.5 s out, 1.2 s in), never an abrupt click; slow feel throughout (Gemini's rule)
+   - opening AstroSynth or the Monochord fades the music out (Gemini, Dec 15; app.js appView)
+   - lock screen and media keys (Media Session), with the iOS fix: metadata set again on 'playing', after 0.3 s and 1.5 s, and after 2 s of play
+   - quiet when idle: with nothing playing the audio context is suspended and nothing runs; iPhone silent switch (audio session "playback")
+   Songs: data/music/tracks.json is the Soul Song Playlist in order (40 songs, Dec 15); 5 ship in dist/music/ and play offline, the
+   other 35 stream from chartsong.com (offline they grey out and Shuffle, Next, and Back pass over them). build.py embeds the list
+   (window.EA_MUSIC_LIST); an entry is a path or {src, url, title, credit}; a bundled song that fails plays from its url. File names become titles. Songs hosted elsewhere also work (no Web Audio for those, so on iPhone they stop
+   without the fade). Settings (credit line, album, artwork, Order link) are data in window.EA_MUSIC_CFG.
+   API: EAMusic.open(), close(), play(i), stop(), pause(), next(), back(), volume(v 0-1), state(), load(list). */
+(function () {
+  'use strict';
+  if (window.EAMusic) return;
+  const W = window;
+  let TOP = null; try { if (W.top !== W && W.top.document) TOP = W.top; } catch (e) {}
+  if (TOP) {   /* inside a frame: a Music button here opens the top page's one player */
+    const fw = (k, a) => { try { return TOP.EAMusic && TOP.EAMusic[k](a); } catch (e) {} };
+    W.EAMusic = {open: () => fw('open'), close: () => fw('close'), hide: () => fw('hide'), panel: () => fw('open'), play: i => fw('play', i), stop: () => fw('stop'), pause: () => fw('pause'), next: () => fw('next'), back: () => fw('back'), volume: v => fw('volume', v), state: () => fw('state') || {}};
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mu]'); if (b) { e.preventDefault(); e.stopImmediatePropagation(); fw('open'); } }, true);
+    return;
+  }
+  /* settings as data (pro users can change them later) */
+  const CFG = Object.assign({
+    credit: 'Erik Deutsch with Gemini Brett',   /* every Soul Song's credit line; never a client's name (Savannah's handoff) */
+    album: 'Soul Song Playlist',
+    art: 'https://www.chartsong.com/s/song-of-the-soul-lockscreen-art.jpg',   /* square on black, 1000x1000 (a round wheel showed on a grey square) */
+    orderUrl: 'https://www.chartsong.com/', orderText: 'Click here to order\nyour Song of the Soul'
+  }, W.EA_MUSIC_CFG || {});
+  const K = 'ea-music-v1', FADE_IN = 1.2, FADE_OUT = 1.5, FADE_SWAP = .7;
+  let S = {vol: .6, shuffle: true};
+  try { Object.assign(S, JSON.parse(localStorage.getItem(K) || '{}')); } catch (e) {}
+  const save = () => { try { localStorage.setItem(K, JSON.stringify({vol: S.vol, shuffle: S.shuffle})); } catch (e) {} };
+
+  /* ---- songs ---- */
+  const nameOf = s => decodeURIComponent(String(s).split('/').pop().replace(/\.[a-z0-9]+$/i, '')).replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const norm = a => (a || []).map(x => typeof x === 'string' ? {src: x, title: nameOf(x)} : x && {src: x.src, url: x.url || '', title: x.title || nameOf(x.src), credit: x.credit}).filter(x => x && x.src);
+  const credit = t => t.credit != null ? t.credit : CFG.credit;
+  let T = null;
+  /* LIVE SONG LIST (Savannah's handoff, Dec 15): Savannah adds each new Soul Song to this file the day it joins chartsong.com, so new songs
+     reach the Device with no new build. Its order and titles win; a song whose title matches a bundled one plays the Device's own file.
+     The last good list is kept for the next start; with neither, the built-in list plays. */
+  const LIVE = CFG.liveUrl || 'https://gemb1123.github.io/GemBstar5813/soul-songs/tracks.json', LK = 'ea-music-live';
+  let BASE = null, liveTried = false;
+  const key = t => String(t || '').toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  function merge(live) {
+    const own = {}; (BASE || []).forEach(t => { if (local(t.src)) own[key(t.title)] = t; });
+    return live.filter(x => x && x.title && x.url).map(x => { const b = own[key(x.title)]; return b ? {src: b.src, url: x.url, title: x.title, credit: x.artist || b.credit} : {src: x.url, title: x.title, credit: x.artist}; });
+  }
+  function use(list) {   /* swap in a new list without stopping the song that's playing */
+    const was = cur >= 0 && T && T[cur] ? key(T[cur].title) : null;
+    T = list; reset(); if (was) cur = T.findIndex(t => key(t.title) === was); if (wrap) rows(); paint();
+  }
+  function live() {
+    if (liveTried || !LIVE) return; liveTried = true;
+    fetch(LIVE, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(j => {
+      const a = j && (Array.isArray(j) ? j : j.tracks); if (!Array.isArray(a) || !a.length) return;
+      const m = merge(a); if (!m.length) return;
+      try { localStorage.setItem(LK, JSON.stringify(a)); } catch (e) {}
+      if (JSON.stringify(m) !== JSON.stringify(T)) use(m);
+    }).catch(() => {});
+  }
+  function load(list) {
+    if (list) { T = norm(list); reset(); if (wrap) rows(); return Promise.resolve(T); }
+    if (T) { live(); return Promise.resolve(T); }
+    const done = a => { BASE = norm(a); T = BASE; try { const c = JSON.parse(localStorage.getItem(LK) || 'null'); if (Array.isArray(c) && c.length) { const m = merge(c); if (m.length) T = m; } } catch (e) {} live(); return T; };
+    if (Array.isArray(W.EA_MUSIC_LIST) && W.EA_MUSIC_LIST.length) return Promise.resolve(done(W.EA_MUSIC_LIST));
+    return fetch('music/playlist.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : []).catch(() => []).then(done);
+  }
+
+  /* ---- order: Savannah's shuffle (a fresh order each time through, never starting on the song just heard) and history ---- */
+  let cur = -1, order = [], pos = -1, hist = [];
+  function reset() { cur = -1; order = []; pos = -1; hist = []; }
+  /* offline, only the songs that ship with the Device can play: Shuffle, Next, and Back pass over the streamed ones (Savannah's handoff) */
+  const ok = i => navigator.onLine !== false || local(T[i].src);
+  function shuffled(skip) { const a = []; for (let i = 0; i < T.length; i++) if (i !== skip) a.push(i); for (let j = a.length - 1; j > 0; j--) { const k = Math.random() * (j + 1) | 0; [a[j], a[k]] = [a[k], a[j]]; } return a; }
+  function nextIndex(loop) {
+    if (!T.length) return -1;
+    for (let tries = 0; tries <= T.length; tries++) {
+      let n;
+      if (S.shuffle) { pos++; if (pos >= order.length) { order = shuffled(T.length > 1 ? cur : -1); pos = 0; } n = order[pos]; }
+      else { n = (cur < 0 ? -1 : cur) + 1 + tries; if (n >= T.length) { if (!loop) return -1; n %= T.length; } }
+      if (ok(n)) return n;
+    }
+    return -1;
+  }
+
+  /* ---- sound: songs from the Device's own folder ride a Web Audio gain (smooth fades, iPhone too); songs from another site
+     play from a plain audio element whose volume steps (a gain on them would sound silent without the other site's permission) ---- */
+  let A = null, B = null, audio = null, ctx = null, gain = null, gen = 0, fader = 0, want = false, metaDone = false;
+  const local = src => { try { return new URL(src, location.href).origin === location.origin; } catch (e) { return true; } };
+  function mk(viaGain) {
+    const a = new Audio(); a.preload = 'none'; a.setAttribute('playsinline', '');
+    if (viaGain) { a.crossOrigin = 'anonymous'; const AC = W.AudioContext || W.webkitAudioContext;
+      if (AC) try { if (!ctx) { ctx = new AC(); gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination); } ctx.createMediaElementSource(a).connect(gain); a.__g = 1; } catch (e) {} }
+    a.addEventListener('playing', () => { if (a !== audio) return; paint(); showNow(); glide(); setMedia(); setTimeout(setMedia, 300); setTimeout(setMedia, 1500); });
+    a.addEventListener('pause', () => a === audio && paint());
+    a.addEventListener('timeupdate', () => {
+      if (a !== audio) return; if (!metaDone && a.currentTime > 2) { metaDone = true; setMedia(); }
+      if (!wrap || wrap.style.display === 'none') return; const d = a.duration, tx = fmt(a.currentTime) + (isFinite(d) ? ' / ' + fmt(d) : '');   /* the total waits for a real length (older mp3s say Infinity at first) */
+      const r = wrap.querySelectorAll('.sp-row')[cur]; if (r) r.querySelector('.sp-time').textContent = tx; const nt = $('sp-ntime'); if (nt) nt.textContent = tx; });
+    /* continuous play: about 0.6 s after a song ends, the next (or the next in the shuffle); list order stops after the last */
+    a.addEventListener('ended', () => { if (a !== audio) return; setTimeout(() => { if (!want) return; const n = nextIndex(false); if (n >= 0) play(n); else { want = false; sleep(); paint(); } }, 600); });
+    a.addEventListener('error', () => { if (a !== audio || !want || !a.getAttribute('src')) return;
+      const t = T[cur]; if (t && t.url && !a.__alt) { a.__alt = 1; play(cur, true, t.url); return; }   /* a bundled file that fails plays from its web address */
+      setTimeout(() => want && goNext(), 400); });
+    return a;
+  }
+  function el(src) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   /* iPhone: play with the silent switch on */
+    return local(src) ? (A || (A = mk(true))) : (B || (B = mk(false))); }
+  const level = () => S.vol * S.vol;   /* the slider feels even to the ear */
+  function ramp(to, secs) {
+    if (!audio) return;
+    if (audio.__g && gain) { const g = gain.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + secs); return; }
+    const a = audio, from = a.volume, t0 = performance.now(), my = ++fader;
+    (function step() { if (my !== fader) return; const k = Math.min(1, (performance.now() - t0) / (secs * 1000)); a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) setTimeout(step, 40); })();
+  }
+  function sleep() { if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); }   /* nothing sounding: the audio thread rests */
+  const sounding = () => !!audio && !audio.paused;
+  /* fade out whatever plays, then fn(); a newer action cancels an older one */
+  function fadeThen(secs, fn) { const my = ++gen; if (!sounding()) { fn(my); return; } ramp(0, secs); setTimeout(() => { if (my === gen) fn(my); }, secs * 1000 + 50); }
+  function play(i, goingBack, alt) {
+    if (!T || i < 0 || i >= T.length) return; const src = alt || T[i].src;
+    want = true; const same = !alt && i === cur && !!audio && !!audio.getAttribute('src');
+    if (!same && !goingBack && cur >= 0) hist.push(cur);   /* Back retraces what was heard; going back adds nothing */
+    if (S.shuffle) { const k = order.indexOf(i); if (k >= 0) pos = k; }
+    const go = my => {
+      const old = audio; audio = el(src); if (old && old !== audio) old.pause();
+      if (!same || old !== audio || alt) { audio.__alt = alt ? 1 : 0; audio.src = src; metaDone = false; }
+      if (audio.__g && ctx) { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); gain.gain.cancelScheduledValues(ctx.currentTime); gain.gain.setValueAtTime(0, ctx.currentTime); } else audio.volume = 0;
+      const p = audio.play(); if (p && p.catch) p.catch(() => { if (my === gen) { want = false; paint(); } });
+      ramp(level(), same ? .6 : FADE_IN); paint();
+    };
+    cur = i;
+    if (alt || (same && !sounding())) go(++gen); else fadeThen(FADE_SWAP, go);
+    paint();
+  }
+  function pause() { want = false; fadeThen(FADE_OUT, () => { if (audio) audio.pause(); sleep(); paint(); }); paint(); }
+  function stop() { want = false; fadeThen(FADE_OUT, () => { if (audio) { audio.pause(); try { audio.currentTime = 0; } catch (e) {} } sleep(); paint(); }); paint(); }   /* Stop rewinds */
+  function goNext() { lastUserScroll = 0; return load().then(() => { if (!T.length) return paint(); if (S.shuffle && !order.length) { order = shuffled(-1); pos = -1; } const n = nextIndex(true); if (n >= 0) play(n); }); }
+  function goBack() { lastUserScroll = 0; let p = -1; while (hist.length && p < 0) { const h = hist.pop(); if (ok(h)) p = h; } if (p < 0) for (let k = cur - 1; k >= 0; k--) if (ok(k)) { p = k; break; } if (p >= 0) play(p, true); }
+  function playStop() { lastUserScroll = 0; if (want && sounding()) return stop(); load().then(() => { if (!T.length) return; if (cur >= 0 && ok(cur)) play(cur); else { if (S.shuffle) { order = shuffled(-1); pos = -1; } const n = nextIndex(true); if (n >= 0) play(n); } }); }
+  function setShuffle(on) {
+    S.shuffle = on; save(); paint();
+    if (on) { lastUserScroll = 0; order = shuffled(sounding() ? cur : -1); pos = -1; if (!sounding()) { const n = nextIndex(true); if (n >= 0) play(n); } }   /* nothing playing: the first random song starts; else it takes over when this one ends */
+  }
+  function volume(v) { if (v == null) return S.vol; S.vol = Math.max(0, Math.min(1, +v)); save(); if (sounding() && want) ramp(level(), .15); return S.vol; }
+  const state = () => ({playing: want && sounding(), shuffle: S.shuffle, volume: S.vol, song: cur >= 0 && T ? T[cur].title : null, songs: T ? T.length : null, open: isOpen()});
+
+  /* lock screen and media keys; iOS throws away metadata set before the sound starts, so it is set again (see 'playing' and timeupdate) */
+  function setMedia() {
+    if (cur < 0 || !('mediaSession' in navigator) || !W.MediaMetadata) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({title: T[cur].title, artist: credit(T[cur]), album: CFG.album, artwork: CFG.art ? [{src: CFG.art, sizes: '1000x1000', type: 'image/jpeg'}] : []});
+      navigator.mediaSession.setActionHandler('nexttrack', () => goNext());
+      navigator.mediaSession.setActionHandler('previoustrack', () => goBack());
+      navigator.mediaSession.setActionHandler('play', () => cur >= 0 && play(cur));
+      navigator.mediaSession.setActionHandler('pause', () => pause());
+    } catch (e) {}
+  }
+
+  /* ---- the player: the camera menu's look ---- */
+  const SVG = (w, h, vb, body) => `<svg width="${w}" height="${h}" viewBox="${vb}" aria-hidden="true">${body}</svg>`;
+  const PLAY = SVG(11, 11, '0 0 12 12', '<path d="M2 0l10 6-10 6z" fill="currentColor"/>'),
+    PAUSE = SVG(11, 11, '0 0 12 12', '<path d="M1 0h4v12H1zM7 0h4v12H7z" fill="currentColor"/>'),
+    STOP = SVG(11, 11, '0 0 12 12', '<rect x="1" y="1" width="10" height="10" rx="1.5" fill="currentColor"/>'),
+    BACK = SVG(13, 11, '0 0 14 12', '<path d="M14 0L8 6l6 6zM8 0L2 6l6 6zM0 0h2v12H0z" fill="currentColor"/>'),
+    NEXT = SVG(13, 11, '0 0 14 12', '<path d="M0 0l6 6-6 6zM6 0l6 6-6 6zM12 0h2v12h-2z" fill="currentColor"/>'),
+    NOTE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex:none" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
+  const CSS = `
+  #sp-wrap{position:fixed;inset:0;z-index:9500;pointer-events:none;opacity:0;transition:opacity 1.4s ease}
+  #sp-wrap.sp-show{opacity:1}
+  #sp-panel{position:absolute;right:24px;bottom:110px;width:340px;max-width:calc(100% - 16px);height:auto;max-height:min(640px,calc(100% - 40px));min-width:260px;min-height:220px;box-sizing:border-box;
+    display:flex;flex-direction:column;pointer-events:auto;resize:both;overflow:hidden;padding:8px 6px 8px;
+    background:#1c1710;border:1px solid #d1ab7466;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.55);color:#efe6d2;font:inherit;font-family:Inter,system-ui,sans-serif}
+  #sp-top{display:flex;justify-content:flex-end;padding:2px 2px 0;cursor:move;touch-action:none;user-select:none}
+  #sp-close{width:30px;height:30px;border-radius:50%;border:1.5px solid #d1ab7466;background:none;color:#efe6d2;font-size:16px;line-height:1;cursor:pointer;transition:border-color 1s ease,color 1s ease}
+  #sp-close:hover{border-color:#e6c27a;color:#fff3cf}
+  .sp-h{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#a99b80;padding:4px 10px 4px}
+  #sp-nowbox{padding:0 4px 8px;border-bottom:1px solid #d1ab7433;margin-bottom:4px}
+  #sp-now{display:flex;align-items:center;gap:6px;padding:2px 6px;min-height:20px;font-size:13.5px;color:#f0cf7a;opacity:0;transition:opacity 1.4s ease}
+  #sp-now.sp-show{opacity:1}#sp-now span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #sp-ntime{padding:0 6px 6px 25px;font-size:11.5px;color:#a99b80;font-variant-numeric:tabular-nums;min-height:15px}
+  .sp-ctl{display:flex;gap:6px;padding:2px 6px 6px}
+  .sp-ctl button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:12.5px;padding:7px 8px;border-radius:9px;border:1px solid #d1ab7466;background:rgba(10,13,23,.35);color:#efe6d2;cursor:pointer;transition:background-color 1s ease,border-color 1s ease,color 1s ease}
+  .sp-ctl button:hover{border-color:#e6c27a;color:#fff3cf;background:rgba(214,205,184,.12)}
+  #sp-play.sp-on{border-color:#e6c27a;color:#f0cf7a}
+  .sp-tog{display:block;width:100%;text-align:left;font:inherit;font-size:13px;padding:7px 10px 7px 26px;position:relative;border:0;border-radius:7px;background:none;color:#efe6d2;cursor:pointer;transition:background-color 1s ease}
+  .sp-tog:hover{background:rgba(214,205,184,.15)}
+  .sp-tog::before{content:'';position:absolute;left:9px;top:50%;width:9px;height:9px;margin-top:-6px;border:1.5px solid #d1ab74;border-radius:50%;transition:background-color 1s ease}
+  .sp-tog.on::before{background:#d1ab74}
+  .sp-vol{display:flex;align-items:center;gap:10px;padding:4px 10px 2px;font-size:13px}.sp-vol input{flex:1;accent-color:#d1ab74}
+  #sp-list{flex:1;min-height:60px;overflow-y:auto;padding:4px 6px 8px;display:flex;flex-direction:column;gap:4px;scroll-behavior:auto}
+  #sp-empty{padding:14px 10px;color:#a99b80;font-size:13px}
+  .sp-row{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;cursor:pointer;transition:box-shadow 1.6s ease,background-color 1s ease}
+  .sp-row:hover{background:rgba(214,205,184,.12)}
+  .sp-row.sp-off{opacity:.4;cursor:default}.sp-row.sp-off:hover{background:none}
+  .sp-row.sp-playing{box-shadow:0 0 0 1px #f2c14e,0 0 26px rgba(242,193,78,.45)}
+  .sp-ico{width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center;color:#d1ab74}
+  .sp-tx{min-width:0;flex:1}.sp-t{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sp-a{font-size:11px;color:#a99b80;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sp-a:empty{display:none}
+  .sp-time{flex:none;font-size:11px;color:#a99b80;font-variant-numeric:tabular-nums}
+  #sp-foot{border-top:1px solid #d1ab7433;padding:6px 4px 0}
+  #sp-order{display:block;font-size:13px;padding:7px 10px;border-radius:7px;color:#f0cf7a;text-decoration:none;white-space:pre-line;line-height:1.35;transition:background-color 1s ease}#sp-order:hover{background:rgba(214,205,184,.15)}
+  #sp-panel button:focus{outline:none}#sp-panel button:focus-visible,#sp-panel a:focus-visible,#sp-panel input:focus-visible,.sp-row:focus-visible{outline:2px solid #fff3cf;outline-offset:1px}
+  @media (max-width:640px){#sp-back,#sp-next{display:none}#sp-panel{right:8px;left:8px;width:auto;bottom:80px}}
+  @media (prefers-reduced-motion:reduce){#sp-wrap,.sp-row,#sp-now{transition:none}}`;
+  let wrap = null, panelEl = null, lastUserScroll = 0;
+  const $ = id => document.getElementById(id);
+  const fmt = s => { if (!isFinite(s)) return ''; s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
+  const escA = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  function build() {
+    const st = document.createElement('style'); st.id = 'ea-mu-css'; st.textContent = CSS; document.head.appendChild(st);
+    wrap = document.createElement('div'); wrap.id = 'sp-wrap'; wrap.style.display = 'none';
+    wrap.innerHTML = '<div id="sp-panel" role="dialog" aria-label="Music">' +
+      '<div id="sp-top"><button type="button" id="sp-close" aria-label="Close (The Music Keeps Playing)" title="Close (Esc): the music keeps playing">&times;</button></div>' +
+      '<div id="sp-nowbox"><div class="sp-h">Now Playing</div><div id="sp-now" aria-live="polite"></div><div id="sp-ntime"></div>' +
+        '<div class="sp-ctl"><button type="button" id="sp-play" aria-label="Play Or Stop"></button>' +
+        '<button type="button" id="sp-back" aria-label="Back: The Song Before">' + BACK + ' Back</button>' +
+        '<button type="button" id="sp-next" aria-label="Next Song">Next ' + NEXT + '</button></div>' +
+        '<button type="button" class="sp-tog" id="sp-shuffle" role="switch"></button>' +
+        '<label class="sp-vol"><span>Volume</span><input type="range" min="0" max="100" step="1" aria-label="Music Volume"></label></div>' +
+      '<div class="sp-h">Songs</div><div id="sp-list"></div>' +
+      (CFG.orderUrl ? '<div id="sp-foot"><a id="sp-order" href="' + escA(CFG.orderUrl) + '" target="_blank" rel="noopener">' + escA(CFG.orderText) + '</a></div>' : '') + '</div>';
+    document.body.appendChild(wrap); panelEl = $('sp-panel');
+    const list = $('sp-list');
+    ['wheel', 'touchmove', 'keydown'].forEach(ev => list.addEventListener(ev, () => { lastUserScroll = Date.now(); }, {passive: true}));
+    $('sp-next').onclick = () => goNext(); $('sp-back').onclick = goBack; $('sp-play').onclick = playStop;
+    $('sp-shuffle').onclick = () => { if (S.shuffle && W.innerWidth <= 640) { goNext(); return; } setShuffle(!S.shuffle); };   /* phones: Shuffle again skips to another random song */
+    $('sp-close').onclick = close;
+    const vi = wrap.querySelector('.sp-vol input'); vi.value = Math.round(S.vol * 100); vi.oninput = () => volume(vi.value / 100);
+    wrap.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    /* moves by its top strip, resizes from its corner; both are remembered */
+    const bar = $('sp-top');
+    bar.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = panelEl.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; pin(); bar.setPointerCapture(e.pointerId);
+      const mv = ev => { panelEl.style.left = Math.max(0, Math.min(innerWidth - 80, ev.clientX - dx)) + 'px'; panelEl.style.top = Math.max(0, Math.min(innerHeight - 40, ev.clientY - dy)) + 'px'; };
+      const up = () => { bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); remember(); };
+      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); });
+    let w0 = 0, h0 = 0;
+    panelEl.addEventListener('pointerdown', () => { w0 = panelEl.offsetWidth; h0 = panelEl.offsetHeight; });
+    panelEl.addEventListener('pointerup', () => { if (panelEl.offsetWidth !== w0 || panelEl.offsetHeight !== h0) { pin(); remember(); } });   /* a corner resize */
+    rows();
+  }
+  /* placed by left/top from then on (it starts anchored at the lower right) */
+  function pin() { const r = panelEl.getBoundingClientRect(); Object.assign(panelEl.style, {left: r.left + 'px', top: r.top + 'px', right: 'auto', bottom: 'auto'}); if (panelEl.style.width === '' && r.width) panelEl.style.width = r.width + 'px'; }
+  function remember() { if (W.EAPopMem) EAPopMem.keep('music', panelEl); }
+  function rows() {
+    const list = $('sp-list'); if (!list) return; list.innerHTML = '';
+    if (!T || !T.length) { list.innerHTML = '<div id="sp-empty">No songs yet.</div>'; paint(); return; }
+    T.forEach((t, i) => { const r = document.createElement('div'); r.className = 'sp-row'; r.tabIndex = 0; r.setAttribute('role', 'button');
+      r.innerHTML = '<span class="sp-ico">' + PLAY + '</span><span class="sp-tx"><div class="sp-t"></div><div class="sp-a"></div></span><span class="sp-time"></span>';
+      r.querySelector('.sp-t').textContent = t.title; r.querySelector('.sp-a').textContent = credit(t);
+      const act = () => { lastUserScroll = 0; if (!ok(i)) return; if (i === cur && want && sounding()) pause(); else play(i); };
+      r.addEventListener('click', act); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+      list.appendChild(r); });
+    paint();
+  }
+  function paint() {
+    const on = want && sounding();
+    document.querySelectorAll('[data-mu]').forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.title = on && cur >= 0 ? 'Music: ' + T[cur].title + '. Click For The Player' : 'Music: Click For The Player'; });
+    if (!wrap) return;
+    wrap.querySelectorAll('.sp-row').forEach((r, j) => { r.classList.toggle('sp-playing', j === cur); r.classList.toggle('sp-off', !ok(j)); r.title = ok(j) ? '' : 'Needs The Internet'; r.querySelector('.sp-ico').innerHTML = (j === cur && on) ? PAUSE : PLAY; if (j !== cur) r.querySelector('.sp-time').textContent = ''; });
+    const p = $('sp-play'); if (p) { p.innerHTML = on ? STOP + ' Stop' : PLAY + ' Play'; p.classList.toggle('sp-on', on); }
+    const sb = $('sp-shuffle'); if (sb) { sb.textContent = 'Shuffle: ' + (S.shuffle ? 'On' : 'Off'); sb.classList.toggle('on', S.shuffle); sb.setAttribute('aria-checked', String(S.shuffle)); }
+    const nw = $('sp-now'); if (nw && cur < 0) { nw.innerHTML = '<span>Nothing yet. Press Play for shuffled songs.</span>'; nw.classList.add('sp-show'); }
+    const nt = $('sp-ntime'); if (nt && !on && audio && audio.paused && audio.currentTime === 0) nt.textContent = '';
+  }
+  /* now playing: the old title fades out, the new one fades in about 0.7 s later */
+  function showNow() { const n = $('sp-now'); if (!n || cur < 0) return; n.classList.remove('sp-show'); const c = cur; setTimeout(() => { if (c !== cur) return; n.innerHTML = NOTE + '<span></span>'; n.lastChild.textContent = T[cur].title; n.classList.add('sp-show'); }, 700); }
+  /* slow glide (1.8 s) so the playing row sits near the middle; skipped if it is already in the middle 30-70% or the list was scrolled in the last 1.5 s */
+  function glide() {
+    const list = $('sp-list'), row = list && list.children[cur]; if (!row || wrap.style.display === 'none' || Date.now() - lastUserScroll < 1500) return;
+    const lr = list.getBoundingClientRect(), r = row.getBoundingClientRect(), mid = r.top + r.height / 2 - lr.top, h = lr.height; if (mid > h * .3 && mid < h * .7) return;
+    const start = list.scrollTop, dist = mid - h * .45; let t0 = null;
+    (function step(ts) { if (t0 === null) t0 = ts; const p = Math.min(1, (ts - t0) / 1800), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; list.scrollTop = start + dist * e; if (p < 1) requestAnimationFrame(step); })(performance.now());
+  }
+  function open(btn) {
+    return load().then(() => {
+      if (!wrap) build(); else if (wrap.querySelectorAll('.sp-row').length !== T.length) rows();
+      const im = document.querySelector('#imgx .ixm'); if (im && !im.hidden) im.hidden = true;   /* one menu at a time: Music and Image never stay open together (Leo) */
+      wrap.style.display = 'block';
+      if (!wrap.dataset.placed) { wrap.dataset.placed = '1';
+        if (W.EAPopMem && EAPopMem.get('music')) { pin(); EAPopMem.place('music', panelEl); }
+        else { const b = btn || document.querySelector('#imgx>.ixmu') || document.querySelector('[data-mu]'), r = b && b.getBoundingClientRect();   /* first open: just above the Music button, like the Image menu (Leo) */
+          if (r && r.width) { const w = panelEl.offsetWidth, h = panelEl.offsetHeight; Object.assign(panelEl.style, {right: 'auto', bottom: 'auto', left: Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px', top: Math.max(8, r.top - h - 10) + 'px'}); } } }
+      requestAnimationFrame(() => { wrap.classList.add('sp-show'); glide(); });
+      const f = $('sp-play'); if (f) f.focus({preventScroll: true});
+    });
+  }
+  /* closing hides the panel; the music keeps playing (Stop ends it, with a fade) */
+  function close() { if (!wrap || wrap.style.display === 'none') return; wrap.classList.remove('sp-show'); setTimeout(() => { if (!wrap.classList.contains('sp-show')) wrap.style.display = 'none'; }, 1400); }
+  const isOpen = () => !!wrap && wrap.style.display !== 'none' && wrap.classList.contains('sp-show');
+
+  /* ---- the Device's own Music button: first in #imgx, LEFT of the camera, in every World ---- */
+  const ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
+  const icon = () => { const I = W.EAChartIcons && EAChartIcons.ICON && EAChartIcons.ICON.music; return (I || ICON).replace('<svg ', '<svg class="mu-i" '); };   /* the shared vector (Leo: every World draws the same one) */
+  function seat(n) {
+    const ix = document.getElementById('imgx');
+    if (ix && !ix.querySelector('[data-mu]')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ixmu'; b.setAttribute('data-mu', ''); b.setAttribute('aria-haspopup', 'dialog'); b.innerHTML = icon() + '<span class="mu-l">Music</span>'; ix.prepend(b); paint(); if (W.__travelPlace) try { W.__travelPlace(); } catch (e) {} }
+    else if (!ix && n < 40) setTimeout(() => seat(n + 1), 250); else paint();
+  }
+  /* a click on any Music button opens the player, or closes it when it is open */
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mu]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); if (isOpen()) close(); else open(b); setTimeout(paint, 0); }, true);
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-act="imgmenu"]')) close(); }, true);
+  ['online', 'offline'].forEach(ev => W.addEventListener(ev, () => paint()));
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => seat(0)); else seat(0);
+  W.EAMusic = {open: () => open(), close, hide: close, panel: () => open(), play: i => load().then(() => play(i == null ? Math.max(0, cur) : i)), stop, pause, next: goNext, back: goBack, volume, state, load};
+})();
+</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Solar System · Earthstrology Observatory</title>
 <style>:root{color-scheme:dark}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font:13px/1.3 Inter,system-ui,-apple-system,sans-serif;color:#eef0f5}
@@ -78,6 +507,7 @@ html.pln-space #wheel,html.pln-space #wheel>svg,html.pln-space #wheel>svg *,html
   <button type="button" class="ss-b ss-t sm-i" data-tg="names" title="Planet Names (Option+P)">Planet Names</button>
   <button type="button" class="ss-b ss-t sm-i" data-tg="figs" title="Constellations (C)">Constellations</button>
   <button type="button" class="ss-b ss-t sm-i" data-tg="cnames">Constellation Names</button>
+  <button type="button" class="ss-b ss-t sm-i" data-tg="es" title="Earth And Sun Signs: the Sun seen from Earth, and Earth seen from the Sun, always opposite">Earth And Sun Signs</button>
   <button type="button" class="ss-b ss-t sm-i" data-tg="zod" title="Ecliptic (E)">Ecliptic</button>
   <button type="button" class="ss-b ss-t sm-i" data-tg="mw" title="Milky Way (Y)">Milky Way</button>
   <label class="ss-sz sm-sz">Star Size<input id="ss-ssz" type="range" min="40" max="300" value="100" aria-label="Star Size"></label>
@@ -190,7 +620,7 @@ function mm(a,b){const o=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){
 function xf(m,p){const x=p[0],y=p[1],z=p[2],w=m[3]*x+m[7]*y+m[11]*z+m[15];return [(m[0]*x+m[4]*y+m[8]*z+m[12])/w,(m[1]*x+m[5]*y+m[9]*z+m[13])/w,w]}
 /* ---------- state ---------- */
 const Q=new URLSearchParams(location.search);
-const S={ms:+Q.get('t')||Date.now(),play:false,rate:1,az:-90*D,el:62*D,dist:3.6,tgt:'Sun',tp:[0,0,0],view:Q.get('view')||'ride',size:1,orb:true,names:true,figs:true,stars:true,zod:true,mw:true,cnames:true,sbr:1,ssz:1,fw:1.6,fb:1,orbOff:{},namOff:{},dirty:true,last:0};
+const S={ms:+Q.get('t')||Date.now(),play:false,rate:1,az:-90*D,el:62*D,dist:3.6,tgt:'Sun',tp:[0,0,0],view:Q.get('view')||'ride',size:1,orb:true,names:true,figs:true,stars:true,zod:true,mw:true,cnames:true,es:true,sbr:1,ssz:1,fw:1.6,fb:1,orbOff:{},namOff:{},dirty:true,last:0};
 const RATES=[['1 Hour',1/24],['6 Hours',.25],['1 Day',1],['1 Week',7],['1 Month',30.44],['1 Year',365.25]];S.rate=1;
 /* ---------- GL ---------- */
 const cv=document.getElementById('ss-gl'),ov=document.getElementById('ss-ov'),g2=ov.getContext('2d');
@@ -290,8 +720,11 @@ function draw(){const P=scene(),T=TC(S.ms),days=jdOf(S.ms)-2451545;orbits(T);res
  /* orbits */
  gl.enable(gl.DEPTH_TEST);gl.depthMask(false);gl.uniformMatrix4fv(PL.u.VP,false,VP);
  if(S.orb){for(const k in ORB){if(S.orbOff[k])continue;const c=hexRGB(ORBC[k]);gl.uniform4f(PL.u.col,c[0],c[1],c[2],k==='Earth'?.75:.45);gl.bindVertexArray(ORB[k].v);gl.drawArrays(gl.LINE_STRIP,0,ORB[k].n)}
-  if(!S.orbOff.Moon){const mo=[];for(let i=0;i<=96;i++){const m=moonGeo(T+i/96*27.55/36525-13.8/36525);mo.push(V.add(P.Earth,V.mul(m,MOONX)))}const mv=lineVao(mo);gl.uniform4f(PL.u.col,.8,.82,.88,.35);gl.drawArrays(gl.LINE_STRIP,0,mv.n);gl.deleteBuffer(mv.b);gl.deleteVertexArray(mv.v)}}
+  if(!S.orbOff.Moon){const mo=[];for(let i=0;i<=96;i++){const m=moonGeo(T+i/96*27.55/36525-13.8/36525);mo.push(V.add(P.Earth,V.mul(m,MOONX)))}const mv=lineVao(mo);gl.bindVertexArray(mv.v);gl.uniform4f(PL.u.col,.8,.82,.88,.35);gl.drawArrays(gl.LINE_STRIP,0,mv.n);gl.deleteBuffer(mv.b);gl.deleteVertexArray(mv.v)}}
  synDraw(P);gl.useProgram(PL.p);
+ if(S.es){const e=P.Earth,u=V.nrm(e),L=90;/* Earth -> Sun -> on to the zodiac (gold), Sun -> Earth -> on to the zodiac (blue) */
+  gl.uniformMatrix4fv(PL.u.VP,false,VP);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);const sv=lineVao([e,V.mul(u,-L)]);gl.bindVertexArray(sv.v);gl.uniform4f(PL.u.col,1,.8,.4,.55);gl.drawArrays(gl.LINES,0,2);gl.deleteBuffer(sv.b);gl.deleteVertexArray(sv.v);
+  const ev=lineVao([[0,0,0],V.mul(u,L)]);gl.bindVertexArray(ev.v);gl.uniform4f(PL.u.col,.45,.7,1,.55);gl.drawArrays(gl.LINES,0,2);gl.deleteBuffer(ev.b);gl.deleteVertexArray(ev.v)}
  gl.depthMask(true);gl.disable(gl.BLEND);
  /* bodies */
  gl.useProgram(PS.p);gl.uniformMatrix4fv(PS.u.VP,false,VP);gl.bindVertexArray(SPH.v);LAB=[];
@@ -312,12 +745,16 @@ function draw(){const P=scene(),T=TC(S.ms),days=jdOf(S.ms)-2451545;orbits(T);res
 /* names drawn on the 2D layer above */
 function labels(P){g2.setTransform(dpr,0,0,dpr,0,0);g2.clearRect(0,0,W,H);g2.textAlign='center';g2.font='600 12px Inter, system-ui, sans-serif';
  if(S.figs&&S.cnames)for(const z of ZLAB){const q=xf(VPsky,z.v);if(q[2]<=0||Math.abs(q[0])>1.05||Math.abs(q[1])>1.05)continue;g2.fillStyle='rgba(150,170,230,.7)';g2.font='500 13px Inter, system-ui, sans-serif';g2.fillText(ZNAME[z.k],(q[0]+1)/2*W,(1-q[1])/2*H)}
+ if(S.es){const u=V.nrm(P.Earth),lon=esLon(P);for(const [d,c,t] of [[V.mul(u,-1),'rgba(255,210,120,.95)',`Sun In ${dms(lon.sun)} (Seen From Earth)`],[u,'rgba(130,185,255,.95)',`Earth In ${dms(lon.earth)} (Seen From The Sun)`]]){const q=xf(VPsky,d);if(q[2]<=0||Math.abs(q[0])>1.1||Math.abs(q[1])>1.1)continue;const x=(q[0]+1)/2*W,y=(1-q[1])/2*H;
+  g2.fillStyle=c;g2.beginPath();g2.arc(x,y,4,0,TAU);g2.fill();g2.font='600 13px Inter, system-ui, sans-serif';g2.fillText(t,x,y-12)}}
  if(!S.names)return;g2.font='600 12px Inter, system-ui, sans-serif';
  for(const b of LAB){if(b.k==='Sun')continue;const q=xf(VP,b._p);if(q[2]<=0)continue;const x=(q[0]+1)/2*W,y=(1-q[1])/2*H;if(x<-50||x>W+50||y<-50||y>H+50)continue;
   const rp=b._r/q[2]*(1/Math.tan(FOVY()/2))*H/2;g2.fillStyle='rgba(222,228,240,.9)';if(!S.namOff[b.k])g2.fillText(b.k,x,y+Math.max(8,rp)+15);b._sx=x;b._sy=y;b._sr=Math.max(10,rp)}}
 const SIGNS=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+function esLon(P){const e=P.Earth,T=TC(S.ms),sun=((Math.atan2(-e[1],-e[0])/D+1.3969713*T)%360+360)%360;return {sun,earth:(sun+180)%360}}
+const dms=l=>`${Math.floor(l%30)}° ${SIGNS[Math.floor(l/30)]}`;
 function readout(P){const e=P.Earth,T=TC(S.ms),sl=((Math.atan2(-e[1],-e[0])/D+1.3969713*T)%360+360)%360,i=Math.floor(sl/30);
- const el=document.getElementById('ss-sun');if(el)el.textContent=`Sun at ${Math.floor(sl%30)}° ${SIGNS[i]}`;
+ const el=document.getElementById('ss-sun');if(el)el.textContent=S.es?`Sun In ${dms(sl)} · Earth In ${dms((sl+180)%360)}`:`Sun at ${Math.floor(sl%30)}° ${SIGNS[i]}`;
  const d=new Date(S.ms),dt=document.getElementById('ss-date');if(dt)dt.textContent=d.toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
 function resize(){dpr=Math.min(2,window.devicePixelRatio||1);const bx=HOST?HOST.root.getBoundingClientRect():null,w=bx?Math.round(bx.width):innerWidth,h=bx?Math.round(bx.height):innerHeight;if(w!==W||h!==H||cv.width!==Math.round(w*dpr)){W=w;H=h;cv.width=ov.width=Math.round(w*dpr);cv.height=ov.height=Math.round(h*dpr)}}
 /* ---------- loop: draws only while something moves (quiet when idle) ---------- */
