@@ -34,7 +34,7 @@ button:where(:not(#sp-panel *)):is(.on,[aria-pressed="true"]){background:var(--g
 .sheet input[type=search]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#0b0d16;border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-bottom:8px}
 .sheet .pl{display:block;width:100%;text-align:left;margin-bottom:4px;font-weight:500}.sheet .pl small{color:var(--dim)}
 .sheet[hidden]{display:none}
-body.tx1 :is(.sheet,#info,#plist,#alist,#calov){zoom:1.2}body.tx2 :is(.sheet,#info,#plist,#alist,#calov){zoom:1.4}
+body.tx1{--tz:1.2}body.tx2{--tz:1.4}/* larger text zooms the boxes, so their height is cut by the same zoom to keep the top on screen (Gemini, Dec 20) */body:is(.tx1,.tx2) :is(.sheet,#info,#plist,#alist,#calov){max-height:calc((100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px) / var(--tz) - 170px)!important}body.tx1 :is(.sheet,#info,#plist,#alist,#calov){zoom:1.2}body.tx2 :is(.sheet,#info,#plist,#alist,#calov){zoom:1.4}
 /* sub-menu rows (Gemini, Nov 12): holding Armillary or Orion slides up a row of smaller icons above the bar; tap = on/off, hold = its panel */
 /* camera overlays (Gemini, Nov 12): seen on screen only, never in photos or videos (those draw from the canvas) */
 .mixov{position:fixed;right:8px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:6px;z-index:2;opacity:.55;color:#d1ab74;font-size:15px}
@@ -959,8 +959,8 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
  const CUSPL={},BENT={},AXW=opts.axisWidth||1.2;   /* angular cusp lines 1.2 (Gemini, Nov 24: 1.8 was too thick beside the 0.7 cusps) */
  /* CUSP LABELS KEEP THEIR SPACE (Gemini, Dec 20, global): a cusp whose neighbors are close writes its degree, sign and minutes smaller,
     so a little room always stays between the labels on the ring; down to 55% of the full size */
- const CFIT={};if(cu){const hs0=sty==='houses',CK0=(hs0?opts.cuspTextScale:opts.cuspScale)||1,rc0=hs0?(R0+R1)/2:RC,ext=(hs0?4.2*(opts.cuspGap||CK0*CK0):4.4*CK0)+(hs0?11:9.5)*CK0*1.15/rc0*57.3;
-  for(let i=1;i<=12;i++){const g=Math.min(n360(cu[i%12+1]-cu[i]),n360(cu[i]-cu[(i+10)%12+1]));CFIT[i]=Math.max(.5,Math.min(1,(g-3)/(2*ext)))}}
+ const CFIT={},NOMIN={};if(cu){const hs0=sty==='houses',CK0=(hs0?opts.cuspTextScale:opts.cuspScale)||1,rc0=hs0?(R0+R1)/2:RC,ext=(hs0?4.2*(opts.cuspGap||CK0*CK0):4.4*CK0)+(hs0?11:9.5)*CK0*1.15/rc0*57.3;
+  for(let i=1;i<=12;i++){const g=Math.min(n360(cu[i%12+1]-cu[i]),n360(cu[i]-cu[(i+10)%12+1]));const ft=(g-3)/(2*ext);if(ft<1&&opts.cuspDropMin){NOMIN[i]=1;CFIT[i]=Math.max(.5,Math.min(1,(g-3)/(2*ext*.62)))}else CFIT[i]=Math.max(.5,Math.min(1,ft))}   /* opts.cuspDropMin (Gemini, Dec 20): a crowded cusp drops its arc minutes (degree rounded) and keeps its size */const one=Math.min(...Object.values(CFIT));for(const k in CFIT)CFIT[k]=one}   /* ONE SIZE (Gemini, Dec 20): when close cusps need smaller labels, every cusp label on the chart takes that same size */
  if(cu){for(let i=1;i<=12;i++){const ax=(i===1||i===4||i===7||i===10)?(angles&&!cu.even&&!((i===1||i===7)&&cu.hideAS)&&!((i===4||i===10)&&cu.hideMC))||onAx(cu[i]):false,a=xy(cu[i],RP),b=xy(cu[i],RI),a0=xy(cu[i],R1);
    const lx=ax||opts.cuspsLikeAxes;   /* opts.cuspsLikeAxes (Simple, Gemini Dec 9): every house cusp drawn like the angles */
    CUSPL[i]={a,b,ax,st:`stroke="${lx?T.axis:T.line}" stroke-width="${ax?AXW:lx?.5:.7}"`};h+=`\u0001C${i}\u0001<line x1="${f(a0[0])}" y1="${f(a0[1])}" x2="${f(a[0])}" y2="${f(a[1])}" stroke="${lx?T.axis:T.line}" stroke-width="${ax?AXW:lx?.5:.7}" opacity=".35"/>`;
@@ -971,8 +971,9 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
     /* the metal cusp ring is light at the top and dark at the bottom, so its text turns white past the middle */
     dk=MET&&!T.metLight&&(pd[1]+ME)/(2*ME)>.55,cI=BLU?(opts.theme==='dark'?'#ffffff':T.ink):MET?(dk?'#ffffff':'#14161b'):hs?(opts.cuspTextInk==='el'?cEl[q.s%4]:opts.cuspTextInk||null):cIn,cE=BLU?T.el:MET?(dk?ELD:ELC):hs?T.el:cEl,ps=xy(cu[i]-.1,rc),pm=xy(cu[i]+sp,rc),cc=ax?T.axis:T.soft;
    if(hs&&!(ax&&opts.ringAxes===false)){const t0=xy(cu[i],R0),t1=xy(cu[i],R1);h+=`<line x1="${f(t0[0])}" y1="${f(t0[1])}" x2="${f(t1[0])}" y2="${f(t1[1])}" stroke="${ax?T.axis:T.ringEdge}" stroke-width="${ax?1.6:.6}" opacity=".5"/>`}
-   if(!NCB)h+=txd(T,opts,q.d+'°',pd[0],pd[1],(hs?11:9.5)*CK,cI||(ax?T.axis:ink),ax&&!BLU?800:600)+sgb(q.s,ps[0],ps[1],(hs?13:10.5)*CK,cE[q.s%4])+tx(String(q.m).padStart(2,'0')+'′',pm[0],pm[1],(hs?9:8)*CK,cI||cc,ax&&!BLU?700:400);   /* phone wheel (blue cusp ring): the angles are not bold, so their numbers breathe (Gemini, Dec 20) */
-   if(!big&&opts.houseNums!==false){const nx=cu[i%12+1],mid=cu[i]+n360(nx-cu[i])/2,n=xy(mid,(RH+RI)/2);h+=tx(i,n[0],n[1],8.5,T.soft,600)}}
+   if(!NCB&&NOMIN[i]){const p1=xy(cu[i]-sp*.6,rc),p2=xy(cu[i]+sp*.45,rc);h+=txd(T,opts,Math.min(29,q.d+(q.m>=30?1:0))+'°',p1[0],p1[1],(hs?11:9.5)*CK,cI||(ax?T.axis:ink),ax&&!BLU?800:600)+sgb(q.s,p2[0],p2[1],(hs?13:10.5)*CK,cE[q.s%4])}
+   else if(!NCB)h+=txd(T,opts,q.d+'°',pd[0],pd[1],(hs?11:9.5)*CK,cI||(ax?T.axis:ink),ax&&!BLU?800:600)+sgb(q.s,ps[0],ps[1],(hs?13:10.5)*CK,cE[q.s%4])+tx(String(q.m).padStart(2,'0')+'′',pm[0],pm[1],(hs?9:8)*CK,cI||cc,ax&&!BLU?700:400);   /* phone wheel (blue cusp ring): the angles are not bold, so their numbers breathe (Gemini, Dec 20) */
+   if(!big&&opts.houseNums!==false){const nx=cu[i%12+1],mid=cu[i]+n360(nx-cu[i])/2,n=xy(mid,(RH+RI)/2);h+=tx(i,n[0],n[1],opts.houseNumSize||8.5,T.soft,600)}}   /* opts.houseNumSize: smaller house numbers on phones (Gemini, Dec 20) */
   /* Gemini, Nov 18 (global): arrowheads on the AS and MC ends of the angle lines, as on the Device wheel, instead of dots */
   /* an AS or MC axis that is not a cusp: its own line, across the planet zone and faintly out to the zodiac ring */
   [AXA,AXA!=null?AXA+180:null,AXM,AXM!=null?AXM+180:null].forEach(l=>{if(l==null||!(cu.asc!=null||cu.mc!=null))return;if([1,4,7,10].some(i=>dAx(cu[i],l)<1e-6&&((angles&&!cu.even)||onAx(cu[i]))))return;
@@ -982,7 +983,10 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
   /* ANGLE HOVER (Gemini, Dec 18, global): the AS, DS, MC and IC ends of the axes are hover targets like the planets (data-pl AS|DS|MC|IC, data-ang);
      an unseen wide stroke from the inner circle out to the zodiac ring, drawn under the planets so a planet on an angle keeps its own box. Off unless opts.angleHover, so each World turns it on once its own hover and tap handlers know AS, DS, MC and IC */
   if(opts.angleHover)[[AXA,'AS'],[AXA!=null?AXA+180:null,'DS'],[AXM,'MC'],[AXM!=null?AXM+180:null,'IC']].forEach(([l,t])=>{if(l==null)return;const a=xy(l,R1),b=xy(l,RI);
-   h+=`<line class="eawang" data-pl="${t}" data-ang="1" data-lon="${n360(l).toFixed(5)}" data-ring="0" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#000" stroke-opacity="0" stroke-width="9" style="pointer-events:stroke;cursor:help"><title>${({AS:'Ascendant',DS:'Descendant',MC:'Midheaven',IC:'Imum Coeli'})[t]}</title></line>`})}
+   h+=`<line class="eawang" data-pl="${t}" data-ang="1" data-lon="${n360(l).toFixed(5)}" data-ring="0" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#000" stroke-opacity="0" stroke-width="9" style="pointer-events:stroke;cursor:help"><title>${({AS:'Ascendant',DS:'Descendant',MC:'Midheaven',IC:'Imum Coeli'})[t]}</title></line>`})
+  /* CUSP HOVER (Gemini, Dec 20, global): the other eight house cusps are hover and tap targets too (data-pl C2..C12, data-ang, data-lon), for their full place, declination and semi-arcs */
+  if(opts.cuspHover&&cu&&!cu.even)for(let i=1;i<=12;i++){if(i%3===1)continue;const l=cu[i],a=xy(l,RX0),b=xy(l,RI);
+   h+=`<line class="eawang" data-pl="C${i}" data-ang="1" data-lon="${n360(l).toFixed(5)}" data-ring="0" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#000" stroke-opacity="0" stroke-width="9" style="pointer-events:stroke;cursor:help"><title>Cusp of the ${i}th House</title></line>`}}
  else for(let i=0;i<12;i++){const a=xy(i*30,RP),b=xy(i*30,RI);h+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${T.line}" stroke-width=".6"/>`}
  /* planets: a dot on the ring at the exact degree, then glyph, degree, sign and minutes toward the center */
  const pm=opts.planetColors||T.pcol||'gold',shiny=pm==='gold'&&opts.shiny!==false,col=k=>pm==='gold'?T.gold:pm==='planet'?((C.pl&&C.pl[k])||T.pl[k]||T.gold):typeof pm==='object'?(pm[k]||T.gold):T.el[Math.floor(n360(P[k])/30)%4];
@@ -2563,6 +2567,7 @@ function draw(){playTick();const now=Date.now();if(!K||now-lastSky>4000){K=sky()
 /* ---- taps: what is that? ---- */
 cv.addEventListener('click',ev=>{if(dragged)return;if(!K)return;if(ST.view==='chart'){chartTap(ev);return}let best=null,bd=34;const tryV=(v,info)=>{const p=proj(v);if(!p)return;const d=Math.hypot(p[0]-ev.clientX,p[1]-ev.clientY);if(d<bd){bd=d;best=info(v)}};
  if(ST.planets)for(const b of K.bodies)tryV(b.v,v=>({n:GLY[b.k]+' '+b.k,v,lon:b.lon,k:b.k}));if(K.non&&ST.nong)K.non.forEach((n,j)=>tryV(n[2],v=>({n:'Nonagesimal',v,lon:n[3],nj:j})));for(const [i,n] of NAMED)if(K.stars[i])tryV(K.stars[i],v=>({n,v,lon:null,i}));
+ if(!best||bd>14){const P=typeof pathHit==="function"&&pathHit(ev.clientX,ev.clientY,best?Math.min(13,bd):13);if(P){pathOff(P);return}}   /* a tap on an arc or orbit turns it off; a planet right under the finger still wins */
  if(!best){for(let i=0;i<K.stars.length;i++){const v=K.stars[i];if(!v||D.stars[i][2]>3.5)continue;const f=D.info[i];tryV(v,v=>({n:(f&&f[7])||(f&&f[2]?f[2]+' '+(D.gen&&D.gen[f[4]]||f[4]):'Star'),v,i}))}}
  if(!best){infoClose();return}ST.tapInfo=best;infoShow(best.nj!=null?{t:'n',j:best.nj}:best.i!=null?{t:'s',i:best.i}:{t:'p',k:best.k})});
 /* drag to look around when there are no sensors (or while held) */
@@ -2974,16 +2979,21 @@ function opMarks(T){const P=T.pts,R={gn:[],sm:[],st:[],rz:[],mo:[],lat:[null,nul
   R.rz.push({lo,hi,w,ent,ex})}
  return R}
 function opText(g,txt,p,col,dy){g.font='600 12px -apple-system,Inter,sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.75)';g.strokeText(txt,p[0],p[1]+(dy||0));g.fillStyle=col;g.fillText(txt,p[0],p[1]+(dy||0))}
-function infoPaths(g){if(!K||ST.view!=='sky')return;
+/* TAP TO TURN OFF (Gemini, Dec 20): every drawn arc and orbit keeps its screen points, so a tap on the line turns it off */
+let PATHHIT=[];
+function pathHit(x,y,lim){let best=null,bd=lim||13;for(const P of PATHHIT){const q=P.pts;for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i];if(!a||!b)continue;const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;if(L>250000)continue;const t=L?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/L)):0,d=Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);if(d<bd){bd=d;best=P}}}return best}
+function pathOff(P){const M=P.m==='da'?IPATH.da:IPATH.op;M.delete(P.k);try{if(typeof PB!=='undefined'&&PB.sel&&iKey(PB.sel)===P.k&&PB.type===(P.m==='da'?'arc':'orbit')&&typeof pbClose==='function')pbClose()}catch(e){}if(ISEL&&!$('info').hidden)infoShow();say((P.m==='da'?'Arc':'Orbit')+' turned off.',1800)}
+function infoPaths(g){if(!K||ST.view!=='sky'){PATHHIT=[];return}PATHHIT=[];
  /* diurnal arcs: the parallel of declination through the object */
  for(const [k,sel] of IPATH.da){const v=sel.t==='p'?(K.bodies.find(b=>b.k===sel.k)||{}).v:K.stars[sel.i];if(!v)continue;
   const P=K.v(0,90),dec=deg(Math.asin(Math.max(-1,Math.min(1,v[0]*P[0]+v[1]*P[1]+v[2]*P[2])))),A0=K.v(0,0),A9=K.v(90,0),ra=n360(deg(Math.atan2(v[0]*A9[0]+v[1]*A9[1]+v[2]*A9[2],v[0]*A0[0]+v[1]*A0[1]+v[2]*A0[2])));
   const up=[],dn=[];let pr=K.v(ra,dec);for(let a=2;a<=360;a+=2){const q=K.v(ra-a,dec);((pr[2]+q[2])>=0?up:dn).push([pr,q]);pr=q}
+  {const hp=[];for(let a2=0;a2<=360;a2+=3){const q=K.v(ra-a2,dec);if(q[2]<-0.02){hp.push(null);continue}const p=proj(q);hp.push(p?[p[0],p[1]]:null)}PATHHIT.push({m:'da',k,pts:hp})}
   g.save();g.lineWidth=1.6;g.strokeStyle='rgba(255,150,215,.9)';g.beginPath();for(const a of up)poly(g,a);g.stroke();
   g.setLineDash([5,5]);g.strokeStyle='rgba(255,150,215,.4)';g.beginPath();for(const a of dn)poly(g,a);g.stroke();g.setLineDash([]);
   if(PB.hours)for(let h=1;h<24;h++){const q=K.v(ra-h*15,dec),p=proj(q);if(!p)continue;g.fillStyle=q[2]>=0?'rgba(255,150,215,.95)':'rgba(255,150,215,.4)';g.beginPath();g.arc(p[0],p[1],h%6?2:3.2,0,7);g.fill()}g.restore()}
  /* orbital paths along the zodiac */
- for(const [k,sel] of IPATH.op){const T=opTrack(sel.k);if(!T||T.pts.length<2)continue;g.save();g.lineWidth=1.8;
+ for(const [k,sel] of IPATH.op){const T=opTrack(sel.k);if(!T||T.pts.length<2)continue;PATHHIT.push({m:'op',k,pts:T.pts.map(q=>{const p=proj(K.ev(q.l,q.b));return p?[p[0],p[1]]:null})});g.save();g.lineWidth=1.8;
   for(let i=1;i<T.pts.length;i++){const a=T.pts[i-1],b=T.pts[i];g.strokeStyle=b.s<0?'rgba(255,120,100,.9)':'rgba(140,200,255,.85)';g.beginPath();poly(g,[K.ev(a.l,a.b),K.ev(b.l,b.b)]);g.stroke()}
   for(let i=0;i<T.pts.length;i++){const a=T.pts[i],p=proj(K.ev(a.l,a.b));if(!p)continue;const st=i>0&&Math.sign(a.s)!==Math.sign(T.pts[i-1].s);
    g.fillStyle=a.s<0?'rgba(255,120,100,.9)':'rgba(140,200,255,.9)';g.beginPath();g.arc(p[0],p[1],st?0:1.6,0,7);g.fill();if(st){g.strokeStyle='#ffd678';g.lineWidth=1.5;g.beginPath();g.arc(p[0],p[1],6,0,7);g.stroke();g.lineWidth=1.8}}
@@ -2999,6 +3009,7 @@ function infoPaths(g){if(!K||ST.view!=='sky')return;
   if(o.sun)for(const m of M.sm){const p=proj(K.ev(m.l,m.b));if(!p)continue;g.strokeStyle='#ffd678';g.lineWidth=1.5;g.beginPath();g.arc(p[0],p[1],7,0,7);g.stroke();g.fillStyle='#ffd678';g.beginPath();g.arc(p[0],p[1],1.6,0,7);g.fill();opText(g,'☉︎ '+pDate(m.jd),p,'#ffd678',-11)}
   if(o.dates)for(const x of M.mo){const a=T.pts[x.i],p=proj(K.ev(a.l,a.b));if(p){const q=zparts((T.jd+a.d-2440587.5)*864e5);opText(g,`${q.mo}/${q.d}`,p,'rgba(230,236,255,.85)',a.b>=0?16:-8)}}
   g.restore()}}
+if(window.__sky)window.__sky.pathhit=()=>PATHHIT;
 
 /* ---- Arc and Orbit bars (Gemini, Nov 13). Each path switched on in the info panel opens its own bar above the icons,
    with a close button. Words: Rise, Reach, Rest, Root (Gemini's four R's, used in every World); Retro Zone.
@@ -3364,8 +3375,8 @@ let CHCT=null,CHCC=null;function chCenterHit(ev){if(CHO.style!=='basic'||!CHCC)r
 function chCenterTap(){CHO.asp=CHAS[(CHAS.indexOf(CHO.asp)+1)%3];CHE.key='';chSave();if(typeof chCenterUI==='function')chCenterUI();say(CHAN[CHO.asp],1600)}
 function chCenterDbl(){CHO.earth=CHEA[(CHEA.indexOf(CHO.earth)+1)%3];CHE.key='';chSave();if(typeof chCenterUI==='function')chCenterUI();say(CHEN[CHO.earth],1600)}
 let CHDT=0;function chartTap(ev){if(chCenterHit(ev)){if(CHCT){clearTimeout(CHCT);CHCT=null;chCenterDbl()}else CHCT=setTimeout(()=>{CHCT=null;chCenterTap()},260);return}
- const t=performance.now();if(CHO.style==='basic'&&t-CHDT<320){CHDT=0;chReset();return}CHDT=t;let best=null,bd=26;for(const [k,x,y] of CHHIT){const d=Math.hypot(x-ev.clientX,y-ev.clientY);if(d<bd){bd=d;best=k}}if(best)infoShow({t:'p',k:best});else infoClose()}
-function chView(v){ST.view=v;if(v!=='chart')document.body.classList.remove('eawz');$('chbtn').setAttribute('aria-pressed',v==='chart');document.body.classList.toggle('chartview',v==='chart');$('chhead').hidden=v!=='chart';CHHK='';if(v==='chart')say('Chart. Tap the wheel button to go back to the sky; hold it for Charts.',3500)}
+ const t=performance.now();if(CHO.style==='basic'&&t-CHDT<320){CHDT=0;chReset();return}CHDT=t;let best=null,bd=26;for(const [k,x,y] of CHHIT){const d=Math.hypot(x-ev.clientX,y-ev.clientY);if(d<bd){bd=d;best=k}}if(best){if(CHO.style==='basic'){ISEL=null;chInfo(best)}else infoShow({t:'p',k:best})}else{CHI.k=null;infoClose()}}
+function chView(v){if(v!==ST.view){CHI.k=null;if(typeof infoClose==='function')infoClose()}ST.view=v;if(v!=='chart')document.body.classList.remove('eawz');$('chbtn').setAttribute('aria-pressed',v==='chart');document.body.classList.toggle('chartview',v==='chart');$('chhead').hidden=v!=='chart';CHHK='';if(v==='chart')say('Chart. Tap the wheel button to go back to the sky; hold it for Charts.',3500)}
 function chAtV(A){const v=CHO.at[A.key];return v===undefined?(A.on?A.orb:false):v}
 function chAtUI(){const el=$('chat');if(!el)return;el.hidden=CHO.asp!=='custom';const L=window.EAWheel&&EAWheel.ASPECTS;if(!L)return;
  if(!el.firstChild)el.innerHTML='<p class="sub">Tap an aspect to turn it on or off. The number is its orb in degrees.</p>'+L.map(A=>`<div class="ar"><button data-cat="${A.key}"><span class="sw" style="background:${A.color}"></span>${A.name} ${(Math.round(A.angle*100)/100)}°</button><label>Orb <input type="number" data-cao="${A.key}" min="0" max="15" step="0.5" inputmode="decimal" aria-label="${A.name} orb"></label></div>`).join('')+'<div class="row"><button id="catr">Reset Aspects</button></div>';
@@ -3395,7 +3406,7 @@ function swOpts(){const S=CHO.sw,col={};if(S.el.some(Boolean))col.el=S.el.slice(
  const pics=CHO.asp==='sym'?p=>{const P=Object.keys(p).filter(k=>k!=='SNode').map(k=>({k,lon:p[k]}));return chPictures(P).map(q=>({a:q.a.k,b:q.b.k,c:q.c.k,color:chFamCol(q.fn)}))}:null;
  if(S.pc==='one')col.gold=S.pg;const pcol=S.pc==='element'?'element':S.pc==='planet'?'planet':'gold',o={theme:CHO.theme,planetColors:pcol,colors:col,glyph:swGlyph,sign,aspects:asp,label:'Chart wheel'};o.ringStyle=CHO.rs;
  /* SIMPLE WHEEL on the phone (Gemini, Dec 20, as Main's Simple Wheel): the house ring only; Whole Sign or Natural Zodiac keep the sign ring and drop the house ring */
- if(ST.hsys==='whole'||ST.hsys==='natural'){o.signRing=true;o.cuspRing=false}else{o.signRing=false;o.cuspRing='blue'}o.cuspBand=34;o.cuspScale=1.7;o.cuspSep='gold';o.hubR=96;o.hubW=19;/* AstroGold-style phone wheel (Gemini Dec 20; Leo PR 548): chart-blue cusp ring, gold separator, house numbers out to the minutes, aspect circle radius 77 */if(CHFN)o.facingNorth=true;
+ if(ST.hsys==='whole'||ST.hsys==='natural'){o.signRing=true;o.cuspRing=false}else{o.signRing=false;o.cuspRing='blue'}o.cuspBand=29;o.cuspScale=1.7;o.cuspSep='gold';o.hubR=82;o.hubW=12;o.houseNumSize=6.5;o.cuspDropMin=true;/* less squished planet stacks (Gemini, Dec 20; Leo PR 550) *//* AstroGold-style phone wheel (Gemini Dec 20; Leo PR 548): chart-blue cusp ring, gold separator, house numbers out to the minutes, aspect circle radius 77 */if(CHFN)o.facingNorth=true;
  /* the Lunar Nodes on Sky's charts (Gemini, Nov 18): the shared wheel draws them only when listed; Displayed Planets still hides either */
  o.planets=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto','Node','SNode'].filter(k=>!CHO.hide.includes(k));if(CHO.asp==='custom'){const T={};for(const A of (EAWheel.ASPECTS||[]))T[A.key]=chAtV(A);o.aspectTypes=T;delete o.aspects}if(!(CHR.rings&&CHR.rings.length)&&!CHR.mode){if(CHO.dec)o.decans=CHO.dec;if(CHO.bnd)o.bounds=CHO.bnd}if(pics)o.pictures=pics;return o}
 /* pinch to zoom and drag to pan the wheel (Gemini: imperative on mobile); double tap goes back to fit */
@@ -3417,15 +3428,41 @@ function drawSimple(g){const top=CHTOP(),bot=CHBOT(),S0=Math.max(120,Math.min(W-
   const im=new Image();im.onload=()=>{if(CHSW.pend===key){CHSW.img=im;CHSW.key=key;CHSW.pend=''}};im.onerror=()=>{CHSW.pend=''};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
  if(CHSW.img)g.drawImage(CHSW.img,cx-S/2,cy-S/2,S,S);
  const rot=cus?cus[1]:0,XY0=(L,r)=>{const t=rad(180+L-rot);return [cx+r*u*Math.cos(t),cy-r*u*Math.sin(t)]},XY=CHFN?(L,r)=>{const q=XY0(L,r);return [2*cx-q[0],q[1]]}:XY0;
- const ER={small:41,large:60}[CHO.earth];/* grown with the aspect circle (56 -> 77, Leo PR 548) */   /* large stays inside the aspect circle (radius 56; Gemini, Nov 13) */if(ER){if(CHFN){g.save();g.translate(2*cx,0);g.scale(-1,1)}chEarth(g,cx,cy,ER*u,(L,r)=>XY0(L-z,r/u),rot);if(CHFN)g.restore()}
- CHCC=[cx,cy,77*u];
+ const ER={small:37,large:55}[CHO.earth];/* grown with the aspect circle (56 -> 77, Leo PR 548) */   /* large stays inside the aspect circle (radius 56; Gemini, Nov 13) */if(ER){if(CHFN){g.save();g.translate(2*cx,0);g.scale(-1,1)}chEarth(g,cx,cy,ER*u,(L,r)=>XY0(L-z,r/u),rot);if(CHFN)g.restore()}
+ CHCC=[cx,cy,70*u];
  /* a pinch-zoomed wheel grows over the chart text as the top layer (Gemini, Nov 15, all apps): the header fades while zoomed */
  document.body.classList.toggle('eawz',CHZ.s>1.02);
  CHHIT=[];if(!MW)for(const b of chVis(jd)){const [x,y]=XY(n360(b.lon-z),160);CHHIT.push([b.k,x,y])}
+ /* house cusps take a tap too, on the house ring (Gemini, Dec 20: Leo's info boxes in Chart mode) */
+ if(!MW&&cus&&!(ST.hsys==='whole'||ST.hsys==='natural'))for(let i=1;i<=12;i++){const [x,y]=XY(cus[i],184);CHHIT.push(['C'+i,x,y])}
+ CHI.cu=cu;CHI.z=z;CHI.jd=jd;CHI.lat=ST.lat;if(CHI.k&&!$('info').hidden&&Math.abs(jd-(CHI.shown||0))>1/1440)chInfo(CHI.k);
  chFnBtn(fnQ,cx,cy,S);
  chHead()}
 /* the compass follows the AS: just under the wheel on the AS side, or inside the wheel near its lower edge (Observatory pop-up: bottom 13%, 21% in) when there is no room */
 function chFnBtn(q,cx,cy,S){const b=$('chfn');if(!b)return;const show=q&&CHZ.s<=1.02;b.hidden=!show;if(!show)return;const bs=40,out=cy+S/2+8+bs<=H-CHBOT()-4,x=out?(CHFN?cx+S/2-bs-6:cx-S/2+6):(CHFN?cx+S/2-.21*S-bs:cx-S/2+.21*S),y=out?cy+S/2+8:cy+S/2-.13*S-bs;/* just below the wheel under the AS when the screen has room (as Main, under the AS arrowhead), so it never covers a planet */b.style.left=Math.round(x)+'px';b.style.top=Math.round(y)+'px';b.classList.toggle('op',CHFN);b.setAttribute('aria-pressed',CHFN)}
+/* CHART MODE INFO BOXES (Gemini, Dec 20): in Chart mode a tapped planet or house cusp opens Main's short box (Leo's plhHTML/angHTML),
+   not the sky's astronomy: longitude to the second, latitude, declination, and daily speed; cusps their longitude and declination */
+const CHI={k:null,cu:null,z:0,jd:0,lat:0,shown:0};
+function chFmt(v,w){const a=Math.abs(v),t=Math.round(a*3600),d=Math.floor(t/3600),m=Math.floor(t/60)%60,sc=t%60,p=n=>String(n).padStart(2,'0');return (w?(v<0?'−':'+'):'')+d+'°'+p(m)+'′'+p(sc)+'″'}
+function chLonS(L){const v=n360(L),t=Math.round(v*3600)%1296000;return chFmt(t%108000/3600)+' '+SIGNS[Math.floor(t/108000)]}
+function chInfo(k){const el=$('info'),jd=CHI.jd||K.jd,z=CHI.z||0,eps=23.4393;let nm,rows=[],gi=null;
+ if(/^C\d+$/.test(k)){const ci=+k.slice(1),L=CHI.cu&&CHI.cu[ci];if(L==null)return;const R=Math.PI/180,e=eps*R,v=n360(L),dc=Math.asin(Math.sin(e)*Math.sin(v*R))/R;
+  /* Leo's angHTML (Device PR 550): place, declination, the semi-arcs at the chart's latitude, and the house system's own rule */
+  nm={1:'Ascendant',4:'Imum Coeli',7:'Descendant',10:'Midheaven'}[ci]||`Cusp of the ${ci}${['th','st','nd','rd'][ci%10<4&&(ci<11||ci>13)?ci%10:0]} House`;
+  rows=[['Longitude',chLonS(L-z)],['Declination',chFmt(dc,true)]];
+  const x=-Math.tan(CHI.lat*R)*Math.tan(dc*R);
+  if(x<=-1)rows.push(['Diurnal Arc','never sets']);else if(x>=1)rows.push(['Diurnal Arc','never rises']);
+  else{const D=Math.acos(x)/R,N=180-D,mc=CHI.cu[10],hs=ST.hsys||'placidus';rows.push(['Diurnal Semi-Arc',chFmt(D)],['Nocturnal Semi-Arc',chFmt(N)]);
+   if(hs==='placidus'&&[2,3,5,6,8,9,11,12].includes(ci)){const ra=l=>n360(Math.atan2(Math.sin(l*R)*Math.cos(e),Math.cos(l*R))/R),md=Math.abs(((ra(v)-ra(mc))+540)%360-180),up=[8,9,11,12].includes(ci),dist=up?md:180-md,arc=up?D:N,fr={11:'1/3',9:'1/3',12:'2/3',8:'2/3',3:'1/3',5:'1/3',2:'2/3',6:'2/3'}[ci];
+    rows.push(['Placidus',`${fr} of its ${up?'diurnal':'nocturnal'} semi-arc from the ${up?'MC':'IC'}`],[`From The ${up?'MC':'IC'}`,`${chFmt(dist)} = ${(dist/arc).toFixed(3)} × ${chFmt(arc)}`])}
+   else if(hs==='equal'&&ci>1)rows.push(['Equal',`the Ascendant + ${(ci-1)*30}°`]);
+   else if(hs==='morinus')rows.push(['Morinus',`the equator in 30° steps from the MC’s right ascension (+${((ci-10+12)%12)*30}°), carried to the ecliptic`])}}
+ else{const b=chBodies(jd).find(x=>x.k===k);if(!b)return;nm=k;gi=typeof pglyph==='function'?pglyph(k):null;
+  rows=[['Longitude',chLonS(b.lon-z)],['Latitude',chFmt(b.lat||0,true)],['Declination',chFmt(eclToEq(b.lon,b.lat||0,eps)[1],true)]];
+  if(JPL&&b.spd&&b.spd!==1)rows.push(['Daily Speed',chFmt(b.spd,true)+(b.spd<0?' Rx':'')])}
+ CHI.k=k;CHI.shown=jd;
+ el.innerHTML=`<div class="ih"><b>${gi?`<img src="${gi.src}" alt="" style="width:22px;height:22px;vertical-align:-5px;margin-right:4px">`:''}${chEsc(nm)}</b><button class="x" id="infox" aria-label="Close information">×</button></div><dl>${rows.map(r=>`<dt>${chEsc(r[0])}</dt><dd>${chEsc(r[1])}</dd>`).join('')}</dl><div class="remf"><button class="reml" data-rem="txt"></button></div>`;
+ el.hidden=false;$('infox').onclick=()=>{CHI.k=null;infoClose()};if(typeof txUI==='function')txUI()}
 /* wheel colors (Gemini, Nov 13): the four element colors, the outer band, the wheel, and the glyphs (element colors, or one color each) */
 function swDefaults(){const T=(window.EAWheel&&EAWheel.themes[CHO.theme])||{el:['#a8382f','#2f6b53','#9a7333','#33408f'],ringA:'#8f939c',bg:'#f7f8fa'};return Object.assign({band:T.ringA||T.band},T)}
 $('charts').addEventListener('input',e=>{const t=e.target,m=/^ccf(\d)$/.exec(t.id),S=CHO.sw;if(m)S.el[+m[1]]=t.value;else if(t.id==='ccband')S.band=t.value;else if(t.id==='ccdisc')S.bg=t.value;else if(t.id==='ccsg')S.sg=t.value;else if(t.id==='ccpg')S.pg=t.value;else return;chSave()});
@@ -3494,6 +3531,7 @@ $('chrbtn').onclick=()=>{ST.chring=ST.chring===false;save();CHRK='';chRowUI()};
 $('chtnow').onclick=()=>{if(PLAY.dir)playSet(0);if(CHREC){CHREC=null;homeBack()}TOFF=0;SKY=null;K=null;barText()};
 document.querySelectorAll('[data-chp]').forEach(b=>b.onclick=()=>playSet(+b.dataset.chp));
 window.__sky&&(window.__sky.chcc=()=>CHCC,window.__sky.cho=CHO);
+if(window.__sky)window.__sky.chhit=()=>CHHIT;
 
 /* ---- Stargazer (Gemini, Nov 13): Main's Stargazer World (worlds/stargazing/stargazing.js, Galileo's recipe) inside Earthstrology
    Sky, behind its own icon at the lower right of the bar. The World is shared as is; this file only builds the small adapter
