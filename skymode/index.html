@@ -3408,8 +3408,8 @@ function drawSimple(g){const top=CHTOP(),bot=CHBOT(),S0=Math.max(120,Math.min(W-
  const fnQ=!!(window.EAWheel&&EAWheel.facesNorth&&EAWheel.facesNorth(ST.lat,mc0));CHFN=fnQ&&!!CHO.fn;
  const pos={},ret={};for(const b of chVis(jd)){pos[b.k]=n360(b.lon-z);if(b.spd<0)ret[b.k]=true}chNodes(pos,jd,z);
  const cus=chCu(cu,z);
- const MW=chMulti(jd,z);const RES=800*Math.min(4,Math.ceil(CHZ.s*(devicePixelRatio||1)*S0/800)),key=[MW?MW.key:'',RES,Math.round(jd*1440),ST.lat.toFixed(4),ST.lon.toFixed(4),ST.hsys,z.toFixed(3),JSON.stringify(CHO),ST.planets].join('|');
- if(window.EAWheel&&key!==CHSW.key&&key!==CHSW.pend){CHSW.pend=key;const svg=EAWheel.svg(MW?MW.chart:{pos:ST.planets?pos:{},ret,cusps:cus},swOpts()).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${RES}" height="${RES}" `).replace('width="100%" height="100%"','');
+ const MW=chMulti(jd,z);const RES=800*Math.min(4,Math.ceil(CHZ.s*(devicePixelRatio||1)*S0/800)),key=[MW?MW.key:'',RES,Math.round(jd*1440),ST.lat.toFixed(4),ST.lon.toFixed(4),ST.hsys,z.toFixed(3),JSON.stringify(CHO)].join('|');
+ if(window.EAWheel&&key!==CHSW.key&&key!==CHSW.pend){CHSW.pend=key;const svg=EAWheel.svg(MW?MW.chart:{pos,ret,cusps:cus},swOpts()).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${RES}" height="${RES}" `).replace('width="100%" height="100%"','');
   const im=new Image();im.onload=()=>{if(CHSW.pend===key){CHSW.img=im;CHSW.key=key;CHSW.pend=''}};im.onerror=()=>{CHSW.pend=''};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
  if(CHSW.img)g.drawImage(CHSW.img,cx-S/2,cy-S/2,S,S);
  const rot=cus?cus[1]:0,XY0=(L,r)=>{const t=rad(180+L-rot);return [cx+r*u*Math.cos(t),cy-r*u*Math.sin(t)]},XY=CHFN?(L,r)=>{const q=XY0(L,r);return [2*cx-q[0],q[1]]}:XY0;
@@ -3417,7 +3417,7 @@ function drawSimple(g){const top=CHTOP(),bot=CHBOT(),S0=Math.max(120,Math.min(W-
  CHCC=[cx,cy,77*u];
  /* a pinch-zoomed wheel grows over the chart text as the top layer (Gemini, Nov 15, all apps): the header fades while zoomed */
  document.body.classList.toggle('eawz',CHZ.s>1.02);
- CHHIT=[];if(ST.planets&&!MW)for(const b of chVis(jd)){const [x,y]=XY(n360(b.lon-z),160);CHHIT.push([b.k,x,y])}
+ CHHIT=[];if(!MW)for(const b of chVis(jd)){const [x,y]=XY(n360(b.lon-z),160);CHHIT.push([b.k,x,y])}
  chFnBtn(fnQ,cx,cy,S);
  chHead()}
 /* the compass follows the AS: just under the wheel on the AS side, or inside the wheel near its lower edge (Observatory pop-up: bottom 13%, 21% in) when there is no room */
@@ -3611,6 +3611,8 @@ $('illb').onclick=()=>{ILL.on=!ILL.on;illApply()};$('illr').addEventListener('in
 /* the App Tour */
 const TOURK=SW.map(x=>x[0]).filter(k=>k!=='atm'&&k!=='daystars');
 const TOUR={i:0,snap:null,el:null,wait:null};
+/* the tour empties the sky while it runs; if the app was closed mid-tour, give the sky back on the next opening (Gemini's chart came up with no planets, Dec 20) */
+try{const o=JSON.parse(localStorage.getItem('skymode-toursnap')||'null');if(o&&typeof o==='object'){for(const k of TOURK)if(typeof o[k]==='boolean')ST[k]=o[k];localStorage.removeItem('skymode-toursnap');K=null;save()}}catch(e){}
 const TSTEPS=[
  {t:'Welcome to Earthstrology Sky',p:'We’ll start with an empty sky and add one piece at a time. Leave anytime with the ×: your sky comes back as you had it, and the tour picks up where you stopped.'},
  {s:'#tbtn',t:'Track Sky',p:'With Track Sky on, the sky follows your phone as you point it around.',tap:'Tap it now to try it.',on:[]},
@@ -3635,7 +3637,7 @@ function tgTick(){if(!TOUR.el){tgSet(null);return}const S=TSTEPS[TOUR.i],ch=S.g|
 document.addEventListener('pointerdown',e=>{if(TG.el&&TG.el.contains(e.target))TG.used.add(TG.el)},true);
 function tourStart(fresh){if(TOUR.el)return;let i=0;try{i=fresh?0:+(localStorage.getItem('skymode-tour')||0)}catch(e){}if(!(i>0&&i<TSTEPS.length))i=0;
  closeSheets();calClose();if(ST.view==='chart'&&typeof chView==='function')chView('sky');
- TOUR.snap={};for(const k of TOURK)TOUR.snap[k]=ST[k];for(const k of TOURK)ST[k]=false;K=null;
+ TOUR.snap={};for(const k of TOURK)TOUR.snap[k]=ST[k];try{localStorage.setItem('skymode-toursnap',JSON.stringify(TOUR.snap))}catch(e){}for(const k of TOURK)ST[k]=false;K=null;
  const d=document.createElement('div');d.id='tour';d.innerHTML='<div id="tspot" class="none"></div><div id="tcard" role="dialog" aria-label="App Tour"><button class="x" aria-label="Leave the tour">×</button><h4></h4><p></p><div class="row"><span class="tn"></span><button data-tb="back">Back</button><button data-tb="next">Next</button></div></div>';
  document.body.appendChild(d);TOUR.el=d;clearInterval(TG.t);TG.t=setInterval(tgTick,250);d.querySelector('.x').onclick=()=>tourEnd(false);d.addEventListener('click',e=>{const b=e.target.closest('[data-tb]');if(!b)return;if(b.dataset.tb==='back')tourGo(TOUR.i-1);else if(TSTEPS[TOUR.i].end)tourEnd(true);else tourGo(TOUR.i+1)});
  for(let j=1;j<=i;j++)for(const k of TSTEPS[j].on||[])ST[k]=true;tourGo(i)}
@@ -3651,7 +3653,7 @@ function tourGo(i){i=Math.max(0,Math.min(TSTEPS.length-1,i));const back=i<TOUR.i
   if(S.tap){const f=()=>{setTimeout(()=>{if(S.after)S.after();if(TOUR.el&&TOUR.i===i)tourGo(i+1)},450)};t.addEventListener('click',f,true);TOUR.wait={el:t,f}}}
  else{sp.className='none';c.style.top='30%';c.style.bottom='auto'}setTimeout(tgTick,60)}
 function tourEnd(done){if(!TOUR.el)return;if(TOUR.wait){TOUR.wait.el.removeEventListener('click',TOUR.wait.f,true);TOUR.wait=null}
- TOUR.el.remove();TOUR.el=null;clearInterval(TG.t);tgSet(null);for(const k in TOUR.snap)ST[k]=TOUR.snap[k];TOUR.snap=null;K=null;save();sync();
+ TOUR.el.remove();TOUR.el=null;clearInterval(TG.t);tgSet(null);for(const k in TOUR.snap)ST[k]=TOUR.snap[k];TOUR.snap=null;try{localStorage.removeItem('skymode-toursnap')}catch(e){}K=null;save();sync();
  try{if(done)localStorage.removeItem('skymode-tour')}catch(e){}say(done?'Tour finished. Your sky is back as you had it.':'Tour paused. Tap the ⓘ button to pick up where you left off.',3500)}
 /* the ⓘ App Tour button glows when someone comes into the app, until it is first tapped (Gemini, Dec 20) */
 try{if(!localStorage.getItem('skymode-tourseen'))$('tourb').classList.add('tglow')}catch(e){}
