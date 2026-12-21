@@ -149,7 +149,7 @@ body.camon #globe{top:calc(env(safe-area-inset-top) + 112px)}
 body.night{filter:grayscale(1) sepia(1) saturate(9) hue-rotate(-40deg) brightness(.75)}
 .cc label{display:inline-flex;align-items:center;gap:6px;font-size:13px;margin:2px 8px 2px 0}.cc input[type=color]{width:34px;height:28px;padding:0;border:1px solid #6b5a3a;border-radius:6px;background:none}
 .corner{position:fixed;top:calc(env(safe-area-inset-top) + 8px);width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(10,12,22,.6);border:1px solid rgba(209,171,116,.35);z-index:2;display:flex;align-items:center;justify-content:center}.corner svg{width:26px;height:26px;stroke:var(--gold);fill:none;stroke-width:2;stroke-linecap:round}
-#night.corner{left:10px}#cbtn.corner{right:10px}#mubtn.corner{right:10px;top:calc(env(safe-area-inset-top) + 60px)}body.chartview #mubtn.corner{top:calc(env(safe-area-inset-top) + 8px)}#mubtn.on{background:rgba(209,171,116,.22)}#night[aria-pressed="true"]{background:rgba(255,90,74,.2)}body.chartview #cbtn{display:none}
+#chfn{position:fixed;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:rgba(10,12,22,.6);border:1px solid rgba(209,171,116,.35);z-index:2;display:flex;align-items:center;justify-content:center}#chfn[hidden],body:not(.chartview) #chfn{display:none}#chfn svg{width:22px;height:22px;stroke:#d1ab74;fill:none;stroke-width:1.6;color:#d1ab74}#chfn.op{background:rgba(232,196,106,.2);border-color:#e8c46a}#chfn.op svg{stroke:#e8c46a;color:#e8c46a}#night.corner{left:10px}#cbtn.corner{right:10px}#mubtn.corner{right:10px;top:calc(env(safe-area-inset-top) + 60px)}body.chartview #mubtn.corner{top:calc(env(safe-area-inset-top) + 8px)}#mubtn.on{background:rgba(209,171,116,.22)}#night[aria-pressed="true"]{background:rgba(255,90,74,.2)}body.chartview #cbtn{display:none}
 .flipov{right:62px!important}.camtag{left:62px!important}#snapchip{left:62px!important;max-width:calc(100% - 124px)!important}body.globeon #snapchip{max-width:calc(100% - 124px)!important}
 #globe{top:calc(env(safe-area-inset-top) + 112px)!important}#chhead{left:60px!important;right:60px!important}
 .bar .ic{width:calc((100vw - 12px)/7);max-width:58px;min-height:48px}.bar .ic svg,.bar .ic canvas{width:32px!important;height:32px!important}
@@ -258,7 +258,7 @@ body.night{filter:grayscale(1) sepia(1) saturate(9) hue-rotate(-40deg) brightnes
 <div class="camtag" id="camtag" aria-live="polite">Camera</div>
 <button class="stopov" id="stopov" aria-label="Stop recording"><i></i>Stop</button>
 <nav class="subbar" id="subbar" hidden aria-label="Sub-menu"></nav>
-<button class="corner ic" id="mubtn" data-mu aria-label="Music" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button><button class="corner ic" id="cbtn" aria-label="Camera" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 8.5a2 2 0 0 1 2-2h2.5L9 4.5h6l1.5 2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+<button class="ic" id="chfn" hidden aria-pressed="false" aria-label="Facing North" title="Facing North: mirror the chart so the east is on the right, as the sky looks facing north from the Southern Hemisphere"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z" fill="currentColor" stroke-linejoin="round"/></svg></button><button class="corner ic" id="mubtn" data-mu aria-label="Music" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button><button class="corner ic" id="cbtn" aria-label="Camera" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 8.5a2 2 0 0 1 2-2h2.5L9 4.5h6l1.5 2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
 <nav class="bar" aria-label="Sky Mode">
  <button class="f ic" id="chbtn" aria-label="Chart: tap for the chart wheel, hold for Charts" aria-pressed="false"><svg class="skyi" viewBox="0 0 24 24"><path d="M2.5 18.5h19"/><path d="M5 18.5a7 7 0 0 1 14 0"/><path d="M12 3.2l1 2.3 2.4.2-1.8 1.6.6 2.4L12 8.4l-2.2 1.3.6-2.4-1.8-1.6 2.4-.2z" style="stroke-width:1.3"/></svg><svg class="chi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2"/><path d="M2.5 12h4M17.5 12h4M12 2.5v4M12 17.5v4M5.3 5.3l2.6 2.6M16.1 16.1l2.6 2.6M18.7 5.3l-2.6 2.6M7.9 16.1l-2.6 2.6"/></svg></button>
  <button class="f ic sv" id="tbtn" aria-label="Track Sky: the sky follows the phone" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="8.5" y="4" width="7" height="16" rx="1.6"/><path d="M11 17.2h2"/><path d="M5.6 8.5a5 5 0 0 0 0 7M3 6.5a8 8 0 0 0 0 11M18.4 8.5a5 5 0 0 1 0 7M21 6.5a8 8 0 0 1 0 11" style="stroke-width:1.5"/></svg></button>
@@ -3226,8 +3226,8 @@ let CHMW=null,CHMWK='',CHHIT=[];
    on the subsolar point and the terminator divides day from night. Aspects: Major, Minor (Major And Minor), Midpoints (Main's
    Symmetry: midpoint pictures A/B = C, colored by harmonic), or None, which makes the Earth large. ---- */
 const SWDEF={el:[null,null,null,null],band:null,bg:null,glyEl:true,pc:'gold',pcv:2,sg:'#e8c46a',pg:'#e8c46a'};
-const CHO={etx:'gray',nl:true,asp:'major',style:'basic',theme:'dark',rs:'signs',dec:'',bnd:'',hide:[],tab:'data',at:{},earth:'small',sw:JSON.parse(JSON.stringify(SWDEF))};
-try{const o=REMEMBER?JSON.parse(localStorage.getItem('skymode-chart')||'{}'):{};if(o.etx==='real')CHO.etx='real';if(o.nl===false)CHO.nl=false;if(o.at&&typeof o.at==='object')for(const k in o.at){const v=o.at[k];if(/^_?[a-z]{3,14}$/.test(k)&&(v===false||(typeof v==='number'&&v>=0&&v<=15)))CHO.at[k]=v}/* every chart opens at Major aspects with a small Earth (Gemini, Nov 13, all apps): not remembered */if(o.style==='ea')CHO.style='ea';if(o.theme==='dark')CHO.theme='dark';CHO.theme='dark';/* Night only for now (Gemini, Dec 20) */if(o.rs==='houses')CHO.rs='houses';if(Array.isArray(o.hide))CHO.hide=o.hide.filter(k=>typeof k==='string'&&/^[A-Za-z]{2,10}$/.test(k));if(/^(chaldean|element|modern)$/.test(o.dec))CHO.dec=o.dec;if(/^(egyptian|ptolemaic)$/.test(o.bnd))CHO.bnd=o.bnd;
+const CHO={fn:false,etx:'gray',nl:true,asp:'major',style:'basic',theme:'dark',rs:'signs',dec:'',bnd:'',hide:[],tab:'data',at:{},earth:'small',sw:JSON.parse(JSON.stringify(SWDEF))};
+try{const o=REMEMBER?JSON.parse(localStorage.getItem('skymode-chart')||'{}'):{};if(o.etx==='real')CHO.etx='real';if(o.nl===false)CHO.nl=false;if(o.at&&typeof o.at==='object')for(const k in o.at){const v=o.at[k];if(/^_?[a-z]{3,14}$/.test(k)&&(v===false||(typeof v==='number'&&v>=0&&v<=15)))CHO.at[k]=v}/* every chart opens at Major aspects with a small Earth (Gemini, Nov 13, all apps): not remembered */if(o.style==='ea')CHO.style='ea';if(o.theme==='dark')CHO.theme='dark';CHO.theme='dark';/* Night only for now (Gemini, Dec 20) */if(o.rs==='houses')CHO.rs='houses';if(o.fn===true)CHO.fn=true;if(Array.isArray(o.hide))CHO.hide=o.hide.filter(k=>typeof k==='string'&&/^[A-Za-z]{2,10}$/.test(k));if(/^(chaldean|element|modern)$/.test(o.dec))CHO.dec=o.dec;if(/^(egyptian|ptolemaic)$/.test(o.bnd))CHO.bnd=o.bnd;
  const h=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v),w=o.sw;if(w){if(Array.isArray(w.el)&&w.el.length===4)CHO.sw.el=w.el.map(c=>h(c)?c:null);for(const k of ['band','bg','sg','pg'])if(h(w[k]))CHO.sw[k]=w[k];if(w.pcv===2&&/^(gold|planet|element|one)$/.test(w.pc))CHO.sw.pc=w.pc;else if(w.glyEl===false)CHO.sw.pc='one';if(w.glyEl===false)CHO.sw.glyEl=false}}catch(e){}
 const chSave=()=>{try{localStorage.setItem('skymode-chart',JSON.stringify(CHO))}catch(e){}};
 const ETXI={};let CHE={key:'',cv:null};
@@ -3389,11 +3389,11 @@ function swOpts(){const S=CHO.sw,col={};if(S.el.some(Boolean))col.el=S.el.slice(
  const pics=CHO.asp==='sym'?p=>{const P=Object.keys(p).filter(k=>k!=='SNode').map(k=>({k,lon:p[k]}));return chPictures(P).map(q=>({a:q.a.k,b:q.b.k,c:q.c.k,color:chFamCol(q.fn)}))}:null;
  if(S.pc==='one')col.gold=S.pg;const pcol=S.pc==='element'?'element':S.pc==='planet'?'planet':'gold',o={theme:CHO.theme,planetColors:pcol,colors:col,glyph:swGlyph,sign,aspects:asp,label:'Chart wheel'};o.ringStyle=CHO.rs;
  /* SIMPLE WHEEL on the phone (Gemini, Dec 20, as Main's Simple Wheel): the house ring only; Whole Sign or Natural Zodiac keep the sign ring and drop the house ring */
- if(ST.hsys==='whole'||ST.hsys==='natural'){o.signRing=true;o.cuspRing=false}else o.signRing=false;o.cuspBand=26;o.cuspScale=1.45;/* thicker cusp ring, larger cusp text on the phone (Gemini Dec 20; Leo PR 547) */
+ if(ST.hsys==='whole'||ST.hsys==='natural'){o.signRing=true;o.cuspRing=false}else o.signRing=false;o.cuspBand=26;o.cuspScale=1.45;if(CHFN)o.facingNorth=true;/* thicker cusp ring, larger cusp text on the phone (Gemini Dec 20; Leo PR 547) */
  /* the Lunar Nodes on Sky's charts (Gemini, Nov 18): the shared wheel draws them only when listed; Displayed Planets still hides either */
  o.planets=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto','Node','SNode'].filter(k=>!CHO.hide.includes(k));if(CHO.asp==='custom'){const T={};for(const A of (EAWheel.ASPECTS||[]))T[A.key]=chAtV(A);o.aspectTypes=T;delete o.aspects}if(!(CHR.rings&&CHR.rings.length)&&!CHR.mode){if(CHO.dec)o.decans=CHO.dec;if(CHO.bnd)o.bounds=CHO.bnd}if(pics)o.pictures=pics;return o}
 /* pinch to zoom and drag to pan the wheel (Gemini: imperative on mobile); double tap goes back to fit */
-const CHZ={s:1,x:0,y:0};
+const CHZ={s:1,x:0,y:0};let CHFN=false;
 function chZoom(f,px,py){const s0=CHZ.s,s1=Math.max(1,Math.min(6,s0*f)),top=CHTOP(),bot=66,ox=W/2,oy=top+(H-top-bot)/2,k=s1/s0;
  CHZ.x=(px-ox)-(px-ox-CHZ.x)*k;CHZ.y=(py-oy)-(py-oy-CHZ.y)*k;CHZ.s=s1;if(s1===1){CHZ.x=0;CHZ.y=0}chClamp()}
 function chClamp(){const m=Math.max(0,(CHZ.s-1))*Math.min(W,H)*.55;CHZ.x=Math.max(-m,Math.min(m,CHZ.x));CHZ.y=Math.max(-m,Math.min(m,CHZ.y))}
@@ -3401,25 +3401,31 @@ function chPan(dx,dy){if(CHZ.s<=1)return;CHZ.x+=dx;CHZ.y+=dy;chClamp()}
 function chReset(){CHZ.s=1;CHZ.x=0;CHZ.y=0}
 function drawSimple(g){const top=CHTOP(),bot=CHBOT(),S0=Math.max(120,Math.min(W-12,H-top-bot-4)),S=S0*CHZ.s,cx=W/2+CHZ.x,cy=Math.max(top+S0/2,(H-bot)/2)+CHZ.y,/* centred on the screen (Gemini, Dec 20), never under the title */jd=K.jd,z=K.z,u=S/400,TH=(window.EAWheel&&EAWheel.themes[CHO.theme])||{bg:'#0b0f26'};
  g.fillStyle=CHO.theme==='light'?'#e6e8ec':(ST.night?'#0a0202':'#05070f');g.fillRect(0,0,W,H);
- let cu=null;try{cu=houseSystem(cuspsFor(jd,ST.lat,ST.lon),ST.hsys)}catch(e){}
+ let cu=null,mc0=null;try{const c0=cuspsFor(jd,ST.lat,ST.lon);mc0=c0[10];cu=houseSystem(c0,ST.hsys)}catch(e){}
+ /* FACING NORTH (Gemini; Leo's shared rule): only for charts whose Midheaven culminates north of the place (EAWheel.facesNorth); the compass toggles it */
+ const fnQ=!!(window.EAWheel&&EAWheel.facesNorth&&EAWheel.facesNorth(ST.lat,mc0));CHFN=fnQ&&!!CHO.fn;
  const pos={},ret={};for(const b of chVis(jd)){pos[b.k]=n360(b.lon-z);if(b.spd<0)ret[b.k]=true}chNodes(pos,jd,z);
  const cus=chCu(cu,z);
  const MW=chMulti(jd,z);const RES=800*Math.min(4,Math.ceil(CHZ.s*(devicePixelRatio||1)*S0/800)),key=[MW?MW.key:'',RES,Math.round(jd*1440),ST.lat.toFixed(4),ST.lon.toFixed(4),ST.hsys,z.toFixed(3),JSON.stringify(CHO),ST.planets].join('|');
  if(window.EAWheel&&key!==CHSW.key&&key!==CHSW.pend){CHSW.pend=key;const svg=EAWheel.svg(MW?MW.chart:{pos:ST.planets?pos:{},ret,cusps:cus},swOpts()).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${RES}" height="${RES}" `).replace('width="100%" height="100%"','');
   const im=new Image();im.onload=()=>{if(CHSW.pend===key){CHSW.img=im;CHSW.key=key;CHSW.pend=''}};im.onerror=()=>{CHSW.pend=''};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
  if(CHSW.img)g.drawImage(CHSW.img,cx-S/2,cy-S/2,S,S);
- const rot=cus?cus[1]:0,XY=(L,r)=>{const t=rad(180+L-rot);return [cx+r*u*Math.cos(t),cy-r*u*Math.sin(t)]};
- const ER={small:30,large:44}[CHO.earth];   /* large stays inside the aspect circle (radius 56; Gemini, Nov 13) */if(ER)chEarth(g,cx,cy,ER*u,(L,r)=>XY(L-z,r/u),rot);
+ const rot=cus?cus[1]:0,XY0=(L,r)=>{const t=rad(180+L-rot);return [cx+r*u*Math.cos(t),cy-r*u*Math.sin(t)]},XY=CHFN?(L,r)=>{const q=XY0(L,r);return [2*cx-q[0],q[1]]}:XY0;
+ const ER={small:30,large:44}[CHO.earth];   /* large stays inside the aspect circle (radius 56; Gemini, Nov 13) */if(ER){if(CHFN){g.save();g.translate(2*cx,0);g.scale(-1,1)}chEarth(g,cx,cy,ER*u,(L,r)=>XY0(L-z,r/u),rot);if(CHFN)g.restore()}
  CHCC=[cx,cy,56*u];
  /* a pinch-zoomed wheel grows over the chart text as the top layer (Gemini, Nov 15, all apps): the header fades while zoomed */
  document.body.classList.toggle('eawz',CHZ.s>1.02);
  CHHIT=[];if(ST.planets&&!MW)for(const b of chVis(jd)){const [x,y]=XY(n360(b.lon-z),160);CHHIT.push([b.k,x,y])}
+ chFnBtn(fnQ,cx,cy,S);
  chHead()}
+/* the compass follows the AS: just under the wheel on the AS side, or inside the wheel near its lower edge (Observatory pop-up: bottom 13%, 21% in) when there is no room */
+function chFnBtn(q,cx,cy,S){const b=$('chfn');if(!b)return;const show=q&&CHZ.s<=1.02;b.hidden=!show;if(!show)return;const bs=40,out=cy+S/2+8+bs<=H-CHBOT()-4,x=out?(CHFN?cx+S/2-bs-6:cx-S/2+6):(CHFN?cx+S/2-.21*S-bs:cx-S/2+.21*S),y=out?cy+S/2+8:cy+S/2-.13*S-bs;/* just below the wheel under the AS when the screen has room (as Main, under the AS arrowhead), so it never covers a planet */b.style.left=Math.round(x)+'px';b.style.top=Math.round(y)+'px';b.classList.toggle('op',CHFN);b.setAttribute('aria-pressed',CHFN)}
 /* wheel colors (Gemini, Nov 13): the four element colors, the outer band, the wheel, and the glyphs (element colors, or one color each) */
 function swDefaults(){const T=(window.EAWheel&&EAWheel.themes[CHO.theme])||{el:['#a8382f','#2f6b53','#9a7333','#33408f'],ringA:'#8f939c',bg:'#f7f8fa'};return Object.assign({band:T.ringA||T.band},T)}
 $('charts').addEventListener('input',e=>{const t=e.target,m=/^ccf(\d)$/.exec(t.id),S=CHO.sw;if(m)S.el[+m[1]]=t.value;else if(t.id==='ccband')S.band=t.value;else if(t.id==='ccdisc')S.bg=t.value;else if(t.id==='ccsg')S.sg=t.value;else if(t.id==='ccpg')S.pg=t.value;else return;chSave()});
 $('charts').addEventListener('click',e=>{if(e.target.id==='ccreset'){CHO.sw=JSON.parse(JSON.stringify(SWDEF));chSave();chCenterUI()}else if(e.target.dataset.cpc){CHO.sw.pc=e.target.dataset.cpc;chSave();chCenterUI()}});
 chCenterUI();
+$('chfn').addEventListener('click',()=>{CHO.fn=!CHO.fn;chSave()});
 $('chtheme').addEventListener('click',()=>{CHO.theme=CHO.theme==='light'?'dark':'light';chSave();chCenterUI()});
 
 /* ---- the chart header (Gemini, Nov 13): a star to favorite any chart, saved or not; Edit and Clear once a chart is cast;
