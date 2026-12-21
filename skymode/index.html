@@ -957,17 +957,21 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
  /* a stellium too big for its house widens the house (Gemini, Nov 24, the AstroGold way): its glyphs keep (nearly) their size, the block runs
     past the next cusp, and that cusp line bends around the block's far side. Cusp lines go in as placeholders, finished once the bands know. */
  const CUSPL={},BENT={},AXW=opts.axisWidth||1.2;   /* angular cusp lines 1.2 (Gemini, Nov 24: 1.8 was too thick beside the 0.7 cusps) */
+ /* CUSP LABELS KEEP THEIR SPACE (Gemini, Dec 20, global): a cusp whose neighbors are close writes its degree, sign and minutes smaller,
+    so a little room always stays between the labels on the ring; down to 55% of the full size */
+ const CFIT={};if(cu){const hs0=sty==='houses',CK0=(hs0?opts.cuspTextScale:opts.cuspScale)||1,rc0=hs0?(R0+R1)/2:RC,ext=(hs0?4.2*(opts.cuspGap||CK0*CK0):4.4*CK0)+(hs0?11:9.5)*CK0*1.15/rc0*57.3;
+  for(let i=1;i<=12;i++){const g=Math.min(n360(cu[i%12+1]-cu[i]),n360(cu[i]-cu[(i+10)%12+1]));CFIT[i]=Math.max(.5,Math.min(1,(g-3)/(2*ext)))}}
  if(cu){for(let i=1;i<=12;i++){const ax=(i===1||i===4||i===7||i===10)?(angles&&!cu.even&&!((i===1||i===7)&&cu.hideAS)&&!((i===4||i===10)&&cu.hideMC))||onAx(cu[i]):false,a=xy(cu[i],RP),b=xy(cu[i],RI),a0=xy(cu[i],R1);
    const lx=ax||opts.cuspsLikeAxes;   /* opts.cuspsLikeAxes (Simple, Gemini Dec 9): every house cusp drawn like the angles */
    CUSPL[i]={a,b,ax,st:`stroke="${lx?T.axis:T.line}" stroke-width="${ax?AXW:lx?.5:.7}"`};h+=`\u0001C${i}\u0001<line x1="${f(a0[0])}" y1="${f(a0[1])}" x2="${f(a[0])}" y2="${f(a[1])}" stroke="${lx?T.axis:T.line}" stroke-width="${ax?AXW:lx?.5:.7}" opacity=".35"/>`;
    /* cusp labels (Gemini, Nov 23: "Always deg on left, minutes on right"): Degree, Sign, Minutes read left to right on every cusp, as in
        AstroGold, whichever way the wheel turns (Facing North too). The 1st and 7th cusps (AS and DS) stack degree above, minutes below
        ("1st and 7th... degrees above, minutes below") */
-   const hs=sty==='houses',CK=(hs?opts.cuspTextScale:opts.cuspScale)||1,rc=hs?(R0+R1)/2:RC,sp0=hs?4.2*(opts.cuspGap||CK*CK):4.4*CK,q=dms(cu[i]),e0=xy(cu[i]-sp0,rc),e1=xy(cu[i]+sp0,rc),dx=e1[0]-e0[0],dy=e1[1]-e0[1],sp=((i===1||i===7)&&!cu.even?dy<0:Math.abs(dx)>.02*Math.abs(dy)?dx<0:dy<0)?-sp0:sp0,pd=xy(cu[i]-sp,rc),
+   const hs=sty==='houses',CK=((hs?opts.cuspTextScale:opts.cuspScale)||1)*(CFIT[i]||1),rc=hs?(R0+R1)/2:RC,sp0=hs?4.2*(opts.cuspGap||CK*CK):4.4*CK,q=dms(cu[i]),e0=xy(cu[i]-sp0,rc),e1=xy(cu[i]+sp0,rc),dx=e1[0]-e0[0],dy=e1[1]-e0[1],sp=((i===1||i===7)&&!cu.even?dy<0:Math.abs(dx)>.02*Math.abs(dy)?dx<0:dy<0)?-sp0:sp0,pd=xy(cu[i]-sp,rc),
     /* the metal cusp ring is light at the top and dark at the bottom, so its text turns white past the middle */
     dk=MET&&!T.metLight&&(pd[1]+ME)/(2*ME)>.55,cI=BLU?(opts.theme==='dark'?'#ffffff':T.ink):MET?(dk?'#ffffff':'#14161b'):hs?(opts.cuspTextInk==='el'?cEl[q.s%4]:opts.cuspTextInk||null):cIn,cE=BLU?T.el:MET?(dk?ELD:ELC):hs?T.el:cEl,ps=xy(cu[i]-.1,rc),pm=xy(cu[i]+sp,rc),cc=ax?T.axis:T.soft;
    if(hs&&!(ax&&opts.ringAxes===false)){const t0=xy(cu[i],R0),t1=xy(cu[i],R1);h+=`<line x1="${f(t0[0])}" y1="${f(t0[1])}" x2="${f(t1[0])}" y2="${f(t1[1])}" stroke="${ax?T.axis:T.ringEdge}" stroke-width="${ax?1.6:.6}" opacity=".5"/>`}
-   if(!NCB)h+=txd(T,opts,q.d+'°',pd[0],pd[1],(hs?11:9.5)*CK,cI||(ax?T.axis:ink),ax?800:600)+sgb(q.s,ps[0],ps[1],(hs?13:10.5)*CK,cE[q.s%4])+tx(String(q.m).padStart(2,'0')+'′',pm[0],pm[1],(hs?9:8)*CK,cI||cc,ax?700:400);
+   if(!NCB)h+=txd(T,opts,q.d+'°',pd[0],pd[1],(hs?11:9.5)*CK,cI||(ax?T.axis:ink),ax&&!BLU?800:600)+sgb(q.s,ps[0],ps[1],(hs?13:10.5)*CK,cE[q.s%4])+tx(String(q.m).padStart(2,'0')+'′',pm[0],pm[1],(hs?9:8)*CK,cI||cc,ax&&!BLU?700:400);   /* phone wheel (blue cusp ring): the angles are not bold, so their numbers breathe (Gemini, Dec 20) */
    if(!big&&opts.houseNums!==false){const nx=cu[i%12+1],mid=cu[i]+n360(nx-cu[i])/2,n=xy(mid,(RH+RI)/2);h+=tx(i,n[0],n[1],8.5,T.soft,600)}}
   /* Gemini, Nov 18 (global): arrowheads on the AS and MC ends of the angle lines, as on the Device wheel, instead of dots */
   /* an AS or MC axis that is not a cusp: its own line, across the planet zone and faintly out to the zodiac ring */
