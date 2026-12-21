@@ -864,7 +864,7 @@ let UID=0;
    ring colors (silver, then blue). The main chart, the innermost, keeps its gold. */
 const KIND={natal:{dark:'#f5c35c',light:'#b08524'},transit:{dark:'#d6dae2',light:'#6b7280'},progressed:{dark:'#8fb8ff',light:'#2f5fb3'},solararc:{dark:'#86d9a5',light:'#2e8b57'}};
 function ringCol(r,i,th,rc){return r.color||(KIND[r.kind]&&KIND[r.kind][th==='dark'?'dark':'light'])||(rc||[])[i]}
-function svg(chart,opts){const u='w'+(++UID).toString(36),o=svg0(chart,opts).replace(/(id="|url\(#)(eaw(?:bz|gg|glow|bold|cb|cm))\b/g,'$1$2'+u);return opts&&opts.facingNorth?mirror(o):o}
+function svg(chart,opts){const u='w'+(++UID).toString(36),o=svg0(chart,opts).replace(/(id="|url\(#)(eaw(?:bz|gg|glow|bold|cb|cm|er))\b/g,'$1$2'+u);return opts&&opts.facingNorth?mirror(o):o}
 /* Facing North (Gemini, Nov 22, global, for southern-hemisphere charts): in the south the Sun and Moon arc across the northern sky, so
    someone facing them sees the east on the right with the Midheaven overhead. opts.facingNorth mirrors the whole wheel left to right
    about its center (Ascendant on the right); words, degree numbers, planet glyphs and sign images are turned back so they still read.
@@ -1210,7 +1210,12 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
   if(opts.aspectStyle!=='plain')aspStyle(A,pp,opts.theme==='dark');
   h+=`<line class="eawa"${PINS?' opacity=".22"':''} x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${A.color||T.line}" stroke-width="${f((A.width!=null?A.width:A.minor?.6:1.1)*(big?1.4:1))}"><title>${A.a} ${A.name||A.angle+'°'} ${A.b}${A.orb!=null?' · orb '+Math.floor(A.orb)+'°'+String(Math.round(A.orb%1*60)).padStart(2,'0')+"'":''}</title></line>`}}
  /* the Earth in the center, over the aspect lines (Gemini, Nov 13): Small or Large; Large still leaves a ring of aspect lines */
- if(opts.earth){const er=f(RI*(opts.earth==='large'?.6:.3));h+=`<g pointer-events="none">${opts.earthSVG?opts.earthSVG(+er):`<circle r="${er}" fill="#24497e" stroke="${T.ringEdge}" stroke-width=".8"/>`}</g>`}
+ if(opts.earth){const er=f(RI*(opts.earth==='large'?.6:.3));h+=`<g pointer-events="none">${opts.earthSVG?opts.earthSVG(+er):`<circle r="${er}" fill="#24497e" stroke="${T.ringEdge}" stroke-width=".8"/>`}</g>`
+  /* GOLD EARTH RING (Gemini, Dec 21, global, "a special Christmas present"): the Earth is wrapped in a gold ring like the outer bezel,
+     bright on the Sun's side and darker on the night side, so it stands out against the aspect lines. opts.earthRing:false leaves it off */
+  if(opts.earthRing!==false){const k=+er/200,rw=opts.earth==='large'?1.6:1.1,rr=+er+rw/2,th=Math.atan2(sun[1],sun[0]),gp=P.Sun!=null?(opts.earthGap!=null?+opts.earthGap:17)*Math.PI/180:0,   /* THE SUN AS A JEWEL (Gemini, Dec 21, final pick 17°): the ring stops short of the overhead Sun on either side (opts.earthGap, degrees each way); plain ends, no taper */
+   arcD=(r,st)=>gp?`<path d="M${f(r*Math.cos(th+gp))} ${f(r*Math.sin(th+gp))}A${f(r)} ${f(r)} 0 1 1 ${f(r*Math.cos(th-gp))} ${f(r*Math.sin(th-gp))}" fill="none" ${st}/>`:`<circle r="${f(r)}" fill="none" ${st}/>`,rim=opts.earthRing==='gold'?['#f7dd8e','#e6bf5c','#e6bf5c','#c9a24a']:C.rim||C.bezel||T.rim;   /* 'gold' = full gold all around; default = the bezel's gold to dark */
+   h+=`<defs><linearGradient id="eawer" gradientUnits="userSpaceOnUse" x1="${f(sun[0]*k)}" y1="${f(sun[1]*k)}" x2="${f(-sun[0]*k)}" y2="${f(-sun[1]*k)}">${rim.map((c,i)=>`<stop offset="${[0,.3,.6,1][i]}" stop-color="${c}"/>`).join('')}</linearGradient></defs><g pointer-events="none">${arcD(rr,`stroke="url(#eawer)" stroke-width="${rw}" stroke-linecap="round"`)}${arcD(rr+rw/2+.25,`stroke="#000" stroke-opacity=".45" stroke-width=".5"`)}${arcD(rr-rw/2-.2,`stroke="#000" stroke-opacity=".35" stroke-width=".4"`)}</g>`}}
  /* pinned aspects (Gemini, Nov 25, from the Aspect Grid; Anu's Solar Return look): drawn over the Earth with a soft glow, the rest dimmed */
  if(PINS){h+=`<g class="eawpin" pointer-events="none">`+opts.pins.map(q=>{const a=xy(q.a,RI-2),b=xy(q.b,RI-2),c=q.color||T.gold,lc=LIT(c,.3),hc=LIT(c,.7),L=`x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"`;return `<line ${L} stroke="${c}" stroke-width="${big?18:14}" stroke-opacity=".2" stroke-linecap="round"/><line ${L} stroke="${lc}" stroke-width="${big?9:7}" stroke-opacity=".45" stroke-linecap="round"/><line ${L} stroke="${lc}" stroke-width="${big?3.8:3}" stroke-linecap="round"/><line ${L} stroke="${hc}" stroke-width="${big?1.2:.9}" stroke-opacity=".75" stroke-linecap="round"/><circle cx="${f(a[0])}" cy="${f(a[1])}" r="5" fill="${lc}" opacity=".35"/><circle cx="${f(b[0])}" cy="${f(b[1])}" r="5" fill="${lc}" opacity=".35"/><circle cx="${f(a[0])}" cy="${f(a[1])}" r="2.8" fill="${lc}"/><circle cx="${f(b[0])}" cy="${f(b[1])}" r="2.8" fill="${lc}"/>`}).join('')+`</g>`}
  /* the set name is spoken to screen readers, not written on the chart (Gemini, Nov 15); showSetLabel writes it */
@@ -3278,9 +3283,7 @@ function chGlow(g,x,y,col,core,r,gl){const G=g.createRadialGradient(x,y,0,x,y,gl
  g.fillStyle=core;g.strokeStyle=col;g.lineWidth=1.2;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke()}
 function chEarth(g,cx,cy,rEa,XY,AS){const jd=K.jd,gm=n360(280.46061837+360.98564736629*(jd-2451545)),sb=K.bodies.find(b=>b.k==='Sun'),sunL=n360(sb?sb.lon:0),south=ST.lat<0;
  const P=(L)=>{const [x,y]=XY(L,1);return [x-cx,y-cy]},[dx,dy]=P(90),[sx,sy]=P(sunL),dpr=Math.min(2,devicePixelRatio||1),n=Math.max(64,Math.min(520,Math.round(2*rEa*dpr/.98)));
- /* the atmosphere's soft blue glow */
- const gl=rEa*1.13,AG=g.createRadialGradient(cx,cy,0,cx,cy,gl),k0=rEa/gl;AG.addColorStop(0,'rgba(127,178,255,0)');AG.addColorStop(Math.max(0,k0-.001),'rgba(127,178,255,0)');AG.addColorStop(k0,'rgba(127,178,255,.55)');AG.addColorStop(Math.min(1,k0+.03),'rgba(95,143,255,.28)');AG.addColorStop(1,'rgba(63,111,255,0)');
- g.fillStyle=AG;g.beginPath();g.arc(cx,cy,gl,0,7);g.fill();
+ /* no blue atmosphere glow (Gemini, Dec 21, global: the gold Earth ring replaces it) */
  const cv=chEarthImg(n,gm,sunL,south,dx,dy,sx,sy),sz=2*rEa/.98;g.drawImage(cv,cx-sz/2,cy-sz/2,sz,sz);
  const B=chEB(gm,dx,dy),k=Math.max(.55,Math.min(1.3,rEa/120));
  /* the Sun's glow on the subsolar point; behind the Earth only the glow shows at the edge */
@@ -3295,7 +3298,12 @@ function chEarth(g,cx,cy,rEa,XY,AS){const jd=K.jd,gm=n360(280.46061837+360.98564
  /* the poles (a quarter of the place dot: Gemini, Nov 15, all apps), and the chart's place: red on the Realistic Earth, blue on the Gray */
  for(const la of [90,-90]){const p=chEP(la,0,B,south);if(p)chGlow(g,cx+p[0]*rEa,cy+p[1]*rEa,'#ffffff','#ffffff',.8*k,2.75*k)}
  const pp=chEP(ST.lat,ST.lon,B,south);if(pp){const real=CHO.etx==='real';chGlow(g,cx+pp[0]*rEa,cy+pp[1]*rEa,real?'#ff4a3d':'#5fb4ff',real?'#ffd9d4':'#d9eeff',3.2*k,11*k)}
- g.strokeStyle='rgba(233,220,192,.55)';g.lineWidth=1;g.beginPath();g.arc(cx,cy,rEa,0,7);g.stroke()}
+ /* GOLD EARTH RING (Gemini, Dec 21, global; Leo's shared opts.earthRing, Device #554): half the bezel's thickness, gold on the Sun's side
+    to dark on the night side, stopping 17 deg short of the overhead Sun on each side, plain ends */
+ {const rw=Math.max(1.2,rEa*(CHO.earth==='large'?.027:.037)),rr=rEa+rw/2,sl0=Math.hypot(sx,sy)||1,ux=sx/sl0,uy=sy/sl0,th=Math.atan2(uy,ux),gp=17*Math.PI/180,
+   RG=g.createLinearGradient(cx+ux*rr,cy+uy*rr,cx-ux*rr,cy-uy*rr);[['#fff3c8',0],['#e6bf5c',.3],['#7d6a45',.6],['#3a3a3d',1]].forEach(([c,o])=>RG.addColorStop(o,c));
+  const arc=(r,st,w)=>{g.strokeStyle=st;g.lineWidth=w;g.beginPath();g.arc(cx,cy,r,th+gp,th-gp+2*Math.PI);g.stroke()};
+  g.save();g.lineCap='round';arc(rr,RG,rw);g.lineCap='butt';arc(rr+rw/2+rw*.23,'rgba(0,0,0,.45)',rw*.45);arc(rr-rw/2-rw*.18,'rgba(0,0,0,.35)',rw*.36);g.restore()}}
 /* Main's aspects (ASPG) and orbs (the Aspect Grid's defaults, plus 2° for the Sun and Moon) */
 const CHASP=[['Sextile',60,'#4a5bb0',1,6],['Square',90,'#9c3f4c',1,8],['Trine',120,'#4a5bb0',1,8],['Opposite',180,'#9c3f4c',1,8],['Semisextile',30,'#6aa38a',2,2],['Semisquare',45,'#c4a077',2,2],['Sesquiquadrate',135,'#d38c98',2,2],['Quincunx',150,'#6aa38a',2,3]];
 function chAspects(P){const out=[],minor=CHO.asp==='minor';for(let i=1;i<P.length;i++)for(let j=0;j<i;j++){const a=P[i],b=P[j];let d=Math.abs(n360(a.lon)-n360(b.lon));if(d>180)d=360-d;
