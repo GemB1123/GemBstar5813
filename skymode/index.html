@@ -3714,7 +3714,7 @@ function txTog(){TXI=(TXI+1)%3;try{localStorage.setItem('skymode-text',TXI)}catc
 function remUI(){const on=REMEMBER_NOW();$('remb').setAttribute('aria-pressed',on);for(const b of document.querySelectorAll('.remf [data-rem="tog"]')){b.textContent='Keep My Setup: '+(on?'On':'Off');b.setAttribute('aria-checked',on)}}
 function remTog(){const on=!REMEMBER_NOW();try{localStorage.setItem('skymode-remember',on?'1':'0')}catch(e){}remUI();say(on?'Keep My Setup is on: your setup will be here next time.':'Keep My Setup is off: next time Sky opens at its defaults, with your place and calibration.',4000)}
 function remDef(b,label){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to restore';setTimeout(()=>{b.dataset.sure='';b.textContent=label},3500);return}
- try{const keep={lat:ST.lat,lon:ST.lon,place:ST.place,tz:ST.tz};for(const k of ['skymode-chart','skymode-illum','skymode-tour'])localStorage.removeItem(k);localStorage.setItem('skymode',JSON.stringify(keep));localStorage.setItem('skymode-opened','1')}catch(e){}
+ try{const keep={lat:ST.lat,lon:ST.lon,place:ST.place,tz:ST.tz};for(const k of ['skymode-chart','skymode-illum','skymode-tour','skymode-easeen','skymode-tourseen'])localStorage.removeItem(k);localStorage.setItem('skymode',JSON.stringify(keep));localStorage.setItem('skymode-opened','1')}catch(e){}
  location.reload()}
 $('remb').onclick=remTog;$('defb').onclick=()=>remDef($('defb'),'Restore Defaults');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rem]');if(!b)return;e.stopPropagation();if(b.dataset.rem==='inst'){if(window.EAInstall)EAInstall.open()}else if(b.dataset.rem==='txt')txTog();else if(b.dataset.rem==='tog')remTog();else remDef(b,'Restore Defaults')},true);
