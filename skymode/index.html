@@ -156,7 +156,7 @@ body.night{filter:grayscale(1) sepia(1) saturate(9) hue-rotate(-40deg) brightnes
 .bar .cv{display:none!important}body.chartview .bar .cv{display:flex!important}body.chartview .bar .sv{display:none!important}
 .bar #chbtn .skyi{display:none}body.chartview .bar #chbtn .skyi{display:block}body.chartview .bar #chbtn .chi{display:none}
 .bar #chtheme{font-size:24px;color:var(--gold)}#chtheme{display:none!important}/* Night only for now (Gemini, Dec 20) */
-#tmdock{position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:2;display:flex;gap:4px;justify-content:center}#tmdock[hidden]{display:none}#tmdock button{flex:1;min-height:40px;padding:0 4px;font-size:14px;max-width:64px;background:rgba(10,12,22,.82)}#tmdock #tmstep{flex:1.6;max-width:104px;min-height:40px;padding:0 6px;font-size:13px;color:inherit;background:rgba(10,12,22,.82);border:1px solid rgba(200,205,220,.35);border-radius:10px;text-align:center}#tmdock button[aria-pressed="true"]{background:rgba(212,175,55,.35);border-color:#e6bf5c;color:#fff3c8;box-shadow:0 0 10px rgba(230,191,92,.55)}#tmdock #chtnow.stop{color:#ffd6c8;border-color:#e6bf5c}
+#tmdock{position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:2;display:flex;gap:4px;justify-content:center}#tmdock[hidden]{display:none}#tmdock button{flex:1;min-height:40px;padding:0 4px;font-size:14px;max-width:64px;background:rgba(10,12,22,.82)}#tmdock #tmstep{flex:1.6;max-width:104px;min-height:40px;padding:0 6px;font-size:13px;color:inherit;background:rgba(10,12,22,.82);border:1px solid rgba(200,205,220,.35);border-radius:10px;text-align:center}#tmdock button[aria-pressed="true"]{background:rgba(212,175,55,.35);border-color:#e6bf5c;color:#fff3c8;box-shadow:0 0 10px rgba(230,191,92,.55)}#tmdock #chtnow.stop{color:#ffd6c8;border-color:#e6bf5c}#tmdock button.tflash{animation:tflash .6s ease-out}@keyframes tflash{0%{background:rgba(230,191,92,.75);color:#1b1408;border-color:#e6bf5c;box-shadow:0 0 14px rgba(230,191,92,.8)}100%{background:rgba(10,12,22,.82);box-shadow:none}}
 #chrow2{bottom:calc(env(safe-area-inset-bottom) + 62px)!important}body.docked #chrow2{bottom:calc(env(safe-area-inset-bottom) + 108px)!important}
 #skygazer{--col:#d1ab74;max-height:72vh}#skygazer .segs{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}#skygazer .seg{flex:1 1 auto;padding:8px 6px;border-radius:10px;border:1px solid var(--col);background:none;color:inherit;font:inherit;font-weight:600;font-size:13px}#skygazer .seg.on{background:var(--col);color:#0a0a0a}
 #skygazer .btns{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}#skygazer .btns button{flex:1 1 auto;min-height:38px;border-radius:10px;border:1.5px solid var(--col);background:none;color:var(--col);font-weight:700;font-size:13px;padding:0 10px}
@@ -2747,6 +2747,9 @@ function tmStepFill(){const n=Math.max(1,Math.round(+$('camt').value||1)),u=$('c
  $('tmstep').innerHTML=L.map(x=>`<option value="${x[0]} ${x[1]}">${x[0]} ${UNAME[x[1]][x[0]===1?0:1]}</option>`).join('');$('tmstep').value=n+' '+u}
 $('tmstep').onchange=()=>{const [n,u]=$('tmstep').value.split(' ');$('camt').value=n;$('cunit').value=u;try{localStorage.setItem('skymode-step',n+' '+u)}catch(e){}};
 for(const id of ['camt','cunit'])$(id).addEventListener('change',tmStepFill);
+/* step buttons, Now, and Stop flash gold when tapped (Gemini, Dec 21); the play buttons stay lit while time runs */
+document.querySelectorAll('#tmdock [data-tms], #chtnow').forEach(b=>b.addEventListener('pointerdown',()=>{b.classList.remove('tflash');void b.offsetWidth;b.classList.add('tflash')}));
+document.querySelectorAll('#tmdock button').forEach(b=>b.addEventListener('animationend',()=>b.classList.remove('tflash')));
 document.querySelectorAll('[data-tms]').forEach(b=>b.onclick=()=>{const n=Math.max(1,Math.round(+$('camt').value||1));stepBy(+b.dataset.tms*n,$('cunit').value)});
 try{const v=(localStorage.getItem('skymode-step')||'').split(' ');if(+v[0]>0&&UNIT[v[1]]){$('camt').value=v[0];$('cunit').value=v[1]}}catch(e){}
 tmStepFill();
@@ -3191,7 +3194,7 @@ let PBJD=0,PBT=0;function pbTick(){const t=performance.now();if(PB.type&&K&&Math
 const GLB={on:false,az:200,el:24,partner:null,play:false,last:0,fl:[],msg:'',msgT:0,prev:null,pjd:0,lev:[null,null]};
 function glbOpen(){GLB.on=true;$('globe').hidden=false;document.body.classList.add('globeon');glbUI()}
 function glbClose(){GLB.on=false;GLB.play=false;$('globe').hidden=true;document.body.classList.remove('globeon');glbUI()}
-function glbUI(){const b=$('gplay');if(b){b.textContent=GLB.play?'❚❚':'▶';b.setAttribute('aria-label',GLB.play?'Pause the day':'Play the day')}
+function glbUI(){const b=$('gplay');if(b){b.textContent=GLB.play?'❚❚':'▶';b.setAttribute('aria-label',GLB.play?'Pause the day':'Play the day');b.setAttribute('aria-pressed',!!GLB.play)}
  document.querySelectorAll('[data-pb="glb"]').forEach(x=>x.setAttribute('aria-pressed',GLB.on))}
 /* the daily circle of an object: its declination and right ascension in the horizon frame's own terms */
 function glbRaDec(v){const P=K.v(0,90),A0=K.v(0,0),A9=K.v(90,0),d=x=>v[0]*x[0]+v[1]*x[1]+v[2]*x[2];
