@@ -3956,6 +3956,8 @@ function srGo(e){closeSheets();if(!K){say('The sky is still loading. Try again i
  if(!v){say(`${e.name} isn't drawn in this sky.`,3000);return}
  const w=srWhere(v),lab=e.con&&SRZ[e.con]?`${e.name} (${SRZ[e.con][0]})`:e.name;
  /* center it, no info box (Gemini, Dec 22) */
+ /* in Sky Tracker mode, Find leaves live tracking and centers; tapping Track again goes back (Gemini, Dec 22) */
+ if(ST.track&&!ST.cam){ST.track=false;if(typeof trackBtn==='function')trackBtn()}
  if(!ST.track&&!ST.cam){if(typeof infoClose==='function'&&!$('info').hidden)infoClose();const [az,alt]=azAlt(v);iTurn(n360(az-ST.off),Math.max(-89,Math.min(89,alt)))}
  say(ST.track||ST.cam?`${lab}: turn ${w.txt}.`:w.alt<0?`${lab} is below the horizon now, ${Math.abs(Math.round(w.alt))}° down toward the ${DIR8[Math.round(w.az/45)%8]}.`:'',4500)}
 function srDraw(){const q=$('srq').value,R=srFind(q);
