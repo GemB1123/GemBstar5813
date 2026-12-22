@@ -3140,7 +3140,9 @@ function iSelV(){if(!ISEL||!K)return null;if(ISEL.t==='n')return K.non&&K.non[IS
 function iTurn(yaw,pitch,done){const y0=ST.yaw,p0=ST.pitch,dy=((yaw-y0+540)%360)-180,t0=performance.now(),id=++IANIM;
  const step=t=>{if(id!==IANIM)return;const k=Math.min(1,(t-t0)/380),e=k*k*(3-2*k);ST.yaw=n360(y0+dy*e);ST.pitch=p0+(pitch-p0)*e;if(k<1)requestAnimationFrame(step);else if(done)done()};requestAnimationFrame(step)}
 const iLand=()=>W>H&&H<=520;
-function iAim(){if(ST.view!=='sky'||ST.track||ST.cam)return;const v=iSelV();if(!v)return;const C=camera(),p=proj(v),L=iLand(),top=L?H*.5:H*.24,tx=L?W*.28:W/2;if(p&&Math.abs(p[1]-top)<H*.08&&Math.abs(p[0]-tx)<W*(L?.14:.2))return;
+function iAim(){if(ST.view!=='sky'||ST.track||ST.cam)return;const v=iSelV();if(!v)return;const C=camera(),p=proj(v),L=iLand(),ib=$('info').getBoundingClientRect(),
+  /* the object glides into the open sky ABOVE the info box, never behind it (Gemini, Dec 22) */
+  top=L?H*.5:Math.max(70,Math.min(H*.24,ib.top>0?(ib.top+60)/2:H*.24)),tx=L?W*.28:W/2;if(p&&!L&&ib.top>0&&p[1]>60&&p[1]<ib.top-30&&p[0]>24&&p[0]<W-24)return;if(p&&Math.abs(p[1]-top)<H*.08&&Math.abs(p[0]-tx)<W*(L?.14:.2))return;
  const ang=d=>C.S?deg(2*Math.atan(d/(2*C.F))):deg(Math.atan(d/C.F)),[az,alt]=azAlt(v),dy=H/2-top,th=ang(dy),yaw=n360(az-ST.off+ang(W/2-tx)/Math.max(.2,Math.cos(rad(alt)))),pitch=Math.max(-89,Math.min(89,alt-th));
  if(!IAIM)IAIM={yaw:ST.yaw,pitch:ST.pitch};iTurn(yaw,pitch,()=>{if(IAIM){IAIM.ay=ST.yaw;IAIM.ap=ST.pitch}})}
 function iUnaim(){const a=IAIM;IAIM=null;if(!a||a.ay==null||ST.track||ST.view!=='sky')return;if(Math.abs(((ST.yaw-a.ay+540)%360)-180)>.05||Math.abs(ST.pitch-a.ap)>.05)return;iTurn(a.yaw,a.pitch)}
