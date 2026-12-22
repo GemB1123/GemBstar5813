@@ -19,7 +19,7 @@ canvas#sky{position:fixed;inset:0;display:block}
 .bar input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
 .bar .f{-webkit-touch-callout:none}
 .bar{justify-content:space-between}.bar .ic svg,.bar .ic canvas{width:26px;height:26px}.bar #abtn canvas,.bar #abtn svg{width:32px;height:32px}
-.bar .ic[aria-pressed="false"]{opacity:.55}.bar #night[aria-pressed="false"],.bar #chbtn,.bar #kbtn,.bar #lbtn{opacity:1}
+.bar .ic[aria-pressed="false"]{opacity:.55}.bar #night[aria-pressed="false"],.bar #chbtn,.bar #kbtn,.bar #lbtn{opacity:1}body.ptoff .bar #kbtn{opacity:.4}
 .bar .ic[aria-pressed="true"]{background:rgba(209,171,116,.14)}.bar #night[aria-pressed="true"]{background:rgba(255,90,74,.14)}
 .bar .live::after{content:'';position:absolute;top:6px;right:5px;width:7px;height:7px;border-radius:50%;background:#ff9a3c}
 .bar .play::after{content:'';position:absolute;top:6px;right:5px;width:7px;height:7px;border-radius:50%;background:#7fbf7a;animation:blink 1.2s infinite}
@@ -2299,7 +2299,7 @@ const ST={lat:37.8044,lon:-122.2712,place:'Oakland, CA, USA',tz:'America/Los_Ang
 for(const s of SW)ST[s[0]]=s[2];
 /* Remember My Settings (Gemini, Nov 14): off, Sky opens at its defaults every time, keeping only the place and the calibration */
 const REMEMBER=(()=>{try{return localStorage.getItem('skymode-remember')!=='0'}catch(e){return true}})();
-try{let s=JSON.parse(localStorage.getItem('skymode')||'{}');if(!REMEMBER)s={off:s.off,lat:s.lat,lon:s.lon,place:s.place,tz:s.tz,camFov:s.camFov,magdec:s.magdec};if(typeof s.off==='number')ST.off=s.off;if(s.magdec===false)ST.magdec=false;if(s.night)ST.night=true;if(s.dock)ST.dock=true;if(s.chring===false)ST.chring=false;if(s.place&&typeof s.lat==='number'){ST.lat=s.lat;ST.lon=s.lon;ST.place=s.place;ST.tz=s.tz||null}
+try{let s=JSON.parse(localStorage.getItem('skymode')||'{}');if(!REMEMBER)s={off:s.off,lat:s.lat,lon:s.lon,place:s.place,tz:s.tz,camFov:s.camFov,magdec:s.magdec};if(typeof s.off==='number')ST.off=s.off;if(s.magdec===false)ST.magdec=false;if(s.night)ST.night=true;ST.dock=s.dock!==false;if(s.ptoff)ST.ptoff=true;if(s.chring===false)ST.chring=false;if(s.place&&typeof s.lat==='number'){ST.lat=s.lat;ST.lon=s.lon;ST.place=s.place;ST.tz=s.tz||null}
  if(s.sw)for(const x of SW)if(typeof s.sw[x[0]]==='boolean')ST[x[0]]=s.sw[x[0]];
  if(typeof s.camMix==='number')ST.camMix=s.camMix;if(s.mic===false)ST.mic=false;if(s.hsys&&CFG.houses.some(h=>h[0]===s.hsys))ST.hsys=s.hsys;if(s.psize==='real'||s.psize==='small')ST.psize=s.psize;if(typeof s.mwBr==='number')ST.mwBr=s.mwBr;if(s.proj==='gnomo'||s.proj==='stereo')ST.proj=s.proj;if(typeof s.seeThru4==='number')ST.seeThru=s.seeThru4;if(typeof s.gcol==='string'&&/^#[0-9a-f]{6}$/i.test(s.gcol))ST.gcol=s.gcol;if(typeof s.cw==='number')ST.cw=s.cw;for(const k of ['ssz','sbr','cbr'])if(typeof s[k]==='number')ST[k]=s[k];if(typeof s.hsz==='number')ST.hsz=s.hsz;if(typeof s.bandOp==='number')ST.bandOp=s.bandOp;if(typeof s.rbOp==='number')ST.rbOp=s.rbOp;if(/^(trad|elem|mod)$/.test(s.decgm))ST.decgm=s.decgm;if(typeof s.hw==='number')ST.hw=s.hw;if(/^(all|ang|none)$/.test(s.hnum))ST.hnum=s.hnum;if(s.zod==='trop'||PLN_AYAN.some(a=>a[0]===s.zod))ST.zod=s.zod;if(s.hlab>=0&&s.hlab<=2)ST.hlab=s.hlab;if(/^(gly|name|none)$/.test(s.plab))ST.plab=s.plab;if(typeof s.camFov==='number')ST.camFov=s.camFov;ST.armMem=s.armMem||null}catch(e){}
 /* HOME (Gemini, Nov 17): the user's own place. Opening a chart moves the sky to the chart's place for as long as the chart is up,
@@ -2307,7 +2307,7 @@ try{let s=JSON.parse(localStorage.getItem('skymode')||'{}');if(!REMEMBER)s={off:
 const HOME={lat:ST.lat,lon:ST.lon,place:ST.place,tz:ST.tz};
 function homeSet(){HOME.lat=ST.lat;HOME.lon=ST.lon;HOME.place=ST.place;HOME.tz=ST.tz}
 function homeBack(){ST.lat=HOME.lat;ST.lon=HOME.lon;ST.place=HOME.place;ST.tz=HOME.tz}
-const save=()=>{try{const sw={};for(const x of SW)sw[x[0]]=ST[x[0]];localStorage.setItem('skymode',JSON.stringify({magdec:ST.magdec!==false,chring:ST.chring!==false,dock:!!ST.dock,off:ST.off,night:ST.night,lat:HOME.lat,lon:HOME.lon,place:HOME.place,tz:HOME.tz,sw,hsys:ST.hsys,psize:ST.psize,mwBr:ST.mwBr,seeThru4:ST.seeThru,gcol:ST.gcol||null,cw:ST.cw,ssz:ST.ssz,sbr:ST.sbr,cbr:ST.cbr,hsz:ST.hsz,proj:ST.proj,zod:ST.zod,hlab:ST.hlab,plab:ST.plab,camFov:ST.camFov,camMix:ST.camMix,mic:ST.mic,armMem:ST.armMem,bandOp:ST.bandOp,rbOp:ST.rbOp,decgm:ST.decgm,hw:ST.hw,rbOp:ST.rbOp,hnum:ST.hnum}))}catch(e){}};
+const save=()=>{try{const sw={};for(const x of SW)sw[x[0]]=ST[x[0]];localStorage.setItem('skymode',JSON.stringify({magdec:ST.magdec!==false,chring:ST.chring!==false,dock:!!ST.dock,ptoff:!!ST.ptoff,off:ST.off,night:ST.night,lat:HOME.lat,lon:HOME.lon,place:HOME.place,tz:HOME.tz,sw,hsys:ST.hsys,psize:ST.psize,mwBr:ST.mwBr,seeThru4:ST.seeThru,gcol:ST.gcol||null,cw:ST.cw,ssz:ST.ssz,sbr:ST.sbr,cbr:ST.cbr,hsz:ST.hsz,proj:ST.proj,zod:ST.zod,hlab:ST.hlab,plab:ST.plab,camFov:ST.camFov,camMix:ST.camMix,mic:ST.mic,armMem:ST.armMem,bandOp:ST.bandOp,rbOp:ST.rbOp,decgm:ST.decgm,hw:ST.hw,rbOp:ST.rbOp,hnum:ST.hnum}))}catch(e){}};
 /* ---- sky positions, refreshed every few seconds ---- */
 /* ?t=2026-11-08T05:00Z shows another moment (for testing and previews); otherwise the live clock */
 let TOFF=(()=>{try{const t=new URLSearchParams(location.search).get('t');const ms=t?Date.parse(t):NaN;return isNaN(ms)?0:ms-Date.now()}catch(e){return 0}})();
@@ -2756,7 +2756,10 @@ tmStepFill();
 $('now').onclick=$('now2').onclick=()=>{if(PLAY.dir)playSet(0);if(typeof CHREC!=='undefined'&&CHREC){CHREC=null;homeBack()}TOFF=0;SKY=null;K=null;barText()};
 function clockOpen(){clockBack();openSheet('clock');loadPlaces();$('clock').scrollTop=0}
 /* PLACE, DATE, AND TIME (Gemini, Dec 21): tap the Clock to show or hide the strip above the bar (in the chart, the header's date and place); hold it for the Clock menu */
-holdable('kbtn',()=>{ST.ptoff=!ST.ptoff;save();ptApply();say(ST.ptoff?'Place, date, and time hidden. Tap the Clock to show them.':'Place, date, and time shown. Tap them to change them.',2600)},clockOpen);
+/* CLOCK TOGGLE (Gemini, Dec 21): tap cycles 1) place, date, and time with the Time Machine (default) 2) place, date, and time only
+   3) nothing, Clock dimmed 4) back to both. Hold still opens the Clock menu. */
+holdable('kbtn',()=>{let m;if(ST.ptoff){ST.ptoff=false;ST.dock=true;m='Place, date, time, and the Time Machine shown.'}else if(ST.dock){ST.dock=false;m='Place, date, and time shown. Tap the Clock again to hide them.'}else{ST.ptoff=true;m='All hidden. Tap the Clock to bring them back.'}
+ save();ptApply();dockUI();say(m,2600)},clockOpen);
 function ptApply(){document.body.classList.toggle('ptoff',!!ST.ptoff);ptText()}
 function ptText(){const q=zparts(Date.now()+TOFF),h=q.h;let c=null;try{c=chCur()}catch(e){}
  $('ptn').textContent=c?(c.name||'Untitled chart'):'';$('ptp').textContent=ST.place;$('ptt').textContent=`${q.mo}/${q.d}/${yrTxt(q.y)} ${h%12||12}:${String(q.mi).padStart(2,'0')}${h<12?'am':'pm'}`}
@@ -2777,8 +2780,8 @@ document.body.classList.toggle('ptoff',!!ST.ptoff);setTimeout(ptApply,0);/* LOGO
    three buttons and folds again, so they know it's a menu; the first tap lights the App Tour (i) button */
 try{if(!localStorage.getItem('skymode-easeen'))setTimeout(()=>{if(document.body.classList.contains('eaopen'))return;eaOpen(true);setTimeout(()=>{if(!(typeof TOUR!=='undefined'&&TOUR.el))eaOpen(false)},2200)},5300)}catch(e){}
 setInterval(()=>{const a=!!ST.cam||$('mubtn').classList.contains('on');$('eabtn').classList.toggle('act',a)},1000);
-function dockUI(){const d=!!ST.dock;$('tmdock').hidden=!d;document.body.classList.toggle('docked',d);$('dockb').setAttribute('aria-pressed',d);$('dockb').textContent=d?'Undock The Time Machine':'Dock The Time Machine'}
-$('dockb').onclick=()=>{ST.dock=!ST.dock;save();dockUI()};
+function dockUI(){const d=!!ST.dock&&!ST.ptoff;$('tmdock').hidden=!d;document.body.classList.toggle('docked',d);$('dockb').setAttribute('aria-pressed',d);$('dockb').textContent=d?'Undock The Time Machine':'Dock The Time Machine'}
+$('dockb').onclick=()=>{ST.dock=!(ST.dock&&!ST.ptoff);if(ST.dock)ST.ptoff=false;save();ptApply();dockUI()};
 dockUI();
 
 /* sheets: X or Escape closes them (the Device's menu rule) */
