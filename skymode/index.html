@@ -3957,7 +3957,7 @@ function srGo(e){closeSheets();if(!K){say('The sky is still loading. Try again i
  const w=srWhere(v),lab=e.con&&SRZ[e.con]?`${e.name} (${SRZ[e.con][0]})`:e.name;
  /* center it, no info box (Gemini, Dec 22) */
  if(!ST.track&&!ST.cam){if(typeof infoClose==='function'&&!$('info').hidden)infoClose();const [az,alt]=azAlt(v);iTurn(n360(az-ST.off),Math.max(-89,Math.min(89,alt)))}
- say(ST.track||ST.cam?`${lab}: turn ${w.txt}.`:w.alt<0?`${lab} is below the horizon now, ${Math.abs(Math.round(w.alt))}° down toward the ${DIR8[Math.round(w.az/45)%8]}.`:`${lab}: ${w.txt}.`,4500)}
+ say(ST.track||ST.cam?`${lab}: turn ${w.txt}.`:w.alt<0?`${lab} is below the horizon now, ${Math.abs(Math.round(w.alt))}° down toward the ${DIR8[Math.round(w.az/45)%8]}.`:'',4500)}
 function srDraw(){const q=$('srq').value,R=srFind(q);
  $('srres').innerHTML=R.length?R.map((e,i)=>`<button data-sr="${i}"><b>${e.name}</b><small>${e.sub}</small></button>`).join(''):(srNorm(q)?'<p class="sub">Nothing by that name yet.</p>':'<p class="sub">Try Mars, Sirius, Orion, or Gemini.</p>');
  $('srres').dataset.q=q;SRLAST=R}
