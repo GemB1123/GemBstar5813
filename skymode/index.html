@@ -156,7 +156,7 @@ body.night{filter:grayscale(1) sepia(1) saturate(9) hue-rotate(-40deg) brightnes
 .bar .cv{display:none!important}body.chartview .bar .cv{display:flex!important}body.chartview .bar .sv{display:none!important}
 .bar #chbtn .skyi{display:none}body.chartview .bar #chbtn .skyi{display:block}body.chartview .bar #chbtn .chi{display:none}
 .bar #chtheme{font-size:24px;color:var(--gold)}#chtheme{display:none!important}/* Night only for now (Gemini, Dec 20) */
-#tmdock{position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:2;display:flex;gap:4px;justify-content:center}#tmdock[hidden]{display:none}#tmdock button{flex:1;min-height:40px;padding:0 4px;font-size:14px;max-width:64px;background:rgba(10,12,22,.82)}#tmdock #tmstep{flex:1.6;max-width:104px;min-height:40px;padding:0 6px;font-size:13px;color:inherit;background:rgba(10,12,22,.82);border:1px solid rgba(200,205,220,.35);border-radius:10px;text-align:center}#tmdock button[aria-pressed="true"]{background:rgba(212,175,55,.35);border-color:#e6bf5c;color:#fff3c8;box-shadow:0 0 10px rgba(230,191,92,.55)}#tmdock #chtnow.stop{color:#ffd6c8;border-color:#e6bf5c}#tmdock button.tflash{animation:tflash .6s ease-out}@keyframes tflash{0%{background:rgba(230,191,92,.75);color:#1b1408;border-color:#e6bf5c;box-shadow:0 0 14px rgba(230,191,92,.8)}100%{background:rgba(10,12,22,.82);box-shadow:none}}
+#tmdock{position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:2;display:flex;gap:4px;justify-content:center}#tmdock[hidden]{display:none}#tmdock #tmstar svg{width:20px;height:20px}#tmdock button{flex:1;min-height:40px;padding:0 4px;font-size:14px;max-width:64px;background:rgba(10,12,22,.82)}#tmdock #tmstep{flex:1.3;max-width:78px;min-height:40px;padding:0 2px;font-size:12px;color:inherit;background:rgba(10,12,22,.82);border:1px solid rgba(200,205,220,.35);border-radius:10px;text-align:center}#tmdock button[aria-pressed="true"]{background:rgba(212,175,55,.35);border-color:#e6bf5c;color:#fff3c8;box-shadow:0 0 10px rgba(230,191,92,.55)}#tmdock #chtnow.stop{color:#ffd6c8;border-color:#e6bf5c}#tmdock button.tflash{animation:tflash .6s ease-out}@keyframes tflash{0%{background:rgba(230,191,92,.75);color:#1b1408;border-color:#e6bf5c;box-shadow:0 0 14px rgba(230,191,92,.8)}100%{background:rgba(10,12,22,.82);box-shadow:none}}
 #chrow2{bottom:calc(env(safe-area-inset-bottom) + 62px)!important}body.docked #chrow2{bottom:calc(env(safe-area-inset-bottom) + 108px)!important}
 #skygazer{--col:#d1ab74;max-height:72vh}#skygazer .segs{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}#skygazer .seg{flex:1 1 auto;padding:8px 6px;border-radius:10px;border:1px solid var(--col);background:none;color:inherit;font:inherit;font-weight:600;font-size:13px}#skygazer .seg.on{background:var(--col);color:#0a0a0a}
 #skygazer .btns{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}#skygazer .btns button{flex:1 1 auto;min-height:38px;border-radius:10px;border:1.5px solid var(--col);background:none;color:var(--col);font-weight:700;font-size:13px;padding:0 10px}
@@ -178,9 +178,9 @@ body.night{filter:grayscale(1) sepia(1) saturate(9) hue-rotate(-40deg) brightnes
 
 /* THE LOGO MENU (Gemini, Dec 21): App Tour, Camera, and Music fold into the Earthstrology logo in the upper left; tap it to unfold them in a row */
 #eabtn{left:10px}#eabtn img{width:36px;height:36px;display:block}#eabtn.act::after{content:'';position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:#ffd27a;box-shadow:0 0 5px #ffd27a}
-body:not(.eaopen) :is(#tourb,#cbtn,#mubtn){display:none!important}
-@keyframes eaun{from{opacity:0;transform:translateX(-36px) scale(.6)}to{opacity:1;transform:none}}body.eaopen :is(#tourb,#cbtn,#mubtn){animation:eaun .4s ease-out}body.eaopen #tourb{left:62px!important}body.eaopen #cbtn.corner{left:114px!important;right:auto!important}body.eaopen #mubtn.corner{left:166px!important;right:auto!important;top:calc(env(safe-area-inset-top) + 8px)!important}
-body.eaopen.teach #cbtn.corner{left:62px!important}body.eaopen.teach #mubtn.corner{left:114px!important}body.eaopen.chartview #mubtn.corner{left:62px!important}
+body:not(.eaopen) :is(#tourb,#cbtn,#mubtn,#srchb){display:none!important}#srchb{top:calc(env(safe-area-inset-top) + 8px)}#srchb svg{width:22px;height:22px;stroke:#d1ab74;fill:none;stroke-width:2;stroke-linecap:round}
+@keyframes eaun{from{opacity:0;transform:translateX(-36px) scale(.6)}to{opacity:1;transform:none}}body.eaopen :is(#tourb,#cbtn,#mubtn,#srchb){animation:eaun .4s ease-out}@keyframes eafo{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-36px) scale(.6)}}body.eaopen.eafold :is(#tourb,#cbtn,#mubtn,#srchb){animation:eafo .34s ease-in forwards;pointer-events:none}body.eaopen #srchb.corner{left:218px!important;right:auto!important}body.eaopen #tourb{left:62px!important}body.eaopen #cbtn.corner{left:114px!important;right:auto!important}body.eaopen #mubtn.corner{left:166px!important;right:auto!important;top:calc(env(safe-area-inset-top) + 8px)!important}
+body.eaopen.teach #cbtn.corner{left:62px!important}body.eaopen.teach #mubtn.corner{left:114px!important}body.eaopen.chartview #mubtn.corner{left:62px!important}body.eaopen.teach #srchb.corner{left:166px!important}body.eaopen.chartview #srchb.corner{left:114px!important}#srres{display:flex;flex-direction:column;gap:6px;margin-top:8px}#srres button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;text-align:left;min-height:44px;padding:6px 12px}#srres small{opacity:.7;font-size:12px}#srq{width:100%;box-sizing:border-box;min-height:44px;font-size:16px}
 body.eaopen .camtag,body.eaopen #snapchip{visibility:hidden}
 /* PLACE, DATE, AND TIME (Gemini, Dec 21): a quiet strip above the bar, on by default; tap the Clock to hide or show it, hold the Clock for its menu */
 #ptstrip{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 62px);display:flex;gap:6px;justify-content:center;align-items:center;z-index:2;pointer-events:none}
@@ -204,7 +204,7 @@ body.ptoff.chartview #chhead .chl{display:none}body.chartview #ptstrip,body.ptof
 <div id="msg" role="status"></div>
 <div id="ctr" hidden><span id="ctrt"></span><button id="ctrx" aria-label="Stop centering">&#x2715;</button></div>
 <button id="start">Start Live Sky</button>
-<div id="chhead" hidden></div><div id="tmdock" hidden aria-label="Time Machine"><select id="tmstep" aria-label="Step size"></select><button data-chp="-1" aria-label="Play backward" aria-pressed="false">◀</button><button data-tms="-1" aria-label="Step back">|◀</button><button id="chtnow" aria-label="Now">Now</button><button data-tms="1" aria-label="Step forward">▶|</button><button data-chp="1" aria-label="Play forward" aria-pressed="false">▶</button></div><div id="chrow2" hidden><div class="chrr"><button data-chr="tr">Transits</button><button data-chr="pr">Progressions</button><button data-chr="sa">Solar Arc</button><button data-chr="syn">Synastry</button><button data-chr="swap" hidden aria-label="Swap inside and outside">⇄ Swap</button><button data-chr="davison">Davison</button><button data-chr="composite">Composite</button></div></div><div id="info" hidden role="dialog" aria-label="Information"></div><div id="alist" hidden></div><div id="snapchip" hidden role="status"></div><div id="globe" hidden role="dialog" aria-label="Globe"><canvas id="gcv" aria-label="The sky as a globe, seen from outside"></canvas><button id="gplay" aria-label="Play the day">▶</button><button id="gx" aria-label="Close Globe">×</button><div id="gmsg" aria-live="polite"></div></div><nav id="pbar" class="pbar" hidden aria-label="Path tools"></nav><div id="plist" hidden role="dialog" aria-label="Path list"></div>
+<div id="chhead" hidden></div><div id="tmdock" hidden aria-label="Time Machine"><select id="tmstep" aria-label="Step size"></select><button data-chp="-1" aria-label="Play backward" aria-pressed="false">◀</button><button data-tms="-1" aria-label="Step back">|◀</button><button id="chtnow" aria-label="Now">Now</button><button data-tms="1" aria-label="Step forward">▶|</button><button data-chp="1" aria-label="Play forward" aria-pressed="false">▶</button><button id="tmstar" aria-label="Star Target: jump to an event"></button></div><div id="chrow2" hidden><div class="chrr"><button data-chr="tr">Transits</button><button data-chr="pr">Progressions</button><button data-chr="sa">Solar Arc</button><button data-chr="syn">Synastry</button><button data-chr="swap" hidden aria-label="Swap inside and outside">⇄ Swap</button><button data-chr="davison">Davison</button><button data-chr="composite">Composite</button></div></div><div id="info" hidden role="dialog" aria-label="Information"></div><div id="alist" hidden></div><div id="snapchip" hidden role="status"></div><div id="globe" hidden role="dialog" aria-label="Globe"><canvas id="gcv" aria-label="The sky as a globe, seen from outside"></canvas><button id="gplay" aria-label="Play the day">▶</button><button id="gx" aria-label="Close Globe">×</button><div id="gmsg" aria-live="polite"></div></div><nav id="pbar" class="pbar" hidden aria-label="Path tools"></nav><div id="plist" hidden role="dialog" aria-label="Path list"></div>
 <video id="cam" playsinline muted autoplay hidden></video>
 <div id="illum" aria-hidden="true"></div><div id="ring" aria-hidden="true"><i></i></div>
 <div id="calov" hidden role="dialog" aria-label="Calibrate"><button class="x" id="calx" aria-label="Close">×</button><b id="calt">Calibrate With Camera</b>
@@ -280,7 +280,7 @@ body.ptoff.chartview #chhead .chl{display:none}body.chartview #ptstrip,body.ptof
 <div class="camtag" id="camtag" aria-live="polite">Camera</div>
 <button class="stopov" id="stopov" aria-label="Stop recording"><i></i>Stop</button>
 <nav class="subbar" id="subbar" hidden aria-label="Sub-menu"></nav>
-<div id="ptstrip"><button id="ptd" aria-label="Date and time: tap to change"><span id="ptt"></span></button><button id="ptl" aria-label="Location: tap to relocate"><span id="ptn"></span><span id="ptp"></span></button></div><div id="ptloc" class="sheet" hidden role="dialog" aria-label="Location"><button class="x" data-close aria-label="Close">×</button><h3>Location</h3><div class="row ptrow"><button data-pt="open">Open</button><button data-pt="save">Save</button><button data-pt="here">Here</button></div><div id="ptlocb"></div></div><div id="pttim" class="sheet" hidden role="dialog" aria-label="Date and time"><button class="x" data-close aria-label="Close">×</button><h3>Date And Time</h3><div class="row ptrow"><button data-pt="now">Now</button><button data-pt="open">Open</button><button data-pt="save">Save</button></div><div id="pttimb"></div></div><button class="ic" id="chfn" hidden aria-pressed="false" aria-label="Facing North" title="Facing North: mirror the chart so the east is on the right, as the sky looks facing north from the Southern Hemisphere"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z" fill="currentColor" stroke-linejoin="round"/></svg></button><button class="corner ic" id="mubtn" data-mu aria-label="Music" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button><button class="corner ic" id="cbtn" aria-label="Camera" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 8.5a2 2 0 0 1 2-2h2.5L9 4.5h6l1.5 2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+<div id="ptstrip"><button id="ptd" aria-label="Date and time: tap to change"><span id="ptt"></span></button><button id="ptl" aria-label="Location: tap to relocate"><span id="ptn"></span><span id="ptp"></span></button></div><div id="srch" class="sheet" hidden role="dialog" aria-label="Find"><button class="x" data-close aria-label="Close">×</button><h3>Find In The Sky</h3><input id="srq" type="search" autocomplete="off" autocapitalize="words" enterkeyhint="go" placeholder="A star, constellation, or planet" aria-label="Find a star, constellation, or planet"><div id="srres" aria-live="polite"></div></div><div id="ptloc" class="sheet" hidden role="dialog" aria-label="Location"><button class="x" data-close aria-label="Close">×</button><h3>Location</h3><div class="row ptrow"><button data-pt="open">Open</button><button data-pt="save">Save</button><button data-pt="here">Here</button></div><div id="ptlocb"></div></div><div id="pttim" class="sheet" hidden role="dialog" aria-label="Date and time"><button class="x" data-close aria-label="Close">×</button><h3>Date And Time</h3><div class="row ptrow"><button data-pt="now">Now</button><button data-pt="open">Open</button><button data-pt="save">Save</button></div><div id="pttimb"></div></div><button class="ic" id="chfn" hidden aria-pressed="false" aria-label="Facing North" title="Facing North: mirror the chart so the east is on the right, as the sky looks facing north from the Southern Hemisphere"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z" fill="currentColor" stroke-linejoin="round"/></svg></button><button class="corner ic" id="mubtn" data-mu aria-label="Music" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button><button class="corner ic" id="srchb" aria-label="Find a star, constellation, or planet"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><button class="corner ic" id="cbtn" aria-label="Camera" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 8.5a2 2 0 0 1 2-2h2.5L9 4.5h6l1.5 2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
 <nav class="bar" aria-label="Sky Mode">
  <button class="f ic" id="chbtn" aria-label="Chart: tap for the chart wheel, hold for Charts" aria-pressed="false"><svg class="skyi" viewBox="0 0 24 24"><!-- Back To Sky (Gemini, Dec 20): her BJ ring and ground, the sky filled with stars (Moon and Venus too small on a phone) --><circle cx="12" cy="12" r="9.5"/><path style="fill:#d1ab74;stroke:none" d="M2.5 12h19a9.5 9.5 0 0 1-19 0z" opacity=".6"/><g style="fill:#d1ab74;stroke:none"><circle cx="12" cy="5.2" r="0.75"/><circle cx="8.2" cy="6.4" r="0.6"/><circle cx="15.8" cy="6.3" r="0.65"/><circle cx="5.6" cy="9.2" r="0.6"/><circle cx="18.5" cy="9.0" r="0.7"/><circle cx="10" cy="8.8" r="0.55"/><circle cx="14.2" cy="9.2" r="0.6"/><circle cx="12.2" cy="11" r="0.5"/><circle cx="7.3" cy="11" r="0.55"/><circle cx="16.9" cy="11" r="0.5"/><circle cx="4.3" cy="11.4" r="0.45"/><circle cx="19.8" cy="11.4" r="0.45"/><circle cx="10.3" cy="3.9" r="0.45"/><circle cx="13.9" cy="3.9" r="0.45"/></g></svg><svg class="chi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2"/><path d="M2.5 12h4M17.5 12h4M12 2.5v4M12 17.5v4M5.3 5.3l2.6 2.6M16.1 16.1l2.6 2.6M18.7 5.3l-2.6 2.6M7.9 16.1l-2.6 2.6"/></svg></button>
  <button class="f ic sv" id="tbtn" aria-label="Track Sky: the sky follows the phone" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="8.5" y="4" width="7" height="16" rx="1.6"/><path d="M11 17.2h2"/><path d="M5.6 8.5a5 5 0 0 0 0 7M3 6.5a8 8 0 0 0 0 11M18.4 8.5a5 5 0 0 1 0 7M21 6.5a8 8 0 0 1 0 11" style="stroke-width:1.5"/></svg></button>
@@ -1334,6 +1334,123 @@ window.EAWheel={facesNorth,svg,draconic,mirror,kindColors:KIND,decans:DEC,bounds
 })();
 </script>
 <script>document.write('<script src="../shared/simplewheel.js?v='+Math.floor(Date.now()/3e5)+'"><\/script>')</script>
+<script>/* Time Machine (shared, Nov 18 2026): the Time Machine Kepler built for Planetary Tables (Nov 15-16), made global for every
+   World and app (Gemini, Nov 18). The bar follows the layout Gemini helped design for Astro Gold:
+     Now · date · ◀ run back · |◀ step back · ■ stop · ▶| step forward · ▶ run forward · step size · Star Target
+   The Star Target (Gemini, Nov 16; the astrolabe is saved for a future Astrolabe app) opens Step Chart to Event.
+
+   window.EATime
+     UNITS            [[key, name, ms or 0 for calendar units]]: Second, Minute, Hour, Day, Week, Month, Year, Decade, Century
+     step(ms, n, unit) the moment n units later (months and up keep the calendar day and clock time)
+     unitName(n, unit) '1 Day', '3 Days'
+     speeds({crawl, slow, run})  [[name, seconds for one cycle, multiplier for a pattern of cycles]]: Crawl, Walk, Slow, Medium, Fast, Run.
+                      Defaults Crawl 120 s (very slow, for teaching), Slow 30 s, Run 6 s (Gemini, Nov 16); Walk sits evenly between Crawl
+                      and Slow, Medium and Fast between Slow and Run. Patterns (Mercury 3, Venus 5) take 3x at Crawl, 1.5x from Slow on.
+     STAR_TARGET      the Star Target icon (SVG string)
+     TABS, LUNATIONS, ASPECTS, KINDS_FROM, KINDS_TO   Step Chart to Event data
+     find(spec, ctx, t0, dir)  search engine. ctx = {lon(planet, jd) -> ecliptic longitude, moonLat(jd)? , natal:{jd, cusps}?}
+                      spec = {tab:'asp'|'rd'|'ing'|'pos'|'house'|'ret'|'lun', ...fields as in the panel}; returns {jd, label, ring} or {jd:null, msg}
+     events({anchor, ctx, getMs, go, natal, title})   opens the Step Chart to Event panel beside anchor. Prev and Next search from getMs();
+                      go(ms, label, ring) moves the app's chart (ring: 'tr' | 'pr' | 'sa', which wheel moved). X, Escape, or a click outside closes it.
+     close()          closes the panel */
+(function(){
+const UNITS=[['s','Second',1e3],['mi','Minute',6e4],['h','Hour',36e5],['d','Day',864e5],['w','Week',6048e5],['mo','Month',0],['y','Year',0],['de','Decade',0],['c','Century',0]];
+const MON={mo:1,y:12,de:120,c:1200};
+function step(ms,n,u){const U=UNITS.find(x=>x[0]===u||x[1]===u)||UNITS[3];if(U[2])return ms+n*U[2];const d=new Date(ms),day=d.getDate();
+ d.setDate(1);d.setMonth(d.getMonth()+Math.round(n*MON[U[0]]));const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return d.getTime()}
+const unitName=(n,u)=>{const U=UNITS.find(x=>x[0]===u||x[1]===u)||UNITS[3];return `${n} ${U[1]}${+n===1?'':U[1]==='Century'?'':'s'}`.replace(/Century$/,+n===1?'Century':'Centuries')};
+const SPN=['Crawl','Walk','Slow','Medium','Fast','Run'];
+function speeds(o){o=o||{};const a=Math.max(2,+o.crawl||120),b=Math.max(1,Math.min(a,+o.slow||30)),c=Math.max(.5,Math.min(b,+o.run||6));
+ return SPN.map((n,i)=>[n,i<=2?a*Math.pow(b/a,i/2):b*Math.pow(c/b,(i-2)/3),i<=2?3*Math.pow(.5,i/2):1.5])}
+const STAR_TARGET='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><path d="M12 8.2l1.1 2.5 2.7.3-2 1.8.6 2.7-2.4-1.4-2.4 1.4.6-2.7-2-1.8 2.7-.3z" fill="currentColor" stroke-width="1"/></svg>';
+const TABS=[['asp','Aspect'],['rd','R/D'],['ing','Ing'],['pos','Pos'],['house','House'],['ret','Return'],['lun','Lun/Ecl']];
+const LUNATIONS=[['new','New Moon'],['fq','First Quarter Moon'],['full','Full Moon'],['lq','Last Quarter Moon'],['eclipse','Any Eclipse'],['seclipse','Solar Eclipse'],['leclipse','Lunar Eclipse']];
+const ASPECTS=[['Conjunction',0],['Opposition',180],['Square',90],['Trine',120],['Sextile',60],['Quincunx',150],['Semisextile',30],['Semisquare',45],['Sesquiquadrate',135]];
+const KINDS_FROM=[['T','Transiting'],['P','Progressed'],['S','Solar Arc']],KINDS_TO=[['R','Natal'],['T','Transiting'],['P','Progressed'],['S','Solar Arc']],RING={T:'tr',P:'pr',S:'sa'};
+const PL=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'],SGN=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const SPD={Moon:.05,Sun:.5,Mercury:.5,Venus:.5,Mars:.5,Jupiter:1,Saturn:1,Uranus:2,Neptune:2,Pluto:2},Y=365.2422;
+const e180=x=>((x%360)+540)%360-180,e360=x=>((x%360)+360)%360;
+/* first sign change of f from t0 in direction dir, sampled every st days up to span days, then bisected */
+function seek(f,st,span,t0,dir,jump){let x0=t0+dir*1e-3,f0=f(x0);for(let n=1;n*st<=span;n++){const x1=t0+dir*n*st,f1=f(x1);
+ if((f0<=0)!==(f1<=0)&&Math.abs(f0-f1)<jump){let lo=x0,fl=f0,hi=x1;for(let i=0;i<50;i++){const m=(lo+hi)/2,fm=f(m);if((fm<=0)===(fl<=0)){lo=m;fl=fm}else hi=m}return {t:(lo+hi)/2,up:dir>0?f1>f0:f0>f1}}x0=x1;f0=f1}return null}
+function lunation(k,ctx,t0,dir){const L=ctx.lon,lat=ctx.moonLat||(t=>5.145*Math.sin((L('Moon',t)-L('Node',t))*Math.PI/180));
+ if(k==='eclipse'){const a=lunation('seclipse',ctx,t0,dir),b=lunation('leclipse',ctx,t0,dir),sol=b==null||(a!=null&&(dir>0?a<=b:a>=b));return sol?a:b}
+ const g=k==='new'||k==='seclipse'?0:k==='fq'?90:k==='lq'?270:180,f=t=>e180(L('Moon',t)-L('Sun',t)-g);
+ for(let i=0;i<300;i++){const r=seek(f,.25,40,t0,dir,90);if(!r)return null;if(!/eclipse/.test(k)||Math.abs(lat(r.t))<1.55)return r.t;t0=r.t}return null}
+function station(p,w,ctx,t0,dir){const L=ctx.lon,sp=t=>e180(L(p,t+.05)-L(p,t-.05));let x=t0;
+ for(let i=0;i<4;i++){const r=seek(sp,p==='Mercury'?.5:1,1200,x,dir,90);if(!r)return null;if((w==='d')===r.up)return r.t;x=r.t}return null}
+function find(s,ctx,t0,dir){s=s||{};const L=ctx.lon,tab=s.tab||'asp',N=ctx.natal||null,st=p=>SPD[p]||1,
+ near=a=>{a=a.filter(x=>x.jd!=null);a.sort((x,y)=>dir*(x.jd-y.jd));return a[0]||{jd:null}};
+ if(tab==='asp'){const ka=N?s.ka||'T':'T',kb=N?s.kb||'R':'T',A=s.a||'Saturn',B=s.b||'Sun',x=s.x||'Conjunction',ang=(ASPECTS.find(q=>q[0]===x)||ASPECTS[0])[1];
+  if(ka!=='T'&&!N)return {jd:null,msg:'Open a birth chart for progressed and solar arc aspects'};const bj=N?N.jd:t0,pg=t=>bj+(t-bj)/Y;
+  const fn=(k,p)=>k==='T'?t=>L(p,t):k==='P'?t=>L(p,pg(t)):k==='S'?t=>L(p,bj)+L('Sun',pg(t))-L('Sun',bj):()=>L(p,bj),fa=fn(ka,A),fb=fn(kb,B);
+  const sp=(k,p)=>k==='T'?st(p):k==='P'?st(p)*Y:k==='S'?SPD.Sun*Y:Infinity,stp=Math.min(sp(ka,A),sp(kb,B)),span=(ka==='T'||kb==='T'?200:120)*Y;
+  if(!isFinite(stp))return {jd:null,msg:'Both picks are natal, so nothing moves in time'};
+  const pre={T:'',P:'Progressed ',S:'Solar Arc ',R:'Natal '},lab=`${pre[ka]}${A} ${x} ${N?pre[kb]:''}${B}`;let best=null;
+  for(const g of (ang%180?[ang,-ang]:[ang])){const r=seek(t=>e180(fa(t)-fb(t)-g),stp,span,t0,dir,90);if(r&&(best==null||dir*(r.t-best)<0))best=r.t}
+  return best==null?{jd:null,msg:`No exact ${x.toLowerCase()} within ${Math.round(span/Y)} years`}:{jd:best,label:lab,ring:RING[ka]}}
+ if(tab==='lun'){const k=s.le||'new';let jd=lunation(k,ctx,t0,dir),lab=(LUNATIONS.find(q=>q[0]===k)||LUNATIONS[0])[1];
+  if(k==='eclipse'&&jd!=null)lab=Math.abs(e180(L('Moon',jd)-L('Sun',jd)))<90?'Solar Eclipse':'Lunar Eclipse';return {jd,label:lab}}
+ if(tab==='rd'){const p=s.rdp||'Mercury',w=s.rdw||'any';return near((w==='any'?['rx','d']:[w]).map(x=>({jd:station(p,x,ctx,t0,dir),label:`${p} Stations ${x==='rx'?'Retrograde':'Direct'}`})))}
+ if(tab==='ing'){const p=s.ip||'Sun',sg=s.is==null?-1:+s.is,w15=x=>((x+15)%30+30)%30-15;
+  const r=sg<0?seek(t=>w15(L(p,t)),st(p),200*Y,t0,dir,15):seek(t=>e180(L(p,t)-sg*30),st(p),400*Y,t0,dir,90);
+  if(!r)return {jd:null,msg:'None found within 200 years'};const into=Math.floor(e360(L(p,r.t+dir*.01))/30);return {jd:r.t,label:`${p} enters ${SGN[sg<0?into:sg]}`}}
+ if(tab==='pos'){const p=s.pp||'Sun',d=+(s.pd||0),sg=+(s.ps||0),r=seek(t=>e180(L(p,t)-(sg*30+d)),st(p),400*Y,t0,dir,90);return {jd:r?r.t:null,label:`${p} at ${d}° ${SGN[sg]}`}}
+ if(tab==='house'){const c=N&&N.cusps;if(!c)return {jd:null,msg:'House needs a birth chart with a birth time'};const p=s.hp||'Sun',h=+(s.hn||0);
+  return near((h?[h]:[1,2,3,4,5,6,7,8,9,10,11,12]).map(n=>{const r=seek(t=>e180(L(p,t)-c[n]),st(p),400*Y,t0,dir,90);return {jd:r?r.t:null,label:`${p} enters House ${n}`}}))}
+ if(tab==='ret'){if(!N)return {jd:null,msg:'Return needs a birth chart'};const p=s.rp||'Sun',g=L(p,N.jd),r=seek(t=>e180(L(p,t)-g),st(p),400*Y,t0,dir,90);return {jd:r?r.t:null,label:`${p} Return`}}
+ return {jd:null}}
+/* ---------- the Step Chart to Event panel ---------- */
+const ST={tab:'asp'};let P=null,O=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const sel=(k,lab,L,v)=>`<select data-eat="${k}" aria-label="${lab}">${L.map(([q,n])=>`<option value="${q}"${String(q)===String(v)?' selected':''}>${n}</option>`).join('')}</select>`;
+const col=(h,b)=>`<div class="eat-c"><span>${h}</span>${b}</div>`;
+const fmt=ms=>{const d=new Date(ms),z=n=>String(n).padStart(2,'0');let h=d.getHours();const ap=h<12?'am':'pm';h=h%12||12;return `${z(d.getMonth()+1)}/${z(d.getDate())}/${String(d.getFullYear()).slice(-2)} ${z(h)}:${z(d.getMinutes())}${ap}`};
+function body(){const n=!!(O&&O.natal),pl=PL.map(p=>[p,p]),sg=SGN.map((x,i)=>[i,x]),t=ST.tab;
+ if(t==='asp')return col(n?sel('ka','Moving',KINDS_FROM,ST.ka||'T'):'Transiting',sel('a','Planet',pl,ST.a||'Saturn'))+col('&nbsp;',sel('x','Aspect',ASPECTS.map(q=>[q[0],q[0]]),ST.x||'Conjunction'))+col(n?sel('kb','To',KINDS_TO,ST.kb||'R'):'Transiting',sel('b','Other planet',pl,ST.b||'Sun'));
+ if(t==='rd')return col('Transiting',sel('rdp','Planet',PL.slice(2).map(p=>[p,p]),ST.rdp||'Mercury'))+col('Station',sel('rdw','Station',[['any','Retrograde or Direct'],['rx','Retrograde'],['d','Direct']],ST.rdw||'any'));
+ if(t==='ing')return col('Transiting',sel('ip','Planet',pl,ST.ip||'Sun'))+col('Enters',sel('is','Sign',[[-1,'Any sign']].concat(sg),ST.is==null?-1:ST.is));
+ if(t==='pos')return col('Transiting',sel('pp','Planet',pl,ST.pp||'Sun'))+col('Degree',sel('pd','Degree',[...Array(30)].map((_,i)=>[i,i+'°']),ST.pd||0))+col('Sign',sel('ps','Sign',sg,ST.ps||0));
+ if(t==='house')return n&&O.ctx.natal&&O.ctx.natal.cusps?col('Transiting',sel('hp','Planet',pl,ST.hp||'Sun'))+col('Enters',sel('hn','House',[[0,'Any house']].concat([...Array(12)].map((_,i)=>[i+1,'House '+(i+1)])),ST.hn||0)):'<p class="eat-m">Open a birth chart with a birth time to step to house ingresses.</p>';
+ if(t==='ret')return n?col('Transiting',sel('rp','Planet',pl,ST.rp||'Sun'))+col('&nbsp;','<span class="eat-r">returns to its natal place</span>'):'<p class="eat-m">Open a birth chart to step to returns.</p>';
+ return col('Event',sel('le','Event',LUNATIONS,ST.le||'new'))}
+function draw(focus){if(!P||!O)return;const ms=O.getMs();
+ P.innerHTML=`<div class="eat-h"><b>${esc(O.title||'Step Chart to Event')}</b><button class="eat-x" data-eat-x aria-label="Close">&#10005;</button></div>`
+ +`<div class="eat-t" role="tablist" aria-label="Kind of event">${TABS.map(([k,n])=>`<button role="tab" data-eat-tab="${k}" aria-selected="${k===ST.tab}">${n}</button>`).join('')}</div>`
+ +`<div class="eat-b">${body()}</div>`
+ +`<div class="eat-f"><button data-eat-go="-1">Prev</button><div class="eat-s"><small>Search From</small><b>${esc((O.fmt||fmt)(ms))}</b></div><button data-eat-go="1">Next</button></div>`
+ +(ST.msg?`<div class="eat-l" role="status">${esc(ST.msg)}</div>`:'');
+ place();const q=focus&&P.querySelector(focus);if(q)q.focus()}
+function place(){if(!P||!O||!O.anchor||!O.anchor.isConnected)return;   /* the app redrew its bar: keep the panel where it is */const a=O.anchor.getBoundingClientRect(),w=P.offsetWidth,h=P.offsetHeight,vw=innerWidth,vh=innerHeight;
+ let x=Math.min(Math.max(8,a.left+a.width/2-w/2),vw-w-8),y=a.top-h-8;if(y<8)y=Math.min(vh-h-8,a.bottom+8);P.style.left=x+'px';P.style.top=Math.max(8,y)+'px'}
+function go(dir){let r;try{r=find(ST,O.ctx,O.getMs()/864e5+2440587.5,dir)}catch(e){r={jd:null,msg:'Search failed'}}
+ if(!r||r.jd==null){ST.msg=(r&&r.msg)||'None found within 200 years'}else{const ms=(r.jd-2440587.5)*864e5;ST.msg=`${r.label}: ${(O.fmt||fmt)(ms)}`;O.go(ms,r.label,r.ring||'tr')}
+ draw(`[data-eat-go="${dir}"]`)}
+function close(){if(!P)return;const a=O&&O.anchor;P.remove();P=null;O=null;document.removeEventListener('keydown',onKey,true);document.removeEventListener('pointerdown',onOut,true);removeEventListener('resize',place);if(a&&a.isConnected)a.focus()}
+const onKey=e=>{if(e.key==='Escape'&&P){e.stopPropagation();e.preventDefault();close()}};
+const onOut=e=>{if(P&&!P.contains(e.target)&&!(O.anchor&&O.anchor.contains(e.target)))close()};
+function events(o){if(P){const same=O&&O.anchor===o.anchor;close();if(same)return}O=o;injectCss();P=document.createElement('div');P.className='eat-p';P.setAttribute('role','dialog');P.setAttribute('aria-label',o.title||'Step Chart to Event');
+ document.body.appendChild(P);ST.msg='';
+ P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-eat-x')){close();return}
+  if(b.dataset.eatTab){ST.tab=b.dataset.eatTab;ST.msg='';draw(`[data-eat-tab="${ST.tab}"]`);return}if(b.dataset.eatGo)go(+b.dataset.eatGo)});
+ P.addEventListener('change',e=>{const k=e.target.dataset.eat;if(!k)return;ST[k]=e.target.value;ST.msg='';draw(`[data-eat="${k}"]`)});
+ document.addEventListener('keydown',onKey,true);setTimeout(()=>document.addEventListener('pointerdown',onOut,true),0);addEventListener('resize',place);draw('[data-eat-x]')}
+function injectCss(){if(document.getElementById('eat-css'))return;const s=document.createElement('style');s.id='eat-css';s.textContent=`
+.eat-p{position:fixed;z-index:9000;width:min(420px,calc(100vw - 16px));background:#10142a;color:#f3e7c4;border:1px solid #c9b27a66;border-radius:12px;box-shadow:0 10px 30px #0009;font:14px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:10px 12px 12px}
+.eat-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.eat-h b{font-size:15px}
+.eat-x{background:none;border:0;color:inherit;font-size:16px;width:32px;height:32px;border-radius:8px;cursor:pointer}.eat-x:hover,.eat-x:focus-visible{background:#ffffff1a}
+.eat-t{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}.eat-t button{flex:1 0 auto;min-height:32px;padding:0 8px;border-radius:8px;border:1px solid #c9b27a55;background:transparent;color:inherit;cursor:pointer;font:600 12.5px inherit}
+.eat-t button[aria-selected=true]{background:#c9b27a;color:#10142a;border-color:#c9b27a}
+.eat-b{display:flex;gap:8px;flex-wrap:wrap;min-height:58px}.eat-c{display:flex;flex-direction:column;gap:4px;flex:1 1 30%}.eat-c span{font-size:12px;opacity:.75}
+.eat-c select{min-height:34px;border-radius:8px;background:#1b2147;color:inherit;border:1px solid #c9b27a55;padding:0 6px;font:inherit}
+.eat-r,.eat-m{font-size:13px;opacity:.85;margin:0;align-self:center}
+.eat-f{display:flex;align-items:center;gap:8px;margin-top:10px}.eat-f button{min-height:36px;min-width:64px;border-radius:8px;border:1px solid #c9b27a;background:#c9b27a22;color:inherit;cursor:pointer;font:600 13px inherit}
+.eat-s{flex:1;text-align:center;display:flex;flex-direction:column}.eat-s small{opacity:.7;font-size:11.5px}
+.eat-l{margin-top:8px;font-size:13px;text-align:center;opacity:.9}
+.eat-p button:focus-visible,.eat-p select:focus-visible{outline:2px solid #f3e7c4;outline-offset:1px}`;(document.head||document.documentElement).appendChild(s)}
+window.EATime={UNITS,step,unitName,speeds,STAR_TARGET,TABS,LUNATIONS,ASPECTS,KINDS_FROM,KINDS_TO,find,events,close,isOpen:()=>!!P};
+})();
+</script>
 <script>window.EA_INSTALL_NAME='Earthstrology Live Sky';window.EA_INSTALL_HELP='../planetarium/install.html';</script>
 <script>/* INSTALL THIS APP (Gemini, Dec 20 2026: "I'm worried we'll be doing a lot of tech support when we start selling").
    One shared helper for every Earthstrology web app (Observatory, Sky Phone, ...): a button opens a small window that
@@ -2742,7 +2859,7 @@ function playTick(){if(!PLAY.dir)return;const t=performance.now(),dt=Math.min(.2
 /* STEP SIZE on the docked Time Machine (Gemini, Dec 21): step size, play back, step back, Now, step forward, play forward.
    It shares the Clock menu's custom step (amount + unit), so both always agree. */
 const TMSTEPS=[[1,'min'],[10,'min'],[1,'hour'],[6,'hour'],[1,'day'],[1,'week'],[1,'month'],[1,'year'],[10,'year'],[1,'century'],[1,'millennium']];
-const UNAME={min:['Minute','Minutes'],hour:['Hour','Hours'],day:['Day','Days'],week:['Week','Weeks'],month:['Month','Months'],year:['Year','Years'],century:['Century','Centuries'],millennium:['Millennium','Millennia']};
+const UNAME={min:['Min','Min'],hour:['Hr','Hr'],day:['Day','Days'],week:['Wk','Wk'],month:['Mo','Mo'],year:['Yr','Yr'],century:['Cent','Cent'],millennium:['Mill','Mill']};
 function tmStepFill(){const n=Math.max(1,Math.round(+$('camt').value||1)),u=$('cunit').value,L=TMSTEPS.slice();if(!L.some(x=>x[0]===n&&x[1]===u))L.push([n,u]);
  $('tmstep').innerHTML=L.map(x=>`<option value="${x[0]} ${x[1]}">${x[0]} ${UNAME[x[1]][x[0]===1?0:1]}</option>`).join('');$('tmstep').value=n+' '+u}
 $('tmstep').onchange=()=>{const [n,u]=$('tmstep').value.split(' ');$('camt').value=n;$('cunit').value=u;try{localStorage.setItem('skymode-step',n+' '+u)}catch(e){}};
@@ -2785,7 +2902,7 @@ $('dockb').onclick=()=>{ST.dock=!(ST.dock&&!ST.ptoff);if(ST.dock)ST.ptoff=false;
 dockUI();
 
 /* sheets: X or Escape closes them (the Device's menu rule) */
-const SHEETS=['menu','charts','chform','clock','ptloc','pttim','skygazer','hou','camm','s-circ','s-agrid','s-zod','s-grids','s-div','s-decn','s-cons','s-stars','s-plan','s-mw','s-sky'];
+const SHEETS=['srch','menu','charts','chform','clock','ptloc','pttim','skygazer','hou','camm','s-circ','s-agrid','s-zod','s-grids','s-div','s-decn','s-cons','s-stars','s-plan','s-mw','s-sky'];
 function closeSheets(){for(const id of SHEETS)$(id).hidden=true;}
 function openSheet(id){const was=!$(id).hidden;closeSheets();$('alist').hidden=true;if(was)return;$(id).hidden=false;sync()}
 document.querySelectorAll('.sheet [data-close]').forEach(b=>b.onclick=closeSheets);
@@ -3805,6 +3922,63 @@ try{if(!localStorage.getItem('skymode-mag1')){localStorage.setItem('skymode-mag1
 try{if(!localStorage.getItem('skymode-home1')){localStorage.setItem('skymode-home1','1');const C=window.EA_CHARTS,L=C?C.recents().concat(C.favorites()):[];
  if(L.some(c=>c.place&&Math.abs(c.place.lat-HOME.lat)<1e-4&&Math.abs(c.place.lon-HOME.lon)<1e-4)&&!(Math.abs(HOME.lat-37.8044)<1e-3&&Math.abs(HOME.lon+122.2712)<1e-3)){
   ST.lat=37.8044;ST.lon=-122.2712;ST.place='Oakland, CA, USA';ST.tz='America/Los_Angeles';homeSet();SKY=null;K=null;save();barText()}}}catch(e){}
+
+/* ---------- FIND IN THE SKY (Gemini, Dec 21): the magnifying glass in the logo menu. Type a star, constellation, or planet and Live Sky
+   turns there. Constellations wear Gemini's names (Ram, Bull, Twins...), but the Latin names (Aries, Taurus, Gemini...) find them too. ---------- */
+const SRZ={Ari:['Aries'],Tau:['Taurus'],Gem:['Gemini'],Cnc:['Cancer'],Leo:['Leo'],Vir:['Virgo'],Lib:['Libra'],Sco:['Scorpius','Scorpio'],Sgr:['Sagittarius'],Cap:['Capricornus','Capricorn'],Aqr:['Aquarius'],Psc:['Pisces']};
+const srNorm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
+let SRIX=null;
+function srIndex(){if(SRIX)return SRIX;const L=[],seen=new Set();
+ for(const k of ['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'])L.push({name:k,sub:k==='Sun'?'Star of our sky':k==='Moon'?'Moon':'Planet',keys:[k],sel:{t:'p',k}});
+ for(const ab in D.names){const nm=D.names[ab],al=SRZ[ab]||[];L.push({name:nm,sub:al.length?'Constellation of '+al[0]:'Constellation',keys:[nm,...al],con:ab})}
+ D.info.forEach((x,i)=>{const nm=x&&x[7];if(!nm||seen.has(nm))return;seen.add(nm);L.push({name:nm,sub:'Star in the '+(D.names[x[4]]||x[4]||'sky'),keys:[nm],sel:{t:'s',i}})});
+ for(const e of L)e.n=e.keys.map(srNorm);return SRIX=L}
+function srFind(q){q=srNorm(q);if(!q)return [];const out=[];
+ for(const e of srIndex()){let s=9;for(const k of e.n){if(k===q)s=Math.min(s,0);else if(k.startsWith(q))s=Math.min(s,1);else if(k.split(' ').some(w=>w.startsWith(q)))s=Math.min(s,2);else if(q.length>2&&k.includes(q))s=Math.min(s,3)}
+  if(s<9)out.push([s,e])}
+ return out.sort((a,b)=>a[0]-b[0]||(a[1].sel&&a[1].sel.t==='p'?-1:0)-(b[1].sel&&b[1].sel.t==='p'?-1:0)||a[1].name.localeCompare(b[1].name)).slice(0,8).map(x=>x[1])}
+const DIR8=['north','northeast','east','southeast','south','southwest','west','northwest'];
+function srWhere(v){const [az,alt]=azAlt(v);return {az,alt,txt:`${DIR8[Math.round(az/45)%8]}, ${Math.abs(Math.round(alt))}° ${alt>=0?'up':'below the horizon'}`}}
+function srGo(e){closeSheets();if(!K){say('The sky is still loading. Try again in a moment.',3000);return}
+ if(ST.view==='chart'&&typeof chView==='function')chView('sky');
+ let v=null;
+ if(e.sel){if(e.sel.t==='p'){const b=K.bodies.find(x=>x.k===e.sel.k);v=b&&b.v}else v=K.stars[e.sel.i]}
+ else{const f=D.figs[e.con]||[],s=[0,0,0];let n=0;for(const i of new Set(f)){const w=K.stars[i];if(w){s[0]+=w[0];s[1]+=w[1];s[2]+=w[2];n++}}if(n){const m=Math.hypot(...s);v=s.map(x=>x/m)}}
+ if(!v){say(`${e.name} isn't drawn in this sky.`,3000);return}
+ const w=srWhere(v),lab=e.con&&SRZ[e.con]?`${e.name} (${SRZ[e.con][0]})`:e.name;
+ if(e.sel)infoShow(e.sel);
+ else if(!ST.track&&!ST.cam){const [az,alt]=azAlt(v);iTurn(n360(az-ST.off),Math.max(-89,Math.min(89,alt)))}
+ say(ST.track||ST.cam?`${lab}: turn ${w.txt}.`:w.alt<0?`${lab} is below the horizon now, ${Math.abs(Math.round(w.alt))}° down toward the ${DIR8[Math.round(w.az/45)%8]}.`:`${lab}: ${w.txt}.`,4500)}
+function srDraw(){const q=$('srq').value,R=srFind(q);
+ $('srres').innerHTML=R.length?R.map((e,i)=>`<button data-sr="${i}"><b>${e.name}</b><small>${e.sub}</small></button>`).join(''):(srNorm(q)?'<p class="sub">Nothing by that name yet.</p>':'<p class="sub">Try Mars, Sirius, Orion, or Gemini.</p>');
+ $('srres').dataset.q=q;SRLAST=R}
+let SRLAST=[];
+function srOpen(){openSheet('srch');if($('srch').hidden)return;$('srq').value='';srDraw();setTimeout(()=>{try{$('srq').focus()}catch(e){}},60)}
+$('srchb').addEventListener('click',srOpen);
+$('srq').addEventListener('input',srDraw);
+$('srq').addEventListener('keydown',e=>{if(e.key==='Enter'&&SRLAST[0]){e.preventDefault();srGo(SRLAST[0])}});
+$('srres').addEventListener('click',e=>{const b=e.target.closest('[data-sr]');if(b&&SRLAST[+b.dataset.sr])srGo(SRLAST[+b.dataset.sr])});
+
+/* ---------- STAR TARGET on the docked Time Machine (Gemini, Dec 21): jump to the next or previous aspect, station, ingress, degree, or
+   lunation/eclipse, with the shared Time Machine search (src/timemachine.js, EATime.find). ---------- */
+function stLon(p,jd){if(p==='Node'){const T=(jd-2451545)/36525;return n360(125.0445479-1934.1362891*T)}
+ if(JPL){try{const b=JPL.body(p,jd,{speed:false});if(b&&isFinite(b.lon))return b.lon}catch(e){}}
+ if(p==='Sun')return E.sun(jd).lon;if(p==='Moon')return E.moon(jd).lon;const q=planets(jd)[p];return q?q.lon:NaN}
+if(window.EATime){$('tmstar').innerHTML=EATime.STAR_TARGET;
+ $('tmstar').addEventListener('click',()=>{EATime.events({anchor:$('tmstar'),title:'Star Target',ctx:{lon:stLon},getMs:()=>Date.now()+TOFF,
+  fmt:ms=>{const q=zparts(ms),h=q.h;return `${q.mo}/${q.d}/${yrTxt(q.y)} ${h%12||12}:${String(q.mi).padStart(2,'0')}${h<12?'am':'pm'}`},
+  go:(ms,label)=>{if(PLAY.dir)playSet(0);jump(ms);say(label,3500)}})})}
+else $('tmstar').hidden=true;
+
+/* ---------- the logo menu folds back in with its unfold animation reversed (Gemini, Dec 21) ---------- */
+let EAFT=0;
+eaOpen=function(on){clearTimeout(EAFT);const b=document.body;$('eabtn').setAttribute('aria-expanded',on);
+ if(on){b.classList.remove('eafold');b.classList.add('eaopen');return}
+ if(!b.classList.contains('eaopen'))return;b.classList.add('eafold');EAFT=setTimeout(()=>{b.classList.remove('eaopen','eafold')},340)};
+$('eabtn').onclick=null;
+$('eabtn').addEventListener('click',()=>{$('eabtn').classList.remove('tglow');try{if(!localStorage.getItem('skymode-easeen')&&!localStorage.getItem('skymode-tourseen'))$('tourb').classList.add('tglow');localStorage.setItem('skymode-easeen','1')}catch(e){}
+ const b=document.body;eaOpen(!(b.classList.contains('eaopen')&&!b.classList.contains('eafold')))});
+$('srchb').addEventListener('click',()=>setTimeout(()=>eaOpen(false),250));
 
 })();</script>
 
