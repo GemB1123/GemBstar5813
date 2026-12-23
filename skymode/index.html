@@ -4027,10 +4027,10 @@ drum($('zsel'),[...$('zsel').options].map(o=>[o.value,o.textContent.replace(/^Si
 {const _sync=sync;sync=function(){const r=_sync.apply(this,arguments);try{drumSync()}catch(e){}return r}}
 {const _open=openSheet;openSheet=function(id){const r=_open.apply(this,arguments);setTimeout(drumSync,0);return r}}
 /* STEP SIZE as a DOUBLE ROLLER (Gemini, Dec 22): how many on the left, the unit on the right, side by side */
-{const Q=[];for(let i=1;i<=100;i++)Q.push(i);for(const n of [120,144,150,200,250,300,333,360,400,500,600,700,800,900,1000])Q.push(n);
- const cur=Math.max(1,Math.round(+$('camt').value||1));if(!Q.includes(cur)){Q.push(cur);Q.sort((a,b)=>a-b)}
+{const Q=[];for(let i=1;i<=99;i++)Q.push(i);   /* 1 to 99 (Gemini, Dec 22) */
+ if(+$('camt').value>99){$('camt').value=99;tmStepFill()}
  $('tmsn').style.display='none';$('tmsu').style.display='none';
- const qd=drum($('tmsn'),Q.map(n=>[String(n),String(n)]),()=>String(Math.max(1,Math.round(+$('camt').value||1))),v=>{$('tmsn').value=v;tmspSave()},'How many');
+ const qd=drum($('tmsn'),Q.map(n=>[String(n),String(n)]),()=>String(Math.min(99,Math.max(1,Math.round(+$('camt').value||1)))),v=>{$('tmsn').value=v;tmspSave()},'How many');
  const ud=drum($('tmsu'),[...$('tmsu').options].map(o=>[o.value,o.textContent]),()=>$('cunit').value,v=>{$('tmsu').value=v;tmspSave()},'Unit');
  qd.d.parentElement.classList.add('drq');ud.d.parentElement.classList.add('dru');
  $('tmstep').addEventListener('click',()=>setTimeout(drumSync,0))}
