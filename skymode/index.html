@@ -4046,12 +4046,16 @@ function drum(after,items,get,set,label){const w=document.createElement('div');w
   for(const i of near)if(i<lo||i>hi){const e=EL[i];e.style.opacity='.34';e.style.transform='';e.classList.remove('on');near.delete(i)}
   for(let i=lo;i<=hi;i++){const e=EL[i],k=Math.min(2.2,Math.abs(i-c));e.style.opacity=String(1-k*.3);e.style.transform=`perspective(300px) rotateX(${(i-c)*-22}deg) scale(${1-k*.08})`;e.classList.toggle('on',Math.round(c)===i);near.add(i)}};
  const pick=()=>{const i=Math.max(0,Math.min(items.length-1,Math.round(d.scrollTop/DRH)));if(i!==D.cur){D.cur=i;set(items[i][0])}};
- d.addEventListener('scroll',()=>{if(!D.ready){D.sync();return}D.ls=performance.now();look();clearTimeout(D.t);D.t=setTimeout(()=>{if(!D.busy)pick()},140)},{passive:true});
+ /* only a finger, wheel or key may change the pick: iPhone resets a hidden roller to the top when it reappears and fires a scroll,
+   which used to pick the first row (1 Sec) on its own (Gemini, Dec 23); such scrolls just put the roller back on the current value */
+ const touch=()=>{D.user=performance.now()};for(const ev of ['touchstart','touchmove','pointerdown','wheel','keydown'])d.addEventListener(ev,touch,{passive:true});
+ D.back=()=>{const i=items.findIndex(x=>x[0]===get());if(i>=0){D.cur=i;if(Math.abs(d.scrollTop-i*DRH)>2)d.scrollTop=i*DRH}look()};
+ d.addEventListener('scroll',()=>{if(!D.ready){D.sync();return}if(performance.now()-(D.user||0)>3000){D.back();return}D.ls=performance.now();look();clearTimeout(D.t);D.t=setTimeout(()=>{if(!D.busy&&performance.now()-(D.user||0)<=3000)pick()},140)},{passive:true});
  d.addEventListener('pointerdown',()=>{D.busy=1});addEventListener('pointerup',()=>{if(D.busy){D.busy=0;clearTimeout(D.t);D.t=setTimeout(pick,180)}});
  d.addEventListener('click',e=>{const it=e.target.closest('.dri');if(it)d.scrollTo({top:+it.dataset.di*DRH,behavior:'smooth'})});
  d.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();const i=Math.max(0,Math.min(items.length-1,D.cur+(e.key==='ArrowDown'?1:-1)));d.scrollTo({top:i*DRH,behavior:'smooth'})});
- D.sync=()=>{if(!d.offsetParent){D.ready=false;return}if(D.ready&&(D.busy||performance.now()-(D.ls||0)<450))return;const i=items.findIndex(x=>x[0]===get());D.ready=true;if(i<0){look();return}D.cur=i;if(Math.abs(d.scrollTop-i*DRH)>2)d.scrollTop=i*DRH;look()};
- try{new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))D.sync();else D.ready=false}).observe(d)}catch(e){}
+ D.sync=()=>{if(!d.offsetParent){D.ready=false;D.user=0;return}if(D.ready&&(D.busy||performance.now()-(D.ls||0)<450))return;const i=items.findIndex(x=>x[0]===get());D.ready=true;if(i<0){look();return}D.cur=i;if(Math.abs(d.scrollTop-i*DRH)>2)d.scrollTop=i*DRH;look()};
+ try{new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))D.sync();else{D.ready=false;D.user=0}}).observe(d)}catch(e){}
  DRUMS.push(D);return D}
 function drumSync(){for(const D of DRUMS)D.sync()}
 /* Houses: the drum stands in for the row of house-system buttons */
@@ -4307,4 +4311,5 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 
 })();</script>
 
+<script>/* offline helper (sw.js beside index.html) */if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body></html>
