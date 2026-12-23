@@ -4050,6 +4050,44 @@ function rowDrum(attr,label){const b0=document.querySelector(`.row [${attr}]`);i
  const D=drum(sp.parentElement,[...sp.options].map(o=>[o.value,o.textContent]),()=>sp.value,v=>{if(sp.value!==v){sp.value=v;sp.dispatchEvent(new Event('change'))}},'Play speed');
  D.d.parentElement.classList.add('drspd')}
 
+/* ---------- ONE CHART ICON (Gemini, Dec 22, menu redesign): the chart wheel at the left of the place/date strip opens the
+   Chart Picker, the same one the Device uses (Current Chart, Recents, Favorites, Open Saved Chart, Enter Chart Data, Clear).
+   The date and the place halves of the strip now only change the date or the place: no more Open/Save on each. ---------- */
+const PKI={
+ wheel:'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v5.3M12 16.2v5.3M2.5 12h5.3M16.2 12h5.3M5.3 5.3l3.7 3.7M15 15l3.7 3.7M18.7 5.3L15 9M9 15l-3.7 3.7"/>',
+ new:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v9M7.5 12h9"/>',
+ open:'<path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8H12l-2-2.5H4.5A1.5 1.5 0 0 0 3 7z"/>',
+ save:'<path d="M12 3.5v11M7.5 10.5L12 15l4.5-4.5M4.5 16.5v2A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-2"/>',
+ now:'<circle cx="12" cy="12" r="9"/><path d="M12 6.8V12l3.6 2.2"/>',
+ clear:'<path d="M5 6.5h14M9.5 6.5V4.8h5v1.7M7 6.5l.8 12.2a1.5 1.5 0 0 0 1.5 1.3h5.4a1.5 1.5 0 0 0 1.5-1.3L17 6.5"/>'};
+const pkSvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round">${PKI[k]}</svg>`;
+{const st=document.createElement('style');st.textContent=`
+#ptc{flex:none;width:34px;height:34px;min-height:34px!important;padding:0!important;display:grid;place-items:center;color:#d1ab74!important;margin-right:2px}
+#ptc svg{width:24px;height:24px;filter:drop-shadow(0 1px 3px #000)}#ptd{margin-right:auto}
+.pkact{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 10px}
+.pkact button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px 7px;min-height:58px;font-size:12px;color:#f3e7c4}
+.pkact svg{width:22px;height:22px;color:#d1ab74}
+#chpk #chpick .cap:first-child{margin-top:2px}#chpk .pkcur{margin:0 0 6px;color:#9aa0b4;font-size:13px}#chpk .pkcur b{color:#e8c46a}
+#chpk input#chq{margin-bottom:6px}`;document.head.appendChild(st)}
+/* the sheet */
+{const s=document.createElement('div');s.id='chpk';s.className='sheet';s.hidden=true;s.setAttribute('role','dialog');s.setAttribute('aria-label','Chart');
+ s.innerHTML=`<button class="x" data-close aria-label="Close">×</button><h3>Chart</h3><p class="pkcur">Showing: <b id="pkname"></b></p>
+ <div class="pkact" id="pkact">${[['new','New','chnew'],['open','Open',''],['save','Save','chsvnow'],['now','Now','chnow'],['clear','Clear','chclr']].map(([k,n,t])=>`<button data-pk="${k}" data-pkt="${t}" aria-label="${n}">${pkSvg(k)}<span>${n}</span></button>`).join('')}</div>
+ <div id="pkbody"></div>`;
+ $('charts').insertAdjacentElement('afterend',s);SHEETS.push('chpk')}
+/* the wheel icon on the strip */
+{const b=document.createElement('button');b.id='ptc';b.setAttribute('aria-label','Chart: open, save, new, now, or clear');b.innerHTML=pkSvg('wheel');$('ptstrip').prepend(b);b.onclick=()=>pkOpen()}
+function pkOpen(){chPickTo('pkbody');let c=null;try{c=chCur()}catch(e){}$('pkname').textContent=c?(c.name||'Untitled chart'):'Now (Transits)';openSheet('chpk')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;const k=b.dataset.pk;
+ if(k==='open'){const q=$('chq');if(q){q.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>q.focus(),250)}return}
+ const t=$(b.dataset.pkt);if(t)t.click();if(k==='clear'||k==='now'){closeSheets()}});
+/* the Charts sheet's Data tab gets the same five icons in place of its three buttons */
+{const old=$('chnew')&&$('chnew').parentElement;if(old){old.style.display='none';const r=$('pkact').cloneNode(true);r.id='pkact2';old.insertAdjacentElement('afterend',r)}}
+/* Date and Place halves: no Open/Save there any more (the chart icon owns that) */
+document.querySelectorAll('#ptloc [data-pt="open"],#ptloc [data-pt="save"],#pttim [data-pt="open"],#pttim [data-pt="save"]').forEach(b=>b.remove());
+/* Clear Recents is the Clear icon now (clears Recents and the chart, back to now, as in the Device) */
+if($('chclr'))$('chclr').parentElement.style.display='none';
+
 })();</script>
 
 </body></html>
