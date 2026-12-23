@@ -2894,7 +2894,7 @@ $('ptl').onclick=()=>ptOpen('ptloc');$('ptd').onclick=()=>ptOpen('pttim');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;const a=b.dataset.pt;
  if(a==='here'){$('here').click();return}
  if(a==='now'){$('now2').click();return}
- closeSheets();if(a==='open'){if(typeof chMenu==='function')chMenu()}else if(a==='save'){if(typeof chForm==='function')chForm(chNowRec())}});
+ closeSheets();if(a==='open'){if(typeof pkOpen==='function')pkOpen()}else if(a==='save'){if(typeof chForm==='function')chForm(chNowRec())}});
 /* THE LOGO MENU (Gemini, Dec 21): App Tour, Camera, and Music fold into the Earthstrology logo; tap to unfold, tap again (or use one) to fold */
 function eaOpen(on){document.body.classList.toggle('eaopen',on);$('eabtn').setAttribute('aria-expanded',on)}
 $('eabtn').onclick=()=>{$('eabtn').classList.remove('tglow');try{if(!localStorage.getItem('skymode-easeen')&&!localStorage.getItem('skymode-tourseen'))$('tourb').classList.add('tglow');localStorage.setItem('skymode-easeen','1')}catch(e){}eaOpen(!document.body.classList.contains('eaopen'))};
@@ -3587,7 +3587,7 @@ function chAtUI(){const el=$('chat');if(!el)return;el.hidden=CHO.asp!=='custom';
  for(const A of L){const v=chAtV(A),b=el.querySelector(`[data-cat="${A.key}"]`),i=el.querySelector(`[data-cao="${A.key}"]`);b.setAttribute('aria-pressed',v!==false);const w=String(v===false?(typeof CHO.at['_'+A.key]==='number'?CHO.at['_'+A.key]:A.orb):v);if(document.activeElement!==i&&i.value!==w)i.value=w;i.disabled=v===false}}
 $('charts').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(e.target.id==='catr'){CHO.at={};}else if(b){const A=EAWheel.ASPECTS.find(x=>x.key===b.dataset.cat),v=chAtV(A);if(v===false){const o=CHO.at['_'+A.key];CHO.at[A.key]=typeof o==='number'?o:A.orb}else{CHO.at['_'+A.key]=v;CHO.at[A.key]=false}}else return;CHE.key='';chSave();chAtUI()});
 $('charts').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.cao;if(!k)return;const v=Math.max(0,Math.min(15,parseFloat(e.target.value)));if(!isFinite(v))return;CHO.at[k]=v;CHE.key='';chSave();chAtUI()});
-function chMenu(){CHO.tab='data';chPickTo('chpane');chCenterUI();openSheet('charts')}
+function chMenu(){CHO.tab='display';chCenterUI();openSheet('charts')}
 holdable('chbtn',()=>chView(ST.view==='chart'?'sky':'chart'),chMenu);$('chmenu').addEventListener('click',chMenu);
 /* Align moved from the Menu to holding the Track Sky icon */
 holdable('tbtn',()=>tbtnTap(),()=>$('align').click());
@@ -3610,7 +3610,7 @@ function swOpts(){const S=CHO.sw,col={};if(S.el.some(Boolean))col.el=S.el.slice(
  const pics=CHO.asp==='sym'?p=>{const P=Object.keys(p).filter(k=>k!=='SNode').map(k=>({k,lon:p[k]}));return chPictures(P).map(q=>({a:q.a.k,b:q.b.k,c:q.c.k,color:chFamCol(q.fn)}))}:null;
  if(S.pc==='one')col.gold=S.pg;const pcol=S.pc==='element'?'element':S.pc==='planet'?'planet':'gold',o={theme:CHO.theme,planetColors:pcol,colors:col,glyph:swGlyph,sign,aspects:asp,label:'Chart wheel'};o.ringStyle=CHO.rs;
  /* SIMPLE WHEEL on the phone (Gemini, Dec 20, as Main's Simple Wheel): the house ring only; Whole Sign or Natural Zodiac keep the sign ring and drop the house ring */
- if(ST.hsys==='whole'||ST.hsys==='natural'){o.signRing=true;o.cuspRing=false}else{o.signRing=false;o.cuspRing='blue'}o.cuspBand=29;o.cuspScale=1.7;o.cuspSep='gold';o.hubR=82;o.hubW=12;o.houseNumSize=6.5;o.cuspDropMin=true;/* less squished planet stacks (Gemini, Dec 20; Leo PR 550) *//* AstroGold-style phone wheel (Gemini Dec 20; Leo PR 548): chart-blue cusp ring, gold separator, house numbers out to the minutes, aspect circle radius 77 */if(CHFN)o.facingNorth=true;
+ if(ST.hsys==='whole'||ST.hsys==='natural'){o.signRing=true;o.cuspRing=false}else{o.signRing=false;o.cuspRing='blue'}o.cuspBand=29;o.cuspScale=1.7;o.cuspSep='gold';o.hubR=82;o.hubW=12;o.houseNumSize=6.5;o.cuspDropMin=true;if(ST.hnum&&ST.hnum!=='all')o.houseNums=false;/* less squished planet stacks (Gemini, Dec 20; Leo PR 550) *//* AstroGold-style phone wheel (Gemini Dec 20; Leo PR 548): chart-blue cusp ring, gold separator, house numbers out to the minutes, aspect circle radius 77 */if(CHFN)o.facingNorth=true;
  /* the Lunar Nodes on Sky's charts (Gemini, Nov 18): the shared wheel draws them only when listed; Displayed Planets still hides either */
  o.planets=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto','Node','SNode'].filter(k=>!CHO.hide.includes(k));if(CHO.asp==='custom'){const T={};for(const A of (EAWheel.ASPECTS||[]))T[A.key]=chAtV(A);o.aspectTypes=T;delete o.aspects}if(!(CHR.rings&&CHR.rings.length)&&!CHR.mode){if(CHO.dec)o.decans=CHO.dec;if(CHO.bnd)o.bounds=CHO.bnd}if(pics)o.pictures=pics;return o}
 /* pinch to zoom and drag to pan the wheel (Gemini: imperative on mobile); double tap goes back to fit */
@@ -3627,7 +3627,7 @@ function drawSimple(g){const top=CHTOP(),bot=CHBOT(),LY=CHLAY(),S0=LY.S0,S=S0*CH
  const fnQ=!!(window.EAWheel&&EAWheel.facesNorth&&EAWheel.facesNorth(ST.lat,mc0));CHFN=fnQ&&!!CHO.fn;
  const pos={},ret={};for(const b of chVis(jd)){pos[b.k]=n360(b.lon-z);if(b.spd<0)ret[b.k]=true}chNodes(pos,jd,z);
  const cus=chCu(cu,z);
- const MW=chMulti(jd,z);const RES=800*Math.min(4,Math.ceil(CHZ.s*(devicePixelRatio||1)*S0/800)),key=[MW?MW.key:'',RES,Math.round(jd*1440),ST.lat.toFixed(4),ST.lon.toFixed(4),ST.hsys,z.toFixed(3),JSON.stringify(CHO)].join('|');
+ const MW=chMulti(jd,z);const RES=800*Math.min(4,Math.ceil(CHZ.s*(devicePixelRatio||1)*S0/800)),key=[MW?MW.key:'',RES,Math.round(jd*1440),ST.lat.toFixed(4),ST.lon.toFixed(4),ST.hsys,ST.hnum,z.toFixed(3),JSON.stringify(CHO)].join('|');
  if(window.EAWheel&&key!==CHSW.key&&key!==CHSW.pend){CHSW.pend=key;const svg=EAWheel.svg(MW?MW.chart:{pos,ret,cusps:cus},swOpts()).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${RES}" height="${RES}" `).replace('width="100%" height="100%"','');
   const im=new Image();im.onload=()=>{if(CHSW.pend===key){CHSW.img=im;CHSW.key=key;CHSW.pend=''}};im.onerror=()=>{CHSW.pend=''};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
  if(CHSW.img)g.drawImage(CHSW.img,cx-S/2,cy-S/2,S,S);
@@ -4191,7 +4191,26 @@ body.chartview #hou .skyonly{display:none!important}`;document.head.appendChild(
  else if(!open&&held){held=false;if(ST.sensors&&!ST.track){ST.track=true;trackBtn()}}},200)}
 /* Houses in chart mode: only the house system (the rest is about house lines in the sky) */
 {const h=$('hou'),keep=new Set([h.querySelector(':scope>.x'),h.querySelector(':scope>.hlpb'),h.querySelector('h3'),$('hlist'),$('hlist').previousElementSibling,$('hlist').nextElementSibling]);
+ /* House Labels applies to both (Gemini, Dec 23): Numbers And Angles shows the wheel's house numbers; the others hide them */
+ {const r=h.querySelector('[data-hn]')?.parentElement;if(r){keep.add(r);keep.add(r.previousElementSibling);if(r.nextElementSibling&&r.nextElementSibling.classList.contains('drumw'))keep.add(r.nextElementSibling)}}
  for(const c of [...h.children])if(!keep.has(c))c.classList.add('skyonly')}
+document.addEventListener('click',e=>{if(e.target.closest('[data-hn]'))setTimeout(()=>{CHE.key='';K=null},0)},true);
+/* FUNCTION AUDIT (Gemini, Dec 23): a setting that applies to both the sky and the chart affects both.
+   Decans: the chart's Traditional / By Element / Modern is the sky's decan scheme, and Off turns the sky's decan guides off.
+   Bounds: the chart's Egyptian / Ptolemaic is the sky's Egyptian / Ptolemaic Bounds switch. */
+{const D2S={chaldean:'trad',element:'elem',modern:'mod'},S2D={trad:'chaldean',elem:'element',mod:'modern'};
+ const skyRef=()=>{K=null;save();sync();document.querySelectorAll('[data-dgm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.dgm===ST.decgm))},chRef=()=>{CHE.key='';chSave();chCenterUI()};
+ document.addEventListener('click',e=>{const d=e.target.closest('[data-cdec]'),b=e.target.closest('[data-cbnd]'),g=e.target.closest('[data-dgm]'),w=e.target.closest('[data-sw]');
+  setTimeout(()=>{if(d){const v=d.dataset.cdec;if(v){ST.decgm=D2S[v]||ST.decgm;ST.decg=true}else ST.decg=false;skyRef()}
+   if(b){const v=b.dataset.cbnd;ST.egb=v==='egyptian';ST.ptb=v==='ptolemaic';skyRef()}
+   if(g){CHO.dec=S2D[g.dataset.dgm]||CHO.dec;chRef()}
+   if(w&&w.dataset.sw==='decg'){CHO.dec=ST.decg?(S2D[ST.decgm]||'chaldean'):'';chRef()}
+   if(w&&(w.dataset.sw==='egb'||w.dataset.sw==='ptb')){CHO.bnd=ST.egb?'egyptian':ST.ptb?'ptolemaic':'';chRef()}},0)})}
+/* the chart menu: chart data lives only in the Earth chart button, the house system only under Houses, and the chart is Night only for now */
+{const st=document.createElement('style');st.textContent=`#charts [data-ctab="data"]{display:none!important}#charts [data-cthm]{display:none!important}body.chartview #srchb{display:none!important}`;document.head.appendChild(st);
+ const hs=$('chhs');if(hs){hs.style.display='none';const n=hs.nextElementSibling;if(n&&n.classList.contains('drumw'))n.style.display='none';const c=hs.previousElementSibling;if(c&&c.classList.contains('cap'))c.style.display='none'}
+ const th=document.querySelector('#charts [data-cthm]');if(th){const r=th.parentElement;r.style.display='none';const c=r.previousElementSibling;if(c&&c.classList.contains('cap')&&!c.textContent.includes('STYLE'))c.style.display='none';const n=r.nextElementSibling;if(n&&n.classList.contains('drumw'))n.style.display='none'}
+ if(CHO.tab==='data'||!CHO.tab)CHO.tab='display';chCenterUI()}
 /* TYPE A YEAR (Gemini, Dec 23): rollers are slow for research years like 4230 BCE, so beside Now sits Type:
    a year field (up to 5 digits) and a BCE / CE roller. The keyboard's Enter folds it away, back to the rollers, with the
    typed year waiting; the golden Go in the top row lights so you can set month and day first, then tap Go. */
