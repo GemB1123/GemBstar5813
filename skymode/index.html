@@ -194,7 +194,7 @@ body.ptoff.chartview #chhead .chl{display:none}body.chartview #ptstrip,body.ptof
 #ptstrip button{min-height:24px!important;background:none!important;border:0!important;border-radius:6px!important;padding:2px 2px!important;font-size:12.5px!important;text-shadow:0 1px 3px #000,0 0 6px #000}
 #ptl,#ptd{flex-direction:row!important;gap:6px;align-items:baseline!important}#ptn{font-size:12px}
 
-/* docked Time Machine sits ABOVE the date/time and location line (Gemini, Dec 21) */body.docked:not(.ptoff):not(.chartview):not(.teach) #tmdock{bottom:calc(env(safe-area-inset-bottom) + 86px)}
+/* docked Time Machine sits ABOVE the date/time and location line (Gemini, Dec 21) */body.docked:not(.ptoff):not(.chartview):not(.teach) #tmdock{bottom:calc(env(safe-area-inset-bottom) + 102px)}
 
 /* the date/time and location line stays right above the bar; sub-rows and the docked Time Machine stack above it (Gemini, Dec 21) */body:not(.ptoff):not(.chartview):not(.teach) .subbar{bottom:calc(env(safe-area-inset-bottom) + 84px)}body:not(.ptoff):not(.chartview):not(.teach):has(.subbar:not([hidden])) #tmdock{bottom:calc(env(safe-area-inset-bottom) + var(--sbh,150px))}
 </style></head><body>
@@ -3688,7 +3688,7 @@ function chHead(){const el=$('chhead');if(!el)return;if(el.hidden){el.hidden=fal
   fav=!!(cur&&cur.id&&CHS&&CHS.isFav(cur.id)),title=ev?ev:B&&CHR.mode&&CHR.partner?`${CHR.mode==='davison'?'Davison':'Composite'}: ${B.name||'Chart'} and ${CHR.partner.name||'Chart'}`:cur?(cur.name||'Untitled chart'):now?'Current Transits':'Time Machine',
   plc=B?((B.place&&B.place.label)||''):ST.place,lg=chLegend(),key=[title,t,plc,fav,now,CHO.theme,lg].join('|');if(key===CHHK)return;CHHK=key;
  el.className=CHO.theme==='light'&&CHO.style==='basic'?'light':'';
- el.innerHTML=`<div class="cht"><b>${ev?evHTML(ev,false):chEsc(title)}</b></div><div class="chl">${t}</div><div class="chl">${chEsc(plc)}</div>${lg?`<div class="chlg">${lg}</div>`:''}<div class="chact"><button class="chstar" data-chh="fav" aria-pressed="${fav}" aria-label="${fav?'Remove from favorites':'Add to favorites'}">${fav?'★':'☆'}</button></div><div class="chb"><button data-chh="edit">Edit</button><button data-chh="new">New</button>${now?'':'<button data-chh="clear">Clear</button>'}</div>`;
+ el.innerHTML=`<div class="cht"><b>${ev?evHTML(ev,false):chEsc(title)}</b></div><div class="chl">${t}</div><div class="chl">${chEsc(plc)}</div>${lg?`<div class="chlg">${lg}</div>`:''}<div class="chact"><button class="chstar" data-chh="fav" aria-pressed="${fav}" aria-label="${fav?'Remove from favorites':'Add to favorites'}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="${fav?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12.00,3.86 14.23,9.79 20.56,10.08 15.61,14.03 17.29,20.14 12.00,16.66 6.71,20.14 8.39,14.03 3.44,10.08 9.77,9.79"/></svg></button></div><div class="chb"><button data-chh="edit">Edit</button><button data-chh="new">New</button>${now?'':'<button data-chh="clear">Clear</button>'}</div>`;
  if(ev){const b=el.querySelector('.cht b');if(b&&b.scrollWidth>b.clientWidth+1)b.innerHTML=evHTML(ev,true)}}
 /* EVENT TITLES (Gemini, Dec 23): a chart reached through Star Target takes the event's name ("Full Moon";
    "Saturn [square glyph] Jupiter", or "Sat [glyph] Jup" when there is no room), until time moves again. */
@@ -4233,7 +4233,7 @@ new MutationObserver(()=>{const P=document.querySelector('.eat-p');if(P)eatRoll(
 (function chLab(){const h=$('chhead');if(h&&!h.hidden&&document.body.classList.contains('chartview')&&CHWB){const y=Math.min(CHWB+12,(CHDK||innerHeight)-h.offsetHeight-6);h.style.top=Math.round(y)+'px';h.style.bottom='auto'}requestAnimationFrame(chLab)})();
 /* the chart label's Edit / New buttons give way to the golden chart icon beside the name, which opens the Chart menu (Gemini, Dec 23) */
 {const st=document.createElement('style');st.textContent=`#chhead .chb{display:none!important}#chhead .chpk{pointer-events:auto;width:32px;height:32px;min-height:32px;padding:0;border:0;background:none;color:#e8c46a;display:grid;place-items:center;flex:none}
-#chhead .chact{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:2px}#chhead .chpk svg{width:24px;height:24px;filter:drop-shadow(0 0 4px rgba(232,196,106,.45))}`;document.head.appendChild(st)}
+#chhead .chact{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:12px}#chhead .chact .chstar,#chhead .chact .chpk{width:54px!important;height:48px!important;min-height:48px!important;font-size:0}#chhead .chact .chstar svg{width:32px;height:32px}#chhead .chpk svg{width:32px;height:32px;filter:drop-shadow(0 0 4px rgba(232,196,106,.45))}`;document.head.appendChild(st)}
 function chPkAdd(){const t=$('chhead')&&$('chhead').querySelector('.chact');if(!t||t.querySelector('.chpk'))return;const b=document.createElement('button');b.className='chpk';b.setAttribute('aria-label','Chart Options: New, Open, Save, Now, Clear');b.innerHTML=PKEARTH;b.onclick=e=>{e.stopPropagation();pkUse();pkOpen()};t.prepend(b)}
 new MutationObserver(chPkAdd).observe($('chhead'),{childList:true,subtree:true});chPkAdd();
 /* LEARNING LINE (Gemini, Dec 23): while people learn the golden chart icon, a quiet "Open · Save · Clear" sits under the label.
