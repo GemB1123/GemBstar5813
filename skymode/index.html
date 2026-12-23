@@ -3732,13 +3732,16 @@ function chMulti(jd,z){const B=CHR.base;if(!B||!B.place)return null;const P=CHR.
  return {chart,key:JSON.stringify([B.id||B.name,B.date,B.time,P&&(P.id||P.name),CHR.rings,CHR.mode,CHR.rings.some(x=>x!=='syn')?Math.round(jd*1440):0])}}
 function chLegend(){if(!CHR.base||!window.EAWheel||!EAWheel.legend)return '';const M=chMulti(K?K.jd:0,K?K.z:0);if(!M||!M.chart.rings.length)return '';try{return EAWheel.legend(M.chart,swOpts())}catch(e){return ''}}
 const CHBOT=()=>{let t=innerHeight-62;for(const id of ['chrow2','tmdock']){const r=$(id);if(r&&!r.hidden&&r.getClientRects().length)t=Math.min(t,r.getBoundingClientRect().top)}
- CHDK=t;const h=$('chhead');if(h&&!h.hidden&&h.offsetHeight)t-=h.offsetHeight+16;return Math.ceil(innerHeight-t)+6};
+ CHDK=t;return Math.ceil(innerHeight-t)+6};
 let CHWB=0,CHDK=0;
 /* BALANCED CHART PAGE (Gemini, Dec 23): equal space between the top menu row, the wheel, the label, the Earth and star row,
    and the Time Machine. The wheel is as large as the width and those equal gaps allow. */
 function CHLAY(){const eb=$('eabtn'),er=eb&&eb.getBoundingClientRect(),T=er&&er.height?Math.ceil(er.bottom):CHTOP();/* measured: the top menu row's real bottom on the phone */let D=innerHeight-62;for(const id of ['chrow2','tmdock']){const r=$(id);if(r&&!r.hidden&&r.getClientRects().length)D=Math.min(D,r.getBoundingClientRect().top)}
- const h=$('chhead');let Lh=0,Bh=0;if(h&&!h.hidden&&h.offsetHeight){const a=h.querySelector('.chact');Bh=a?a.offsetHeight:0;Lh=h.offsetHeight-(a?a.offsetHeight+(parseFloat(a.style.marginTop)||parseFloat(getComputedStyle(a).marginTop)||0):0)}
- const fx=Lh+Bh,S0=Math.max(120,Math.min(W-12,D-T-fx-4*10)),g=Math.max(4,(D-T-S0-fx)/4);return {S0,cy:T+g+S0/2,g,lab:T+2*g+S0,D}}
+ /* LABEL ABOVE, WHEEL CENTERED ON THE SCREEN (Gemini, Dec 23 noon): the label (Earth button | title, date, place | star) sits between the
+   top menu row and the wheel; the wheel's center is the iPhone screen's center, as large as the label above and the Time Machine below allow */
+ const h=$('chhead'),Lh=h&&!h.hidden?h.offsetHeight:0,M=innerHeight/2,gap=10;
+ const up=M-(T+gap+Lh+gap),dn=D-gap-M,S0=Math.max(120,Math.min(W-12,2*Math.min(up,dn)));const wt=M-S0/2;
+ return {S0,cy:M,g:gap,lab:Math.round(T+(wt-T-Lh)/2),D}}
 let CHRK='';
 function chRowUI(){const el=$('chrow2');if(!el)return;const has=ST.view==='chart'&&!!(CHR.base||chCur()),show=has&&ST.chring!==false;if($('chrbtn')){$('chrbtn').setAttribute('aria-pressed',show);$('chrbtn').disabled=!has}if(el.hidden===show)el.hidden=!show;document.body.classList.toggle('chrows',show);if(!show)return;
  const k=JSON.stringify([CHR.rings,CHR.mode,!!CHR.partner]);if(k===CHRK)return;CHRK=k;
@@ -4255,11 +4258,11 @@ function eatRoll(P){let n=0;for(const s of P.querySelectorAll('select[data-eat]'
 new MutationObserver(()=>{const P=document.querySelector('.eat-p');if(P)eatRoll(P)}).observe(document.body,{childList:true,subtree:true});
 /* chart label below the chart (Gemini, Dec 23); CHBOT in skychart.js sets its bottom just above the Time Machine */
 /* the label rides just under the wheel with a little cushion, never into the Time Machine */
-(function chLab(){const h=$('chhead');if(h&&!h.hidden&&document.body.classList.contains('chartview')&&CHO.style!=='ea'){const L=CHLAY(),a=h.querySelector('.chact');if(a&&a.style.marginTop!==Math.round(L.g)+'px')a.style.marginTop=Math.round(L.g)+'px';h.style.top=Math.round(L.lab)+'px';h.style.bottom='auto'}
+(function chLab(){const h=$('chhead');if(h&&!h.hidden&&document.body.classList.contains('chartview')&&CHO.style!=='ea'){const L=CHLAY();h.style.top=Math.round(L.lab)+'px';h.style.bottom='auto'}
  else if(h&&!h.hidden&&document.body.classList.contains('chartview')&&CHWB){const y=Math.min(CHWB+12,(CHDK||innerHeight)-h.offsetHeight-6);h.style.top=Math.round(y)+'px';h.style.bottom='auto'}requestAnimationFrame(chLab)})();
 /* the chart label's Edit / New buttons give way to the golden chart icon beside the name, which opens the Chart menu (Gemini, Dec 23) */
 {const st=document.createElement('style');st.textContent=`#chhead .chb{display:none!important}#chhead .chpk{pointer-events:auto;width:32px;height:32px;min-height:32px;padding:0;border:0;background:none;color:#e8c46a;display:grid;place-items:center;flex:none}
-#chhead .chact{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:12px}#chhead .chact .chstar,#chhead .chact .chpk{width:54px!important;height:48px!important;min-height:48px!important;font-size:0}#chhead .chact .chstar svg{width:32px;height:32px}#chhead .chpk svg{width:32px;height:32px;filter:drop-shadow(0 0 4px rgba(232,196,106,.45))}`;document.head.appendChild(st)}
+#chhead{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;align-items:center;column-gap:4px}#chhead>*{grid-column:2}#chhead .chact{display:contents}#chhead .chact .chpk{grid-column:1;grid-row:1/span 3}#chhead .chact .chstar{grid-column:3;grid-row:1/span 3}#chhead .chact .chstar,#chhead .chact .chpk{width:54px!important;height:48px!important;min-height:48px!important;font-size:0}#chhead .chact .chstar svg{width:32px;height:32px}#chhead .chpk svg{width:32px;height:32px;filter:drop-shadow(0 0 4px rgba(232,196,106,.45))}`;document.head.appendChild(st)}
 function chPkAdd(){const t=$('chhead')&&$('chhead').querySelector('.chact');if(!t||t.querySelector('.chpk'))return;const b=document.createElement('button');b.className='chpk';b.setAttribute('aria-label','Chart Options: New, Open, Save, Now, Clear');b.innerHTML=PKEARTH;b.onclick=e=>{e.stopPropagation();pkUse();pkOpen()};t.prepend(b)}
 new MutationObserver(chPkAdd).observe($('chhead'),{childList:true,subtree:true});chPkAdd();
 /* LEARNING LINE (Gemini, Dec 23): while people learn the golden chart icon, a quiet "Open · Save · Clear" sits under the label.
