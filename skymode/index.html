@@ -2876,7 +2876,8 @@ document.querySelectorAll('[data-tms]').forEach(b=>b.onclick=()=>{const n=Math.m
 try{const v=(localStorage.getItem('skymode-step')||'').split(' ');if(+v[0]>0&&UNIT[v[1]]){$('camt').value=v[0];$('cunit').value=v[1]}}catch(e){}
 tmStepFill();
 $('now').onclick=$('now2').onclick=()=>{if(PLAY.dir)playSet(0);if(typeof CHREC!=='undefined'&&CHREC){CHREC=null;homeBack()}TOFF=0;SKY=null;K=null;barText()};
-function clockOpen(){clockBack();openSheet('clock');loadPlaces();$('clock').scrollTop=0}
+/* menu redesign (Dec 22): holding the Clock opens Date And Time (rollers and play speed); the old long Clock menu is retired */
+function clockOpen(){ptOpen('pttim');setTimeout(drumSync,60)}
 /* PLACE, DATE, AND TIME (Gemini, Dec 21): tap the Clock to show or hide the strip above the bar (in the chart, the header's date and place); hold it for the Clock menu */
 /* CLOCK TOGGLE (Gemini, Dec 21): tap cycles 1) place, date, and time with the Time Machine (default) 2) place, date, and time only
    3) nothing, Clock dimmed 4) back to both. Hold still opens the Clock menu. */
@@ -4094,7 +4095,7 @@ if($('chclr'))$('chclr').parentElement.style.display='none';
 /* DATE AND TIME ROLLERS (menu redesign): tapping the date opens Month | Day | Year and Hour | Minute | AM/PM drums.
    Years run 1000 to 3000 here; the Time Machine's steps reach farther. */
 {const st=document.createElement('style');st.textContent=`.drrow{display:flex;gap:6px;margin:6px 0}.drrow .drumw{flex:1;margin:0;min-width:0}.drrow .dri{font-size:16px}
-#pttim #timblk .row,#pttim #timblk .cap,#pttim #timblk .sub{display:none}#pttim #timblk .big{margin:2px 0 4px}`;document.head.appendChild(st)}
+#pttim #timblk .row,#pttim #timblk .cap,#pttim #timblk .sub{display:none}#pttim #timblk{display:none}#pttim .pkcap{display:block!important;margin-top:8px}`;document.head.appendChild(st)}
 {const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],host=document.createElement('div');host.id='dtdr';
  const r1=document.createElement('div'),r2=document.createElement('div');r1.className=r2.className='drrow';host.append(r1,r2);$('pttim').appendChild(host);
  const a1=[document.createElement('i'),document.createElement('i'),document.createElement('i')],a2=[document.createElement('i'),document.createElement('i'),document.createElement('i')];
@@ -4111,6 +4112,36 @@ if($('chclr'))$('chclr').parentElement.style.display='none';
  drum(a2[1],MI,()=>String(Q().mi),v=>{const q=Q();if(+v!==q.mi)go(q.y,q.mo,q.d,q.h,+v)},'Minute');
  drum(a2[2],[['am','AM'],['pm','PM']],()=>Q().h<12?'am':'pm',v=>{const q=Q(),h=q.h%12+(v==='pm'?12:0);if(h!==q.h)go(q.y,q.mo,q.d,h,q.mi)},'AM or PM');
  $('ptd').addEventListener('click',()=>setTimeout(drumSync,60))}
+/* ONE SETTINGS HOME (menu redesign): a gear joins the logo menu. Keep My Setup, Restore Defaults, Text Size, and Install
+   live there once, instead of in every menu's footer and again in the Sky menu. */
+{const st=document.createElement('style');st.textContent=`
+body:not(.eaopen) #setb{display:none!important}#setb{top:calc(env(safe-area-inset-top) + 8px)}
+#setb svg{width:22px;height:22px;stroke:#d1ab74;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body.eaopen #setb{animation:eaun .4s ease-out}body.eaopen.eafold #setb{animation:eafo .34s ease-in forwards;pointer-events:none}
+body.eaopen #setb.corner{left:270px!important;right:auto!important}body.eaopen.teach #setb.corner{left:218px!important}body.eaopen.chartview #setb.corner{left:166px!important}
+.remf{display:none!important}#sets .row button{flex:1}#sets .setinst{margin-top:4px}`;document.head.appendChild(st)}
+{const b=document.createElement('button');b.className='corner ic';b.id='setb';b.setAttribute('aria-label','Settings');
+ b.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/><circle cx="12" cy="12" r="6.6"/></svg>';
+ $('srchb').insertAdjacentElement('afterend',b);
+ const s=document.createElement('div');s.id='sets';s.className='sheet';s.hidden=true;s.setAttribute('role','dialog');s.setAttribute('aria-label','Settings');
+ s.innerHTML='<button class="x" data-close aria-label="Close">×</button><h3>Settings</h3><div class="cap">YOUR SETUP</div><div id="setkeep"></div><div class="cap">TEXT SIZE</div><i id="settx" hidden></i><div class="row setinst"><button data-rem="inst">Install This App</button></div>';
+ $('chpk').insertAdjacentElement('afterend',s);SHEETS.push('sets');
+ /* the Sky menu's SETTINGS row (Keep My Setup, Restore Defaults) moves here, with its caption and note */
+ const rr=$('remb').parentElement,cap=rr.previousElementSibling,note=rr.nextElementSibling;$('setkeep').appendChild(rr);if(cap&&cap.classList.contains('cap'))cap.remove();if(note&&note.tagName==='P')$('setkeep').appendChild(note);
+ drum($('settx'),TXN.map((n,i)=>[String(i),n]),()=>String(TXI),v=>{if(+v===TXI)return;TXI=+v;try{localStorage.setItem('skymode-text',TXI)}catch(e){}txUI()},'Text size');
+ b.addEventListener('click',()=>{openSheet('sets');setTimeout(()=>eaOpen(false),250);setTimeout(drumSync,60)})}
+/* EXPLANATIONS BEHIND AN ⓘ (menu redesign): the teaching paragraphs in every menu fold away; one ⓘ beside each menu's ×
+   shows them all again (remembered). Live readouts (what is showing, messages) stay visible. */
+{const st=document.createElement('style');st.textContent=`body:not(.helpon) .sheet p.hlp{display:none}
+.sheet .hlpb{position:sticky;float:right;top:2px;margin:0 4px 0 0;z-index:2;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;font:600 15px/1 Georgia,serif;color:#d1ab74;background:none;border:1px solid rgba(209,171,116,.35)}
+body.helpon .sheet .hlpb{background:rgba(209,171,116,.22);color:#f3d08a}`;document.head.appendChild(st)}
+function hlpMark(){for(const p of document.querySelectorAll('.sheet p.sub,.sheet p.note,.sheet p:not([id]):not(.big):not(.pkcur)')){if(p.id||p.querySelector('[id]')||p.closest('#info'))continue;p.classList.add('hlp')}
+ for(const sh of document.querySelectorAll('.sheet')){if(sh.querySelector(':scope>.hlpb')||!sh.querySelector('p.hlp'))continue;const x=sh.querySelector(':scope>.x');if(!x)continue;
+  const b=document.createElement('button');b.className='hlpb';b.setAttribute('aria-label','Show or hide explanations');b.textContent='i';x.insertAdjacentElement('afterend',b)}}
+hlpMark();try{if(localStorage.getItem('skymode-help')==='1')document.body.classList.add('helpon')}catch(e){}
+document.addEventListener('click',e=>{if(!e.target.closest('.hlpb'))return;const on=document.body.classList.toggle('helpon');try{localStorage.setItem('skymode-help',on?'1':'0')}catch(e){}document.querySelectorAll('.hlpb').forEach(b=>b.setAttribute('aria-pressed',on))});
+/* Play Speed joins Date And Time (the long Clock menu is retired) */
+{const w=document.querySelector('.drspd');if(w){const c=document.createElement('div');c.className='cap pkcap';c.textContent='PLAY SPEED';$('pttim').append(c,w)}}
 
 })();</script>
 
