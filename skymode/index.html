@@ -4096,12 +4096,14 @@ if($('chclr'))$('chclr').parentElement.style.display='none';
    Years run 1000 to 3000 here; the Time Machine's steps reach farther. */
 {const st=document.createElement('style');st.textContent=`.drrow{display:flex;gap:6px;margin:6px 0}.drrow .drumw{flex:1;margin:0;min-width:0}.drrow .dri{font-size:16px}
 #pttim #timblk .row,#pttim #timblk .cap,#pttim #timblk .sub{display:none}#pttim #timblk{display:none}#pttim .pkcap{display:block!important;margin-top:8px}`;document.head.appendChild(st)}
+/* DTP = a date waiting for Go (set when a typed year is entered; the rollers then edit it until Go) */
+let DTP=null;
 {const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],host=document.createElement('div');host.id='dtdr';
  const r1=document.createElement('div'),r2=document.createElement('div');r1.className=r2.className='drrow';host.append(r1,r2);$('pttim').appendChild(host);
  const a1=[document.createElement('i'),document.createElement('i'),document.createElement('i')],a2=[document.createElement('i'),document.createElement('i'),document.createElement('i')];
  a1.forEach(x=>{x.hidden=true;r1.appendChild(x)});a2.forEach(x=>{x.hidden=true;r2.appendChild(x)});
- const Q=()=>zparts(Date.now()+TOFF),dim=(y,m)=>[31,((y%4===0&&y%100!==0)||y%400===0)?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
- const go=(y,mo,d,h,mi)=>{d=Math.min(d,dim(y,mo));jump(zms(y,mo,d,h,mi))};
+ const Q=()=>DTP||zparts(Date.now()+TOFF),dim=(y,m)=>[31,((y%4===0&&y%100!==0)||y%400===0)?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
+ const go=(y,mo,d,h,mi)=>{d=Math.min(d,dim(y,mo));if(DTP){DTP={y,mo,d,h,mi};setTimeout(()=>drumSync(),30);return}jump(zms(y,mo,d,h,mi))};
  const Y=[];for(let y=1000;y<=3000;y++)Y.push([String(y),String(y)]);
  const D=[];for(let i=1;i<=31;i++)D.push([String(i),String(i)]);
  const H=[];for(let i=1;i<=12;i++)H.push([String(i),String(i)]);const MI=[];for(let i=0;i<60;i++)MI.push([String(i),String(i).padStart(2,'0')]);
@@ -4155,28 +4157,36 @@ body.chartview #hou .skyonly{display:none!important}`;document.head.appendChild(
 {const h=$('hou'),keep=new Set([h.querySelector(':scope>.x'),h.querySelector(':scope>.hlpb'),h.querySelector('h3'),$('hlist'),$('hlist').previousElementSibling,$('hlist').nextElementSibling]);
  for(const c of [...h.children])if(!keep.has(c))c.classList.add('skyonly')}
 /* TYPE A YEAR (Gemini, Dec 23): rollers are slow for research years like 4230 BCE, so beside Now sits Type:
-   a year field (up to 5 digits), a BCE / CE roller, and a golden Go. Go or the keyboard's Enter sets the year and
-   folds the field away, back to the month and day rollers. */
+   a year field (up to 5 digits) and a BCE / CE roller. The keyboard's Enter folds it away, back to the rollers, with the
+   typed year waiting; the golden Go in the top row lights so you can set month and day first, then tap Go. */
 {const st=document.createElement('style');st.textContent=`#pttyp{display:flex;gap:8px;align-items:center;margin:6px 0}#pttyp[hidden]{display:none}
 #pttyp input{flex:1 1 auto;width:0;min-width:3.6em;height:52px;font-size:21px;font-weight:600;text-align:center;letter-spacing:.04em;-moz-appearance:textfield}#pttyp input::-webkit-inner-spin-button{display:none}
 #pttyp .drumw{flex:0 0 4.6em;margin:0}#pttyp .drumw .dri{font-size:15px}
-#tygo{flex:0 0 auto;min-width:3.2em;height:52px;padding:0 14px;font-weight:700;font-size:17px;color:#1a1408;border:0;border-radius:12px;background:linear-gradient(180deg,#f6dc95,#d1ab74 55%,#a8823f);box-shadow:0 0 0 1px rgba(255,236,180,.5) inset,0 2px 8px rgba(209,171,116,.35)}`;document.head.appendChild(st)}
+#pttim .ptrow #dtgo{opacity:.45;font-weight:700}
+#pttim .ptrow #dtgo.lit{opacity:1;color:#1a1408;border-color:transparent;background:linear-gradient(180deg,#f6dc95,#d1ab74 55%,#a8823f);box-shadow:0 0 0 1px rgba(255,236,180,.5) inset,0 0 14px rgba(246,220,149,.55);animation:dtglow 1.6s ease-in-out infinite}
+@keyframes dtglow{50%{box-shadow:0 0 0 1px rgba(255,236,180,.5) inset,0 0 4px rgba(246,220,149,.2)}}
+.drrow .yrout.wait,.drrow.wait .dri.on{color:#fff3c8}`;document.head.appendChild(st)}
+function dtGoUI(){const g=$('dtgo');if(g){g.classList.toggle('lit',!!DTP);g.setAttribute('aria-disabled',!DTP)}}
 {const row=$('pttim').querySelector('.ptrow'),tb=document.createElement('button');tb.textContent='Type';tb.setAttribute('aria-label','Type a year');tb.setAttribute('aria-expanded','false');row.appendChild(tb);
+ const gb=document.createElement('button');gb.id='dtgo';gb.textContent='Go';gb.setAttribute('aria-label','Go to the date set below');row.appendChild(gb);
  const p=document.createElement('div');p.id='pttyp';p.hidden=true;
- p.innerHTML='<input id="tyy" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" aria-label="Year" placeholder="Year" enterkeyhint="go"><i id="tyera" hidden></i><button id="tygo" aria-label="Go to this year">Go</button>';
- row.insertAdjacentElement('afterend',p);let bce=false,t=0;
- const go=()=>{const n=Math.round(+String($('tyy').value).replace(/\D/g,''));if(!n||n<1)return;const y=bce?1-n:n,q=zparts(Date.now()+TOFF);if(y===q.y)return;
-  const dm=[31,((y%4===0&&y%100!==0)||y%400===0)?29:28,31,30,31,30,31,31,30,31,30,31][q.mo-1];jump(zms(y,q.mo,Math.min(q.d,dm),q.h,q.mi));setTimeout(()=>drumSync(),80)};
+ p.innerHTML='<input id="tyy" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" aria-label="Year" placeholder="Year" enterkeyhint="done"><i id="tyera" hidden></i>';
+ row.insertAdjacentElement('afterend',p);let bce=false;
  const ED=drum($('tyera'),[['ce','CE'],['bce','BCE']],()=>bce?'bce':'ce',v=>{bce=v==='bce'},'Era');
- const done=()=>{clearTimeout(t);go();$('tyy').blur();p.hidden=true;tb.setAttribute('aria-expanded','false');setTimeout(()=>drumSync(),120)};$('tygo').onclick=done;
- tb.onclick=()=>{p.hidden=!p.hidden;tb.setAttribute('aria-expanded',!p.hidden);if(!p.hidden){const y=zparts(Date.now()+TOFF).y;bce=y<=0;$('tyy').value=bce?1-y:y;setTimeout(()=>{ED.sync();$('tyy').focus();$('tyy').select()},60)}};
+ const fold=()=>{p.hidden=true;tb.setAttribute('aria-expanded','false');$('tyy').blur()};
+ const enter=()=>{const n=Math.round(+String($('tyy').value).replace(/\D/g,''));if(!n||n<1){fold();return}const y=bce?1-n:n,q=DTP||zparts(Date.now()+TOFF);
+  DTP={y,mo:q.mo,d:q.d,h:q.h,mi:q.mi};fold();dtGoUI();setTimeout(()=>drumSync(),120)};
+ gb.onclick=()=>{if(!DTP)return;const q=DTP,dm=[31,((q.y%4===0&&q.y%100!==0)||q.y%400===0)?29:28,31,30,31,30,31,31,30,31,30,31][q.mo-1];DTP=null;dtGoUI();jump(zms(q.y,q.mo,Math.min(q.d,dm),q.h,q.mi));setTimeout(()=>drumSync(),80)};
+ tb.onclick=()=>{p.hidden=!p.hidden;tb.setAttribute('aria-expanded',!p.hidden);if(!p.hidden){const y=(DTP||zparts(Date.now()+TOFF)).y;bce=y<=0;$('tyy').value=bce?1-y:y;setTimeout(()=>{ED.sync();$('tyy').focus();$('tyy').select()},60)}};
  $('tyy').addEventListener('input',()=>{$('tyy').value=$('tyy').value.replace(/\D/g,'').slice(0,5)});
- $('tyy').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();done()}})}
-/* a year beyond the roller's 1000-3000 shows as text in the year's place (tap it to type another) */
-{const yd=document.querySelector('.drum[aria-label="Year"]'),w=yd&&yd.parentElement;if(w){const t=document.createElement('button');t.className='yrout';t.hidden=true;t.setAttribute('aria-label','Year: tap to type');w.insertAdjacentElement('afterend',t);
- const st=document.createElement('style');st.textContent='.drrow .yrout{flex:1;min-width:0;height:120px;font-size:16px;font-weight:600;color:#f3d08a;background:rgba(255,255,255,.03);border:0;border-radius:12px}.drrow .yrout[hidden]{display:none}';document.head.appendChild(st);
- t.onclick=()=>{const b=[...$('pttim').querySelectorAll('.ptrow button')].find(x=>x.textContent==='Type');if(b&&$('pttyp').hidden)b.click()};
- const f=drumSync;drumSync=function(){f();const y=zparts(Date.now()+TOFF).y,out=y<1000||y>3000;w.style.display=out?'none':'';t.hidden=!out;if(out)t.textContent=yrTxt(y)}}}
+ $('tyy').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();enter()}});
+ /* Now, or closing the menu, drops a date still waiting for Go */
+ row.querySelector('[data-pt="now"]').addEventListener('click',()=>{DTP=null;dtGoUI();setTimeout(()=>drumSync(),80)});
+ document.addEventListener('click',e=>{if(DTP&&$('pttim').hidden){DTP=null;dtGoUI()}});dtGoUI()}
+/* a year beyond the roller's 1000-3000 shows as text in the year's place */
+{const yd=document.querySelector('.drum[aria-label="Year"]'),w=yd&&yd.parentElement;if(w){const t=document.createElement('div');t.className='yrout';t.hidden=true;t.setAttribute('aria-label','Year');w.insertAdjacentElement('afterend',t);
+ const st=document.createElement('style');st.textContent='.drrow .yrout{flex:1;min-width:0;height:120px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px;font-weight:600;color:#f3d08a;background:rgba(255,255,255,.03);border-radius:12px}.drrow .yrout[hidden]{display:none}';document.head.appendChild(st);
+ const f=drumSync;drumSync=function(){f();const y=(DTP||zparts(Date.now()+TOFF)).y,out=y<1000||y>3000;w.style.display=out?'none':'';t.hidden=!out;if(out)t.textContent=yrTxt(y);t.classList.toggle('wait',!!DTP);document.querySelectorAll('#dtdr .drrow').forEach(r=>r.classList.toggle('wait',!!DTP))}}}
 /* no orange "not now" dot on the Clock (Gemini, Dec 23): the date line already says when */
 {const st=document.createElement('style');st.textContent='#kbtn.live::after,#kbtn.live::before{display:none!important;content:none!important}';document.head.appendChild(st)}
 
