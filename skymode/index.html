@@ -4142,6 +4142,19 @@ hlpMark();try{if(localStorage.getItem('skymode-help')==='1')document.body.classL
 document.addEventListener('click',e=>{if(!e.target.closest('.hlpb'))return;const on=document.body.classList.toggle('helpon');try{localStorage.setItem('skymode-help',on?'1':'0')}catch(e){}document.querySelectorAll('.hlpb').forEach(b=>b.setAttribute('aria-pressed',on))});
 /* Play Speed joins Date And Time (the long Clock menu is retired) */
 {const w=document.querySelector('.drspd');if(w){const c=document.createElement('div');c.className='cap pkcap';c.textContent='PLAY SPEED';$('pttim').append(c,w)}}
+/* FIXES after Gemini's first look (Dec 23) */
+/* every menu's × closes it, including menus made after load (Chart, Settings) */
+document.addEventListener('click',e=>{if(e.target.closest('.sheet [data-close]'))closeSheets()});
+/* no side-to-side play: menus and the page never scroll sideways */
+{const st=document.createElement('style');st.textContent=`html,body{overflow-x:hidden;max-width:100vw}.sheet{overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y}.sheet *{max-width:100%}.sheet .row{flex-wrap:wrap}.drum{touch-action:pan-y;overflow-x:hidden}
+body.chartview #hou .skyonly{display:none!important}`;document.head.appendChild(st)}
+/* Sky Tracker pauses while any menu is open (the view holds still), and picks up again when the menus close */
+{let held=false;setInterval(()=>{const open=SHEETS.some(id=>{const e=$(id);return e&&!e.hidden});
+ if(open&&ST.track&&ST.view==='sky'){if(typeof CAM!=='undefined'&&CAM){const [az,alt]=azAlt(CAM.f);ST.yaw=n360(az-(ST.off||0));ST.pitch=alt}ST.track=false;held=true}
+ else if(!open&&held){held=false;if(ST.sensors&&!ST.track){ST.track=true;trackBtn()}}},200)}
+/* Houses in chart mode: only the house system (the rest is about house lines in the sky) */
+{const h=$('hou'),keep=new Set([h.querySelector(':scope>.x'),h.querySelector(':scope>.hlpb'),h.querySelector('h3'),$('hlist'),$('hlist').previousElementSibling,$('hlist').nextElementSibling]);
+ for(const c of [...h.children])if(!keep.has(c))c.classList.add('skyonly')}
 
 })();</script>
 
