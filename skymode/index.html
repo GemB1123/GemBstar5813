@@ -4034,6 +4034,21 @@ drum($('zsel'),[...$('zsel').options].map(o=>[o.value,o.textContent.replace(/^Si
  const ud=drum($('tmsu'),[...$('tmsu').options].map(o=>[o.value,o.textContent]),()=>$('cunit').value,v=>{$('tmsu').value=v;tmspSave()},'Unit');
  qd.d.parentElement.classList.add('drq');ud.d.parentElement.classList.add('dru');
  $('tmstep').addEventListener('click',()=>setTimeout(drumSync,0))}
+/* ROLLERS EVERYWHERE (Gemini, Dec 22): every pick-one row of three or more choices becomes a drum.
+   The old buttons stay hidden underneath and still do the work: the drum clicks the one it lands on,
+   and it follows their lit (aria-pressed) state, so every existing handler and save keeps working. */
+function rowDrum(attr,label){const b0=document.querySelector(`.row [${attr}]`);if(!b0)return;const row=b0.parentElement;
+ const bs=[...row.querySelectorAll(`[${attr}]`)],key=attr.replace(/^data-/,'').replace(/-(\w)/g,(m,c)=>c.toUpperCase());
+ const items=bs.map(b=>[b.dataset[key],b.textContent.trim()]);
+ row.style.display='none';
+ const D=drum(row,items,()=>{const p=bs.find(b=>b.getAttribute('aria-pressed')==='true');return p?p.dataset[key]:undefined},
+  v=>{const b=bs.find(x=>x.dataset[key]===v);if(b&&b.getAttribute('aria-pressed')!=='true')b.click()},label);
+ try{new MutationObserver(()=>D.sync()).observe(row,{subtree:true,attributes:true,attributeFilter:['aria-pressed']})}catch(e){}}
+[['data-casp','Aspects'],['data-cea','Earth'],['data-cdec','Decans'],['data-cbnd','Bounds'],['data-hn','House labels'],['data-hl','Cusp degrees'],['data-pl','Planet labels'],['data-ps','Planet size']].forEach(a=>rowDrum(...a));
+/* play speed: the select stays (playTick reads it); its drum sits just under the play row */
+{const sp=$('pspd');sp.style.display='none';
+ const D=drum(sp.parentElement,[...sp.options].map(o=>[o.value,o.textContent]),()=>sp.value,v=>{if(sp.value!==v){sp.value=v;sp.dispatchEvent(new Event('change'))}},'Play speed');
+ D.d.parentElement.classList.add('drspd')}
 
 })();</script>
 
