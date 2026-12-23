@@ -4003,13 +4003,17 @@ function drum(after,items,get,set,label){const w=document.createElement('div');w
  d.innerHTML='<div class="drpad"></div>'+items.map(([v,n],i)=>`<div class="dri" role="option" data-dv="${v}" data-di="${i}">${n}</div>`).join('')+'<div class="drpad"></div>';
  w.appendChild(d);after.insertAdjacentElement('afterend',w);
  const D={d,items,get,set,busy:0,t:0,cur:-1};
- const look=()=>{const c=d.scrollTop/DRH;d.querySelectorAll('.dri').forEach((e,i)=>{const k=Math.min(2.2,Math.abs(i-c));e.style.opacity=String(1-k*.33);e.style.transform=`perspective(300px) rotateX(${(i-c)*-22}deg) scale(${1-k*.08})`;e.classList.toggle('on',Math.round(c)===i)})};
+ let EL=null;const near=new Set();
+ /* only the rows near the band are restyled on each scroll, so long drums (years) stay smooth */
+ const look=()=>{if(!EL)EL=[...d.querySelectorAll('.dri')];const c=d.scrollTop/DRH,lo=Math.max(0,Math.floor(c)-4),hi=Math.min(EL.length-1,Math.ceil(c)+4);
+  for(const i of near)if(i<lo||i>hi){const e=EL[i];e.style.opacity='.34';e.style.transform='';e.classList.remove('on');near.delete(i)}
+  for(let i=lo;i<=hi;i++){const e=EL[i],k=Math.min(2.2,Math.abs(i-c));e.style.opacity=String(1-k*.3);e.style.transform=`perspective(300px) rotateX(${(i-c)*-22}deg) scale(${1-k*.08})`;e.classList.toggle('on',Math.round(c)===i);near.add(i)}};
  const pick=()=>{const i=Math.max(0,Math.min(items.length-1,Math.round(d.scrollTop/DRH)));if(i!==D.cur){D.cur=i;set(items[i][0])}};
- d.addEventListener('scroll',()=>{look();clearTimeout(D.t);D.t=setTimeout(()=>{if(!D.busy)pick()},140)},{passive:true});
+ d.addEventListener('scroll',()=>{D.ls=performance.now();look();clearTimeout(D.t);D.t=setTimeout(()=>{if(!D.busy)pick()},140)},{passive:true});
  d.addEventListener('pointerdown',()=>{D.busy=1});addEventListener('pointerup',()=>{if(D.busy){D.busy=0;clearTimeout(D.t);D.t=setTimeout(pick,180)}});
  d.addEventListener('click',e=>{const it=e.target.closest('.dri');if(it)d.scrollTo({top:+it.dataset.di*DRH,behavior:'smooth'})});
  d.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();const i=Math.max(0,Math.min(items.length-1,D.cur+(e.key==='ArrowDown'?1:-1)));d.scrollTo({top:i*DRH,behavior:'smooth'})});
- D.sync=()=>{if(D.busy||!d.offsetParent)return;const i=items.findIndex(x=>x[0]===get());if(i<0)return;D.cur=i;if(Math.abs(d.scrollTop-i*DRH)>2)d.scrollTop=i*DRH;look()};
+ D.sync=()=>{if(D.busy||!d.offsetParent||performance.now()-(D.ls||0)<450)return;const i=items.findIndex(x=>x[0]===get());if(i<0)return;D.cur=i;if(Math.abs(d.scrollTop-i*DRH)>2)d.scrollTop=i*DRH;look()};
  try{new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))D.sync()}).observe(d)}catch(e){}
  DRUMS.push(D);return D}
 function drumSync(){for(const D of DRUMS)D.sync()}
@@ -4087,6 +4091,26 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!
 document.querySelectorAll('#ptloc [data-pt="open"],#ptloc [data-pt="save"],#pttim [data-pt="open"],#pttim [data-pt="save"]').forEach(b=>b.remove());
 /* Clear Recents is the Clear icon now (clears Recents and the chart, back to now, as in the Device) */
 if($('chclr'))$('chclr').parentElement.style.display='none';
+/* DATE AND TIME ROLLERS (menu redesign): tapping the date opens Month | Day | Year and Hour | Minute | AM/PM drums.
+   Years run 1000 to 3000 here; the Time Machine's steps reach farther. */
+{const st=document.createElement('style');st.textContent=`.drrow{display:flex;gap:6px;margin:6px 0}.drrow .drumw{flex:1;margin:0;min-width:0}.drrow .dri{font-size:16px}
+#pttim #timblk .row,#pttim #timblk .cap,#pttim #timblk .sub{display:none}#pttim #timblk .big{margin:2px 0 4px}`;document.head.appendChild(st)}
+{const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],host=document.createElement('div');host.id='dtdr';
+ const r1=document.createElement('div'),r2=document.createElement('div');r1.className=r2.className='drrow';host.append(r1,r2);$('pttim').appendChild(host);
+ const a1=[document.createElement('i'),document.createElement('i'),document.createElement('i')],a2=[document.createElement('i'),document.createElement('i'),document.createElement('i')];
+ a1.forEach(x=>{x.hidden=true;r1.appendChild(x)});a2.forEach(x=>{x.hidden=true;r2.appendChild(x)});
+ const Q=()=>zparts(Date.now()+TOFF),dim=(y,m)=>[31,((y%4===0&&y%100!==0)||y%400===0)?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
+ const go=(y,mo,d,h,mi)=>{d=Math.min(d,dim(y,mo));jump(zms(y,mo,d,h,mi))};
+ const Y=[];for(let y=1000;y<=3000;y++)Y.push([String(y),String(y)]);
+ const D=[];for(let i=1;i<=31;i++)D.push([String(i),String(i)]);
+ const H=[];for(let i=1;i<=12;i++)H.push([String(i),String(i)]);const MI=[];for(let i=0;i<60;i++)MI.push([String(i),String(i).padStart(2,'0')]);
+ drum(a1[0],MO.map((n,i)=>[String(i+1),n]),()=>String(Q().mo),v=>{const q=Q();if(+v!==q.mo)go(q.y,+v,q.d,q.h,q.mi)},'Month');
+ drum(a1[1],D,()=>String(Q().d),v=>{const q=Q();if(+v!==q.d)go(q.y,q.mo,+v,q.h,q.mi)},'Day');
+ drum(a1[2],Y,()=>String(Q().y),v=>{const q=Q();if(+v!==q.y)go(+v,q.mo,q.d,q.h,q.mi)},'Year');
+ drum(a2[0],H,()=>String(Q().h%12||12),v=>{const q=Q(),h=(+v%12)+(q.h>=12?12:0);if(h!==q.h)go(q.y,q.mo,q.d,h,q.mi)},'Hour');
+ drum(a2[1],MI,()=>String(Q().mi),v=>{const q=Q();if(+v!==q.mi)go(q.y,q.mo,q.d,q.h,+v)},'Minute');
+ drum(a2[2],[['am','AM'],['pm','PM']],()=>Q().h<12?'am':'pm',v=>{const q=Q(),h=q.h%12+(v==='pm'?12:0);if(h!==q.h)go(q.y,q.mo,q.d,h,q.mi)},'AM or PM');
+ $('ptd').addEventListener('click',()=>setTimeout(drumSync,60))}
 
 })();</script>
 
