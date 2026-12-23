@@ -4189,6 +4189,15 @@ function dtGoUI(){const g=$('dtgo');if(g){g.classList.toggle('lit',!!DTP);g.setA
  const f=drumSync;drumSync=function(){f();const y=(DTP||zparts(Date.now()+TOFF)).y,out=y<1000||y>3000;w.style.display=out?'none':'';t.hidden=!out;if(out)t.textContent=yrTxt(y);t.classList.toggle('wait',!!DTP);document.querySelectorAll('#dtdr .drrow').forEach(r=>r.classList.toggle('wait',!!DTP))}}}
 /* no orange "not now" dot on the Clock (Gemini, Dec 23): the date line already says when */
 {const st=document.createElement('style');st.textContent='#kbtn.live::after,#kbtn.live::before{display:none!important;content:none!important}';document.head.appendChild(st)}
+/* STAR TARGET ROLLERS (Gemini, Dec 23): the shared Star Target panel's pickers become rollers on the phone.
+   The panel itself is Leo's shared EATime piece; Live Sky turns each of its selects into a drum after it draws
+   (the select stays hidden underneath and still carries the value). */
+{const st=document.createElement('style');st.textContent=`.eat-p .eat-c .drumw{margin:0}.eat-p .eat-c .dri{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.eat-p .eat-b{align-items:flex-start}.eat-p .eat-c{min-width:0}`;document.head.appendChild(st)}
+function eatRoll(P){let n=0;for(const s of P.querySelectorAll('select[data-eat]')){if(s.dataset.rolled)continue;s.dataset.rolled='1';s.style.display='none';n++;
+  drum(s,[...s.options].map(o=>[o.value,o.textContent]),()=>s.value,v=>{if(s.value===v)return;s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))},s.getAttribute('aria-label')||'Pick')}
+ if(n){const a=$('tmstar').getBoundingClientRect(),h=P.offsetHeight;P.style.top=Math.max(8,a.top-h-8)+'px';setTimeout(()=>drumSync(),30)}}
+new MutationObserver(()=>{const P=document.querySelector('.eat-p');if(P)eatRoll(P)}).observe(document.body,{childList:true,subtree:true});
 
 })();</script>
 
