@@ -3677,7 +3677,9 @@ $('chtheme').addEventListener('click',()=>{CHO.theme=CHO.theme==='light'?'dark':
 
 /* ---- the chart header (Gemini, Nov 13): a star to favorite any chart, saved or not; Edit and Clear once a chart is cast;
    with no chart, "Current Transits" with its date and time, its place, and Edit. Clear goes back to Current Transits. ---- */
-const CHTOP=()=>{const h=$('chhead');return h&&!h.hidden?Math.ceil(h.getBoundingClientRect().bottom)+6:58};
+/* CHART LABEL BELOW THE CHART (Gemini, Dec 23): eyes live at the bottom line, and the top menus get room to unfold.
+   The wheel's top clears only the logo row; the label sits just above the Time Machine and counts as the bottom. */
+const CHTOP=()=>Math.ceil((parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0)+58);
 function chNowRec(){const q=zparts(Date.now()+TOFF),z2=x=>String(x).padStart(2,'0');return {name:'',type:'Event',date:`${q.y}-${z2(q.mo)}-${z2(q.d)}`,time:`${z2(q.h)}:${z2(q.mi)}`,unknown:false,place:{label:ST.place,lat:ST.lat,lon:ST.lon,tz:ST.tz}}}
 let CHHK='';
 function chHead(){const el=$('chhead');if(!el)return;if(el.hidden){el.hidden=false;CHHK=''}chRowUI();const B=CHR.base,cur=B||chCur(),q=B?chRecParts(B):zparts(Date.now()+TOFF),now=!cur&&TOFF===0,
@@ -3719,7 +3721,8 @@ function chMulti(jd,z){const B=CHR.base;if(!B||!B.place)return null;const P=CHR.
  const chart={pos:ST.planets?main.pos:{},ret:main.ret,cusps:main.cusps,label,rings};
  return {chart,key:JSON.stringify([B.id||B.name,B.date,B.time,P&&(P.id||P.name),CHR.rings,CHR.mode,CHR.rings.some(x=>x!=='syn')?Math.round(jd*1440):0])}}
 function chLegend(){if(!CHR.base||!window.EAWheel||!EAWheel.legend)return '';const M=chMulti(K?K.jd:0,K?K.z:0);if(!M||!M.chart.rings.length)return '';try{return EAWheel.legend(M.chart,swOpts())}catch(e){return ''}}
-const CHBOT=()=>{let t=innerHeight-62;for(const id of ['chrow2','tmdock']){const r=$(id);if(r&&!r.hidden)t=Math.min(t,r.getBoundingClientRect().top)}return Math.ceil(innerHeight-t)+6};
+const CHBOT=()=>{let t=innerHeight-62;for(const id of ['chrow2','tmdock']){const r=$(id);if(r&&!r.hidden&&r.getClientRects().length)t=Math.min(t,r.getBoundingClientRect().top)}
+ const h=$('chhead');if(h&&!h.hidden){h.style.bottom=Math.round(innerHeight-t+4)+'px';const hr=h.getBoundingClientRect();if(hr.height)t=Math.min(t,hr.top)}return Math.ceil(innerHeight-t)+6};
 let CHRK='';
 function chRowUI(){const el=$('chrow2');if(!el)return;const has=ST.view==='chart'&&!!(CHR.base||chCur()),show=has&&ST.chring!==false;if($('chrbtn')){$('chrbtn').setAttribute('aria-pressed',show);$('chrbtn').disabled=!has}if(el.hidden===show)el.hidden=!show;document.body.classList.toggle('chrows',show);if(!show)return;
  const k=JSON.stringify([CHR.rings,CHR.mode,!!CHR.partner]);if(k===CHRK)return;CHRK=k;
@@ -4198,6 +4201,8 @@ function eatRoll(P){let n=0;for(const s of P.querySelectorAll('select[data-eat]'
   drum(s,[...s.options].map(o=>[o.value,o.textContent]),()=>s.value,v=>{if(s.value===v)return;s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))},s.getAttribute('aria-label')||'Pick')}
  if(n){const a=$('tmstar').getBoundingClientRect(),h=P.offsetHeight;P.style.top=Math.max(8,a.top-h-8)+'px';setTimeout(()=>drumSync(),30)}}
 new MutationObserver(()=>{const P=document.querySelector('.eat-p');if(P)eatRoll(P)}).observe(document.body,{childList:true,subtree:true});
+/* chart label below the chart (Gemini, Dec 23); CHBOT in skychart.js sets its bottom just above the Time Machine */
+{const st=document.createElement('style');st.textContent='#chhead{top:auto!important;bottom:130px}';document.head.appendChild(st)}
 
 })();</script>
 
