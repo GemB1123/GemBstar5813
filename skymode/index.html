@@ -4203,6 +4203,11 @@ function eatRoll(P){let n=0;for(const s of P.querySelectorAll('select[data-eat]'
 new MutationObserver(()=>{const P=document.querySelector('.eat-p');if(P)eatRoll(P)}).observe(document.body,{childList:true,subtree:true});
 /* chart label below the chart (Gemini, Dec 23); CHBOT in skychart.js sets its bottom just above the Time Machine */
 {const st=document.createElement('style');st.textContent='#chhead{top:auto!important;bottom:130px}';document.head.appendChild(st)}
+/* the chart label's Edit / New buttons give way to the golden chart icon beside the name, which opens the Chart menu (Gemini, Dec 23) */
+{const st=document.createElement('style');st.textContent=`#chhead .chb{display:none!important}#chhead .chpk{pointer-events:auto;width:32px;height:32px;min-height:32px;padding:0;border:0;background:none;color:#e8c46a;display:grid;place-items:center;flex:none}
+#chhead .chpk svg{width:24px;height:24px;filter:drop-shadow(0 0 4px rgba(232,196,106,.45))}`;document.head.appendChild(st)}
+function chPkAdd(){const t=$('chhead')&&$('chhead').querySelector('.cht');if(!t||t.querySelector('.chpk'))return;const b=document.createElement('button');b.className='chpk';b.setAttribute('aria-label','Chart: open, save, new, now, or clear');b.innerHTML=pkSvg('wheel');b.onclick=e=>{e.stopPropagation();pkOpen()};t.prepend(b)}
+new MutationObserver(chPkAdd).observe($('chhead'),{childList:true,subtree:true});chPkAdd();
 
 })();</script>
 
