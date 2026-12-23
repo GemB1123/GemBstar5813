@@ -4173,6 +4173,8 @@ body.chartview #hou .skyonly{display:none!important}`;document.head.appendChild(
  const st=document.createElement('style');st.textContent='.drrow .yrout{flex:1;min-width:0;height:120px;font-size:16px;font-weight:600;color:#f3d08a;background:rgba(255,255,255,.03);border:0;border-radius:12px}.drrow .yrout[hidden]{display:none}';document.head.appendChild(st);
  t.onclick=()=>{const b=[...$('pttim').querySelectorAll('.ptrow button')].find(x=>x.textContent==='Type');if(b&&$('pttyp').hidden)b.click()};
  const f=drumSync;drumSync=function(){f();const y=zparts(Date.now()+TOFF).y,out=y<1000||y>3000;w.style.display=out?'none':'';t.hidden=!out;if(out)t.textContent=yrTxt(y)}}}
+/* no orange "not now" dot on the Clock (Gemini, Dec 23): the date line already says when */
+{const st=document.createElement('style');st.textContent='#kbtn.live::after,#kbtn.live::before{display:none!important;content:none!important}';document.head.appendChild(st)}
 
 })();</script>
 
