@@ -4317,14 +4317,19 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 {const st=document.createElement('style');st.textContent=`:root{--panel:#1c2348}
 .sheet,#tmsp,#calov,#tcard,#info,.subbar,.pbar,.pbar .pbx,#plist,#alist,.ctabs,#globe,.eat-p,#srch{background:#1c2348!important;border-color:rgba(209,171,116,.75)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .sheet .x{background:#1c2348!important}`;document.head.appendChild(st)}
-/* DATE AND TIME | LOCATION TABS (Gemini, Dec 23): the Clock's pop-up opens on Date And Time as before; a Location tab in its upper right
-   turns the card over to the Location menu, whose own tab turns it back */
-{const st=document.createElement('style');st.textContent=`.pttab{position:absolute;top:8px;right:46px;min-height:32px;padding:0 12px;border-radius:16px;border:1px solid rgba(209,171,116,.75);background:#0b0f26;color:var(--gold);font:600 13px/1 inherit;letter-spacing:.02em;z-index:3}
-:is(#pttim,#ptloc){position:fixed}:is(#pttim,#ptloc) h3{padding-right:130px}`;document.head.appendChild(st)
+/* DATE AND TIME | LOCATION TABS (Gemini, Dec 23): the Clock's pop-up opens on Date And Time as before; two tabs in its top row,
+   the one you are on outlined in gold, the other plain; tapping the plain one turns the card over */
+{const st=document.createElement('style');st.textContent=`.pttabs{display:flex;gap:6px;margin:0 40px 8px 0}
+.pttab{min-height:34px;padding:0 14px;border-radius:17px;border:1px solid transparent;background:none;color:rgba(209,171,116,.6);font:600 14px/1 inherit;letter-spacing:.02em}
+.pttab.on{border-color:rgba(209,171,116,.9);background:#0b0f26;color:var(--gold)}
+:is(#pttim,#ptloc)>h3{display:none}`;document.head.appendChild(st)
  const flip=(from,to)=>{const A=$(from),B=$(to);if(!A||!B)return;A.style.transition='transform .16s ease-in';A.style.transform='perspective(900px) rotateY(90deg)';
   setTimeout(()=>{A.style.transition='none';A.style.transform='';ptOpen(to);if(to==='pttim')setTimeout(drumSync,60);B.style.transition='none';B.style.transform='perspective(900px) rotateY(-90deg)';
    requestAnimationFrame(()=>requestAnimationFrame(()=>{B.style.transition='transform .16s ease-out';B.style.transform=''}))},160)};
- for(const [id,to,lab] of [['pttim','ptloc','Location'],['ptloc','pttim','Date And Time']]){const S=$(id);if(!S)continue;const b=document.createElement('button');b.className='pttab';b.textContent=lab;b.setAttribute('aria-label','Turn over to '+lab);b.onclick=e=>{e.stopPropagation();flip(id,to)};S.insertBefore(b,S.querySelector('h3'))}}
+ for(const id of ['pttim','ptloc']){const S=$(id);if(!S)continue;const row=document.createElement('div');row.className='pttabs';row.setAttribute('role','tablist');
+  for(const [t,lab] of [['pttim','Date And Time'],['ptloc','Location']]){const b=document.createElement('button');b.className='pttab'+(t===id?' on':'');b.textContent=lab;b.setAttribute('role','tab');b.setAttribute('aria-selected',t===id);
+   b.onclick=e=>{e.stopPropagation();if(t!==id)flip(id,t)};row.appendChild(b)}
+  S.insertBefore(row,S.querySelector('h3'))}}
 
 })();</script>
 
