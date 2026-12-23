@@ -4312,6 +4312,19 @@ function peekCheck(){if($('splash'))return;const chart=b=>document.body.classLis
  if(chart())return;else if($('start')&&!$('start').hidden)eaPeek('skymode-peeksky',()=>$('start').classList.add('stglow'));}
 setInterval(peekCheck,700);
 $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
+/* MENUS ARE OPAQUE, IN THE CHART WHEEL'S COLORS (Gemini, Dec 23): solid wheel navy (#1c2348, the sign ring) with a gold edge,
+   no see-through menus anywhere; round buttons on the sky keep their glass */
+{const st=document.createElement('style');st.textContent=`:root{--panel:#1c2348}
+.sheet,#tmsp,#calov,#tcard,#info,.subbar,.pbar,.pbar .pbx,#plist,#alist,.ctabs,#globe,.eat-p,#srch{background:#1c2348!important;border-color:rgba(209,171,116,.75)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.sheet .x{background:#1c2348!important}`;document.head.appendChild(st)}
+/* DATE AND TIME | LOCATION TABS (Gemini, Dec 23): the Clock's pop-up opens on Date And Time as before; a Location tab in its upper right
+   turns the card over to the Location menu, whose own tab turns it back */
+{const st=document.createElement('style');st.textContent=`.pttab{position:absolute;top:8px;right:46px;min-height:32px;padding:0 12px;border-radius:16px;border:1px solid rgba(209,171,116,.75);background:#0b0f26;color:var(--gold);font:600 13px/1 inherit;letter-spacing:.02em;z-index:3}
+:is(#pttim,#ptloc){position:fixed}:is(#pttim,#ptloc) h3{padding-right:130px}`;document.head.appendChild(st)
+ const flip=(from,to)=>{const A=$(from),B=$(to);if(!A||!B)return;A.style.transition='transform .16s ease-in';A.style.transform='perspective(900px) rotateY(90deg)';
+  setTimeout(()=>{A.style.transition='none';A.style.transform='';ptOpen(to);if(to==='pttim')setTimeout(drumSync,60);B.style.transition='none';B.style.transform='perspective(900px) rotateY(-90deg)';
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{B.style.transition='transform .16s ease-out';B.style.transform=''}))},160)};
+ for(const [id,to,lab] of [['pttim','ptloc','Location'],['ptloc','pttim','Date And Time']]){const S=$(id);if(!S)continue;const b=document.createElement('button');b.className='pttab';b.textContent=lab;b.setAttribute('aria-label','Turn over to '+lab);b.onclick=e=>{e.stopPropagation();flip(id,to)};S.insertBefore(b,S.querySelector('h3'))}}
 
 })();</script>
 
