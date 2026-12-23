@@ -4154,6 +4154,25 @@ body.chartview #hou .skyonly{display:none!important}`;document.head.appendChild(
 /* Houses in chart mode: only the house system (the rest is about house lines in the sky) */
 {const h=$('hou'),keep=new Set([h.querySelector(':scope>.x'),h.querySelector(':scope>.hlpb'),h.querySelector('h3'),$('hlist'),$('hlist').previousElementSibling,$('hlist').nextElementSibling]);
  for(const c of [...h.children])if(!keep.has(c))c.classList.add('skyonly')}
+/* TYPE A YEAR (Gemini, Dec 23): rollers are slow for research years like 4230 BCE, so beside Now sits Type:
+   a year field with BCE / CE. Month, day, and time stay on the rollers. */
+{const st=document.createElement('style');st.textContent=`#pttyp{display:flex;gap:6px;align-items:center;margin:6px 0}#pttyp[hidden]{display:none}
+#pttyp input{flex:1;min-width:0;font-size:17px}#pttyp button{min-width:56px}#pttyp [aria-pressed=true]{background:rgba(209,171,116,.85);color:#111}`;document.head.appendChild(st)}
+{const row=$('pttim').querySelector('.ptrow'),tb=document.createElement('button');tb.textContent='Type';tb.setAttribute('aria-label','Type a year');tb.setAttribute('aria-expanded','false');row.appendChild(tb);
+ const p=document.createElement('div');p.id='pttyp';p.hidden=true;
+ p.innerHTML='<input id="tyy" type="number" inputmode="numeric" min="1" max="99999" aria-label="Year" placeholder="Year"><button id="tybce" aria-pressed="false">BCE</button><button id="tyce" aria-pressed="true">CE</button><button id="tygo" aria-label="Go to this year">Go</button>';
+ row.insertAdjacentElement('afterend',p);let bce=false;
+ const ui=()=>{$('tybce').setAttribute('aria-pressed',bce);$('tyce').setAttribute('aria-pressed',!bce)};
+ tb.onclick=()=>{p.hidden=!p.hidden;tb.setAttribute('aria-expanded',!p.hidden);if(!p.hidden){const y=zparts(Date.now()+TOFF).y;bce=y<=0;$('tyy').value=bce?1-y:y;ui();setTimeout(()=>{$('tyy').focus();$('tyy').select()},50)}};
+ $('tybce').onclick=()=>{bce=true;ui()};$('tyce').onclick=()=>{bce=false;ui()};
+ const go=()=>{const n=Math.round(+$('tyy').value);if(!n||n<1){say('Type a year, like 4230, then BCE or CE.',3000);return}const y=bce?1-n:n,q=zparts(Date.now()+TOFF);
+  const dm=[31,((y%4===0&&y%100!==0)||y%400===0)?29:28,31,30,31,30,31,31,30,31,30,31][q.mo-1];jump(zms(y,q.mo,Math.min(q.d,dm),q.h,q.mi));say(yrTxt(y),1600);$('tyy').blur();setTimeout(()=>drumSync(),80)};
+ $('tygo').onclick=go;$('tyy').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
+/* a year beyond the roller's 1000-3000 shows as text in the year's place (tap it to type another) */
+{const yd=document.querySelector('.drum[aria-label="Year"]'),w=yd&&yd.parentElement;if(w){const t=document.createElement('button');t.className='yrout';t.hidden=true;t.setAttribute('aria-label','Year: tap to type');w.insertAdjacentElement('afterend',t);
+ const st=document.createElement('style');st.textContent='.drrow .yrout{flex:1;min-width:0;height:120px;font-size:16px;font-weight:600;color:#f3d08a;background:rgba(255,255,255,.03);border:0;border-radius:12px}.drrow .yrout[hidden]{display:none}';document.head.appendChild(st);
+ t.onclick=()=>{const b=[...$('pttim').querySelectorAll('.ptrow button')].find(x=>x.textContent==='Type');if(b&&$('pttyp').hidden)b.click()};
+ const f=drumSync;drumSync=function(){f();const y=zparts(Date.now()+TOFF).y,out=y<1000||y>3000;w.style.display=out?'none':'';t.hidden=!out;if(out)t.textContent=yrTxt(y)}}}
 
 })();</script>
 
