@@ -3684,10 +3684,20 @@ function chNowRec(){const q=zparts(Date.now()+TOFF),z2=x=>String(x).padStart(2,'
 let CHHK='';
 function chHead(){const el=$('chhead');if(!el)return;if(el.hidden){el.hidden=false;CHHK=''}chRowUI();const B=CHR.base,cur=B||chCur(),q=B?chRecParts(B):zparts(Date.now()+TOFF),now=!cur&&TOFF===0,
   t=`${q.mo}/${q.d}/${yrTxt(q.y)} ${q.h%12||12}:${String(q.mi).padStart(2,'0')}${q.h<12?'am':'pm'}${ST.zod==='trop'?'':' · sidereal'}`,
-  fav=!!(cur&&cur.id&&CHS&&CHS.isFav(cur.id)),title=B&&CHR.mode&&CHR.partner?`${CHR.mode==='davison'?'Davison':'Composite'}: ${B.name||'Chart'} and ${CHR.partner.name||'Chart'}`:cur?(cur.name||'Untitled chart'):now?'Current Transits':'Time Machine',
+  ev=!B&&!cur&&typeof EVL!=='undefined'&&EVL&&TOFF===EVL.toff?EVL.label:null,
+  fav=!!(cur&&cur.id&&CHS&&CHS.isFav(cur.id)),title=ev?ev:B&&CHR.mode&&CHR.partner?`${CHR.mode==='davison'?'Davison':'Composite'}: ${B.name||'Chart'} and ${CHR.partner.name||'Chart'}`:cur?(cur.name||'Untitled chart'):now?'Current Transits':'Time Machine',
   plc=B?((B.place&&B.place.label)||''):ST.place,lg=chLegend(),key=[title,t,plc,fav,now,CHO.theme,lg].join('|');if(key===CHHK)return;CHHK=key;
  el.className=CHO.theme==='light'&&CHO.style==='basic'?'light':'';
- el.innerHTML=`<div class="cht"><b>${chEsc(title)}</b><button class="chstar" data-chh="fav" aria-pressed="${fav}" aria-label="${fav?'Remove from favorites':'Add to favorites'}">${fav?'★':'☆'}</button></div><div class="chl">${t}</div><div class="chl">${chEsc(plc)}</div>${lg?`<div class="chlg">${lg}</div>`:''}<div class="chb"><button data-chh="edit">Edit</button><button data-chh="new">New</button>${now?'':'<button data-chh="clear">Clear</button>'}</div>`}
+ el.innerHTML=`<div class="cht"><b>${ev?evHTML(ev,false):chEsc(title)}</b><button class="chstar" data-chh="fav" aria-pressed="${fav}" aria-label="${fav?'Remove from favorites':'Add to favorites'}">${fav?'★':'☆'}</button></div><div class="chl">${t}</div><div class="chl">${chEsc(plc)}</div>${lg?`<div class="chlg">${lg}</div>`:''}<div class="chb"><button data-chh="edit">Edit</button><button data-chh="new">New</button>${now?'':'<button data-chh="clear">Clear</button>'}</div>`;
+ if(ev){const b=el.querySelector('.cht b');if(b&&b.scrollWidth>b.clientWidth+1)b.innerHTML=evHTML(ev,true)}}
+/* EVENT TITLES (Gemini, Dec 23): a chart reached through Star Target takes the event's name ("Full Moon";
+   "Saturn [square glyph] Jupiter", or "Sat [glyph] Jup" when there is no room), until time moves again. */
+let EVL=null;
+const EV_ASP={Conjunction:'<circle cx="10" cy="14" r="5"/><path d="M13.6 10.4L19 5"/>',Semisextile:'<path d="M6 5L12 15L18 5M6 19H18"/>',Sextile:'<path d="M12 3V21M4.2 7.5L19.8 16.5M4.2 16.5L19.8 7.5"/>',Square:'<rect x="5" y="5" width="14" height="14"/>',Trine:'<path d="M12 4L20 19H4Z"/>',Quincunx:'<path d="M6 5H18M6 19L12 9L18 19"/>',Opposition:'<circle cx="7" cy="17" r="3.2"/><circle cx="17" cy="7" r="3.2"/><path d="M9.3 14.7L14.7 9.3"/>',Semisquare:'<path d="M5 19H19M5 19L17 7"/>',Sesquiquadrate:'<rect x="4" y="9" width="10" height="10"/><path d="M14 9L20 3"/>'};
+const EV_AB={Sun:'Sun',Moon:'Moon',Mercury:'Mer',Venus:'Ven',Mars:'Mar',Jupiter:'Jup',Saturn:'Sat',Uranus:'Ura',Neptune:'Nep',Pluto:'Plu',Chiron:'Chi'};
+function evHTML(lab,short){const m=String(lab).match(/^(Progressed |Solar Arc |Natal )?(\S+) (Conjunction|Opposition|Square|Trine|Sextile|Quincunx|Semisextile|Semisquare|Sesquiquadrate) (Progressed |Solar Arc |Natal )?(\S+)$/);
+ if(!m)return chEsc(lab);const nm=x=>short?(EV_AB[x]||x.slice(0,3)):x,pre=x=>x&&!short?chEsc(x):'';
+ return `${pre(m[1])}${chEsc(nm(m[2]))} <svg viewBox="0 0 24 24" width=".95em" height=".95em" aria-label="${m[3]}" role="img" style="vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round">${EV_ASP[m[3]]}</svg> ${pre(m[4])}${chEsc(nm(m[5]))}`}
 function chClear(){CHR.base=null;CHR.rings=[];CHR.partner=null;CHR.mode=null;CHREC=null;homeBack();TOFF=0;SKY=null;K=null;if(PLAY.dir)playSet(0);barText();CHHK='';say('Current Transits.',2000)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-chh]');if(!b||!CHS)return;const a=b.dataset.chh,cur=chCur();
  if(a==='clear'){chClear();return}
@@ -3986,7 +3996,7 @@ function stLon(p,jd){if(p==='Node'){const T=(jd-2451545)/36525;return n360(125.0
 if(window.EATime){$('tmstar').innerHTML=EATime.STAR_TARGET;
  $('tmstar').addEventListener('click',()=>{EATime.events({anchor:$('tmstar'),title:'Star Target',ctx:{lon:stLon},getMs:()=>Date.now()+TOFF,
   fmt:ms=>{const q=zparts(ms),h=q.h;return `${q.mo}/${q.d}/${yrTxt(q.y)} ${h%12||12}:${String(q.mi).padStart(2,'0')}${h<12?'am':'pm'}`},
-  go:(ms,label)=>{if(PLAY.dir)playSet(0);jump(ms);say(label,3500)}})})}
+  go:(ms,label)=>{if(PLAY.dir)playSet(0);jump(ms);EVL={label,toff:TOFF};CHHK='';say(label,3500)}})})}
 else $('tmstar').hidden=true;
 
 /* ---------- the logo menu folds back in with its unfold animation reversed (Gemini, Dec 21) ---------- */
