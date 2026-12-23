@@ -4180,7 +4180,8 @@ document.addEventListener('click',e=>{if(e.target.closest('.sheet [data-close]')
 {const st=document.createElement('style');st.textContent=`html,body{overflow-x:hidden;max-width:100vw}.sheet{overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y}.sheet *{max-width:100%}.sheet .row{flex-wrap:wrap}.drum{touch-action:pan-y;overflow-x:hidden}
 body.chartview #hou .skyonly{display:none!important}`;document.head.appendChild(st)}
 /* Sky Tracker pauses while any menu is open (the view holds still), and picks up again when the menus close */
-{let held=false;setInterval(()=>{const open=SHEETS.some(id=>{const e=$(id);return e&&!e.hidden});
+{let held=false;setInterval(()=>{const vis=e=>e&&!e.hidden&&e.getClientRects().length>0;/* also the Time Machine's step-size pop-up and Star Target (Gemini, Dec 23) */
+ const open=SHEETS.some(id=>vis($(id)))||vis($('tmsp'))||[...document.querySelectorAll('.eat-p')].some(vis);
  if(open&&ST.track&&ST.view==='sky'){if(typeof CAM!=='undefined'&&CAM){const [az,alt]=azAlt(CAM.f);ST.yaw=n360(az-(ST.off||0));ST.pitch=alt}ST.track=false;held=true}
  else if(!open&&held){held=false;if(ST.sensors&&!ST.track){ST.track=true;trackBtn()}}},200)}
 /* Houses in chart mode: only the house system (the rest is about house lines in the sky) */
