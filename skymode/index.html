@@ -4140,8 +4140,7 @@ function hlpMark(){for(const p of document.querySelectorAll('.sheet p.sub,.sheet
   const b=document.createElement('button');b.className='hlpb';b.setAttribute('aria-label','Show or hide explanations');b.textContent='i';x.insertAdjacentElement('afterend',b)}}
 hlpMark();try{if(localStorage.getItem('skymode-help')==='1')document.body.classList.add('helpon')}catch(e){}
 document.addEventListener('click',e=>{if(!e.target.closest('.hlpb'))return;const on=document.body.classList.toggle('helpon');try{localStorage.setItem('skymode-help',on?'1':'0')}catch(e){}document.querySelectorAll('.hlpb').forEach(b=>b.setAttribute('aria-pressed',on))});
-/* Play Speed joins Date And Time (the long Clock menu is retired) */
-{const w=document.querySelector('.drspd');if(w){const c=document.createElement('div');c.className='cap pkcap';c.textContent='PLAY SPEED';$('pttim').append(c,w)}}
+/* Play Speed is not in Date And Time (Gemini, Dec 23) */
 /* FIXES after Gemini's first look (Dec 23) */
 /* every menu's × closes it, including menus made after load (Chart, Settings) */
 document.addEventListener('click',e=>{if(e.target.closest('.sheet [data-close]'))closeSheets()});
