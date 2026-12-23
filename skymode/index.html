@@ -156,7 +156,7 @@ body.night{filter:grayscale(1) sepia(1) saturate(9) hue-rotate(-40deg) brightnes
 .bar .cv{display:none!important}body.chartview .bar .cv{display:flex!important}body.chartview .bar .sv{display:none!important}
 .bar #chbtn .skyi{display:none}body.chartview .bar #chbtn .skyi{display:block}body.chartview .bar #chbtn .chi{display:none}
 .bar #chtheme{font-size:24px;color:var(--gold)}#chtheme{display:none!important}/* Night only for now (Gemini, Dec 20) */
-#tmdock{position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:2;display:flex;gap:4px;justify-content:center}#tmdock[hidden]{display:none}.drumw{position:relative;margin:6px 0 10px;border-radius:12px;background:rgba(255,255,255,.03)}.drumw::after{content:"";position:absolute;left:8px;right:8px;top:40px;height:40px;border-top:1px solid rgba(209,171,116,.55);border-bottom:1px solid rgba(209,171,116,.55);pointer-events:none;border-radius:2px}.drum{height:120px;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;outline:none;-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}.drum::-webkit-scrollbar{display:none}.drpad{height:40px}.dri{height:40px;line-height:40px;text-align:center;font-size:17px;scroll-snap-align:center;color:var(--dim,#bbb);cursor:pointer;user-select:none;-webkit-user-select:none}.dri.on{color:#f3d08a;font-weight:600}#tmsp .drumw{margin:0}#tmsp .drq{width:78px}#tmsp .dru{width:140px}#tmsp{align-items:center}#tmsp{position:fixed;z-index:6;display:flex;gap:6px;padding:8px;background:rgba(14,17,32,.96);border:1px solid rgba(209,171,116,.5);border-radius:12px;box-shadow:0 8px 24px #0009}#tmsp[hidden]{display:none}#tmsp input{width:76px;min-height:42px;font-size:17px;text-align:center;border-radius:9px}#tmsp select{min-height:42px;font-size:16px;border-radius:9px}#tmsp button{min-width:44px;min-height:42px}#tmdock #tmstar svg{width:20px;height:20px}#tmdock button{flex:1;min-height:40px;padding:0 4px;font-size:14px;max-width:64px;background:rgba(10,12,22,.82)}#tmdock #tmstep{flex:1.3;max-width:78px;min-height:40px;padding:0 4px;font-size:13px;color:inherit;background:rgba(10,12,22,.82);border:1px solid rgba(200,205,220,.35);border-radius:10px;text-align:center}#tmdock button[aria-pressed="true"]{background:rgba(212,175,55,.35);border-color:#e6bf5c;color:#fff3c8;box-shadow:0 0 10px rgba(230,191,92,.55)}#tmdock #chtnow.stop{color:#ffd6c8;border-color:#e6bf5c}#tmdock button.tflash{animation:tflash .6s ease-out}@keyframes tflash{0%{background:rgba(230,191,92,.75);color:#1b1408;border-color:#e6bf5c;box-shadow:0 0 14px rgba(230,191,92,.8)}100%{background:rgba(10,12,22,.82);box-shadow:none}}
+#tmdock{position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:2;display:flex;gap:4px;justify-content:center}#tmdock[hidden]{display:none}.drumw{position:relative;margin:6px 0 10px;border-radius:12px;background:rgba(255,255,255,.03)}.drumw::after{content:"";position:absolute;left:8px;right:8px;top:40px;height:40px;border-top:1px solid rgba(209,171,116,.55);border-bottom:1px solid rgba(209,171,116,.55);pointer-events:none;border-radius:2px}.drum{height:120px;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;outline:none;-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}.drum::-webkit-scrollbar{display:none}.drpad{height:40px}.dri{height:40px;line-height:40px;text-align:center;font-size:17px;scroll-snap-align:center;color:var(--dim,#bbb);cursor:pointer;user-select:none;-webkit-user-select:none}.dri.on{color:#f3d08a;font-weight:600}#tmsp .drumw{margin:0}#tmsp .drq{width:78px}#tmsp .dru{width:140px}#tmsp{align-items:center}#tmsp{position:fixed;z-index:6;display:flex;gap:6px;padding:8px;background:rgba(14,17,32,.96);border:1px solid rgba(209,171,116,.5);border-radius:12px;box-shadow:0 8px 24px #0009}#tmsp[hidden]{display:none}#tmsp input{width:76px;min-height:42px;font-size:17px;text-align:center;border-radius:9px}#tmsp select{min-height:42px;font-size:16px;border-radius:9px}#tmsp button{min-width:44px;min-height:42px}#tmdock #tmstar{display:grid;place-items:center;padding:0}#tmstar svg{width:20px;height:20px;display:block}#tmdock button{flex:1;min-height:40px;padding:0 4px;font-size:14px;max-width:64px;background:rgba(10,12,22,.82)}#tmdock #tmstep{flex:1.3;max-width:78px;min-height:40px;padding:0 4px;font-size:13px;color:inherit;background:rgba(10,12,22,.82);border:1px solid rgba(200,205,220,.35);border-radius:10px;text-align:center}#tmdock button[aria-pressed="true"]{background:rgba(212,175,55,.35);border-color:#e6bf5c;color:#fff3c8;box-shadow:0 0 10px rgba(230,191,92,.55)}#tmdock #chtnow.stop{color:#ffd6c8;border-color:#e6bf5c}#tmdock button.tflash{animation:tflash .6s ease-out}@keyframes tflash{0%{background:rgba(230,191,92,.75);color:#1b1408;border-color:#e6bf5c;box-shadow:0 0 14px rgba(230,191,92,.8)}100%{background:rgba(10,12,22,.82);box-shadow:none}}
 #chrow2{bottom:calc(env(safe-area-inset-bottom) + 62px)!important}body.docked #chrow2{bottom:calc(env(safe-area-inset-bottom) + 108px)!important}
 #skygazer{--col:#d1ab74;max-height:72vh}#skygazer .segs{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}#skygazer .seg{flex:1 1 auto;padding:8px 6px;border-radius:10px;border:1px solid var(--col);background:none;color:inherit;font:inherit;font-weight:600;font-size:13px}#skygazer .seg.on{background:var(--col);color:#0a0a0a}
 #skygazer .btns{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}#skygazer .btns button{flex:1 1 auto;min-height:38px;border-radius:10px;border:1.5px solid var(--col);background:none;color:var(--col);font-weight:700;font-size:13px;padding:0 10px}
@@ -2898,7 +2898,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!
 /* THE LOGO MENU (Gemini, Dec 21): App Tour, Camera, and Music fold into the Earthstrology logo; tap to unfold, tap again (or use one) to fold */
 function eaOpen(on){document.body.classList.toggle('eaopen',on);$('eabtn').setAttribute('aria-expanded',on)}
 $('eabtn').onclick=()=>{$('eabtn').classList.remove('tglow');try{if(!localStorage.getItem('skymode-easeen')&&!localStorage.getItem('skymode-tourseen'))$('tourb').classList.add('tglow');localStorage.setItem('skymode-easeen','1')}catch(e){}eaOpen(!document.body.classList.contains('eaopen'))};
-for(const id of ['tourb','cbtn','mubtn'])$(id).addEventListener('click',()=>{if(!(typeof TOUR!=='undefined'&&TOUR.el))setTimeout(()=>eaOpen(false),250)});
+for(const id of ['tourb','cbtn','mubtn'])$(id).addEventListener('click',()=>{if(!(typeof TOUR!=='undefined'&&TOUR.el))setTimeout(()=>{if(!document.body.classList.contains('chartview'))eaOpen(false)},250)});
 document.body.classList.toggle('ptoff',!!ST.ptoff);setTimeout(ptApply,0);/* LOGO PEEK (Gemini, Dec 21): until someone first taps the logo, it glows and, once the opening has faded, unfolds to its
    three buttons and folds again, so they know it's a menu; the first tap lights the App Tour (i) button */
 /* the first-arrival logo peek now lives in skypick.js (eaPeek), once for the sky and once for the chart */
@@ -3620,7 +3620,7 @@ function chZoom(f,px,py){const s0=CHZ.s,s1=Math.max(1,Math.min(6,s0*f)),top=CHTO
 function chClamp(){const m=Math.max(0,(CHZ.s-1))*Math.min(W,H)*.55;CHZ.x=Math.max(-m,Math.min(m,CHZ.x));CHZ.y=Math.max(-m,Math.min(m,CHZ.y))}
 function chPan(dx,dy){if(CHZ.s<=1)return;CHZ.x+=dx;CHZ.y+=dy;chClamp()}
 function chReset(){CHZ.s=1;CHZ.x=0;CHZ.y=0}
-function drawSimple(g){const top=CHTOP(),bot=CHBOT(),S0=Math.max(120,Math.min(W-12,H-top-bot-4)),S=S0*CHZ.s,cx=W/2+CHZ.x,cy=Math.max(top+S0/2,(H-bot)/2)+CHZ.y,_wb=(CHWB=cy+S/2),/* centred on the screen (Gemini, Dec 20), never under the title */jd=K.jd,z=K.z,u=S/400,TH=(window.EAWheel&&EAWheel.themes[CHO.theme])||{bg:'#0b0f26'};
+function drawSimple(g){const top=CHTOP(),bot=CHBOT(),LY=CHLAY(),S0=LY.S0,S=S0*CHZ.s,cx=W/2+CHZ.x,cy=LY.cy+CHZ.y,_wb=(CHWB=cy+S/2),/* centred on the screen (Gemini, Dec 20), never under the title */jd=K.jd,z=K.z,u=S/400,TH=(window.EAWheel&&EAWheel.themes[CHO.theme])||{bg:'#0b0f26'};
  g.fillStyle=CHO.theme==='light'?'#e6e8ec':(ST.night?'#0a0202':'#05070f');g.fillRect(0,0,W,H);
  let cu=null,mc0=null;try{const c0=cuspsFor(jd,ST.lat,ST.lon);mc0=c0[10];cu=houseSystem(c0,ST.hsys)}catch(e){}
  /* FACING NORTH (Gemini; Leo's shared rule): only for charts whose Midheaven culminates north of the place (EAWheel.facesNorth); the compass toggles it */
@@ -3734,6 +3734,11 @@ function chLegend(){if(!CHR.base||!window.EAWheel||!EAWheel.legend)return '';con
 const CHBOT=()=>{let t=innerHeight-62;for(const id of ['chrow2','tmdock']){const r=$(id);if(r&&!r.hidden&&r.getClientRects().length)t=Math.min(t,r.getBoundingClientRect().top)}
  CHDK=t;const h=$('chhead');if(h&&!h.hidden&&h.offsetHeight)t-=h.offsetHeight+16;return Math.ceil(innerHeight-t)+6};
 let CHWB=0,CHDK=0;
+/* BALANCED CHART PAGE (Gemini, Dec 23): equal space between the top menu row, the wheel, the label, the Earth and star row,
+   and the Time Machine. The wheel is as large as the width and those equal gaps allow. */
+function CHLAY(){const T=CHTOP();let D=innerHeight-62;for(const id of ['chrow2','tmdock']){const r=$(id);if(r&&!r.hidden&&r.getClientRects().length)D=Math.min(D,r.getBoundingClientRect().top)}
+ const h=$('chhead');let Lh=0,Bh=0;if(h&&!h.hidden&&h.offsetHeight){const a=h.querySelector('.chact');Bh=a?a.offsetHeight:0;Lh=h.offsetHeight-(a?a.offsetHeight+(parseFloat(a.style.marginTop)||parseFloat(getComputedStyle(a).marginTop)||0):0)}
+ const fx=Lh+Bh,S0=Math.max(120,Math.min(W-12,D-T-fx-4*10)),g=Math.max(4,(D-T-S0-fx)/4);return {S0,cy:T+g+S0/2,g,lab:T+2*g+S0,D}}
 let CHRK='';
 function chRowUI(){const el=$('chrow2');if(!el)return;const has=ST.view==='chart'&&!!(CHR.base||chCur()),show=has&&ST.chring!==false;if($('chrbtn')){$('chrbtn').setAttribute('aria-pressed',show);$('chrbtn').disabled=!has}if(el.hidden===show)el.hidden=!show;document.body.classList.toggle('chrows',show);if(!show)return;
  const k=JSON.stringify([CHR.rings,CHR.mode,!!CHR.partner]);if(k===CHRK)return;CHRK=k;
@@ -4022,7 +4027,7 @@ eaOpen=function(on){clearTimeout(EAFT);const b=document.body;$('eabtn').setAttri
 $('eabtn').onclick=null;
 $('eabtn').addEventListener('click',()=>{$('eabtn').classList.remove('tglow');try{if(!localStorage.getItem('skymode-easeen')&&!localStorage.getItem('skymode-tourseen'))$('tourb').classList.add('tglow');localStorage.setItem('skymode-easeen','1')}catch(e){}
  const b=document.body;eaOpen(!(b.classList.contains('eaopen')&&!b.classList.contains('eafold')))});
-$('srchb').addEventListener('click',()=>setTimeout(()=>eaOpen(false),250));
+$('srchb').addEventListener('click',()=>setTimeout(()=>{if(!document.body.classList.contains('chartview'))eaOpen(false)},250));
 
 /* ---------- DRUM ROLLERS (Gemini, Dec 22): on the phone, house systems and zodiacs are picked on a drum you flick up or down,
    like the iPhone's date picker; the item that settles in the gold band is chosen. More pickers may follow as she tests. ---------- */
@@ -4161,7 +4166,7 @@ body.eaopen #setb.corner{left:270px!important;right:auto!important}body.eaopen.t
  /* the Sky menu's SETTINGS row (Keep My Setup, Restore Defaults) moves here, with its caption and note */
  const rr=$('remb').parentElement,cap=rr.previousElementSibling,note=rr.nextElementSibling;$('setkeep').appendChild(rr);if(cap&&cap.classList.contains('cap'))cap.remove();if(note&&note.tagName==='P')$('setkeep').appendChild(note);
  drum($('settx'),TXN.map((n,i)=>[String(i),n]),()=>String(TXI),v=>{if(+v===TXI)return;TXI=+v;try{localStorage.setItem('skymode-text',TXI)}catch(e){}txUI()},'Text size');
- b.addEventListener('click',()=>{openSheet('sets');setTimeout(()=>eaOpen(false),250);setTimeout(drumSync,60)})}
+ b.addEventListener('click',()=>{openSheet('sets');setTimeout(()=>{if(!document.body.classList.contains('chartview'))eaOpen(false)},250);setTimeout(drumSync,60)})}
 /* EXPLANATIONS BEHIND AN ⓘ (menu redesign): the teaching paragraphs in every menu fold away; one ⓘ beside each menu's ×
    shows them all again (remembered). Live readouts (what is showing, messages) stay visible. */
 {const st=document.createElement('style');st.textContent=`body:not(.helpon) .sheet p.hlp{display:none}
@@ -4231,7 +4236,8 @@ function eatRoll(P){let n=0;for(const s of P.querySelectorAll('select[data-eat]'
 new MutationObserver(()=>{const P=document.querySelector('.eat-p');if(P)eatRoll(P)}).observe(document.body,{childList:true,subtree:true});
 /* chart label below the chart (Gemini, Dec 23); CHBOT in skychart.js sets its bottom just above the Time Machine */
 /* the label rides just under the wheel with a little cushion, never into the Time Machine */
-(function chLab(){const h=$('chhead');if(h&&!h.hidden&&document.body.classList.contains('chartview')&&CHWB){const y=Math.min(CHWB+12,(CHDK||innerHeight)-h.offsetHeight-6);h.style.top=Math.round(y)+'px';h.style.bottom='auto'}requestAnimationFrame(chLab)})();
+(function chLab(){const h=$('chhead');if(h&&!h.hidden&&document.body.classList.contains('chartview')&&CHO.style!=='ea'){const L=CHLAY(),a=h.querySelector('.chact');if(a&&a.style.marginTop!==Math.round(L.g)+'px')a.style.marginTop=Math.round(L.g)+'px';h.style.top=Math.round(L.lab)+'px';h.style.bottom='auto'}
+ else if(h&&!h.hidden&&document.body.classList.contains('chartview')&&CHWB){const y=Math.min(CHWB+12,(CHDK||innerHeight)-h.offsetHeight-6);h.style.top=Math.round(y)+'px';h.style.bottom='auto'}requestAnimationFrame(chLab)})();
 /* the chart label's Edit / New buttons give way to the golden chart icon beside the name, which opens the Chart menu (Gemini, Dec 23) */
 {const st=document.createElement('style');st.textContent=`#chhead .chb{display:none!important}#chhead .chpk{pointer-events:auto;width:32px;height:32px;min-height:32px;padding:0;border:0;background:none;color:#e8c46a;display:grid;place-items:center;flex:none}
 #chhead .chact{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:12px}#chhead .chact .chstar,#chhead .chact .chpk{width:54px!important;height:48px!important;min-height:48px!important;font-size:0}#chhead .chact .chstar svg{width:32px;height:32px}#chhead .chpk svg{width:32px;height:32px;filter:drop-shadow(0 0 4px rgba(232,196,106,.45))}`;document.head.appendChild(st)}
@@ -4263,10 +4269,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pkl]');if(
 const PEEK={busy:false};
 function eaPeek(key,after){try{if(localStorage.getItem(key))return}catch(e){return}if(PEEK.busy||(typeof TOUR!=='undefined'&&TOUR.el)||document.body.classList.contains('eaopen'))return;
  PEEK.busy=true;try{localStorage.setItem(key,'1')}catch(e){}const b=document.body;b.classList.add('easlow');$('tourb').classList.add('tglow');eaOpen(true);
- setTimeout(()=>{if(typeof TOUR!=='undefined'&&TOUR.el){b.classList.remove('easlow');PEEK.busy=false;return}b.classList.add('eafold');if(after)after();
+ setTimeout(()=>{if((typeof TOUR!=='undefined'&&TOUR.el)||b.classList.contains('chartview')){b.classList.remove('easlow');PEEK.busy=false;if(after)after();return}b.classList.add('eafold');if(after)after();
   setTimeout(()=>{b.classList.remove('eaopen','eafold','easlow');$('eabtn').setAttribute('aria-expanded',false);PEEK.busy=false},1700)},3400)}
+/* CHART = MENUS UNFOLDED (Gemini, Dec 23): every time someone goes from the sky to the chart, the top menus unfold from the logo
+   (slowly the very first time, with the tour button glowing); going back to the sky folds them away */
+{let was=document.body.classList.contains('chartview');const go=on=>{if(typeof TOUR!=='undefined'&&TOUR.el)return;const b=document.body;
+  if(on){let first=false;try{first=!localStorage.getItem('skymode-peekchart');localStorage.setItem('skymode-peekchart','1')}catch(e){}
+   if(first){b.classList.add('easlow');$('tourb').classList.add('tglow');setTimeout(()=>b.classList.remove('easlow'),2600)}eaOpen(true)}else eaOpen(false)};
+ new MutationObserver(()=>{const now=document.body.classList.contains('chartview');if(now!==was){was=now;go(now)}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ if(was)setTimeout(()=>{if(!$('splash'))go(true);else{const iv=setInterval(()=>{if(!$('splash')){clearInterval(iv);go(document.body.classList.contains('chartview'))}},300)}},400)}
 function peekCheck(){if($('splash'))return;const chart=b=>document.body.classList.contains('chartview');
- if(chart())eaPeek('skymode-peekchart');else if($('start')&&!$('start').hidden)eaPeek('skymode-peeksky',()=>$('start').classList.add('stglow'));}
+ if(chart())return;else if($('start')&&!$('start').hidden)eaPeek('skymode-peeksky',()=>$('start').classList.add('stglow'));}
 setInterval(peekCheck,700);
 $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 
