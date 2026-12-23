@@ -3610,7 +3610,7 @@ function swOpts(){const S=CHO.sw,col={};if(S.el.some(Boolean))col.el=S.el.slice(
  const pics=CHO.asp==='sym'?p=>{const P=Object.keys(p).filter(k=>k!=='SNode').map(k=>({k,lon:p[k]}));return chPictures(P).map(q=>({a:q.a.k,b:q.b.k,c:q.c.k,color:chFamCol(q.fn)}))}:null;
  if(S.pc==='one')col.gold=S.pg;const pcol=S.pc==='element'?'element':S.pc==='planet'?'planet':'gold',o={theme:CHO.theme,planetColors:pcol,colors:col,glyph:swGlyph,sign,aspects:asp,label:'Chart wheel'};o.ringStyle=CHO.rs;
  /* SIMPLE WHEEL on the phone (Gemini, Dec 20, as Main's Simple Wheel): the house ring only; Whole Sign or Natural Zodiac keep the sign ring and drop the house ring */
- if(ST.hsys==='whole'||ST.hsys==='natural'){o.signRing=true;o.cuspRing=false}else{o.signRing=false;o.cuspRing='blue'}o.cuspBand=29;o.cuspScale=1.7;o.cuspSep='gold';o.hubR=82;o.hubW=12;o.houseNumSize=6.5;o.cuspDropMin=true;if(ST.hnum&&ST.hnum!=='all')o.houseNums=false;/* less squished planet stacks (Gemini, Dec 20; Leo PR 550) *//* AstroGold-style phone wheel (Gemini Dec 20; Leo PR 548): chart-blue cusp ring, gold separator, house numbers out to the minutes, aspect circle radius 77 */if(CHFN)o.facingNorth=true;
+ if(ST.hsys==='whole'||ST.hsys==='natural'){o.signRing=true;o.cuspRing=false}else{o.signRing=false;o.cuspRing='blue'}o.cuspBand=29;o.cuspScale=1.7;o.cuspSep='gold';o.hubR=82;o.hubW=12;o.houseNumSize=6.5;o.cuspDropMin=true;/* less squished planet stacks (Gemini, Dec 20; Leo PR 550) *//* AstroGold-style phone wheel (Gemini Dec 20; Leo PR 548): chart-blue cusp ring, gold separator, house numbers out to the minutes, aspect circle radius 77 */if(CHFN)o.facingNorth=true;
  /* the Lunar Nodes on Sky's charts (Gemini, Nov 18): the shared wheel draws them only when listed; Displayed Planets still hides either */
  o.planets=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto','Node','SNode'].filter(k=>!CHO.hide.includes(k));if(CHO.asp==='custom'){const T={};for(const A of (EAWheel.ASPECTS||[]))T[A.key]=chAtV(A);o.aspectTypes=T;delete o.aspects}if(!(CHR.rings&&CHR.rings.length)&&!CHR.mode){if(CHO.dec)o.decans=CHO.dec;if(CHO.bnd)o.bounds=CHO.bnd}if(pics)o.pictures=pics;return o}
 /* pinch to zoom and drag to pan the wheel (Gemini: imperative on mobile); double tap goes back to fit */
@@ -4192,7 +4192,7 @@ body.chartview #hou .skyonly{display:none!important}`;document.head.appendChild(
 /* Houses in chart mode: only the house system (the rest is about house lines in the sky) */
 {const h=$('hou'),keep=new Set([h.querySelector(':scope>.x'),h.querySelector(':scope>.hlpb'),h.querySelector('h3'),$('hlist'),$('hlist').previousElementSibling,$('hlist').nextElementSibling]);
  /* House Labels applies to both (Gemini, Dec 23): Numbers And Angles shows the wheel's house numbers; the others hide them */
- {const r=h.querySelector('[data-hn]')?.parentElement;if(r){keep.add(r);keep.add(r.previousElementSibling);if(r.nextElementSibling&&r.nextElementSibling.classList.contains('drumw'))keep.add(r.nextElementSibling)}}
+ /* Gemini, Dec 23 11:13 AM: the chart wheel always shows house numbers and cusps, so House Labels stays sky-only */
  for(const c of [...h.children])if(!keep.has(c))c.classList.add('skyonly')}
 document.addEventListener('click',e=>{if(e.target.closest('[data-hn]'))setTimeout(()=>{CHE.key='';K=null},0)},true);
 /* FUNCTION AUDIT (Gemini, Dec 23): a setting that applies to both the sky and the chart affects both.
