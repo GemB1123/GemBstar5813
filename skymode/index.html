@@ -2429,7 +2429,7 @@ const CFG={
  eclCol:'#e8c25a',equCol:'#4f8fe0',merCol:'#7fbf7a',horCol:'#7fbf7a',gridCol:'#7fbf7a',houseCol:'#e9dcc0',figCol:'rgba(120,150,210,.5)',
  /* the Planetarium's sign colors (Aries red, Taurus green, Gemini yellow, Cancer blue; Cardinal boldest) and glyph colors */
  zodCols:[['#f0614f','#c8402f','#ff9a8a'],['#5cc183','#3d9c62','#94dfb0'],['#e8c35a','#c9a136','#f6de95'],['#5b8ff0','#3d6ed6','#98baff']],
- glyCols:['#ec6a5c','#7fc79a','#e3c77c','#7fa6f0'],bandOp:.3,bandHalf:10,lgridCol:'#e8c25a',egridCol:'#4f8fe0',ggridCol:'#c79be8',
+ glyCols:['#ec6a5c','#7fc79a','#e3c77c','#7fa6f0'],bandOp:.4,bandHalf:10,lgridCol:'#e8c25a',egridCol:'#4f8fe0',ggridCol:'#c79be8',
  ground:{night:[10,30,14],day:[46,78,42],red:[16,4,4]},   /* green by day and night (Gemini, Nov 13) */
  /* Enlarged planet sizes (radius in pixels), and the diameters (km) for Realistic */
  big:{Sun:15,Moon:15,Venus:8,Jupiter:8.5,Saturn:7.5,Mars:6.5,Mercury:5.5,Uranus:5,Neptune:5,Pluto:4},
@@ -2474,7 +2474,7 @@ const SW=[['hline','Horizon Line',true,'hor'],['ground','Ground',true,'hor'],['e
  ['cons','Constellation Lines',true,'sky'],['art','Constellation Art',false,'sky'],['cnames','Constellation Names',false,'sky'],['snames','Star Names',false,'sky'],['planets','Planets',true,'sky'],['asp','Major Aspects',false,'sky'],['atm','Atmosphere',true,'sky'],['daystars','Daytime Stars',true,'sky'],['mw','Milky Way',true,'sky'],
  ['houses','Houses',false,'hou'],['nong','Nonagesimals',true,'hou']];
 const ST={lat:37.8044,lon:-122.2712,place:'Oakland, CA, USA',tz:'America/Los_Angeles',track:false,night:false,off:0,fov:40,view:'sky',sensors:false,
- yaw:0,pitch:20,roll:0,M:null,tapInfo:null,hsys:'placidus',psize:'big',ssz:1,sbr:1,cbr:1,mwBr:.9,seeThru:.5,cw:1.5,hsz:1.3,proj:'stereo',zod:'trop',hlab:0,plab:'gly',cam:null,camFov:66,camMix:.5,mic:true,armMem:null,bandOp:.3,hw:.9,hnum:'all',rbOp:.22,decgm:'trad'};
+ yaw:0,pitch:20,roll:0,M:null,tapInfo:null,hsys:'placidus',psize:'big',ssz:1,sbr:1,cbr:1,mwBr:.9,seeThru:.5,cw:1.5,hsz:1.3,proj:'stereo',zod:'trop',hlab:0,plab:'gly',cam:null,camFov:66,camMix:.5,mic:true,armMem:null,bandOp:.4,hw:.9,hnum:'all',rbOp:.22,decgm:'trad'};
 for(const s of SW)ST[s[0]]=s[2];
 /* Remember My Settings (Gemini, Nov 14): off, Sky opens at its defaults every time, keeping only the place and the calibration */
 const REMEMBER=(()=>{try{return localStorage.getItem('skymode-remember')!=='0'}catch(e){return true}})();
@@ -5440,7 +5440,7 @@ if(EMBED)window.EA_SOLAR_MAIN=main;else main(null);
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='3080170aff';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='20ed228988';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
