@@ -3200,6 +3200,9 @@ function opMarks(T){const P=T.pts,R={gn:[],sm:[],st:[],rz:[],mo:[],lat:[null,nul
 function opText(g,txt,p,col,dy){g.font='600 12px -apple-system,Inter,sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.75)';g.strokeText(txt,p[0],p[1]+(dy||0));g.fillStyle=col;g.fillText(txt,p[0],p[1]+(dy||0))}
 /* TAP TO TURN OFF (Gemini, Dec 20): every drawn arc and orbit keeps its screen points, so a tap on the line turns it off */
 let PATHHIT=[];
+/* the Observatory's planet path colors (planetarium.js PLN_ORBCOL, Main's planet colors brightened) */
+const ARCCOL={Sun:'#ffd36b',Moon:'#eef1f8',Mercury:'#8ff0ff',Venus:'#ffa978',Mars:'#ff6b5c',Jupiter:'#b4ccff',Saturn:'#e3d6a8',Uranus:'#5fd8ff',Neptune:'#7fa8ff',Pluto:'#b39bff'};
+function arcCol(sel){const h=sel&&sel.t==='p'&&ARCCOL[sel.k];if(!h)return a=>`rgba(255,150,215,${a})`;const n=parseInt(h.slice(1),16);return a=>`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
 function pathHit(x,y,lim){let best=null,bd=lim||13;for(const P of PATHHIT){const q=P.pts;for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i];if(!a||!b)continue;const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;if(L>250000)continue;const t=L?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/L)):0,d=Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);if(d<bd){bd=d;best=P}}}return best}
 function pathOff(P){const M=P.m==='da'?IPATH.da:IPATH.op;M.delete(P.k);try{if(typeof PB!=='undefined'&&PB.sel&&iKey(PB.sel)===P.k&&PB.type===(P.m==='da'?'arc':'orbit')&&typeof pbClose==='function')pbClose()}catch(e){}if(ISEL&&!$('info').hidden)infoShow();say((P.m==='da'?'Arc':'Orbit')+' turned off.',1800)}
 function infoPaths(g){if(!K||ST.view!=='sky'){PATHHIT=[];return}PATHHIT=[];
@@ -3208,9 +3211,10 @@ function infoPaths(g){if(!K||ST.view!=='sky'){PATHHIT=[];return}PATHHIT=[];
   const P=K.v(0,90),dec=deg(Math.asin(Math.max(-1,Math.min(1,v[0]*P[0]+v[1]*P[1]+v[2]*P[2])))),A0=K.v(0,0),A9=K.v(90,0),ra=n360(deg(Math.atan2(v[0]*A9[0]+v[1]*A9[1]+v[2]*A9[2],v[0]*A0[0]+v[1]*A0[1]+v[2]*A0[2])));
   const up=[],dn=[];let pr=K.v(ra,dec);for(let a=2;a<=360;a+=2){const q=K.v(ra-a,dec);((pr[2]+q[2])>=0?up:dn).push([pr,q]);pr=q}
   {const hp=[];for(let a2=0;a2<=360;a2+=3){const q=K.v(ra-a2,dec);if(q[2]<-0.02){hp.push(null);continue}const p=proj(q);hp.push(p?[p[0],p[1]]:null)}PATHHIT.push({m:'da',k,pts:hp})}
-  g.save();g.lineWidth=1.6;g.strokeStyle='rgba(255,150,215,.9)';g.beginPath();for(const a of up)poly(g,a);g.stroke();
-  g.setLineDash([5,5]);g.strokeStyle='rgba(255,150,215,.4)';g.beginPath();for(const a of dn)poly(g,a);g.stroke();g.setLineDash([]);
-  if(PB.hours)for(let h=1;h<24;h++){const q=K.v(ra-h*15,dec),p=proj(q);if(!p)continue;g.fillStyle=q[2]>=0?'rgba(255,150,215,.95)':'rgba(255,150,215,.4)';g.beginPath();g.arc(p[0],p[1],h%6?2:3.2,0,7);g.fill()}g.restore()}
+  const AC=arcCol(sel);   /* each planet's arc in its own color (Gemini, Dec 23), the Observatory's path colors; stars keep rose */
+  g.save();g.lineWidth=1.6;g.strokeStyle=AC(.9);g.beginPath();for(const a of up)poly(g,a);g.stroke();
+  g.setLineDash([5,5]);g.strokeStyle=AC(.4);g.beginPath();for(const a of dn)poly(g,a);g.stroke();g.setLineDash([]);
+  if(PB.hours)for(let h=1;h<24;h++){const q=K.v(ra-h*15,dec),p=proj(q);if(!p)continue;g.fillStyle=q[2]>=0?AC(.95):AC(.4);g.beginPath();g.arc(p[0],p[1],h%6?2:3.2,0,7);g.fill()}g.restore()}
  /* orbital paths along the zodiac */
  for(const [k,sel] of IPATH.op){const T=opTrack(sel.k);if(!T||T.pts.length<2)continue;PATHHIT.push({m:'op',k,pts:T.pts.map(q=>{const p=proj(K.ev(q.l,q.b));return p?[p[0],p[1]]:null})});g.save();g.lineWidth=1.8;
   for(let i=1;i<T.pts.length;i++){const a=T.pts[i-1],b=T.pts[i];g.strokeStyle=b.s<0?'rgba(255,120,100,.9)':'rgba(140,200,255,.85)';g.beginPath();poly(g,[K.ev(a.l,a.b),K.ev(b.l,b.b)]);g.stroke()}
@@ -4408,7 +4412,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='bd4da451c5';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='d66ca4c999';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
