@@ -3964,7 +3964,7 @@ function illApply(){const r=document.documentElement.style;r.setProperty('--ilc'
  try{localStorage.setItem('skymode-illum',JSON.stringify({br:ILL.br,col:ILL.col}))}catch(e){}}
 $('illb').onclick=()=>{ILL.on=!ILL.on;illApply()};$('illr').addEventListener('input',()=>{ILL.br=$('illr').value/100;illApply()});$('illc').addEventListener('input',()=>{ILL.col=$('illc').value;illApply()});illApply();
 /* the App Tour */
-const TOURK=SW.map(x=>x[0]).filter(k=>k!=='atm'&&k!=='daystars');
+const TOURK=[...new Set([...SW.map(x=>x[0]).filter(k=>k!=='atm'&&k!=='daystars'),'asp'])];   /* Aspects joins the tour (Gemini, Dec 24) */
 const TOUR={i:0,snap:null,el:null,wait:null};
 /* the tour empties the sky while it runs; if the app was closed mid-tour, give the sky back on the next opening (Gemini's chart came up with no planets, Dec 20) */
 try{const o=JSON.parse(localStorage.getItem('skymode-toursnap')||'null');if(o&&typeof o==='object'){for(const k of TOURK)if(typeof o[k]==='boolean')ST[k]=o[k];localStorage.removeItem('skymode-toursnap');K=null;save()}}catch(e){}
@@ -3975,9 +3975,10 @@ const TSTEPS=[
  {t:'The Horizon',p:'The green line is your horizon and the ground sits below it. Hold the Armillary icon, then hold Horizon, for the grid and the ground’s color and opacity.',on:['hline','ground'],g:['#abtn','#subbar [data-sub="agrid"]'],done:'#s-agrid'},
  {s:'#abtn',t:'Armillary',p:'The sky’s great circles: the ecliptic with the zodiac band and sign glyphs, the celestial equator, and the meridian. Tap to turn them on or off. Hold for a row of smaller icons.',on:['ecl','equ','mer','band','glyphs']},
  {s:'#obtn',t:'Constellations',p:'Star figures, the planets, and the Milky Way. Hold for Figures, Star Names, Planets, Aspects, and Sky (the Milky Way is in Sky).',on:['cons','planets','mw']},
+ {s:'#obtn',t:'Aspects',p:'Lines between the planets for the major aspects: blue for trines and sextiles, red for squares and oppositions, and gold for conjunctions. Each line starts at its planet’s point on the ecliptic (in Zodiaco), and closer aspects are thicker. Hold Orion, then hold Aspects, for the Aspect Grid: tap a square to pin an aspect, or a parallel to see both planets’ arcs. Holding Chart in the sky, or the Aspects tab in Stargazer, opens it too.',on:['asp']},
  {s:'#hbtn',t:'Houses',p:'Lays the houses across the sky. Hold it to choose the house system.',tap:'Tap it now to see them.',after:()=>{if(!ST.houses){ST.houses=true;K=null}}},
  {s:'#kbtn',t:'Clock',p:'Your place, date, and time show just above the bar. Tap the Clock to hide or show them, and the Time Machine that runs the sky forward or back. Tap the place or the date to change them; hold the Clock to go straight to Date And Time.'},
- {s:'#sgzbtn',t:'Stargazer',p:'What to see tonight: rising and setting times, the Moon, and the events coming up.'},
+ {s:'#sgzbtn',t:'Stargazer',p:'What to see tonight: rising and setting times, the Moon, parallels, aspects, and the events coming up.'},
  {s:'#cbtn',open:true,t:'Camera',p:'Tap for the real sky behind the stars. Hold for photos and video, Selfie and Teacher modes, Illuminate, and Calibrate.'},
  {s:'#chbtn',t:'Chart',p:'Tap to turn the sky into a chart wheel. The chart has its own tour: tap the logo, then this tour button, while you’re in the chart.'},
  {s:'#tourb',open:true,t:'That’s the tour',p:'Tap the logo, then this button, anytime to take it again. Your sky now comes back just as you had it.',end:true}];
@@ -4524,7 +4525,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='3772c59981';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='65345c4a67';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
