@@ -4330,6 +4330,12 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
   for(const [t,lab] of [['pttim','Date And Time'],['ptloc','Location']]){const b=document.createElement('button');b.className='pttab'+(t===id?' on':'');b.textContent=lab;b.setAttribute('role','tab');b.setAttribute('aria-selected',t===id);
    b.onclick=e=>{e.stopPropagation();if(t!==id)flip(id,t)};row.appendChild(b)}
   S.insertBefore(row,S.querySelector('h3'))}}
+/* CLOSE CAMERA beside Flip Camera (Gemini, Dec 23): turn the camera off without unfolding the top menus */
+{const st=document.createElement('style');st.textContent=`#camx{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:none;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;background:rgba(10,12,22,.6);border:1px solid rgba(255,255,255,.35);z-index:3;align-items:center;justify-content:center}
+#camx svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}body.camon #camx{display:flex}`;document.head.appendChild(st)
+ const b=document.createElement('button');b.id='camx';b.setAttribute('aria-label','Close camera');
+ b.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 8.5a2 2 0 0 1 2-2h2.5L9 4.5h6l1.5 2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 3l18 18"/></svg>';
+ b.onclick=e=>{e.stopPropagation();camOff()};$('flipov').insertAdjacentElement('afterend',b)}
 
 })();</script>
 
