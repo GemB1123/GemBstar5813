@@ -2788,7 +2788,7 @@ function draw(){playTick();const now=Date.now();if(!K||now-lastSky>4000){K=sky()
  if(ST.hline){g.strokeStyle=CFG.horCol;g.lineWidth=1.6;g.beginPath();poly(g,HORZ);g.stroke()}
  g.font=`bold ${16*tiny}px -apple-system,Inter,sans-serif`;g.textAlign='center';for(const [az,n] of [[0,'N'],[45,'NE'],[90,'E'],[135,'SE'],[180,'S'],[225,'SW'],[270,'W'],[315,'NW']]){const p=proj(azV(az,0));if(p){g.fillStyle=n==='N'?'#ff8a7a':'#cfe3cf';g.fillText(n,p[0],p[1]+22)}}
  for(const [al,n] of [[90,'Z'],[-90,'Nd']]){const p=proj(azV(0,al));if(p){g.fillStyle='#cfe3cf';g.fillText(n,p[0],p[1]+6)}}   /* Zenith and Nadir (Gemini, Dec 19): Z and Nd, so Nadir never reads as North */
- if((ST.asp||APINS.size||APLS.size)&&ST.planets)drawAsp(g,fade);if(RAYS.size&&ST.planets)drawRays(g,fade);if(ST.mpath&&!(typeof FTOUR!=='undefined'&&FTOUR)&&typeof moonPathDraw==='function')moonPathDraw(g);if(typeof FTOUR!=='undefined'&&FTOUR)famTourDraw(g);
+ if((ST.asp||APINS.size||APLS.size)&&ST.planets)drawAsp(g,fade);if(RAYS.size&&ST.planets)drawRays(g,fade);if(typeof TRL!=='undefined'&&TRL&&ST.planets)trlDraw(g,fade);if(ST.mpath&&!(typeof FTOUR!=='undefined'&&FTOUR)&&typeof moonPathDraw==='function')moonPathDraw(g);if(typeof FTOUR!=='undefined'&&FTOUR)famTourDraw(g);
  /* Sun, Moon, and planets, drawn last so they sit above the ground line when they are low */
  if(ST.planets)for(const b of K.bodies){const p=proj(b.v);if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;const below=b.v[2]<0,r=bodyR(b);g.globalAlpha=below&&!camOn?0.45:1;
   drawBody(g,b,p,r);if(ST.plab==='gly'){const im=pglyph(b.k),gs=22*tiny*Math.pow(zsc(.6,4),.5);if(im)g.drawImage(im,p[0]+r+4,p[1]-gs/2,gs,gs)}else if(ST.plab==='name'){g.fillStyle=PCOL[b.k];g.font=`600 ${13*tiny}px -apple-system,Inter,sans-serif`;g.textAlign='left';g.fillText(b.k,p[0]+r+5,p[1]+4)}}
@@ -3249,9 +3249,9 @@ function iUnaim(v){const a=IAIM;IAIM=null;if(!a||a.ay==null||!v||ST.track||ST.vi
 const IPATH={da:new Map(),op:new Map()};
 const iKey=sel=>sel.t==='p'?'p:'+sel.k:'s:'+sel.i;
 function iBtns(){if(!ISEL||ISEL.t==='n')return '';const k=iKey(ISEL),da=IPATH.da.has(k),op=IPATH.op.has(k);
- return `<div class="ib"><button id="ibda" aria-pressed="${da}">Arc</button>${ISEL.t==='p'?`<button id="ibop" aria-pressed="${op}">Orbit</button><button id="ibas" aria-pressed="${APLS.has(ISEL.k)}" title="This planet's aspects in the sky">Aspects</button><button id="ibry" aria-pressed="${RAYS.has(ISEL.k)}" title="This planet's seven rays">Rays</button><button id="ibri" class="ibi" aria-label="About the seven rays" aria-expanded="${!!IRAYI}">i</button>${ISEL.k==='Moon'?'<button id="ibfam" title="Occultation Families">Families</button>':''}<button id="ibcn" aria-pressed="${ST.ctr===ISEL.k}" title="Keep it in the middle of the screen while time moves">Center</button>`:''}</div>${ISEL.t==='p'&&IRAYI?`<p class="rayi">The <b>seven rays</b> are the seven places along the zodiac where an aspect to this planet would fall: two sextiles (60°) and two trines (120°) in blue, two squares (90°) and the opposition (180°) in red. Any planet, angle, or star that comes to one of these points makes that aspect with it. The rays are drawn on the ecliptic, in Zodiaco, from the planet's own point there.</p>`:''}`}
+ return `<div class="ib"><button id="ibda" aria-pressed="${da}">Arc</button>${ISEL.t==='p'?`<button id="ibop" aria-pressed="${op}">Orbit</button><button id="ibas" aria-pressed="${APLS.has(ISEL.k)}" title="This planet's aspects in the sky">Aspects</button><button id="ibry" aria-pressed="${RAYS.has(ISEL.k)}" title="This planet's seven rays">Rays</button><button id="ibri" class="ibi" aria-label="About the seven rays" aria-expanded="${!!IRAYI}">i</button>${ISEL.k==='Moon'?'<button id="ibfam" title="Occultation Families">Families</button><button id="ibtl" aria-pressed="'+TRL+'" title="Translation of light">Translation</button>':''}<button id="ibcn" aria-pressed="${ST.ctr===ISEL.k}" title="Keep it in the middle of the screen while time moves">Center</button>`:''}</div>${ISEL.t==='p'&&IRAYI?`<p class="rayi">The <b>seven rays</b> are the seven places along the zodiac where an aspect to this planet would fall: two sextiles (60°) and two trines (120°) in blue, two squares (90°) and the opposition (180°) in red. Any planet, angle, or star that comes to one of these points makes that aspect with it. The rays are drawn on the ecliptic, in Zodiaco, from the planet's own point there.</p>`:''}${ISEL&&ISEL.t==='p'&&ISEL.k==='Moon'&&TRL?trlHTML():''}`}
 let IRAYI=false;
-$('info').addEventListener('click',e=>{const id=e.target.id;if(id==='ibfam'){famOpen();return}if(id==='ibcn'&&ISEL){ctrSet(ST.ctr===ISEL.k?null:ISEL.k);return}if(ISEL&&ISEL.t==='p'&&(id==='ibas'||id==='ibry')){const S2=id==='ibas'?APLS:RAYS,k=ISEL.k,on=!S2.has(k);on?S2.add(k):S2.delete(k);if(on&&!ST.planets)ST.planets=true;
+$('info').addEventListener('click',e=>{const id=e.target.id;if(id==='ibfam'){famOpen();return}if(id==='ibtl'){TRL=!TRL;if(TRL&&!ST.planets)ST.planets=true;say(TRL?'Translation of light on.':'Translation of light off.',1600);infoShow(ISEL);K=null;return}if(id==='ibcn'&&ISEL){ctrSet(ST.ctr===ISEL.k?null:ISEL.k);return}if(ISEL&&ISEL.t==='p'&&(id==='ibas'||id==='ibry')){const S2=id==='ibas'?APLS:RAYS,k=ISEL.k,on=!S2.has(k);on?S2.add(k):S2.delete(k);if(on&&!ST.planets)ST.planets=true;
   e.target.setAttribute('aria-pressed',on);say(`${k}${id==='ibas'?'’s aspects':'’s seven rays'} ${on?'on':'off'}.`,1800);K=null;return}
  if(id==='ibri'&&ISEL){IRAYI=!IRAYI;infoShow(ISEL);return}if(id!=='ibda'&&id!=='ibop'||!ISEL)return;const M=id==='ibda'?IPATH.da:IPATH.op,k=iKey(ISEL);const ty=id==='ibda'?'arc':'orbit';
  if(M.has(k)&&!(PB.type!==ty||!PB.sel||iKey(PB.sel)!==k)){M.delete(k);pbClose()}else{M.set(k,Object.assign({},ISEL));pbOpen(ty,ISEL)}e.target.setAttribute('aria-pressed',M.has(k))});
@@ -4736,6 +4736,35 @@ function famGlobeWire(){const c=$('fgcv');if(!c||c.dataset.w)return;c.dataset.w=
  c.addEventListener('pointerup',()=>{st=null})}
 function famDotMark(){for(const d of document.querySelectorAll('#s-occ .fdot'))d.style.outline=+d.dataset.ti===FGLB.sel?'2px solid #fff':'none'}
 function famGlobeAim(ti){const T=FGLB.tracks[ti];if(!T||!T.length)return;const P=[];for(const row of T)for(const q of row)if(q)P.push(q);if(!P.length)return;const q=P[Math.floor(P.length/2)];FGLB.lon=q[1];FGLB.lat=Math.max(-60,Math.min(60,q[0]))}
+/* TRANSLATION OF LIGHT (Gemini, Dec 24; Kid's Moon app rule, Nov 21): the Moon separates from one body's exact aspect and applies to
+   another's, carrying the first one's light to the second. Shown when the Moon left the last exact aspect within 13° and reaches the
+   next within 13°, different bodies, major aspects with the Sun through Saturn (Traditional). On the Moon's card (Translation), and
+   in the sky with the seven rays: the two points on the ecliptic where the Moon met and will meet those rays, an arc along the
+   ecliptic from one through the Moon to the other, and dashed ties to the two bodies. */
+let TRL=false;const TRLC={key:'',v:null},TRLB=['Sun','Mercury','Venus','Mars','Jupiter','Saturn'],TRLA=[[0,'Conjunct'],[60,'Sextile'],[90,'Square'],[120,'Trine'],[180,'Opposite']];
+function trlLon(k,jd){let b=null;try{b=JPL.body(k,jd)}catch(e){}return b?b.lon:null}
+function trlFind(){if(!K||!JPL)return null;const key=String(Math.round(K.jd*96));if(TRLC.key===key)return TRLC.v;const j0=K.jd,ev=[];
+ const H=1/24,t0=j0-2.5,N=120,M=[],P={};for(let i=0;i<=N;i++){const t=t0+i*H;M.push(trlLon('Moon',t));for(const k of TRLB)(P[k]=P[k]||[]).push(trlLon(k,t))}
+ for(const k of TRLB)for(const [a,nm] of TRLA)for(const sg of a===0||a===180?[1]:[1,-1]){const f=i=>M[i]==null||P[k][i]==null?null:((M[i]-P[k][i]-sg*a)%360+540)%360-180;
+  for(let i=1;i<=N;i++){const f0=f(i-1),f1=f(i);if(f0==null||f1==null||!(f0<0&&f1>=0)||f1-f0>30)continue;let lo=t0+(i-1)*H,hi=t0+i*H;
+   for(let q=0;q<16;q++){const m=(lo+hi)/2,v=((trlLon('Moon',m)-trlLon(k,m)-sg*a)%360+540)%360-180;if(v<0)lo=m;else hi=m}ev.push({jd:hi,p:k,a,nm,ml:trlLon('Moon',hi)})}}
+ ev.sort((x,y)=>x.jd-y.jd);const last=[...ev].reverse().find(x=>x.jd<=j0),next=ev.find(x=>x.jd>j0),ml=trlLon('Moon',j0);let v=null;
+ if(last&&next&&last.p!==next.p&&ml!=null){const ago=n360(ml-last.ml),to=n360(next.ml-ml);if(ago<=13&&to<=13)v={last,next,ml}}
+ TRLC.key=key;TRLC.v={v,last,next};return TRLC.v}
+function trlHTML(){const R=trlFind();if(!R)return '<p class="rayi">Translation of light needs the NASA JPL ephemeris, still loading.</p>';const ms=jd=>Math.round((jd-2440587.5)*864e5),
+  when=jd=>new Date(ms(jd)).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit',timeZone:ST.tz||undefined}),
+  gi=k=>{const im=typeof pglyph==='function'?pglyph(k):null;return im?`<img src="${im.src}" alt="" style="width:17px;height:17px;vertical-align:-3px">`:''},
+  ln=(x,past)=>`<br>${gi('Moon')} Moon ${x.nm.toLowerCase()} ${gi(x.p)} ${x.p} <button class="irt" data-irt="${ms(x.jd)}">${when(x.jd)}</button>${past?' (separating)':' (applying)'}`;
+ if(R.v)return `<p class="rayi"><b>Translation of light:</b> the Moon carries ${R.v.last.p}’s light to ${R.v.next.p}.${ln(R.v.last,true)}${ln(R.v.next,false)}</p>`;
+ return `<p class="rayi"><b>No translation of light now.</b> The Moon’s last and next aspects${R.last&&R.next&&R.last.p===R.next.p?` are both with ${R.last.p}`:' are more than 13° away or with the same body'}.${R.last?ln(R.last,true):''}${R.next?ln(R.next,false):''}</p>`}
+function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,ml}=R.v,col='243,208,138';g.save();
+ /* the arc along the ecliptic from where the Moon met the first ray, through the Moon, to where it meets the next */
+ const a0=last.ml,span=n360(next.ml-a0);g.strokeStyle=`rgba(${col},${(.85*fade).toFixed(3)})`;g.lineWidth=3;g.lineCap='round';g.beginPath();let on=false;
+ for(let t=0;t<=span+1e-6;t+=.25){const p=proj(K.ev(n360(a0+t),0));if(!p){on=false;continue}if(!on){g.moveTo(p[0],p[1]);on=true}else g.lineTo(p[0],p[1])}g.stroke();
+ for(const [x,lab] of [[last,'from'],[next,'to']]){const pt=projU(K.ev(x.ml,0)),p=proj(K.ev(x.ml,0)),b=K.bodies.find(q=>q.k===x.p),pb=b&&projU(b.v);
+  if(pt&&pb){g.setLineDash([5,5]);g.lineWidth=1.4;g.strokeStyle=`rgba(${col},${(.7*fade).toFixed(3)})`;g.beginPath();g.moveTo(pt[0],pt[1]);g.lineTo(pb[0],pb[1]);g.stroke();g.setLineDash([])}
+  if(p){g.fillStyle=`rgba(${col},${fade.toFixed(3)})`;g.beginPath();g.arc(p[0],p[1],6,0,7);g.fill();opText(g,`${lab} ${x.p} ${x.a}°`,p,'#f3d08a',-12)}}
+ g.restore()}
 
 })();</script>
 
@@ -4743,7 +4772,7 @@ function famGlobeAim(ti){const T=FGLB.tracks[ti];if(!T||!T.length)return;const P
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='32b4032fc5';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='1e640e83ee';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
