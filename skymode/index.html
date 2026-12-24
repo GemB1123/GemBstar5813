@@ -4353,8 +4353,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pkl]');if(
  I.map((id,j)=>`body.easlow.eaopen ${id}{animation:eaun 1.1s cubic-bezier(.2,.7,.2,1) ${j*.22}s both!important}body.easlow.eaopen.eafold ${id}{animation:eafo .8s ease-in ${(I.length-1-j)*.16}s forwards!important}`).join('')+
  `@keyframes stglow{0%,100%{box-shadow:0 0 18px rgba(232,196,106,.35),0 0 0 2px rgba(232,196,106,.35)}50%{box-shadow:0 0 46px rgba(232,196,106,.95),0 0 0 4px rgba(232,196,106,.85)}}#start.stglow{animation:stglow 1.8s ease-in-out infinite}`;document.head.appendChild(st)}
 const PEEK={busy:false};
-function eaPeek(key,after){try{if(localStorage.getItem(key))return}catch(e){return}if(PEEK.busy||(typeof TOUR!=='undefined'&&TOUR.el)||document.body.classList.contains('eaopen'))return;
- PEEK.busy=true;try{localStorage.setItem(key,'1')}catch(e){}const b=document.body;b.classList.add('easlow');$('tourb').classList.add('tglow');eaOpen(true);
+function eaPeek(key,after,every){let seen=true;try{seen=!!localStorage.getItem(key)}catch(e){}if(seen&&!every)return;   /* every = each launch (Gemini, Dec 23), the tour glow only the first time */
+ if(PEEK.busy||(typeof TOUR!=='undefined'&&TOUR.el)||document.body.classList.contains('eaopen'))return;
+ PEEK.busy=true;try{localStorage.setItem(key,'1')}catch(e){}const b=document.body;b.classList.add('easlow');if(!seen)$('tourb').classList.add('tglow');eaOpen(true);
  setTimeout(()=>{if((typeof TOUR!=='undefined'&&TOUR.el)||b.classList.contains('chartview')){b.classList.remove('easlow');PEEK.busy=false;if(after)after();return}b.classList.add('eafold');if(after)after();
   setTimeout(()=>{b.classList.remove('eaopen','eafold','easlow');$('eabtn').setAttribute('aria-expanded',false);PEEK.busy=false},1700)},3400)}
 /* CHART = MENUS UNFOLDED (Gemini, Dec 23): every time someone goes from the sky to the chart, the top menus unfold from the logo
@@ -4365,7 +4366,7 @@ function eaPeek(key,after){try{if(localStorage.getItem(key))return}catch(e){retu
  new MutationObserver(()=>{const now=document.body.classList.contains('chartview');if(now!==was){was=now;go(now)}}).observe(document.body,{attributes:true,attributeFilter:['class']});
  if(was)setTimeout(()=>{if(!$('splash'))go(true);else{const iv=setInterval(()=>{if(!$('splash')){clearInterval(iv);go(document.body.classList.contains('chartview'))}},300)}},400)}
 function peekCheck(){if($('splash'))return;const chart=b=>document.body.classList.contains('chartview');
- if(chart())return;else if($('start')&&!$('start').hidden)eaPeek('skymode-peeksky',()=>$('start').classList.add('stglow'));}
+ if(chart())return;else if(!PEEK.sky&&$('start')&&!$('start').hidden&&!PEEK.busy&&!document.body.classList.contains('eaopen')&&!(typeof TOUR!=='undefined'&&TOUR.el)){PEEK.sky=1;eaPeek('skymode-peeksky',()=>$('start').classList.add('stglow'),true)}}   /* EVERY LAUNCH (Gemini, Dec 23): out of the intro the top menus show unfolded, then fold into the logo, so people learn the logo opens them */
 setInterval(peekCheck,700);
 $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 /* MENUS ARE OPAQUE, IN THE CHART WHEEL'S COLORS (Gemini, Dec 23): solid wheel navy (#1c2348, the sign ring) with a gold edge,
@@ -4407,7 +4408,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='b5bcf8557d';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='9c4c1c2e35';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
