@@ -3105,7 +3105,7 @@ function infoRows(sel){const jd=K.jd,rows=[],add=(a,b)=>rows.push([a,b]),topo={l
   const El=iElong(l,b,sl);add('Elongation',`${iDMS(El.e)} ${El.e<15?'· too close to the Sun to see':El.east?'east of the Sun, evening sky':'west of the Sun, morning sky'}`);
   add('Magnitude',`${s[2].toFixed(2)}${vr?' (variable)':''}`);
   add('Distance',plx>0?`About ${Math.round(3.2616/plx).toLocaleString('en-US')} light-years`:'Not in this catalog yet');if(sp)add('Spectral Type',sp);
-  add('Today',iRTS(()=>[ra,de],-0.5667));rows[rows.length-1][2]=IRT;return {title:name,sub:'Star',rows}}
+  add(iDayLab(),iRTS(()=>[ra,de],-0.5667));rows[rows.length-1][2]=IRT;return {title:name,sub:'Star',rows}}
  const k=sel.k,G=JPL.body(k,jd),T=JPL.body(k,jd,{topo,speed:false});if(!G||!T)return null;
  iZods(add,G.lon,jd);add('Long / Lat',`${iPad(n360(G.lon).toFixed(2),6)}° · ${iDMS(G.lat,1)}`);
  add('RA, Dec',`${iHMS(T.ra)} · ${iDMS(T.dec,1)}${Math.abs(G.dec!=null?G.dec:T.dec)>obl(jd)&&k!=='Sun'?' · Out Of Bounds':''}`);
@@ -3126,7 +3126,7 @@ function infoRows(sel){const jd=K.jd,rows=[],add=(a,b)=>rows.push([a,b]),topo={l
  if(k!=='Moon'){const mk=d*IAU/1e6;add('','= '+(mk>=1000?(mk/1000).toFixed(2)+' billion km':mk.toFixed(mk<100?1:0)+' million km'))}
  const sz=2*deg(Math.atan(IRKM[k]/(d*IAU)));add('Size',`${(sz*3600).toFixed(k==='Sun'||k==='Moon'?0:1)}″ across${k==='Sun'||k==='Moon'?' ('+iDMS(sz)+')':''}`);
  if(Hk)add('Heliocentric',iZod(Hk.lon,jd,true)+' (tropical)');
- add('Today',iRTS(j=>{const b=JPL.body(k,j,{topo,speed:false});return b&&[b.ra,b.dec]},k==='Sun'||k==='Moon'?-0.833:-0.5667));rows[rows.length-1][2]=IRT;
+ add(iDayLab(),iRTS(j=>{const b=JPL.body(k,j,{topo,speed:false});return b&&[b.ra,b.dec]},k==='Sun'||k==='Moon'?-0.833:-0.5667));rows[rows.length-1][2]=IRT;
  return {title:k,sub:k==='Sun'?'Star (our Sun)':k==='Moon'?'Moon':'Planet',rows}}
 /* the information page: a panel with an X that Escape closes; it follows the Time Machine */
 let ISEL=null,IJD=0;
@@ -3226,6 +3226,10 @@ function iRTSBtns(txt,T){return iEsc(txt).replace(/\b(Rise|Reach|Rest|Root) ([^�
 {const st=document.createElement('style');st.textContent='#info button.irt{display:inline;min-height:0;height:auto;padding:1px 7px;margin:1px 0;border-radius:8px;font:inherit;font-weight:700;color:#f3d08a;background:rgba(209,171,116,.12);border:1px solid rgba(209,171,116,.55)}';document.head.appendChild(st)
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#info button.irt');if(!b)return;e.stopPropagation();const sel=ISEL;if(PLAY.dir)playSet(0);jump(+b.dataset.irt);
   if(sel&&sel.t==='p')try{ctrSet(sel.k)}catch(x){}setTimeout(()=>{try{infoShow(sel)}catch(x){}},60)},true)}
+
+/* the four Rs row is named for its day: "Today" only when it is today, else the date (Gemini, Dec 23: "Today seems like a strange word") */
+function iDayLab(){const a=zparts(Date.now()+TOFF),b=zparts(Date.now());if(a.y===b.y&&a.mo===b.mo&&a.d===b.d)return 'Today';
+ return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][a.mo-1]+' '+a.d+', '+yrTxt(a.y)}
 
 /* ---- Arc and Orbit bars (Gemini, Nov 13). Each path switched on in the info panel opens its own bar above the icons,
    with a close button. Words: Rise, Reach, Rest, Root (Gemini's four R's, used in every World); Retro Zone.
@@ -4393,7 +4397,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='ad64679eef';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='b70c69272c';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
