@@ -1939,8 +1939,9 @@ function consHTML(ds,pl){const G=sgS(),R=consRanges(ds,pl),span=(r)=>r?(hm(r[0],
  <div class="stgtbl"><table><thead><tr><th scope="col">Constellation</th><th scope="col">Rise</th><th scope="col">Reach</th><th scope="col">Rest</th></tr></thead><tbody>${R.map(c=>`<tr><th scope="row">${esc(c.name)}</th>${c.down===c.n?'<td colspan="3">Never rises from here</td>':`<td>${span(c.rise)}</td><td>${span(c.cul)}</td><td>${span(c.set)}</td>`}</tr>${c.up||(c.down&&c.down<c.n)?`<tr><td></td><td colspan="3"><small>${c.up?c.up+' of '+c.n+' stars never set':''}${c.up&&c.down?'; ':''}${c.down&&c.down<c.n?c.down+' of '+c.n+' stars never rise':''}</small></td></tr>`:''}`).join('')}</tbody></table></div>
  <small class="note">Each range runs from the first star of the figure to the last: the constellation starts rising when its first star clears the horizon and has fully risen when its last star does. Figures are the Device\u2019s own constellation lines.</small>`}
 function riseHTML(){const G=sgS(),pl=sgPlace(),ds=sgDate(pl),t0=midnight(ds,pl),rows=riseRows(ds,pl),sd=sunDay(t0,pl);
- const tw=`<div class="stgtw"><span>Dawn ${hm(sd.astroUp,pl)||'—'}</span><span>Sunrise ${hm(sd.riseUp,pl)||'—'}</span><span>Sunset ${hm(sd.riseDn,pl)||'—'}</span><span>Dark ${hm(sd.astroDn,pl)||'—'}</span></div>`;
- const tr=r=>`<tr${SG_STARS[r.k]?' class="st"':''}><th scope="row">${GLY[r.k]?`<span class="gl">${GLY[r.k]}</span> `:''}${esc(tblName(r.k))}</th>${r.note==='Never rises'||r.note==='Below the horizon all day'?`<td colspan="4">Never rises from here</td>`:r.note?`<td>Never rests</td><td>${go(r.cul,r.k,0,hm(r.cul,pl))}${r.cul?` <small>${Math.round(r.culAlt)}\u00b0</small>`:''}</td><td>Never rests</td><td>${hm(r.anti,pl)}</td>`:`<td>${go(r.rise,r.k,0,hm(r.rise,pl)||'—',1)}</td><td>${go(r.cul,r.k,0,hm(r.cul,pl)||'—')}${r.cul?` <small>${Math.round(r.culAlt)}°</small>`:''}</td><td>${go(r.set,r.k,0,hm(r.set,pl)||'—',1)}</td><td>${go(r.anti,r.k,0,hm(r.anti,pl)||'—')}</td>`}</tr>`;
+ const sg=(ms,atm)=>window.EA_STG_ONE?go(ms,'Sun',0,hm(ms,pl)||'—',atm):(hm(ms,pl)||'—');   /* Live Sky (Gemini, Dec 23): these times are buttons too */
+ const tw=`<div class="stgtw"><span>Dawn ${sg(sd.astroUp)}</span><span>Sunrise ${sg(sd.riseUp,1)}</span><span>Sunset ${sg(sd.riseDn,1)}</span><span>Dark ${sg(sd.astroDn)}</span></div>`;
+ const tr=r=>`<tr${SG_STARS[r.k]?' class="st"':''}><th scope="row">${GLY[r.k]?`<span class="gl">${GLY[r.k]}</span> `:''}${esc(tblName(r.k))}</th>${r.note==='Never rises'||r.note==='Below the horizon all day'?`<td colspan="4">Never rises from here</td>`:r.note?`<td>Never rests</td><td>${go(r.cul,r.k,0,hm(r.cul,pl))}${r.cul?` <small>${Math.round(r.culAlt)}\u00b0</small>`:''}</td><td>Never rests</td><td>${go(r.anti,r.k,0,hm(r.anti,pl)||'—')}</td>`:`<td>${go(r.rise,r.k,0,hm(r.rise,pl)||'—',1)}</td><td>${go(r.cul,r.k,0,hm(r.cul,pl)||'—')}${r.cul?` <small>${Math.round(r.culAlt)}°</small>`:''}</td><td>${go(r.set,r.k,0,hm(r.set,pl)||'—',1)}</td><td>${go(r.anti,r.k,0,hm(r.anti,pl)||'—')}</td>`}</tr>`;
  /* Live Sky (EA_STG_ONE): Planets is its own list, shown alone like the star lists (Gemini, Dec 23) */
  const ONE=window.EA_STG_ONE,rws=ONE?rows.filter(r=>SG_STARS[r.k]?true:G.pla):rows;
  return `${tw}${starToggles(true)}${G.cons?consHTML(ds,pl):''}${ONE&&!rws.length?'':`<div class="stgtbl"><table><thead><tr><th scope="col">Body</th><th scope="col">Rise</th><th scope="col">Reach</th><th scope="col">Rest</th><th scope="col">Root</th></tr></thead><tbody>${rws.map(tr).join('')}</tbody></table></div>`}
@@ -3069,6 +3070,7 @@ function iAlt(ra,de,jd){const lst=n360((JPL&&JPL.gast?JPL.gast(jd):E.gmst(jd))+S
  return [deg(Math.asin(Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(H))),((lst-ra+540)%360)-180]}
 const iClock=t=>{const q=zparts(t);return `${iPad(q.h%12||12,2)}:${String(q.mi).padStart(2,'0')}${q.h<12?'am':'pm'}`};
 /* rises, culminates, and sets on the local day of the moment shown; radec(jd) gives the position of date */
+let IRT=null;   /* the last Rise/Reach/Rest/Root times found, so the info card can make them buttons */
 function iRTS(radec,h0){const ms=Date.now()+TOFF,q=zparts(ms),day0=ms-((q.h*60+q.mi)*60000)-(ms%60000),j0=day0/864e5+2440587.5;
  const node=[];for(let i=0;i<=24;i++){const p=radec(j0+i/24);if(!p)return '';node.push(p)}
  const at=f=>{const x=f*24,i=Math.min(23,Math.floor(x)),t=x-i,a=node[i],b=node[i+1];return [a[0]+(((b[0]-a[0]+540)%360)-180)*t,a[1]+(b[1]-a[1])*t]};
@@ -3077,7 +3079,7 @@ function iRTS(radec,h0){const ms=Date.now()+TOFF,q=zparts(ms),day0=ms-((q.h*60+q
   if(pa!=null){const fr=pa/(pa-a),t=day0+(f-1/288+fr/288)*864e5;if(pa<0&&a>=0&&rise==null)rise=t;if(pa>0&&a<=0&&set==null)set=t}
   if(ph!=null&&ph>90&&H<-90&&low==null){const H2=H+360;low=day0+(f-1/288+((180-ph)/(H2-ph))/288)*864e5}
   if(ph!=null&&ph<0&&H>=0&&cul==null)cul=day0+(f-1/288+(-ph/(H-ph))/288)*864e5;pa=a;ph=H}
- const tf=t=>t==null?'—':iClock(t);
+ const tf=t=>t==null?'—':iClock(t);IRT={Rise:rise,Reach:cul,Rest:set,Root:low};
  if(rise==null&&set==null)return (up?'Up all day (never rests)':'Below the horizon all day')+(cul!=null||low!=null?` · Reach ${tf(cul)} · Root ${tf(low)}`:'');
  return `Rise ${tf(rise)} · Reach ${tf(cul)} · Rest ${tf(set)} · Root ${tf(low)}`}   /* the four Rs (Gemini, Dec 20): Root = lowest point, under our feet */
 /* the house a longitude falls in, by the chosen system */
@@ -3103,7 +3105,7 @@ function infoRows(sel){const jd=K.jd,rows=[],add=(a,b)=>rows.push([a,b]),topo={l
   const El=iElong(l,b,sl);add('Elongation',`${iDMS(El.e)} ${El.e<15?'· too close to the Sun to see':El.east?'east of the Sun, evening sky':'west of the Sun, morning sky'}`);
   add('Magnitude',`${s[2].toFixed(2)}${vr?' (variable)':''}`);
   add('Distance',plx>0?`About ${Math.round(3.2616/plx).toLocaleString('en-US')} light-years`:'Not in this catalog yet');if(sp)add('Spectral Type',sp);
-  add('Today',iRTS(()=>[ra,de],-0.5667));return {title:name,sub:'Star',rows}}
+  add('Today',iRTS(()=>[ra,de],-0.5667));rows[rows.length-1][2]=IRT;return {title:name,sub:'Star',rows}}
  const k=sel.k,G=JPL.body(k,jd),T=JPL.body(k,jd,{topo,speed:false});if(!G||!T)return null;
  iZods(add,G.lon,jd);add('Long / Lat',`${iPad(n360(G.lon).toFixed(2),6)}° · ${iDMS(G.lat,1)}`);
  add('RA, Dec',`${iHMS(T.ra)} · ${iDMS(T.dec,1)}${Math.abs(G.dec!=null?G.dec:T.dec)>obl(jd)&&k!=='Sun'?' · Out Of Bounds':''}`);
@@ -3124,13 +3126,13 @@ function infoRows(sel){const jd=K.jd,rows=[],add=(a,b)=>rows.push([a,b]),topo={l
  if(k!=='Moon'){const mk=d*IAU/1e6;add('','= '+(mk>=1000?(mk/1000).toFixed(2)+' billion km':mk.toFixed(mk<100?1:0)+' million km'))}
  const sz=2*deg(Math.atan(IRKM[k]/(d*IAU)));add('Size',`${(sz*3600).toFixed(k==='Sun'||k==='Moon'?0:1)}″ across${k==='Sun'||k==='Moon'?' ('+iDMS(sz)+')':''}`);
  if(Hk)add('Heliocentric',iZod(Hk.lon,jd,true)+' (tropical)');
- add('Today',iRTS(j=>{const b=JPL.body(k,j,{topo,speed:false});return b&&[b.ra,b.dec]},k==='Sun'||k==='Moon'?-0.833:-0.5667));
+ add('Today',iRTS(j=>{const b=JPL.body(k,j,{topo,speed:false});return b&&[b.ra,b.dec]},k==='Sun'||k==='Moon'?-0.833:-0.5667));rows[rows.length-1][2]=IRT;
  return {title:k,sub:k==='Sun'?'Star (our Sun)':k==='Moon'?'Moon':'Planet',rows}}
 /* the information page: a panel with an X that Escape closes; it follows the Time Machine */
 let ISEL=null,IJD=0;
 function infoShow(sel){if(sel)ISEL=sel;if(!ISEL||!K)return;const el=$('info');let d=null;try{d=infoRows(ISEL)}catch(e){console.error(e)}IJD=K.jd;
  const gi=ISEL.t==='p'?pglyph(ISEL.k):null;   /* the Device's own planet glyphs (Gemini, Nov 13) */
- el.innerHTML=d?`<div class="ih"><b>${gi?`<img src="${gi.src}" alt="" style="width:22px;height:22px;vertical-align:-5px;margin-right:4px">`:''}${iEsc(d.title)}</b><span>${iEsc(d.sub)}</span><button class="x" id="infox" aria-label="Close information">×</button></div>${iBtns()}<dl>${d.rows.map(r=>`<dt>${iEsc(r[0])}</dt><dd>${iEsc(r[1])}</dd>`).join('')}</dl>${ISEL.t==='p'?'<p class="jcred">Positions: NASA JPL DE441 ephemeris</p>':''}<div class="remf"><button class="reml" data-rem="txt"></button></div>`
+ el.innerHTML=d?`<div class="ih"><b>${gi?`<img src="${gi.src}" alt="" style="width:22px;height:22px;vertical-align:-5px;margin-right:4px">`:''}${iEsc(d.title)}</b><span>${iEsc(d.sub)}</span><button class="x" id="infox" aria-label="Close information">×</button></div>${iBtns()}<dl>${d.rows.map(r=>`<dt>${iEsc(r[0])}</dt><dd>${r[2]?iRTSBtns(r[1],r[2]):iEsc(r[1])}</dd>`).join('')}</dl>${ISEL.t==='p'?'<p class="jcred">Positions: NASA JPL DE441 ephemeris</p>':''}<div class="remf"><button class="reml" data-rem="txt"></button></div>`
   :`<div class="ih"><b>${iEsc(ISEL.k||'Star')}</b><button class="x" id="infox" aria-label="Close information">×</button></div><p class="sub">Loading NASA data…</p>`;
  el.hidden=false;$('infox').onclick=infoClose;if(typeof txUI==='function')txUI();iAim()}
 function infoClose(){let v=null;try{v=ISEL&&iSelV()}catch(e){}ISEL=null;$('info').hidden=true;iUnaim(v)}
@@ -3217,6 +3219,13 @@ function infoPaths(g){if(!K||ST.view!=='sky'){PATHHIT=[];return}PATHHIT=[];
   if(o.dates)for(const x of M.mo){const a=T.pts[x.i],p=proj(K.ev(a.l,a.b));if(p){const q=zparts((T.jd+a.d-2440587.5)*864e5);opText(g,`${q.mo}/${q.d}`,p,'rgba(230,236,255,.85)',a.b>=0?16:-8)}}
   g.restore()}}
 if(window.__sky)window.__sky.pathhit=()=>PATHHIT;
+
+/* FOUR Rs AS BUTTONS (Gemini, Dec 23: "what if the Rise, Reach, Rest, and Root were also buttons wherever they appear?"):
+   in the info card each time is a button that takes the Time Machine there, keeping the sky on the object */
+function iRTSBtns(txt,T){return iEsc(txt).replace(/\b(Rise|Reach|Rest|Root) ([^·]+?)(?= ·|$)/g,(m,w,t)=>T[w]!=null?`${w} <button class="irt" data-irt="${Math.round(T[w])}" aria-label="Go to ${w}, ${t.trim()}">${t.trim()}</button>`:m)}
+{const st=document.createElement('style');st.textContent='#info button.irt{display:inline;min-height:0;height:auto;padding:1px 7px;margin:1px 0;border-radius:8px;font:inherit;font-weight:700;color:#f3d08a;background:rgba(209,171,116,.12);border:1px solid rgba(209,171,116,.55)}';document.head.appendChild(st)
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#info button.irt');if(!b)return;e.stopPropagation();const sel=ISEL;if(PLAY.dir)playSet(0);jump(+b.dataset.irt);
+  if(sel&&sel.t==='p')try{ctrSet(sel.k)}catch(x){}setTimeout(()=>{try{infoShow(sel)}catch(x){}},60)},true)}
 
 /* ---- Arc and Orbit bars (Gemini, Nov 13). Each path switched on in the info panel opens its own bar above the icons,
    with a close button. Words: Rise, Reach, Rest, Root (Gemini's four R's, used in every World); Retro Zone.
@@ -4384,7 +4393,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='495beb6fba';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='ad64679eef';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
