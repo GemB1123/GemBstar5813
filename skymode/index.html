@@ -1752,8 +1752,8 @@ const SG_CONS=[['Orion',84,2],['The Big Dipper',178,55],['Cassiopeia',15,60],['T
  ['The Archer',285,-28],['The SeaGoat',315,-18],['The Water Bearer',334,-10],['The Fishes',10,12]];
 const SG_TABS=[['tonight','Tonight'],['week','Week'],['moon','Moon'],['rise','Rise And Set'],['parans','Parans'],['para','Parallels'],['events','Sky Events'],['occ','Occultations'],['ecl','Eclipses'],['cal','Sky Calendar']];
 const SG_EV=[['rise','rising'],['cul','reaching'],['set','resting'],['anti','rooting']];   /* Gemini, Nov 13: the four Rs, Rise, Reach, Rest, Root */
-const SG_DEF={tab:'tonight',porb:1,pla:true,beh:false,ecl:false,bri:false,cons:false,consAll:false,extra:[],sq:'',ssug:[],orb:4,pp:true,loc:null,date:null,chart:null,q:'',sug:[],pick:false,where:false,occDays:30,anim:null,geo:false,mph:'p12',mt:'',wk:0};
-function sgS(){if(!S.stg)S.stg=Object.assign({},SG_DEF);for(const k in SG_DEF)if(!(k in S.stg))S.stg[k]=SG_DEF[k];if(!S.stg.__one){S.stg.__one=1;const ONE=['pla','bri','cons','beh','ecl'],f=ONE.find(k=>S.stg[k])||'pla';for(const k of ONE)S.stg[k]=k===f}return S.stg}   /* one list at a time (Gemini, Dec 23, from Live Sky) */
+const SG_DEF={tab:'tonight',porb:1.5,pla:true,beh:false,ecl:false,bri:false,cons:false,consAll:false,extra:[],sq:'',ssug:[],orb:4,pp:true,loc:null,date:null,chart:null,q:'',sug:[],pick:false,where:false,occDays:30,anim:null,geo:false,mph:'p12',mt:'',wk:0};
+function sgS(){if(!S.stg)S.stg=Object.assign({},SG_DEF);for(const k in SG_DEF)if(!(k in S.stg))S.stg[k]=SG_DEF[k];if(!S.stg.__porb){S.stg.__porb=1;S.stg.porb=1.5}if(!S.stg.__one){S.stg.__one=1;const ONE=['pla','bri','cons','beh','ecl'],f=ONE.find(k=>S.stg[k])||'pla';for(const k of ONE)S.stg[k]=k===f}return S.stg}   /* one list at a time (Gemini, Dec 23, from Live Sky) */
 
 /* ---- where and when: a place cast here, then a chart picked here, then the most recently cast chart, then Home (Oakland by default) ---- */
 function sgPlace(){const G=sgS();if(G.loc)return Object.assign({src:'cast'},G.loc);
@@ -1979,13 +1979,26 @@ function parallels(ds,pl){const G=sgS(),orb=G.porb||1,t0=midnight(ds,pl),N=24,ks
    const st=SG_STARS[A]?A:SG_STARS[Bk]?Bk:null,[x,y]=st===A?[Bk,A]:[A,Bk],dx=D[x][ex!=null?Math.round((ex-t0)/36e5):mi];out.push({a:x,b:y,kind,ex,mn,dec:dx})}}
  out.sort((p,q)=>(p.ex==null)-(q.ex==null)||(p.ex||0)-(q.ex||0)||p.mn-q.mn);
  const eps=AST().obliq(jdOf(t0+12*36e5)),oob=SG_BODIES.filter(k=>D[k]&&Math.abs(D[k][12])>eps).map(k=>({k,dec:D[k][12]}));
- return {out,oob,eps}}
+ return {out,oob,eps,ks:ks.filter(k=>D[k]&&D[k][0]!=null)}}
+/* THE PARALLELS GRID (Gemini, Dec 24): planets across the TOP, parallels and contra-parallels on the RIGHT of the diagonal, orb 1½°
+   by default; clicking a cell highlights it and draws both bodies' diurnal arcs in the sky (window.EA_STG_ARCS, given by the host). */
+function parSym(kind){const c=kind==='Parallel'?'#e8c46a':'#8fb8ff',bar=kind==='Parallel'?'':`<path d="M3 6.5h12M3 11.5h12" stroke="${c}" stroke-width="1.6"/>`;
+ return `<svg class="stgps" viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path d="M6.5 2v14M11.5 2v14" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>${bar}</svg>`}
+function parHead(k){return SG_STARS[k]?`<span class="stgpst" title="${esc(tblName(k))}">${esc(tblName(k).slice(0,4))}</span>`:(glH(k).trim()||esc(k.slice(0,3)))}
 function parallelsHTML(){const G=sgS(),pl=sgPlace(),ds=sgDate(pl),R=parallels(ds,pl),ns=d=>dms(d)+(d<0?' S':' N');
- const orbs=[[0.5,'½°'],[1,'1°'],[1.5,'1½°']];
- return `${starToggles()}<div class="segs">${orbs.map(([v,t])=>`<button class="seg ${G.porb===v?'on':''}" data-act="stgporb" data-id="${v}">Orb ${t}</button>`).join('')}</div>
- ${R.out.length?`<div class="stgtbl"><table><thead><tr><th scope="col">Exact</th><th scope="col">Parallel</th><th scope="col">Declination</th><th scope="col">Closest</th></tr></thead><tbody>${R.out.map(p=>`<tr><td>${p.ex!=null?go(p.ex,p.a,0,hm(p.ex,pl)):'Not today'}</td><td><b>${esc(tblName(p.a))}</b> ${p.kind==='Parallel'?'parallel':'contra-parallel'} <b>${esc(tblName(p.b))}</b></td><td>${ns(p.dec)}</td><td>${p.ex!=null?'Exact':dms(p.mn)}</td></tr>`).join('')}</tbody></table></div>`:`<p>No parallels within ${G.porb}° today.</p>`}
+ const orbs=[[0.5,'½°'],[1,'1°'],[1.5,'1½°']],ks=R.ks,M={};for(const p of R.out)(M[p.a+'|'+p.b]=M[p.a+'|'+p.b]||[]).push(p),(M[p.b+'|'+p.a]=M[p.b+'|'+p.a]||[]).push(p);
+ const cols=ks.slice(1),rows=ks.filter(k=>!SG_STARS[k]).slice(0,-1);   /* a star's row would hold only star-with-star cells, which are skipped */
+ const cell=(a,b)=>{if(SG_STARS[a]&&SG_STARS[b])return '<td class="stgpx"></td>';const L=M[a+'|'+b];if(!L)return '<td></td>';
+  return `<td>${L.map(p=>{const id=p.a+'|'+p.b+'|'+p.kind,on=G.phi===id;return `<button class="stgpc${on?' on':''}" data-act="stgphi" data-id="${esc(id)}" aria-pressed="${on}" title="${esc(tblName(p.a))} ${p.kind.toLowerCase()} ${esc(tblName(p.b))}">${parSym(p.kind)}<span>${p.ex!=null?hm(p.ex,pl):dms(p.mn)}</span></button>`}).join('')}</td>`};
+ const grid=`<div class="stgpg"><table><thead><tr><th></th>${cols.map(k=>`<th scope="col">${parHead(k)}</th>`).join('')}</tr></thead><tbody>${rows.map((a,ri)=>`<tr><th scope="row">${parHead(a)}</th>${cols.map((b,ci)=>ci<ri?'<td class="stgpx"></td>':cell(a,b)).join('')}</tr>`).join('')}</tbody></table></div>`;
+ const hp=G.phi&&R.out.find(p=>p.a+'|'+p.b+'|'+p.kind===G.phi);
+ const det=hp?`<p class="stgpd">${parSym(hp.kind)} <b>${esc(tblName(hp.a))}</b> ${hp.kind==='Parallel'?'parallel':'contra-parallel'} <b>${esc(tblName(hp.b))}</b>, ${hp.ex!=null?`exact at ${go(hp.ex,hp.a,0,hm(hp.ex,pl))}`:`closest ${dms(hp.mn)} today`}, declination ${ns(hp.dec)}. Their diurnal arcs are drawn in the sky.</p>`
+  :`<p class="stgpd">${R.out.length?'Click a parallel to draw both diurnal arcs in the sky.':`No parallels within ${G.porb}° today.`}</p>`;
+ return `<style>.stgpg{overflow:auto;margin:6px 0}.stgpg table{border-collapse:collapse;margin:0 auto}.stgpg th,.stgpg td{border:1px solid rgba(232,196,106,.22);min-width:34px;height:34px;padding:1px;text-align:center;vertical-align:middle}.stgpg thead th{border-top:0}.stgpg th{font-weight:400;font-size:11px}.stgpg td.stgpx{border:0;background:none}.stgpc{display:flex;flex-direction:column;align-items:center;gap:0;width:100%;min-height:32px;padding:1px;border:0;background:none;color:inherit;font-size:9.5px;line-height:1.1;cursor:pointer;border-radius:4px}.stgpc.on{background:rgba(232,196,106,.3);outline:1px solid #e8c46a}.stgpst{font-size:9.5px}.stgps{vertical-align:middle}.stgpd{margin:6px 0}</style>
+ ${starToggles()}<div class="segs">${orbs.map(([v,t])=>`<button class="seg ${G.porb===v?'on':''}" data-act="stgporb" data-id="${v}">Orb ${t}</button>`).join('')}</div>
+ ${grid}${det}<div class="note">${parSym('Parallel')} parallel ${parSym('Contra-Parallel')} contra-parallel. A time means exact today; otherwise the closest gap.</div>
  <div class="cap">OUT OF BOUNDS</div>${R.oob.length?`<ul class="stgwk">${R.oob.map(o=>`<li><b>${esc(o.k)}</b> ${ns(o.dec)}, beyond the Sun's greatest declination of ${dms(R.eps)}</li>`).join('')}</ul>`:`<p>No planet is out of bounds today (the Sun's greatest declination is ${dms(R.eps)}).</p>`}
- <small class="note">Two bodies are parallel when they share a declination on the same side of the celestial equator, and contra-parallel when they share it on opposite sides. Declinations are geocentric, at noon for the out-of-bounds list. Click a time to see it in the sky. No delineations yet.</small>`}
+ <small class="note">Two bodies are parallel when they share a declination on the same side of the celestial equator, and contra-parallel when they share it on opposite sides. Declinations are geocentric, at noon for the out-of-bounds list. No delineations yet.</small>`}
 function calHTML(){const pl=sgPlace(),ds=sgDate(pl),[yy]=ymd(ds),t0=midnight(ds,pl);pl0=pl;
  /* meteor showers this year, with the Moon at each peak */
  const met=SG_METEORS.map(m=>{const pk=localToMs(m[2][0]<m[1][0]?yy:yy,m[2][0],m[2][1],0,0,0,pl),ill=moonPhase(jdAt(pk)).ill;
@@ -2007,7 +2020,7 @@ function calHTML(){const pl=sgPlace(),ds=sgDate(pl),[yy]=ymd(ds),t0=midnight(ds,
  <div class="stgtbl"><table><thead><tr><th scope="col">Find</th><th scope="col">Highest At 9 PM</th><th scope="col">Up To</th></tr></thead><tbody>${cons.map(c=>`<tr><th scope="row">${go(localToMs(yy,c.best,15,21,0,0,pl),'eq:'+c.ra+':'+c.de,0,c.n)}</th><td>mid-${MON[c.best-1]}</td><td>${Math.round(Math.min(90,c.maxAlt))}°</td></tr>`).join('')}</tbody></table></div>
  <small class="note">Meteor dates from the International Meteor Organization calendar (peaks shift by a day or so each year). The Golden Gate is the galactic center in the Archer; the Silver Gate is the galactic anti-center between the Bull and the Twins.</small>`}
 let sgMemo={k:'',h:''};
-function sgBox(){const G=sgS(),pl=sgPlace(),ds=sgDate(pl),key=JSON.stringify([G.tab,G.porb,G.pla,G.cons,G.consAll,G.extra.join(),G.wk,G.bri,G.beh,G.ecl,G.orb,G.pp,G.where,G.pick,G.occDays,G.geo,G.mph,G.mt,G.anim&&[G.anim.title,G.anim.t,G.anim.play],pl,ds,G.tab==='moon'?Math.floor(Date.now()/6e4):Math.floor(Date.now()/6e5)]);if(G.pick)return sgBuild(G,pl,ds);if(sgMemo.k===key)return sgMemo.h;sgMemo={k:key,h:sgBuild(G,pl,ds)};return sgMemo.h}
+function sgBox(){const G=sgS(),pl=sgPlace(),ds=sgDate(pl),key=JSON.stringify([G.tab,G.porb,G.phi,G.pla,G.cons,G.consAll,G.extra.join(),G.wk,G.bri,G.beh,G.ecl,G.orb,G.pp,G.where,G.pick,G.occDays,G.geo,G.mph,G.mt,G.anim&&[G.anim.title,G.anim.t,G.anim.play],pl,ds,G.tab==='moon'?Math.floor(Date.now()/6e4):Math.floor(Date.now()/6e5)]);if(G.pick)return sgBuild(G,pl,ds);if(sgMemo.k===key)return sgMemo.h;sgMemo={k:key,h:sgBuild(G,pl,ds)};return sgMemo.h}
 function moonBox(){const G=sgS(),pl=sgPlace(),ds=sgDate(pl);let body='';try{body=moonHTML()}catch(e){body=`<p>Something went wrong drawing the Moon: ${esc(String(e&&e.message||e))}</p>`}
  return head('crescent','Moon','not assigned')+whereHTML(pl,ds)+body}
 function sgBuild(G,pl,ds){let body='';try{body={tonight:tonightHTML,week:weekHTML,moon:moonHTML,rise:riseHTML,parans:paransHTML,para:parallelsHTML,events:eventsHTML,occ:occHTML,ecl:eclHTML,cal:calHTML}[G.tab]()}catch(e){body=`<p>Something went wrong drawing this tab: ${esc(String(e&&e.message||e))}</p>`}
@@ -2306,7 +2319,7 @@ function goSky(id){const [ms0,k,md,atm]=id.split('|'),pl=sgPlace(),t=goTime(+ms0
 /* ---- actions ---- */
 cpRegister('stg',r=>{const G=sgS();G.chart=r;G.loc=null;G.date=null;G.pick=false});
 function act(a,id){const G=sgS(),pl=sgPlace();
- if(a==='stgtab')G.tab=id;else if(a==='stgwk')G.wk=id==='0'?0:(G.wk||0)+(+id);else if(a==='stgtgl'){const ONE=['pla','bri','cons','beh','ecl'];if(id==='stars'||ONE.includes(id)){const k0=id==='stars'?(G.bri?'bri':G.ecl?'ecl':G.beh?'beh':'bri'):id;for(const k of ONE)G[k]=false;G[k0]=true}else G[id]=!G[id]}else if(a==='stgorb')G.orb=+id;else if(a==='stgporb')G.porb=+id;else if(a==='stgwhere')G.where=!G.where;else if(a==='stgpick')G.pick=!G.pick;
+ if(a==='stgtab')G.tab=id;else if(a==='stgwk')G.wk=id==='0'?0:(G.wk||0)+(+id);else if(a==='stgtgl'){const ONE=['pla','bri','cons','beh','ecl'];if(id==='stars'||ONE.includes(id)){const k0=id==='stars'?(G.bri?'bri':G.ecl?'ecl':G.beh?'beh':'bri'):id;for(const k of ONE)G[k]=false;G[k0]=true}else G[id]=!G[id]}else if(a==='stgorb')G.orb=+id;else if(a==='stgporb')G.porb=+id;else if(a==='stgphi'){G.phi=G.phi===id?'':id;const ks=G.phi?G.phi.split('|').slice(0,2):[];if(typeof window.EA_STG_ARCS==='function')window.EA_STG_ARCS(ks)}else if(a==='stgwhere')G.where=!G.where;else if(a==='stgpick')G.pick=!G.pick;
  else if(a==='stgstar'){const p=G.ssug[+id];if(p){if(!SG_STARS[p.n])SG_STARS[p.n]=[p.ra,p.dec,p.mag];if(!G.extra.includes(p.n))G.extra.push(p.n);G.sq='';G.ssug=[]}}
  else if(a==='stgconsall')G.consAll=id==='1';
  else if(a==='stggo'){goSky(id);return}else if(a==='stgmph')G.mph=id;else if(a==='stgmnow')G.mt='';else if(a==='stggeo')G.geo=id==='1';else if(a==='stgstars'){if(G.anim)G.anim.stars=!G.anim.stars;animDraw(true);return}else if(a==='stgoccdays')G.occDays=+id;else if(a==='stgeclw')animOpen(id);else if(a==='stgplay'){animPlay();return}else if(a==='stganimx'){G.anim=null;animStop()}else if(a==='stgnopause'){G.noPause=!G.noPause;animDraw(true);return}else if(a==='stgseek'){if(G.anim){G.anim.t=Math.min(G.anim.b,Math.max(G.anim.a,+id));animDraw()}return}
@@ -3904,7 +3917,8 @@ window.__sky&&(window.__sky.sgz=SGZ);
 #skygazer table.cards td:empty{display:none}#skygazer .stgtbl:has(table.cards){overflow:visible}`;document.head.appendChild(st)
  const fit=()=>{const S=$('skygazer');if(!S||S.hidden)return;for(const T of S.querySelectorAll('table')){const hs=[];for(const th of T.querySelectorAll('thead tr:last-child th')){const n=+th.colSpan||1;for(let i=0;i<n;i++)hs.push(th.textContent.trim())}
    if(!hs.length)continue;for(const tr of T.querySelectorAll('tbody tr')){let c=0;for(const cell of tr.children){const n=+cell.colSpan||1;if(cell.tagName==='TD'&&n===1&&hs[c]&&!cell.hasAttribute('data-l'))cell.setAttribute('data-l',hs[c]);c+=n}}
-   const W=(T.parentElement||S).clientWidth,grid=/^(Body|Constellation)$/i.test(hs[0]);T.classList.remove('cards');if(!grid||T.scrollWidth>W+2)T.classList.add('cards')}};   /* the Rise And Set time grids stay tables while they fit; every other table is cards */
+   const W=(T.parentElement||S).clientWidth,grid=/^(Body|Constellation)$/i.test(hs[0]);T.classList.remove('cards');if(hs[0]==='')continue;   /* an aspect-style grid (Parallels, Dec 24) stays a grid */
+   if(!grid||T.scrollWidth>W+2)T.classList.add('cards')}};   /* the Rise And Set time grids stay tables while they fit; every other table is cards */
  const b=$('sgzbody');if(b)new MutationObserver(()=>requestAnimationFrame(fit)).observe(b,{childList:true,subtree:true});addEventListener('resize',()=>setTimeout(fit,100))}
 
 /* ---- the opening (Gemini, Dec 21): a simple logo tile, nothing calculated first. The tile and the name show at once
@@ -4501,7 +4515,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='ccfbbfe8c8';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='436593aeb7';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
