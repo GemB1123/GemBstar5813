@@ -2610,7 +2610,7 @@ function satRing(g,b,p,r){const T=ringTex();if(!T)return null;const P=b.pole,px=
   for(let q=0;q<NN;q++){const t=q/(NN-1),k=Math.min(T.w-1,Math.floor(t*(T.w-1)))*4,al=c[k+3]/255;if(al<.03)continue;const R=rin+(rout-rin)*t;
    g.strokeStyle=`rgba(${c[k]},${c[k+1]},${c[k+2]},${(al*.9).toFixed(2)})`;g.beginPath();const s0=front===fr?0:Math.PI;g.ellipse(p[0],p[1],R,R*ry,th,s0,s0+Math.PI);g.stroke()}g.restore()}}
 /* ASPECTS IN THE SKY. Dec 19: glows along the zodiac. Dec 23 (Gemini's pick, like the Observatory): STRAIGHT lines planet to planet
-   (the great circle between them on the sky), Main's major aspects and orbs (+2 degrees for the Sun and Moon), trines and sextiles water blue,
+   (straight on the screen, through space), Main's major aspects and orbs (+2 degrees for the Sun and Moon), trines and sextiles water blue,
    squares and oppositions fire red, conjunctions gold; width by Leo's rule (pin width x (.35+.65 t^1.5), x.55 out of sign).
    Tapping a planet (its info card open) narrows them to its own. Aspects pinned in the Aspect Grid always show at full width. */
 const SKYASP=[{k:'conj',n:'Conjunct',a:0,o:8,c:'232,196,106'},{k:'sext',n:'Sextile',a:60,o:6,c:'111,120,214'},{k:'sq',n:'Square',a:90,o:8,c:'204,90,78'},{k:'tri',n:'Trine',a:120,o:8,c:'111,120,214'},{k:'opp',n:'Opposite',a:180,o:8,c:'204,90,78'}];
@@ -2627,9 +2627,14 @@ function skyAspects(){const B=ASPB.map(k=>K.bodies.find(b=>b.k===k&&b.lon!=null)
 function drawAsp(g,fade){const sel=typeof ISEL!=='undefined'&&ISEL&&ISEL.t==='p'?ISEL.k:null,L=skyAspects(),pinned=L.some(x=>APINS.has(x.key));
  for(const x of L){const pin=APINS.has(x.key);if(!pin){if(!ST.asp)continue;if(sel&&x.a.k!==sel&&x.b.k!==sel)continue}
   const w=pin?3.2:3.2*(.35+.65*Math.pow(x.t,1.5))*(x.oos?.55:1),dim=!pin&&pinned?.4:1;
-  const va=x.a.v,vb=x.b.v,ang=Math.acos(Math.max(-1,Math.min(1,dot(va,vb)))),n=Math.max(2,Math.ceil(deg(ang)/2)),pts=[];
-  for(let s=0;s<=n;s++){const f=s/n,sa=ang<1e-6?1-f:Math.sin((1-f)*ang)/Math.sin(ang),sb=ang<1e-6?f:Math.sin(f*ang)/Math.sin(ang);pts.push([va[0]*sa+vb[0]*sb,va[1]*sa+vb[1]*sb,va[2]*sa+vb[2]*sb])}
-  g.save();g.lineCap='round';for(const [m,al] of [[3,.10],[1.7,.22],[1,.9]]){g.strokeStyle=`rgba(${x.A.c},${(al*fade*dim).toFixed(3)})`;g.lineWidth=w*m;g.beginPath();poly(g,pts);g.stroke()}g.restore()}}
+  /* a straight line on the screen, planet to planet through space (Gemini, Dec 23: a great circle between two planets near the ecliptic just traced the ecliptic) */
+  let pa=proj(x.a.v),pb=proj(x.b.v);if(!pa&&!pb)continue;
+  if(!pa||!pb){/* one planet behind the view: aim the line from the visible one toward it, off the screen's edge */
+   const [v0,v1]=pa?[x.a.v,x.b.v]:[x.b.v,x.a.v],p0=pa||pb,ang=Math.acos(Math.max(-1,Math.min(1,dot(v0,v1))));let q=null;
+   for(let f=.5;f>.01;f*=.7){const sa=Math.sin((1-f)*ang)/Math.sin(ang),sb=Math.sin(f*ang)/Math.sin(ang),p=proj([v0[0]*sa+v1[0]*sb,v0[1]*sa+v1[1]*sb,v0[2]*sa+v1[2]*sb]);if(p){q=p;break}}
+   if(!q)continue;const dx=q[0]-p0[0],dy=q[1]-p0[1],m=Math.hypot(dx,dy)||1,far=[p0[0]+dx/m*2*(W+H),p0[1]+dy/m*2*(W+H)];if(pa)pb=far;else pa=far}
+  if(Math.abs(pa[0]-pb[0])+Math.abs(pa[1]-pb[1])>6*(W+H))continue;
+  g.save();g.lineCap='round';for(const [m,al] of [[3,.10],[1.7,.22],[1,.9]]){g.strokeStyle=`rgba(${x.A.c},${(al*fade*dim).toFixed(3)})`;g.lineWidth=w*m;g.beginPath();g.moveTo(pa[0],pa[1]);g.lineTo(pb[0],pb[1]);g.stroke()}g.restore()}}
 function drawBody(g,b,p,r){const sun=K.bodies.find(x=>x.k==='Sun');let L=[0,0,1];
  if(b.k!=='Sun'){const t=sun.v.map((x,i)=>x-dot(sun.v,b.v)*b.v[i]);let sx=dot(t,CAM.r),sy=dot(t,CAM.u);const m=Math.hypot(sx,sy)||1;sx/=m;sy/=m;const i=rad(b.ph||0);L=[Math.sin(i)*sx,Math.sin(i)*sy,Math.cos(i)]}
  const sp=r>=3?sphere(b.k,r,L):null;
@@ -4447,7 +4452,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='d5e66a70a6';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='12a1d90809';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
