@@ -2609,15 +2609,27 @@ function satRing(g,b,p,r){const T=ringTex();if(!T)return null;const P=b.pole,px=
  return front=>{const rin=1.24*r,rout=2.27*r,NN=Math.max(8,Math.min(50,Math.round(r*2))),c=T.cols;g.save();g.lineWidth=(rout-rin)/NN+.7;
   for(let q=0;q<NN;q++){const t=q/(NN-1),k=Math.min(T.w-1,Math.floor(t*(T.w-1)))*4,al=c[k+3]/255;if(al<.03)continue;const R=rin+(rout-rin)*t;
    g.strokeStyle=`rgba(${c[k]},${c[k+1]},${c[k+2]},${(al*.9).toFixed(2)})`;g.beginPath();const s0=front===fr?0:Math.PI;g.ellipse(p[0],p[1],R,R*ry,th,s0,s0+Math.PI);g.stroke()}g.restore()}}
-/* Major Aspects in the sky (Gemini, Dec 19): each aspect glows along the zodiac between its two planets; tapping a planet
-   (its info card open) narrows them to that planet's own aspects. Blue for trines and sextiles, red for squares and oppositions, gold for conjunctions. */
-const SKYASP=[[0,8,'232,196,106'],[60,5,'111,120,214'],[90,7,'204,90,78'],[120,7,'111,120,214'],[180,8,'204,90,78']];
-function drawAsp(g,fade){const sel=typeof ISEL!=='undefined'&&ISEL&&ISEL.t==='p'?ISEL.k:null,B=K.bodies.filter(b=>b.lon!=null);
- for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(sel&&a.k!==sel&&b.k!==sel)continue;
-  let d=n360(b.lon-a.lon);const fw=d<=180;if(!fw)d=360-d;const A=SKYASP.find(x=>Math.abs(d-x[0])<=x[1]);if(!A)continue;
-  const l0=fw?a.lon:b.lon,n=Math.max(2,Math.ceil(d/2)),pts=[];for(let s=0;s<=n;s++)pts.push(K.ev(l0+d*s/n,0));
-  const t=1-Math.abs(d-A[0])/A[1];g.save();g.lineCap='round';
-  for(const [w,al] of [[9,.10],[4.5,.22],[1.8,.85]]){g.strokeStyle=`rgba(${A[2]},${(al*fade*(.45+.55*t)).toFixed(3)})`;g.lineWidth=w*(A[0]===0?1.3:1);g.beginPath();poly(g,pts);g.stroke()}g.restore()}}
+/* ASPECTS IN THE SKY. Dec 19: glows along the zodiac. Dec 23 (Gemini's pick, like the Observatory): STRAIGHT lines planet to planet
+   (the great circle between them on the sky), Main's major aspects and orbs (+2 degrees for the Sun and Moon), trines and sextiles water blue,
+   squares and oppositions fire red, conjunctions gold; width by Leo's rule (pin width x (.35+.65 t^1.5), x.55 out of sign).
+   Tapping a planet (its info card open) narrows them to its own. Aspects pinned in the Aspect Grid always show at full width. */
+const SKYASP=[{k:'conj',n:'Conjunct',a:0,o:8,c:'232,196,106'},{k:'sext',n:'Sextile',a:60,o:6,c:'111,120,214'},{k:'sq',n:'Square',a:90,o:8,c:'204,90,78'},{k:'tri',n:'Trine',a:120,o:8,c:'111,120,214'},{k:'opp',n:'Opposite',a:180,o:8,c:'204,90,78'}];
+const ASPB=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
+let APINS=new Set();try{APINS=new Set(JSON.parse(localStorage.getItem('skymode-apins')||'[]'))}catch(e){}
+const apKey=(a,b)=>ASPB.indexOf(a)<ASPB.indexOf(b)?a+'|'+b:b+'|'+a;
+function apSave(){try{localStorage.setItem('skymode-apins',JSON.stringify([...APINS]))}catch(e){}}
+function skyAspects(){const B=ASPB.map(k=>K.bodies.find(b=>b.k===k&&b.lon!=null)).filter(Boolean),out=[];
+ for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];let d=Math.abs(n360(a.lon)-n360(b.lon));if(d>180)d=360-d;
+  const lum=/^(Sun|Moon)$/.test(a.k)||/^(Sun|Moon)$/.test(b.k)?2:0;let best=null;
+  for(const A of SKYASP){const lim=A.o+lum,o=Math.abs(d-A.a);if(o<=lim&&(!best||o<best.o))best={A,o,lim}}if(!best)continue;
+  const sg=((Math.floor(n360(a.lon)/30)-Math.floor(n360(b.lon)/30))%12+12)%12,want=best.A.a/30,oos=!(sg===want||sg===(12-want)%12);
+  out.push({a,b,A:best.A,o:best.o,lim:best.lim,t:1-best.o/best.lim,oos,key:apKey(a.k,b.k)})}return out}
+function drawAsp(g,fade){const sel=typeof ISEL!=='undefined'&&ISEL&&ISEL.t==='p'?ISEL.k:null,L=skyAspects(),pinned=L.some(x=>APINS.has(x.key));
+ for(const x of L){const pin=APINS.has(x.key);if(!pin){if(!ST.asp)continue;if(sel&&x.a.k!==sel&&x.b.k!==sel)continue}
+  const w=pin?3.2:3.2*(.35+.65*Math.pow(x.t,1.5))*(x.oos?.55:1),dim=!pin&&pinned?.4:1;
+  const va=x.a.v,vb=x.b.v,ang=Math.acos(Math.max(-1,Math.min(1,dot(va,vb)))),n=Math.max(2,Math.ceil(deg(ang)/2)),pts=[];
+  for(let s=0;s<=n;s++){const f=s/n,sa=ang<1e-6?1-f:Math.sin((1-f)*ang)/Math.sin(ang),sb=ang<1e-6?f:Math.sin(f*ang)/Math.sin(ang);pts.push([va[0]*sa+vb[0]*sb,va[1]*sa+vb[1]*sb,va[2]*sa+vb[2]*sb])}
+  g.save();g.lineCap='round';for(const [m,al] of [[3,.10],[1.7,.22],[1,.9]]){g.strokeStyle=`rgba(${x.A.c},${(al*fade*dim).toFixed(3)})`;g.lineWidth=w*m;g.beginPath();poly(g,pts);g.stroke()}g.restore()}}
 function drawBody(g,b,p,r){const sun=K.bodies.find(x=>x.k==='Sun');let L=[0,0,1];
  if(b.k!=='Sun'){const t=sun.v.map((x,i)=>x-dot(sun.v,b.v)*b.v[i]);let sx=dot(t,CAM.r),sy=dot(t,CAM.u);const m=Math.hypot(sx,sy)||1;sx/=m;sy/=m;const i=rad(b.ph||0);L=[Math.sin(i)*sx,Math.sin(i)*sy,Math.cos(i)]}
  const sp=r>=3?sphere(b.k,r,L):null;
@@ -2713,7 +2725,7 @@ function draw(){playTick();const now=Date.now();if(!K||now-lastSky>4000){K=sky()
  if(ST.hline){g.strokeStyle=CFG.horCol;g.lineWidth=1.6;g.beginPath();poly(g,HORZ);g.stroke()}
  g.font=`bold ${16*tiny}px -apple-system,Inter,sans-serif`;g.textAlign='center';for(const [az,n] of [[0,'N'],[45,'NE'],[90,'E'],[135,'SE'],[180,'S'],[225,'SW'],[270,'W'],[315,'NW']]){const p=proj(azV(az,0));if(p){g.fillStyle=n==='N'?'#ff8a7a':'#cfe3cf';g.fillText(n,p[0],p[1]+22)}}
  for(const [al,n] of [[90,'Z'],[-90,'Nd']]){const p=proj(azV(0,al));if(p){g.fillStyle='#cfe3cf';g.fillText(n,p[0],p[1]+6)}}   /* Zenith and Nadir (Gemini, Dec 19): Z and Nd, so Nadir never reads as North */
- if(ST.asp&&ST.planets)drawAsp(g,fade);
+ if((ST.asp||APINS.size)&&ST.planets)drawAsp(g,fade);
  /* Sun, Moon, and planets, drawn last so they sit above the ground line when they are low */
  if(ST.planets)for(const b of K.bodies){const p=proj(b.v);if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;const below=b.v[2]<0,r=bodyR(b);g.globalAlpha=below&&!camOn?0.45:1;
   drawBody(g,b,p,r);if(ST.plab==='gly'){const im=pglyph(b.k),gs=22*tiny*Math.pow(zsc(.6,4),.5);if(im)g.drawImage(im,p[0]+r+4,p[1]-gs/2,gs,gs)}else if(ST.plab==='name'){g.fillStyle=PCOL[b.k];g.font=`600 ${13*tiny}px -apple-system,Inter,sans-serif`;g.textAlign='left';g.fillText(b.k,p[0]+r+5,p[1]+4)}}
@@ -3002,7 +3014,7 @@ const SUBS={arm:[['circ','Circles',['ecl','equ','mer'],'<circle cx="12" cy="12" 
  obj:[['cons','Figures',['cons','cnames'],'<path d="M3 8l5 6 4-5 4 7 5-6"/><g fill="#d1ab74" stroke="none"><circle cx="3" cy="8" r="1.6"/><circle cx="8" cy="14" r="1.6"/><circle cx="12" cy="9" r="1.6"/><circle cx="16" cy="16" r="1.6"/><circle cx="21" cy="10" r="1.6"/></g>'],
   ['stars','Star Names',['snames'],'<path d="M12 3l1.8 6.2L20 12l-6.2 1.8L12 21l-1.8-7.2L4 12l6.2-2.8z"/>'],
   ['plan','Planets',['planets'],'<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.2" transform="rotate(-18 12 12)"/>'],
-  ['mw','Milky Way',['mw'],'<path d="M2 18C8 15 10 9 22 6" stroke-width="5" stroke-opacity=".35"/><path d="M2 18C8 15 10 9 22 6"/><g fill="#d1ab74" stroke="none"><circle cx="6" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><circle cx="18" cy="4" r="1"/></g>'],
+  ['asp','Aspects',['asp'],'<path d="M4 20V4M4 20h16M4 14h10v6M4 8h4v12M10 14v6"/>'],   /* tap: aspect lines; hold: Aspect Grid (Gemini, Dec 23); Milky Way moved into the Sky menu to make room */
   ['sky','Sky',['atm'],'<path d="M2 17h20M6.5 17a5.5 5.5 0 0 1 11 0M12 5.5V8M5.3 9.3l1.6 1.6M18.7 9.3l-1.6 1.6"/>']]};
 const SUBI={},SUBMEM={},SUBDEF={grids:['lgrid'],div:['decd'],decn:['sol','lsl'],stars:['snames'],cons:['cons']};
 for(const r in SUBS)for(const x of SUBS[r])SUBI[x[0]]={label:x[1],keys:x[2]};
@@ -3621,7 +3633,7 @@ function chAtUI(){const el=$('chat');if(!el)return;el.hidden=CHO.asp!=='custom';
 $('charts').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(e.target.id==='catr'){CHO.at={};}else if(b){const A=EAWheel.ASPECTS.find(x=>x.key===b.dataset.cat),v=chAtV(A);if(v===false){const o=CHO.at['_'+A.key];CHO.at[A.key]=typeof o==='number'?o:A.orb}else{CHO.at['_'+A.key]=v;CHO.at[A.key]=false}}else return;CHE.key='';chSave();chAtUI()});
 $('charts').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.cao;if(!k)return;const v=Math.max(0,Math.min(15,parseFloat(e.target.value)));if(!isFinite(v))return;CHO.at[k]=v;CHE.key='';chSave();chAtUI()});
 function chMenu(){CHO.tab='display';chCenterUI();openSheet('charts')}
-holdable('chbtn',()=>chView(ST.view==='chart'?'sky':'chart'),chMenu);$('chmenu').addEventListener('click',chMenu);
+holdable('chbtn',()=>chView(ST.view==='chart'?'sky':'chart'),()=>{if(ST.view!=='chart'&&$('s-asp')){openSheet('s-asp');return}chMenu()});   /* in the sky, holding the Chart button opens the Aspect Grid; in the chart, the chart menu (Gemini, Dec 23) */$('chmenu').addEventListener('click',chMenu);
 /* Align moved from the Menu to holding the Track Sky icon */
 holdable('tbtn',()=>tbtnTap(),()=>$('align').click());
 
@@ -3902,7 +3914,7 @@ const TSTEPS=[
  {s:'#tbtn',t:'Track Sky',p:'With Track Sky on, the sky follows your phone as you point it around.',tap:'Tap it now to try it.',on:[]},
  {t:'The Horizon',p:'The green line is your horizon and the ground sits below it. Hold the Armillary icon, then hold Horizon, for the grid and the ground’s color and opacity.',on:['hline','ground'],g:['#abtn','#subbar [data-sub="agrid"]'],done:'#s-agrid'},
  {s:'#abtn',t:'Armillary',p:'The sky’s great circles: the ecliptic with the zodiac band and sign glyphs, the celestial equator, and the meridian. Tap to turn them on or off. Hold for a row of smaller icons.',on:['ecl','equ','mer','band','glyphs']},
- {s:'#obtn',t:'Constellations',p:'Star figures, the planets, and the Milky Way. Hold for Figures, Star Names, Planets, Milky Way, and Sky.',on:['cons','planets','mw']},
+ {s:'#obtn',t:'Constellations',p:'Star figures, the planets, and the Milky Way. Hold for Figures, Star Names, Planets, Aspects, and Sky (the Milky Way is in Sky).',on:['cons','planets','mw']},
  {s:'#hbtn',t:'Houses',p:'Lays the houses across the sky. Hold it to choose the house system.',tap:'Tap it now to see them.',after:()=>{if(!ST.houses){ST.houses=true;K=null}}},
  {s:'#kbtn',t:'Clock',p:'Your place, date, and time show just above the bar. Tap the Clock to hide or show them, and the Time Machine that runs the sky forward or back. Tap the place or the date to change them; hold the Clock to go straight to Date And Time.'},
  {s:'#sgzbtn',t:'Stargazer',p:'What to see tonight: rising and setting times, the Moon, and the events coming up.'},
@@ -4405,6 +4417,29 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
  document.addEventListener('focusout',()=>setTimeout(home,350));addEventListener('orientationchange',()=>setTimeout(home,400));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(home,200)});
  if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(home,250));addEventListener('pageshow',()=>setTimeout(home,200))}
+/* ASPECT GRID (Gemini, Dec 23, like the Observatory): hold the Aspects tile in the Orion row. Major aspects only, Main's orbs.
+   Tap a cell to pin that aspect: it shows in the sky at full width, whatever its orb, while Show All is on or off. */
+{const AP={conj:'<circle cx="-2" cy="2.2" r="3.2"/><path d="M0.3 -0.1 L5.5 -5.5"/>',opp:'<circle cx="-4.5" cy="4.5" r="2.4"/><circle cx="4.5" cy="-4.5" r="2.4"/><path d="M-2.8 2.8 L2.8 -2.8"/>',sq:'<rect x="-5" y="-5" width="10" height="10"/>',tri:'<path d="M0 -6 L6.2 5 L-6.2 5 Z"/>',sext:'<path d="M0 -6.5 L0 6.5 M-5.6 -3.25 L5.6 3.25 M-5.6 3.25 L5.6 -3.25"/>'};   /* Main's aspSvg shapes */
+ const aIco=(A,col)=>`<svg viewBox="-8 -8 16 16" width="20" height="20" aria-hidden="true"><g fill="none" stroke="${col}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${AP[A.k]}</g></svg>`;
+ const pIco=k=>{const G=PLG[k];return G?`<svg viewBox="-16 -16 32 32" width="22" height="22" aria-hidden="true"><g fill="none" stroke="#e8c46a" color="#e8c46a" stroke-linecap="round" stroke-linejoin="round">${G.replace('stroke-width="6"','stroke-width="9"')}</g></svg>`:k.slice(0,2)};
+ const st=document.createElement('style');st.textContent=`#s-asp table{border-collapse:collapse;margin:8px auto 4px}#s-asp td,#s-asp th{width:32px;height:34px;padding:0;text-align:center;vertical-align:middle;border:1px solid rgba(209,171,116,.22)}
+#s-asp th{border:0}#s-asp td.e{border:0}#s-asp td button{all:unset;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;cursor:pointer;border-radius:4px}
+#s-asp td button small{font-size:9px;line-height:1;color:#9aa0b4}#s-asp td.pin button{background:rgba(232,196,106,.28);box-shadow:inset 0 0 0 1.5px #e8c46a}#s-asp td.oos svg{opacity:.6}
+#s-asp .row button.on{background:rgba(209,171,116,.25)}#s-asp .note{font-size:12px;color:#9aa0b4;margin:4px 2px 0}`;document.head.appendChild(st);
+ const s=document.createElement('div');s.id='s-asp';s.className='sheet';s.hidden=true;s.setAttribute('role','dialog');s.setAttribute('aria-label','Aspect Grid');
+ s.innerHTML='<button class="x" data-close aria-label="Close">×</button><h3>Aspect Grid</h3><div class="row"><button id="aspall"></button><button id="aspclr">Clear Pins</button></div><div id="aspgrid"></div><p class="note">Tap a square to pin that aspect in the sky. Major aspects, Main\u2019s orbs.</p>';
+ $('s-plan').insertAdjacentElement('afterend',s);SHEETS.push('s-asp');s.querySelector('[data-close]').onclick=closeSheets;
+ const draw=()=>{if(s.hidden||!K)return;const L=skyAspects(),M={};for(const x of L)M[x.key]=x;const B=ASPB.filter(k=>K.bodies.some(b=>b.k===k));
+  let h='<table><tbody>';for(let i=1;i<B.length;i++){h+=`<tr><th scope="row">${pIco(B[i])}</th>`;for(let j=0;j<i;j++){const key=apKey(B[i],B[j]),x=M[key];
+    h+=x?`<td class="${APINS.has(key)?'pin':''}${x.oos?' oos':''}"><button data-ak="${key}" aria-pressed="${APINS.has(key)}" aria-label="${B[i]} ${x.A.n} ${B[j]}, orb ${x.o.toFixed(1)} degrees">${aIco(x.A,`rgb(${x.A.c})`)}<small>${x.o.toFixed(0)}°</small></button></td>`:'<td></td>'}
+   h+='</tr>'}h+=`<tr><th></th>${B.slice(0,-1).map(k=>`<th scope="col">${pIco(k)}</th>`).join('')}</tr></tbody></table>`;$('aspgrid').innerHTML=h;
+  $('aspall').textContent=ST.asp?'Hide All Aspects':'Show All Aspects';$('aspall').classList.toggle('on',!!ST.asp)};
+ s.addEventListener('click',e=>{const b=e.target.closest('[data-ak]');if(b){const k=b.dataset.ak;APINS.has(k)?APINS.delete(k):APINS.add(k);apSave();K=null;draw();return}
+  if(e.target.id==='aspall'){ST.asp=!ST.asp;if(ST.asp&&!ST.planets)ST.planets=true;save();sync();draw();return}if(e.target.id==='aspclr'){APINS.clear();apSave();draw()}});
+ new MutationObserver(()=>{if(!s.hidden)draw()}).observe(s,{attributes:true,attributeFilter:['hidden']});setInterval(draw,3000)}
+/* MILKY WAY lives in the Sky menu now (Gemini, Dec 23), so the Orion row has room for Aspects */
+{const mw=$('s-mw'),sk=$('s-sky');if(mw&&sk){const cap=document.createElement('div');cap.className='cap';cap.textContent='MILKY WAY';sk.appendChild(cap);
+ for(const el of [...mw.children])if(!el.matches('[data-close],h3'))sk.appendChild(el)}}
 
 })();</script>
 
@@ -4412,7 +4447,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='d66ca4c999';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='d5e66a70a6';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
