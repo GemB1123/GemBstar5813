@@ -4350,6 +4350,14 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
  const b=document.createElement('button');b.id='camx';b.setAttribute('aria-label','Close camera');
  b.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 8.5a2 2 0 0 1 2-2h2.5L9 4.5h6l1.5 2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 3l18 18"/></svg>';
  b.onclick=e=>{e.stopPropagation();camOff()};$('flipov').insertAdjacentElement('afterend',b)}
+/* iPhone keyboard fix (Gemini, Dec 23: "every now and then the bottom buttons don't work at all"): after typing (a city, a year, a star)
+   the iPhone can leave the page shifted up when the keyboard closes, so taps land above what is drawn and the bar seems dead.
+   When nothing is being typed in, the page is put back where it belongs (also on return to the app and on turning the phone). */
+{const typing=()=>{const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable)};
+ const home=()=>{if(typing())return;if(window.scrollY||window.scrollX||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}};
+ document.addEventListener('focusout',()=>setTimeout(home,350));addEventListener('orientationchange',()=>setTimeout(home,400));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(home,200)});
+ if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(home,250));addEventListener('pageshow',()=>setTimeout(home,200))}
 
 })();</script>
 
