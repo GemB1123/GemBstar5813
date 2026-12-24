@@ -4621,12 +4621,13 @@ function famTour(list,O,sign){famTourStop(false);closeSheets();if(ST.view==='cha
    with the North and South Node glyphs; in Circles, and turned on by finding either Node (Rahu or Ketu) */
 function moonTrueNode(){const np={};if(typeof chNodes==='function'&&K){const so=CHO.hide;CHO.hide=[];try{chNodes(np,K.jd,0)}catch(e){}CHO.hide=so}return np.Node!=null?np.Node:famMeanNode()}
 function moonPathDraw(g){if(!K)return;famPathLayer(g,moonTrueNode(),.6)}
-function famPathLayer(g,O,al){g.save();g.globalAlpha=al;g.strokeStyle='rgba(215,222,235,.9)';g.lineWidth=1.8;g.beginPath();let on=false;
- for(let u=0;u<=360;u+=2){const p=proj(famPathV(O,u));if(!p){on=false;continue}if(!on){g.moveTo(p[0],p[1]);on=true}else g.lineTo(p[0],p[1])}g.stroke();g.globalAlpha=1;
- for(const [u,k,t] of [[0,'NNode','North Node'],[180,'SNode','South Node']]){const p=proj(famPathV(O,u));if(!p)continue;const im=typeof pglyph==='function'?pglyph(k):null;if(im)g.drawImage(im,p[0]-11,p[1]-30,22,22);opText(g,t,p,'#d7deeb',18)}g.restore()}
-function famTourDraw(g){const T=FTOUR;if(!T||!K)return;g.save();g.strokeStyle='rgba(215,222,235,.75)';g.lineWidth=2;g.setLineDash([]);g.beginPath();let on=false;
- for(let u=0;u<=360;u+=2){const p=proj(famPathV(T.O,u));if(!p){on=false;continue}if(!on){g.moveTo(p[0],p[1]);on=true}else g.lineTo(p[0],p[1])}g.stroke();
- for(const [u,k,t] of [[0,'NNode','North Node'],[180,'SNode','South Node']]){const p=proj(famPathV(T.O,u));if(!p)continue;const im=typeof pglyph==='function'?pglyph(k):null;if(im)g.drawImage(im,p[0]-11,p[1]-30,22,22);opText(g,t,p,'#d7deeb',18)}
+/* the Nodes as GATEWAYS (Gemini, Dec 24): large glyphs centered on the crossing, drawn under the path so it passes through them */
+function famGates(g,O){for(const [u,k,t] of [[0,'NNode','North Node'],[180,'SNode','South Node']]){const p=proj(famPathV(O,u));if(!p)continue;const im=typeof pglyph==='function'?pglyph(k):null,S=58;
+  g.save();g.shadowColor='rgba(215,222,235,.55)';g.shadowBlur=14;g.globalAlpha=.92;if(im)g.drawImage(im,p[0]-S/2,p[1]-S/2,S,S);g.restore();opText(g,t,p,'#d7deeb',S/2+14)}}
+function famPathLine(g,O,al,col,w){g.save();g.globalAlpha=al;g.strokeStyle=col;g.lineWidth=w;g.beginPath();let on=false;
+ for(let u=0;u<=360;u+=2){const p=proj(famPathV(O,u));if(!p){on=false;continue}if(!on){g.moveTo(p[0],p[1]);on=true}else g.lineTo(p[0],p[1])}g.stroke();g.restore()}
+function famPathLayer(g,O,al){famGates(g,O);famPathLine(g,O,al,'rgba(215,222,235,.9)',1.8)}
+function famTourDraw(g){const T=FTOUR;if(!T||!K)return;famPathLayer(g,T.O,.85);g.save();
  for(const x of T.stars){const p=proj(K.ev(x.l,x.b));if(!p)continue;const d=Math.abs(((x.u-(T.u||0))+540)%360-180),near=d<22;g.globalAlpha=near?1:.45;g.strokeStyle='#e8c46a';g.lineWidth=near?2.2:1.2;g.beginPath();g.arc(p[0],p[1],near?11:7,0,7);g.stroke();
   if(near||x.mg<1.5)opText(g,x.n,p,'#f3d08a',-16)}g.globalAlpha=1;g.restore()}
 /* a tap on a lit star during the Tour stops it and opens that star's occultations, every date a gold event button (Gemini, Dec 24) */
@@ -4681,7 +4682,7 @@ window.EA_STG_FAMTOUR=o=>{if(o&&o.stars)famTour(o.stars.map(x=>x.n),o.O,o.sign)}
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='74f737e48a';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='d8ea327cd1';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
