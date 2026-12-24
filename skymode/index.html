@@ -2678,10 +2678,10 @@ function drawAsp(g,fade){const sel=typeof ISEL!=='undefined'&&ISEL&&ISEL.t==='p'
   const ea=K.ev(x.a.lon,0),eb=K.ev(x.b.lon,0);
   for(const [pv,ep] of [[x.a.v,ea],[x.b.v,eb]]){if(dot(pv,ep)>.99996)continue;const q1=proj(pv),q2=proj(ep);if(!q1||!q2)continue;g.save();g.strokeStyle=`rgba(${x.A.c},${(.55*fade*dim).toFixed(3)})`;g.lineWidth=1.2;g.setLineDash([3,3]);g.beginPath();g.moveTo(q1[0],q1[1]);g.lineTo(q2[0],q2[1]);g.stroke();g.restore()}
   let pa=projU(ea),pb=projU(eb);if(!pa||!pb)continue;
-  {const mx=W*.35,my=H*.25,inV=q=>q[0]>-mx&&q[0]<W+mx&&q[1]>-my&&q[1]<H+my;if(!inV(pa)&&!inV(pb))continue}   /* a line shows only while one of its planets is on or near the screen */
+  {const mx=W*.35,my=H*.25,inV=q=>q[0]>-mx&&q[0]<W+mx&&q[1]>-my&&q[1]<H+my;if(!pin&&!inV(pa)&&!inV(pb))continue}   /* a line shows only while one of its planets is on or near the screen; a pinned (selected) aspect always stays (Gemini, Dec 24) */
   {const R=4*(W+H),cx=W/2,cy=H/2,fit=(p,q)=>{const d=Math.hypot(p[0]-cx,p[1]-cy);if(d<=R)return p;const dx=p[0]-q[0],dy=p[1]-q[1],L=Math.hypot(dx,dy)||1;
     /* walk from q toward p until R from the center */let lo=0,hi=L;for(let n=0;n<30;n++){const m=(lo+hi)/2,X=q[0]+dx/L*m,Y=q[1]+dy/L*m;if(Math.hypot(X-cx,Y-cy)>R)hi=m;else lo=m}return [q[0]+dx/L*lo,q[1]+dy/L*lo]};
-   const da=Math.hypot(pa[0]-cx,pa[1]-cy),db=Math.hypot(pb[0]-cx,pb[1]-cy);if(da>R&&db>R)continue;if(da>R)pa=fit(pa,pb);if(db>R)pb=fit(pb,pa)}
+   const da=Math.hypot(pa[0]-cx,pa[1]-cy),db=Math.hypot(pb[0]-cx,pb[1]-cy);if(da>R&&db>R){const dx=pb[0]-pa[0],dy=pb[1]-pa[1],L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((cx-pa[0])*dx+(cy-pa[1])*dy)/L)),c=[pa[0]+t*dx,pa[1]+t*dy];if(Math.hypot(c[0]-cx,c[1]-cy)>R)continue;pa=fit(pa,c);pb=fit(pb,c)}else{if(da>R)pa=fit(pa,pb);if(db>R)pb=fit(pb,pa)}}
   g.save();g.lineCap='round';for(const [m,al] of [[3,.10],[1.7,.22],[1,.9]]){g.strokeStyle=`rgba(${x.A.c},${(al*fade*dim).toFixed(3)})`;g.lineWidth=w*m;g.beginPath();g.moveTo(pa[0],pa[1]);g.lineTo(pb[0],pb[1]);g.stroke()}g.restore()}}
 function drawBody(g,b,p,r){const sun=K.bodies.find(x=>x.k==='Sun');let L=[0,0,1];
  if(b.k!=='Sun'){const t=sun.v.map((x,i)=>x-dot(sun.v,b.v)*b.v[i]);let sx=dot(t,CAM.r),sy=dot(t,CAM.u);const m=Math.hypot(sx,sy)||1;sx/=m;sy/=m;const i=rad(b.ph||0);L=[Math.sin(i)*sx,Math.sin(i)*sy,Math.cos(i)]}
@@ -4525,7 +4525,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='65345c4a67';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='07bab5ae7e';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
