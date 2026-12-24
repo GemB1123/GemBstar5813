@@ -4527,13 +4527,25 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
   $('aspall').textContent=ST.asp?'Hide All Aspects':'Show All Aspects';$('aspall').classList.toggle('on',!!ST.asp)};
  /* FEEDBACK (Gemini, Dec 24: "it would be nice to have some feedback"): the full-screen grid fades for a moment so the line or arcs
     can be seen arriving in the sky, with a line naming what was turned on or off */
- let pkT=0;const feedback=(btn,on)=>{const t=(btn.getAttribute('aria-label')||'').replace(/, orb.*$/,'');say((on?'Showing ':'Hiding ')+t,2400);
-  clearTimeout(pkT);s.classList.add('peek');pkT=setTimeout(()=>s.classList.toggle('peek',false),1500)};
- s.addEventListener('click',e=>{const b=e.target.closest('[data-ak]');if(b){const k=b.dataset.ak,on=!APINS.has(k);on?APINS.add(k):APINS.delete(k);apSave();K=null;feedback(b,on);setTimeout(draw,80);return}
-  const pb=e.target.closest('[data-pp]');if(pb){const [a,c]=pb.dataset.pp.split('|'),on=arcsOn(a,c);feedback(pb,!on);
+ /* FEEDBACK (Gemini, Dec 24): a tap waits a moment, then the sky turns to the aspect's midpoint (along the zodiac between the two
+    planets' points; for an opposition, the higher of the two midpoints) and the grid fades so the line can be seen arriving.
+    A second tap before that fade begins means quick picking: no fades or turns until the grid closes. */
+ let pkT=0,pkW=0,multi=false;
+ const aimAt=v=>{if(!v)return;try{ctrSet(null)}catch(e){}if(ST.track){ST.track=false;$('track').hidden=!ST.sensors;$('tbtn').setAttribute('aria-pressed',false)}
+  const [az,alt]=azAlt(v),y0=ST.yaw,p0=ST.pitch,y1=n360(az-ST.off),p1=Math.max(-80,Math.min(80,alt)),dy=((y1-y0+540)%360)-180,t0=performance.now();
+  (function f(t){const k=Math.min(1,(t-t0)/650),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ST.yaw=n360(y0+dy*e);ST.pitch=p0+(p1-p0)*e;if(k<1)requestAnimationFrame(f)})(t0)};
+ const midOf=(a,b,ecl)=>{if(!K)return null;const A=K.bodies.find(q=>q.k===a),B=K.bodies.find(q=>q.k===b);if(!A||!B)return null;
+  if(!ecl){const v=[A.v[0]+B.v[0],A.v[1]+B.v[1],A.v[2]+B.v[2]],n=Math.hypot(...v)||1;return v.map(x=>x/n)}
+  const d=((n360(B.lon)-n360(A.lon)+540)%360)-180;if(Math.abs(Math.abs(d)-180)<12){const m1=K.ev(n360(A.lon+90),0),m2=K.ev(n360(A.lon-90),0);return m1[2]>=m2[2]?m1:m2}
+  return K.ev(n360(A.lon+d/2),0)};
+ const feedback=(btn,on,a,b,ecl)=>{const t=(btn.getAttribute('aria-label')||'').replace(/, orb.*$/,'');say((on?'Showing ':'Hiding ')+t,2400);
+  if(multi)return;if(pkW||s.classList.contains('peek')){clearTimeout(pkW);pkW=0;clearTimeout(pkT);s.classList.toggle('peek',false);multi=true;return}
+  pkW=setTimeout(()=>{pkW=0;if(on)aimAt(midOf(a,b,ecl));s.classList.add('peek');pkT=setTimeout(()=>s.classList.toggle('peek',false),1600)},650)};
+ s.addEventListener('click',e=>{const b=e.target.closest('[data-ak]');if(b){const k=b.dataset.ak,on=!APINS.has(k),[ka,kb]=k.split('|');feedback(b,on,ka,kb,true);on?APINS.add(k):APINS.delete(k);apSave();K=null;setTimeout(draw,80);return}
+  const pb=e.target.closest('[data-pp]');if(pb){const [a,c]=pb.dataset.pp.split('|'),on=arcsOn(a,c);feedback(pb,!on,a,c,false);
    for(const k of [a,c]){if(on)IPATH.da.delete('p:'+k);else IPATH.da.set('p:'+k,{t:'p',k})}K=null;setTimeout(draw,80);return}
   if(e.target.id==='aspall'){ST.asp=!ST.asp;if(ST.asp&&!ST.planets)ST.planets=true;save();sync();draw();return}if(e.target.id==='aspclr'){APINS.clear();apSave();for(const k of ASPB)IPATH.da.delete('p:'+k);K=null;setTimeout(draw,80)}});
- new MutationObserver(()=>{if(!s.hidden)draw()}).observe(s,{attributes:true,attributeFilter:['hidden']});setInterval(draw,3000)}
+ new MutationObserver(()=>{if(!s.hidden)draw();else{multi=false;clearTimeout(pkW);pkW=0;clearTimeout(pkT);s.classList.toggle('peek',false)}}).observe(s,{attributes:true,attributeFilter:['hidden']});setInterval(draw,3000)}
 /* MILKY WAY lives in the Sky menu now (Gemini, Dec 23), so the Orion row has room for Aspects */
 {const mw=$('s-mw'),sk=$('s-sky');if(mw&&sk){const cap=document.createElement('div');cap.className='cap';cap.textContent='MILKY WAY';sk.appendChild(cap);
  for(const el of [...mw.children])if(!el.matches('[data-close],h3'))sk.appendChild(el)}}
@@ -4546,7 +4558,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='b68a27a63e';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='00bd0669e6';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
