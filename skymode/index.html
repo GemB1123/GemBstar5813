@@ -4321,7 +4321,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
    the one you are on outlined in gold, the other plain; tapping the plain one turns the card over */
 {const st=document.createElement('style');st.textContent=`.pttabs{display:flex;gap:6px;margin:0 40px 8px 0}
 .pttab{min-height:34px;padding:0 14px;border-radius:17px;border:1px solid transparent;background:none;color:rgba(209,171,116,.6);font:600 14px/1 inherit;letter-spacing:.02em}
-.pttab.on{border-color:rgba(209,171,116,.9);background:#0b0f26;color:var(--gold)}
+.pttab:not(.on){text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.pttab.on{border-color:rgba(209,171,116,.9);background:#0b0f26;color:var(--gold)}
 :is(#pttim,#ptloc)>h3{display:none}`;document.head.appendChild(st)
  const flip=(from,to)=>{const A=$(from),B=$(to);if(!A||!B)return;A.style.transition='transform .16s ease-in';A.style.transform='perspective(900px) rotateY(90deg)';
   setTimeout(()=>{A.style.transition='none';A.style.transform='';ptOpen(to);if(to==='pttim')setTimeout(drumSync,60);B.style.transition='none';B.style.transform='perspective(900px) rotateY(-90deg)';
