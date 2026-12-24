@@ -4019,7 +4019,7 @@ function stLon(p,jd){if(p==='Node'){const T=(jd-2451545)/36525;return n360(125.0
 if(window.EATime){$('tmstar').innerHTML=EATime.STAR_TARGET;
  $('tmstar').addEventListener('click',()=>{EATime.events({anchor:$('tmstar'),title:'Star Target',ctx:{lon:stLon},getMs:()=>Date.now()+TOFF,
   fmt:ms=>{const q=zparts(ms),h=q.h;return `${q.mo}/${q.d}/${yrTxt(q.y)} ${h%12||12}:${String(q.mi).padStart(2,'0')}${h<12?'am':'pm'}`},
-  go:(ms,label)=>{if(PLAY.dir)playSet(0);jump(ms);EVL={label,toff:TOFF};CHHK='';say(label,3500)}})})}
+  go:(ms,label)=>{if(PLAY.dir)playSet(0);jump(ms);EVL={label,toff:TOFF};CHHK='';say(label,3500);try{const c=evCenter(label);if(c)ctrSet(c)}catch(e){}}})})}
 else $('tmstar').hidden=true;
 
 /* ---------- the logo menu folds back in with its unfold animation reversed (Gemini, Dec 21) ---------- */
@@ -4031,6 +4031,14 @@ $('eabtn').onclick=null;
 $('eabtn').addEventListener('click',()=>{$('eabtn').classList.remove('tglow');try{if(!localStorage.getItem('skymode-easeen')&&!localStorage.getItem('skymode-tourseen'))$('tourb').classList.add('tglow');localStorage.setItem('skymode-easeen','1')}catch(e){}
  const b=document.body;eaOpen(!(b.classList.contains('eaopen')&&!b.classList.contains('eafold')))});
 $('srchb').addEventListener('click',()=>setTimeout(()=>{if(!document.body.classList.contains('chartview'))eaOpen(false)},250));
+
+/* STAR TARGET CENTERS THE SKY (Gemini, Dec 23): Full Moon (any lunation, lunar eclipse) centers on the Moon, a solar eclipse on the Sun,
+   a station, ingress, or position on its planet, and an aspect on the FASTER of its two moving planets (natal, progressed and
+   solar-arc points don't move in the sky, so they are skipped) */
+const EV_FAST=['Moon','Mercury','Venus','Sun','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
+function evCenter(label){if(!label)return null;if(/Solar Eclipse/.test(label))return 'Sun';if(/Moon|Quarter|Lunar Eclipse/.test(label)&&!/\b(Progressed|Natal|Solar Arc) Moon\b/.test(label)&&/^(New|Full|First|Last|Third|Lunar|Balsamic|Waxing|Waning|Crescent|Gibbous)/.test(label))return 'Moon';
+ const live=[];const re=/(Progressed |Natal |Solar Arc )?(Moon|Mercury|Venus|Sun|Mars|Jupiter|Saturn|Uranus|Neptune|Pluto)\b/g;let m;while((m=re.exec(label)))if(!m[1])live.push(m[2]);
+ if(!live.length)return null;live.sort((a,b)=>EV_FAST.indexOf(a)-EV_FAST.indexOf(b));return live[0]}
 
 /* ---------- DRUM ROLLERS (Gemini, Dec 22): on the phone, house systems and zodiacs are picked on a drum you flick up or down,
    like the iPhone's date picker; the item that settles in the gold band is chosen. More pickers may follow as she tests. ---------- */
