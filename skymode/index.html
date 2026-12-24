@@ -4124,6 +4124,8 @@ const srNorm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').to
 let SRIX=null;
 function srIndex(){if(SRIX)return SRIX;const L=[],seen=new Set();
  for(const k of ['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'])L.push({name:k,sub:k==='Sun'?'Star of our sky':k==='Moon'?'Moon':'Planet',keys:[k],sel:{t:'p',k}});
+ /* the Moon's Nodes, findable by their Vedic names too (Gemini, Dec 24) */
+ L.push({name:'North Node',sub:'Rahu, the Moon’s rising node',keys:['North Node','Rahu','Dragon’s Head','Dragons Head','Node'],node:0},{name:'South Node',sub:'Ketu, the Moon’s falling node',keys:['South Node','Ketu','Dragon’s Tail','Dragons Tail'],node:180});
  for(const ab in D.names){const nm=D.names[ab],al=SRZ[ab]||[];L.push({name:nm,sub:al.length?'Constellation of '+al[0]:'Constellation',keys:[nm,...al],con:ab})}
  D.info.forEach((x,i)=>{const nm=x&&x[7];if(!nm||seen.has(nm))return;seen.add(nm);L.push({name:nm,sub:'Star in the '+(D.names[x[4]]||x[4]||'sky'),keys:[nm],sel:{t:'s',i}})});
  for(const e of L)e.n=e.keys.map(srNorm);return SRIX=L}
@@ -4136,7 +4138,8 @@ function srWhere(v){const [az,alt]=azAlt(v);return {az,alt,txt:`${DIR8[Math.roun
 function srGo(e){closeSheets();if(!K){say('The sky is still loading. Try again in a moment.',3000);return}
  if(ST.view==='chart'&&typeof chView==='function')chView('sky');
  let v=null;
- if(e.sel){if(e.sel.t==='p'){const b=K.bodies.find(x=>x.k===e.sel.k);v=b&&b.v}else v=K.stars[e.sel.i]}
+ if(e.node!=null){const np={};if(typeof chNodes==='function'){const so=CHO.hide;CHO.hide=[];chNodes(np,K.jd,0);CHO.hide=so}const L=np.Node!=null?np.Node:famMeanNode();v=K.ev(n360(L+e.node),0)}
+ else if(e.sel){if(e.sel.t==='p'){const b=K.bodies.find(x=>x.k===e.sel.k);v=b&&b.v}else v=K.stars[e.sel.i]}
  else{const f=D.figs[e.con]||[],s=[0,0,0];let n=0;for(const i of new Set(f)){const w=K.stars[i];if(w){s[0]+=w[0];s[1]+=w[1];s[2]+=w[2];n++}}if(n){const m=Math.hypot(...s);v=s.map(x=>x/m)}}
  if(!v){say(`${e.name} isn't drawn in this sky.`,3000);return}
  const w=srWhere(v),lab=e.con&&SRZ[e.con]?`${e.name} (${SRZ[e.con][0]})`:e.name;
@@ -4640,6 +4643,8 @@ function famOpen(){let s=$('s-fam');
   <table><tbody>${R.map(r=>`<tr class="${r.cur?'cur':''}"><td class="sg">${ng?`<img src="${ng.src}" alt="North Node in" style="width:15px;height:15px;vertical-align:-2px"> `:''}${SIGNS[r.k]}<br><button class="stglk" data-fj="${ms(r.a)}">${d(r.a)}</button><br><small>to ${d(r.b)}</small></td><td>${r.fam.length?`<button class="stglk ftour" data-ft="${r.cur?famMeanNode():r.k*30+15}" data-fsg="${SIGNS[r.k]}">Tour</button><br>`:''}${r.fam.map(star).join(' ')||'none'}</td></tr>`).join('')}</tbody></table>
   <p class="note">With the North Node in each sign, the Moon’s path sweeps a band about 2½° wide that wanders up to about 5° north and south of the Sun’s path. Every star inside that band can be covered somewhere on the Earth: that is the sign’s occultation family. First-magnitude stars are in bold; only four of them, Aldebaran, Regulus, Spica, and Antares, ever come within reach. The node takes about a year and a half to cross each sign and returns every 18.6 years, so each family comes back in turn. Tap a star for the North Node degrees and dates that bring it in reach; Tour glides once around the Moon’s path in 18.6 seconds, one for each year of the node’s cycle, lighting the family’s stars; tap a date to go there.</p>`;
  openSheet('s-fam');s.scrollTop=0}
+/* Galileo's shared Stargazer Occultation Families tab (Device PR 563) tours here through this host hook */
+window.EA_STG_FAMTOUR=o=>{if(o&&o.stars)famTour(o.stars.map(x=>x.n),o.O,o.sign)};
 
 })();</script>
 
@@ -4647,7 +4652,7 @@ function famOpen(){let s=$('s-fam');
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='e54d52b717';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='f292f51780';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
