@@ -3929,6 +3929,9 @@ window.__sky&&(window.__sky.sgz=SGZ);
   const b=document.createElement('button');b.type='button';b.className=p.className.replace(/\bon\b/,'').trim();b.dataset.sgasp='1';b.textContent='Aspects';b.setAttribute('aria-pressed','false');p.insertAdjacentElement('afterend',b)};
  const bd=$('sgzbody');if(bd)new MutationObserver(()=>requestAnimationFrame(add)).observe(bd,{childList:true,subtree:true});
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#skygazer [data-sgasp]');if(!b)return;e.stopPropagation();if($('s-asp'))openSheet('s-asp')},true)}
+/* EVENT TIMES LOOK LIKE BUTTONS (Gemini, Dec 24: "the eclipse date should look like a button ... so it is obvious that I can snap to"):
+   every Stargazer time that jumps the sky (stggo) is a small gold button, like the Rise, Reach, Rest, and Root buttons */
+{const st=document.createElement('style');st.textContent='#skygazer button.stglk{display:inline-block;min-height:0;height:auto;padding:2px 8px;margin:1px 0;border-radius:8px;font:inherit;font-weight:700;color:#f3d08a;background:rgba(209,171,116,.14);border:1px solid rgba(209,171,116,.6);text-decoration:none;cursor:pointer}#skygazer button.stglk:active{background:rgba(209,171,116,.32)}';document.head.appendChild(st)}
 
 /* ---- the opening (Gemini, Dec 21): a simple logo tile, nothing calculated first. The tile and the name show at once
    (built into the page), then fade into the sky after about 1.8 seconds; a tap skips it and starts the motion sensors in
@@ -4525,7 +4528,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='c60a8f8215';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='c2447b47c0';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
