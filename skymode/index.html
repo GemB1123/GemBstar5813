@@ -3920,6 +3920,12 @@ window.__sky&&(window.__sky.sgz=SGZ);
    const W=(T.parentElement||S).clientWidth,grid=/^(Body|Constellation)$/i.test(hs[0]);T.classList.remove('cards');if(hs[0]==='')continue;   /* an aspect-style grid (Parallels, Dec 24) stays a grid */
    if(!grid||T.scrollWidth>W+2)T.classList.add('cards')}};   /* the Rise And Set time grids stay tables while they fit; every other table is cards */
  const b=$('sgzbody');if(b)new MutationObserver(()=>requestAnimationFrame(fit)).observe(b,{childList:true,subtree:true});addEventListener('resize',()=>setTimeout(fit,100))}
+/* ASPECTS IN STARGAZER (Gemini, Dec 24, phone only: "triple redundancy" with the Aspects tile and holding Chart): an Aspects tab beside
+   Parallels opens the Aspect Grid */
+{const add=()=>{const S=$('skygazer');if(!S||S.hidden||S.querySelector('[data-sgasp]'))return;const p=S.querySelector('[data-act="stgtab"][data-id="para"]')||S.querySelector('[data-act="stgtab"]');if(!p)return;
+  const b=document.createElement('button');b.type='button';b.className=p.className.replace(/\bon\b/,'').trim();b.dataset.sgasp='1';b.textContent='Aspects';b.setAttribute('aria-pressed','false');p.insertAdjacentElement('afterend',b)};
+ const bd=$('sgzbody');if(bd)new MutationObserver(()=>requestAnimationFrame(add)).observe(bd,{childList:true,subtree:true});
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#skygazer [data-sgasp]');if(!b)return;e.stopPropagation();if($('s-asp'))openSheet('s-asp')},true)}
 
 /* ---- the opening (Gemini, Dec 21): a simple logo tile, nothing calculated first. The tile and the name show at once
    (built into the page), then fade into the sky after about 1.8 seconds; a tap skips it and starts the motion sensors in
@@ -4515,7 +4521,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='436593aeb7';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='4db805af54';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
