@@ -87,7 +87,7 @@ body.chartview #start{display:none!important}#start{position:fixed;left:50%;top:
 #info{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 60px);max-height:40vh;overflow:auto;background:rgba(10,12,22,.9);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;z-index:3;max-width:520px;margin:0 auto}
 #info .ih{display:flex;align-items:baseline;gap:8px;padding-right:40px;margin-bottom:6px}#info .ih span{color:var(--dim);font-size:13px}#info .x{position:absolute;top:4px;right:4px;min-height:36px;width:36px;padding:0;border:0;background:none;font-size:20px;color:var(--dim)}
 #info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}#info dt{color:var(--dim);white-space:nowrap}#info dd{margin:0}
-#info b{color:var(--gold);font-size:16px}#info .ib{display:flex;gap:8px;margin:0 0 8px}#info .ib button{min-height:34px;padding:4px 12px;font-size:13px}
+#info b{color:var(--gold);font-size:16px}#info .ib{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 8px}#info .ib button{min-height:34px;padding:4px 11px;font-size:13px}#info .ib button.ibi{min-width:34px;padding:4px 0;border-radius:50%;font-style:italic;font-family:Georgia,serif;font-weight:700}#info p.rayi{font-size:13px;line-height:1.45;margin:0 0 8px;color:#d6d9e6}
 .chbox{border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:6px}
 .ctabs{display:flex;gap:0;margin:0 40px 6px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:sticky;top:-10px;z-index:1;background:var(--panel)}.ctabs button{flex:1;border:0;border-radius:0;min-height:36px}.ctabs button+button{border-left:1px solid var(--line)}.ctabs button[aria-pressed=true]{background:var(--gold);color:#1a1408}
 #chat .ar{display:flex;align-items:center;gap:8px;margin:4px 0}#chat .ar button{flex:1;text-align:left}#chat .ar label{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:4px}#chat input{width:58px;font:inherit;font-size:16px;color:var(--ink);background:#0b0d16;border:1px solid var(--line);border-radius:8px;padding:6px}#chat .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
@@ -2669,8 +2669,17 @@ function skyAspects(){const B=ASPB.map(k=>K.bodies.find(b=>b.k===k&&b.lon!=null)
   for(const A of SKYASP){const lim=A.o+lum,o=Math.abs(d-A.a);if(o<=lim&&(!best||o<best.o))best={A,o,lim}}if(!best)continue;
   const sg=((Math.floor(n360(a.lon)/30)-Math.floor(n360(b.lon)/30))%12+12)%12,want=best.A.a/30,oos=!(sg===want||sg===(12-want)%12);
   out.push({a,b,A:best.A,o:best.o,lim:best.lim,t:1-best.o/best.lim,oos,key:apKey(a.k,b.k)})}return out}
+/* PLANET ASPECTS AND SEVEN RAYS (Gemini, Dec 24): the info card's Aspects button lights one planet's aspects whether Show All is on or
+   off (APLS); its Rays button draws the planet's seven rays (RAYS): the points 60°, 90°, 120°, and 180° from it along the ecliptic, where
+   an aspect to it would fall (Main's Seven Rays). Both start fresh each launch. */
+const APLS=new Set(),RAYS=new Set();
+function drawRays(g,fade){for(const k of RAYS){const b=K.bodies.find(q=>q.k===k);if(!b||b.lon==null)continue;const p0=projU(K.ev(b.lon,0));if(!p0)continue;
+  for(const [d,A] of [[60,SKYASP[1]],[-60,SKYASP[1]],[90,SKYASP[2]],[-90,SKYASP[2]],[120,SKYASP[3]],[-120,SKYASP[3]],[180,SKYASP[4]]]){
+   const pv=K.ev(n360(b.lon+d),0),p1=proj(pv);if(!p1)continue;g.save();g.lineCap='round';
+   g.fillStyle=`rgba(${A.c},${(.95*fade).toFixed(3)})`;g.strokeStyle=`rgba(255,255,255,${(.8*fade).toFixed(3)})`;g.lineWidth=1.2;g.beginPath();g.arc(p1[0],p1[1],6,0,7);g.fill();g.stroke();
+   g.font='600 11px system-ui,sans-serif';g.textAlign='center';g.fillStyle=`rgba(${A.c},${fade.toFixed(3)})`;g.fillText(`${k.slice(0,3)} ${Math.abs(d)}°`,p1[0],p1[1]-11);g.restore()}}}
 function drawAsp(g,fade){const sel=typeof ISEL!=='undefined'&&ISEL&&ISEL.t==='p'?ISEL.k:null,L=skyAspects(),pinned=L.some(x=>APINS.has(x.key));
- for(const x of L){const pin=APINS.has(x.key);if(!pin){if(!ST.asp)continue;if(sel&&x.a.k!==sel&&x.b.k!==sel)continue}
+ for(const x of L){const pin=APINS.has(x.key),own=APLS.has(x.a.k)||APLS.has(x.b.k);if(!pin&&!own){if(!ST.asp)continue;if(sel&&x.a.k!==sel&&x.b.k!==sel)continue}
   const w=pin?3.2:3.2*(.35+.65*Math.pow(x.t,1.5))*(x.oos?.55:1),dim=!pin&&pinned?.4:1;
   /* a straight line on the screen, planet to planet through space (Gemini, Dec 23: a great circle between two planets near the ecliptic just traced the ecliptic) */
   /* both ends on the same unclipped map (Gemini, Dec 24: lines went astray when a planet was off the screen's edge); a far end is
@@ -2779,7 +2788,7 @@ function draw(){playTick();const now=Date.now();if(!K||now-lastSky>4000){K=sky()
  if(ST.hline){g.strokeStyle=CFG.horCol;g.lineWidth=1.6;g.beginPath();poly(g,HORZ);g.stroke()}
  g.font=`bold ${16*tiny}px -apple-system,Inter,sans-serif`;g.textAlign='center';for(const [az,n] of [[0,'N'],[45,'NE'],[90,'E'],[135,'SE'],[180,'S'],[225,'SW'],[270,'W'],[315,'NW']]){const p=proj(azV(az,0));if(p){g.fillStyle=n==='N'?'#ff8a7a':'#cfe3cf';g.fillText(n,p[0],p[1]+22)}}
  for(const [al,n] of [[90,'Z'],[-90,'Nd']]){const p=proj(azV(0,al));if(p){g.fillStyle='#cfe3cf';g.fillText(n,p[0],p[1]+6)}}   /* Zenith and Nadir (Gemini, Dec 19): Z and Nd, so Nadir never reads as North */
- if((ST.asp||APINS.size)&&ST.planets)drawAsp(g,fade);
+ if((ST.asp||APINS.size||APLS.size)&&ST.planets)drawAsp(g,fade);if(RAYS.size&&ST.planets)drawRays(g,fade);
  /* Sun, Moon, and planets, drawn last so they sit above the ground line when they are low */
  if(ST.planets)for(const b of K.bodies){const p=proj(b.v);if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;const below=b.v[2]<0,r=bodyR(b);g.globalAlpha=below&&!camOn?0.45:1;
   drawBody(g,b,p,r);if(ST.plab==='gly'){const im=pglyph(b.k),gs=22*tiny*Math.pow(zsc(.6,4),.5);if(im)g.drawImage(im,p[0]+r+4,p[1]-gs/2,gs,gs)}else if(ST.plab==='name'){g.fillStyle=PCOL[b.k];g.font=`600 ${13*tiny}px -apple-system,Inter,sans-serif`;g.textAlign='left';g.fillText(b.k,p[0]+r+5,p[1]+4)}}
@@ -3240,8 +3249,11 @@ function iUnaim(v){const a=IAIM;IAIM=null;if(!a||a.ay==null||!v||ST.track||ST.vi
 const IPATH={da:new Map(),op:new Map()};
 const iKey=sel=>sel.t==='p'?'p:'+sel.k:'s:'+sel.i;
 function iBtns(){if(!ISEL||ISEL.t==='n')return '';const k=iKey(ISEL),da=IPATH.da.has(k),op=IPATH.op.has(k);
- return `<div class="ib"><button id="ibda" aria-pressed="${da}">Arc</button>${ISEL.t==='p'?`<button id="ibop" aria-pressed="${op}">Orbit</button><button id="ibcn" aria-pressed="${ST.ctr===ISEL.k}" title="Keep it in the middle of the screen while time moves">Center</button>`:''}</div>`}
-$('info').addEventListener('click',e=>{const id=e.target.id;if(id==='ibcn'&&ISEL){ctrSet(ST.ctr===ISEL.k?null:ISEL.k);return}if(id!=='ibda'&&id!=='ibop'||!ISEL)return;const M=id==='ibda'?IPATH.da:IPATH.op,k=iKey(ISEL);const ty=id==='ibda'?'arc':'orbit';
+ return `<div class="ib"><button id="ibda" aria-pressed="${da}">Arc</button>${ISEL.t==='p'?`<button id="ibop" aria-pressed="${op}">Orbit</button><button id="ibas" aria-pressed="${APLS.has(ISEL.k)}" title="This planet's aspects in the sky">Aspects</button><button id="ibry" aria-pressed="${RAYS.has(ISEL.k)}" title="This planet's seven rays">Rays</button><button id="ibri" class="ibi" aria-label="About the seven rays" aria-expanded="${!!IRAYI}">i</button><button id="ibcn" aria-pressed="${ST.ctr===ISEL.k}" title="Keep it in the middle of the screen while time moves">Center</button>`:''}</div>${ISEL.t==='p'&&IRAYI?`<p class="rayi">The <b>seven rays</b> are the seven places along the zodiac where an aspect to this planet would fall: two sextiles (60°) and two trines (120°) in blue, two squares (90°) and the opposition (180°) in red. Any planet, angle, or star that comes to one of these points makes that aspect with it. The rays are drawn on the ecliptic, in Zodiaco, from the planet's own point there.</p>`:''}`}
+let IRAYI=false;
+$('info').addEventListener('click',e=>{const id=e.target.id;if(id==='ibcn'&&ISEL){ctrSet(ST.ctr===ISEL.k?null:ISEL.k);return}if(ISEL&&ISEL.t==='p'&&(id==='ibas'||id==='ibry')){const S2=id==='ibas'?APLS:RAYS,k=ISEL.k,on=!S2.has(k);on?S2.add(k):S2.delete(k);if(on&&!ST.planets)ST.planets=true;
+  e.target.setAttribute('aria-pressed',on);say(`${k}${id==='ibas'?'’s aspects':'’s seven rays'} ${on?'on':'off'}.`,1800);K=null;return}
+ if(id==='ibri'&&ISEL){IRAYI=!IRAYI;infoShow(ISEL);return}if(id!=='ibda'&&id!=='ibop'||!ISEL)return;const M=id==='ibda'?IPATH.da:IPATH.op,k=iKey(ISEL);const ty=id==='ibda'?'arc':'orbit';
  if(M.has(k)&&!(PB.type!==ty||!PB.sel||iKey(PB.sel)!==k)){M.delete(k);pbClose()}else{M.set(k,Object.assign({},ISEL));pbOpen(ty,ISEL)}e.target.setAttribute('aria-pressed',M.has(k))});
 const OPSPAN={Moon:[15,.25],Sun:[183,3],Mercury:[75,1.5],Venus:[160,3],Mars:[220,4],Jupiter:[220,4],Saturn:[220,4],Uranus:[220,5],Neptune:[220,5],Pluto:[220,5]};
 let OPC={};
@@ -4534,7 +4546,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='569541b1dc';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='b68a27a63e';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
