@@ -4260,11 +4260,11 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-hn]'))setTimeou
 {const st=document.createElement('style');st.textContent=`#pttyp{display:flex;gap:8px;align-items:center;margin:6px 0}#pttyp[hidden]{display:none}
 #pttyp input{flex:1 1 auto;width:0;min-width:3.6em;height:52px;font-size:21px;font-weight:600;text-align:center;letter-spacing:.04em;-moz-appearance:textfield}#pttyp input::-webkit-inner-spin-button{display:none}
 #pttyp .drumw{flex:0 0 4.6em;margin:0}#pttyp .drumw .dri{font-size:15px}
-#pttim .ptrow #dtgo{opacity:.45;font-weight:700}
-#pttim .ptrow #dtgo.lit{opacity:1;color:#1a1408;border-color:transparent;background:linear-gradient(180deg,#f6dc95,#d1ab74 55%,#a8823f);box-shadow:0 0 0 1px rgba(255,236,180,.5) inset,0 0 14px rgba(246,220,149,.55);animation:dtglow 1.6s ease-in-out infinite}
+#pttim .ptrow #dtgo{opacity:1;font-weight:700;color:#1a1408;border-color:transparent;background:linear-gradient(180deg,#f6dc95,#d1ab74 55%,#a8823f);box-shadow:0 0 0 1px rgba(255,236,180,.5) inset}   /* Go is always gold (Gemini, Dec 23) */
+#pttim .ptrow #dtgo.lit{box-shadow:0 0 0 1px rgba(255,236,180,.5) inset,0 0 14px rgba(246,220,149,.55);animation:dtglow 1.6s ease-in-out infinite}
 @keyframes dtglow{50%{box-shadow:0 0 0 1px rgba(255,236,180,.5) inset,0 0 4px rgba(246,220,149,.2)}}
 .drrow .yrout.wait,.drrow.wait .dri.on{color:#fff3c8}`;document.head.appendChild(st)}
-function dtGoUI(){const g=$('dtgo');if(g){g.classList.toggle('lit',!!DTP);g.setAttribute('aria-disabled',!DTP)}}
+function dtGoUI(){const g=$('dtgo');if(g){g.classList.toggle('lit',!!DTP);g.setAttribute('aria-disabled','false')}}
 {const row=$('pttim').querySelector('.ptrow'),tb=document.createElement('button');tb.textContent='Type';tb.setAttribute('aria-label','Type a year');tb.setAttribute('aria-expanded','false');row.appendChild(tb);
  const gb=document.createElement('button');gb.id='dtgo';gb.textContent='Go';gb.setAttribute('aria-label','Go to the date set below');row.appendChild(gb);
  const p=document.createElement('div');p.id='pttyp';p.hidden=true;
@@ -4274,7 +4274,8 @@ function dtGoUI(){const g=$('dtgo');if(g){g.classList.toggle('lit',!!DTP);g.setA
  const fold=()=>{p.hidden=true;tb.setAttribute('aria-expanded','false');$('tyy').blur()};
  const enter=()=>{const n=Math.round(+String($('tyy').value).replace(/\D/g,''));if(!n||n<1){fold();return}const y=bce?1-n:n,q=DTP||zparts(Date.now()+TOFF);
   DTP={y,mo:q.mo,d:q.d,h:q.h,mi:q.mi};fold();dtGoUI();setTimeout(()=>drumSync(),120)};
- gb.onclick=()=>{if(!DTP)return;const q=DTP,dm=[31,((q.y%4===0&&q.y%100!==0)||q.y%400===0)?29:28,31,30,31,30,31,31,30,31,30,31][q.mo-1];DTP=null;dtGoUI();jump(zms(q.y,q.mo,Math.min(q.d,dm),q.h,q.mi));setTimeout(()=>drumSync(),80)};
+ gb.onclick=()=>{if(!DTP){closeSheets();return}   /* the rollers already moved the sky, so Go just folds the card away */
+ const q=DTP,dm=[31,((q.y%4===0&&q.y%100!==0)||q.y%400===0)?29:28,31,30,31,30,31,31,30,31,30,31][q.mo-1];DTP=null;dtGoUI();jump(zms(q.y,q.mo,Math.min(q.d,dm),q.h,q.mi));setTimeout(()=>drumSync(),80)};
  tb.onclick=()=>{p.hidden=!p.hidden;tb.setAttribute('aria-expanded',!p.hidden);if(!p.hidden){const y=(DTP||zparts(Date.now()+TOFF)).y;bce=y<=0;$('tyy').value=bce?1-y:y;setTimeout(()=>{ED.sync();$('tyy').focus();$('tyy').select()},60)}};
  $('tyy').addEventListener('input',()=>{$('tyy').value=$('tyy').value.replace(/\D/g,'').slice(0,5)});
  $('tyy').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();enter()}});
