@@ -1752,8 +1752,8 @@ const SG_CONS=[['Orion',84,2],['The Big Dipper',178,55],['Cassiopeia',15,60],['T
  ['The Archer',285,-28],['The SeaGoat',315,-18],['The Water Bearer',334,-10],['The Fishes',10,12]];
 const SG_TABS=[['tonight','Tonight'],['moon','Moon'],['rise','Rise And Set'],['parans','Parans'],['events','Sky Events'],['occ','Occultations'],['ecl','Eclipses'],['cal','Sky Calendar']];
 const SG_EV=[['rise','rising'],['cul','reaching'],['set','resting'],['anti','rooting']];   /* Gemini, Nov 13: the four Rs, Rise, Reach, Rest, Root */
-const SG_DEF={tab:'tonight',beh:false,ecl:false,bri:false,cons:false,consAll:false,extra:[],sq:'',ssug:[],orb:4,pp:true,loc:null,date:null,chart:null,q:'',sug:[],pick:false,where:false,occDays:30,anim:null,geo:false,mph:'p12',mt:''};
-function sgS(){if(!S.stg)S.stg=Object.assign({},SG_DEF);for(const k in SG_DEF)if(!(k in S.stg))S.stg[k]=SG_DEF[k];return S.stg}
+const SG_DEF={tab:'tonight',pla:true,beh:false,ecl:false,bri:false,cons:false,consAll:false,extra:[],sq:'',ssug:[],orb:4,pp:true,loc:null,date:null,chart:null,q:'',sug:[],pick:false,where:false,occDays:30,anim:null,geo:false,mph:'p12',mt:''};
+function sgS(){if(!S.stg)S.stg=Object.assign({},SG_DEF);for(const k in SG_DEF)if(!(k in S.stg))S.stg[k]=SG_DEF[k];if(window.EA_STG_ONE&&!S.stg.__one){S.stg.__one=1;const ONE=['pla','bri','cons','beh','ecl'],f=ONE.find(k=>S.stg[k])||'pla';for(const k of ONE)S.stg[k]=k===f}return S.stg}
 
 /* ---- where and when: a place cast here, then a chart picked here, then the most recently cast chart, then Home (Oakland by default) ---- */
 function sgPlace(){const G=sgS();if(G.loc)return Object.assign({src:'cast'},G.loc);
@@ -1918,7 +1918,7 @@ function whereHTML(pl,ds){const G=sgS(),src={cast:'cast here',chart:'from '+(G.c
  return h}
 function tonightHTML(){const P=paragraphs();return `<div class="stgp"><div class="cap">${P.mode==='past'?'ON THIS UNIQUE DAY':'TODAY'}</div><p>${esc(P.day)}</p><div class="btns">${P.mView?`<button data-act="stggo" data-id="${Math.round(P.mView)}|az:90|0|1">${P.mode==='past'?'See That Morning Sky':'See The Morning Sky'}</button>`:''}${P.eView?`<button data-act="stggo" data-id="${Math.round(P.eView)}|az:270|0|1">${P.mode==='past'?'See That Evening Sky':'See The Evening Sky'}</button>`:''}</div><div class="cap">${P.mode==='past'?'THE WEEK THAT FOLLOWED':'THIS WEEK'}</div><ul class="stgwk">${P.week.map((x,i)=>{const g=P.week.go&&P.week.go[i];return `<li>${g?go(g[0],g[1],g[2],esc(x),g[3]):esc(x)}</li>`}).join('')}</ul></div>
  <small class="note">Written from the computed sky for this place: what stands above the horizon when the Sun is 10° below it, who sits together, the Moon’s phase, meteor showers, the Milky Way, and the zodiacal light. Clouds not included.</small>`}
-function starToggles(wc){const G=sgS(),c=(k,on,t)=>`<button class="seg ${on?'on':''}" data-act="stgtgl" data-id="${k}" aria-pressed="${on}">${t}</button>`;return starAddHTML()+`<div class="segs">${c('bri',G.bri,'Brightest Stars')}${wc?c('cons',G.cons,'Constellations'):''}${c('beh',G.beh,'Behenian Stars')}${c('ecl',G.ecl,'Ecliptic Stars')}</div>`}
+function starToggles(wc){const G=sgS(),c=(k,on,t)=>`<button class="seg ${on?'on':''}" data-act="stgtgl" data-id="${k}" aria-pressed="${on}">${t}</button>`;return starAddHTML()+`<div class="segs">${wc&&window.EA_STG_ONE?c('pla',G.pla,'Planets'):''}${c('bri',G.bri,'Brightest Stars')}${wc?c('cons',G.cons,'Constellations'):''}${c('beh',G.beh,'Behenian Stars')}${c('ecl',G.ecl,'Ecliptic Stars')}</div>`}
 /* Constellations rising and setting (Gemini, Nov 7): a range, from the first star of the figure to the last.
    Uses the stars of the Planetarium's figures; times come straight from each star's hour angle at the horizon. */
 const SG_SID=86164090.5/360;   /* milliseconds per degree of the turning sky */
@@ -1939,7 +1939,9 @@ function consHTML(ds,pl){const G=sgS(),R=consRanges(ds,pl),span=(r)=>r?(hm(r[0],
 function riseHTML(){const G=sgS(),pl=sgPlace(),ds=sgDate(pl),t0=midnight(ds,pl),rows=riseRows(ds,pl),sd=sunDay(t0,pl);
  const tw=`<div class="stgtw"><span>Dawn ${hm(sd.astroUp,pl)||'—'}</span><span>Sunrise ${hm(sd.riseUp,pl)||'—'}</span><span>Sunset ${hm(sd.riseDn,pl)||'—'}</span><span>Dark ${hm(sd.astroDn,pl)||'—'}</span></div>`;
  const tr=r=>`<tr${SG_STARS[r.k]?' class="st"':''}><th scope="row">${GLY[r.k]?`<span class="gl">${GLY[r.k]}</span> `:''}${esc(tblName(r.k))}</th>${r.note==='Never rises'||r.note==='Below the horizon all day'?`<td colspan="4">Never rises from here</td>`:r.note?`<td>Never rests</td><td>${go(r.cul,r.k,0,hm(r.cul,pl))}${r.cul?` <small>${Math.round(r.culAlt)}\u00b0</small>`:''}</td><td>Never rests</td><td>${hm(r.anti,pl)}</td>`:`<td>${go(r.rise,r.k,0,hm(r.rise,pl)||'—',1)}</td><td>${go(r.cul,r.k,0,hm(r.cul,pl)||'—')}${r.cul?` <small>${Math.round(r.culAlt)}°</small>`:''}</td><td>${go(r.set,r.k,0,hm(r.set,pl)||'—',1)}</td><td>${go(r.anti,r.k,0,hm(r.anti,pl)||'—')}</td>`}</tr>`;
- return `${tw}${starToggles(true)}${G.cons?consHTML(ds,pl):''}<div class="stgtbl"><table><thead><tr><th scope="col">Body</th><th scope="col">Rise</th><th scope="col">Reach</th><th scope="col">Rest</th><th scope="col">Root</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>
+ /* Live Sky (EA_STG_ONE): Planets is its own list, shown alone like the star lists (Gemini, Dec 23) */
+ const ONE=window.EA_STG_ONE,rws=ONE?rows.filter(r=>SG_STARS[r.k]?true:G.pla):rows;
+ return `${tw}${starToggles(true)}${G.cons?consHTML(ds,pl):''}${ONE&&!rws.length?'':`<div class="stgtbl"><table><thead><tr><th scope="col">Body</th><th scope="col">Rise</th><th scope="col">Reach</th><th scope="col">Rest</th><th scope="col">Root</th></tr></thead><tbody>${rws.map(tr).join('')}</tbody></table></div>`}
  <small class="note">Times for ${esc(pl.label)}, ${esc(pl.tz||'UTC')}. The four Rs: Rise over the eastern horizon; Reach the meridian, highest in the sky (its height shown); Rest below the western horizon; Root at the lowest point, under the North or South pole. Brightest Stars are the first-magnitude stars (magnitude 1.5 or brighter); Behenian Stars are the fifteen stars of the medieval Hermetic tradition; Ecliptic Stars are bright stars the Moon and planets pass.</small>`}
 function paransHTML(){const G=sgS(),pl=sgPlace(),ds=sgDate(pl),rows=riseRows(ds,pl),P=parans(rows,pl);
  const orbs=[[2,'2 Minutes'],[4,'4 Minutes (1°)'],[8,'8 Minutes (2°)'],[15,'15 Minutes']];
@@ -2267,7 +2269,7 @@ function goSky(id){const [ms0,k,md,atm]=id.split('|'),pl=sgPlace(),t=goTime(+ms0
 /* ---- actions ---- */
 cpRegister('stg',r=>{const G=sgS();G.chart=r;G.loc=null;G.date=null;G.pick=false});
 function act(a,id){const G=sgS(),pl=sgPlace();
- if(a==='stgtab')G.tab=id;else if(a==='stgtgl')G[id]=!G[id];else if(a==='stgorb')G.orb=+id;else if(a==='stgwhere')G.where=!G.where;else if(a==='stgpick')G.pick=!G.pick;
+ if(a==='stgtab')G.tab=id;else if(a==='stgtgl'){const on=!G[id],ONE=['pla','bri','cons','beh','ecl'];if(on&&window.EA_STG_ONE&&ONE.includes(id))for(const k of ONE)G[k]=false;G[id]=on}/* EA_STG_ONE (Live Sky, Gemini Dec 23): the star lists are one at a time */else if(a==='stgorb')G.orb=+id;else if(a==='stgwhere')G.where=!G.where;else if(a==='stgpick')G.pick=!G.pick;
  else if(a==='stgstar'){const p=G.ssug[+id];if(p){if(!SG_STARS[p.n])SG_STARS[p.n]=[p.ra,p.dec,p.mag];if(!G.extra.includes(p.n))G.extra.push(p.n);G.sq='';G.ssug=[]}}
  else if(a==='stgconsall')G.consAll=id==='1';
  else if(a==='stggo'){goSky(id);return}else if(a==='stgmph')G.mph=id;else if(a==='stgmnow')G.mt='';else if(a==='stggeo')G.geo=id==='1';else if(a==='stgstars'){if(G.anim)G.anim.stars=!G.anim.stars;animDraw(true);return}else if(a==='stgoccdays')G.occDays=+id;else if(a==='stgeclw')animOpen(id);else if(a==='stgplay'){animPlay();return}else if(a==='stganimx'){G.anim=null;animStop()}else if(a==='stgnopause'){G.noPause=!G.noPause;animDraw(true);return}else if(a==='stgseek'){if(G.anim){G.anim.t=Math.min(G.anim.b,Math.max(G.anim.a,+id));animDraw()}return}
@@ -3760,6 +3762,8 @@ document.querySelectorAll('[data-chp]').forEach(b=>b.onclick=()=>playSet(+b.data
 window.__sky&&(window.__sky.chcc=()=>CHCC,window.__sky.cho=CHO);
 if(window.__sky)window.__sky.chhit=()=>CHHIT;
 
+/* Stargazer's star lists (Brightest, Constellations, Behenian, Ecliptic) show ONE at a time on the phone, not piled up (Gemini, Dec 23) */
+window.EA_STG_ONE=true;
 /* ---- Stargazer (Gemini, Nov 13): Main's Stargazer World (worlds/stargazing/stargazing.js, Galileo's recipe) inside Earthstrology
    Sky, behind its own icon at the lower right of the bar. The World is shared as is; this file only builds the small adapter
    it asks the Device's core for, from Sky Mode's own pieces: the place and time zone (ST), the places list (PL), the planets
