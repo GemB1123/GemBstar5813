@@ -2779,7 +2779,8 @@ function sync(){try{magUI()}catch(e){}$('abtn').setAttribute('aria-pressed',armO
 /* the Armillary: tap turns all its circles off, and back on to the same ones (Gemini, Nov 12) */
 holdable('abtn',()=>{if(ROW==='arm'){toggleRow('arm');return}if(armOn()){ST.armMem=ARM.filter(k=>ST[k]);for(const k of ARM)ST[k]=false}else{const m=ST.armMem&&ST.armMem.length?ST.armMem:SW.filter(x=>x[3]==='arm'&&x[2]).map(x=>x[0]);for(const k of m)ST[k]=true}save();sync()},()=>toggleRow('arm'));
 /* Houses (Gemini, Nov 12): each tap steps through four states: lines, lines with degrees, lines with degree sign minute, off */
-holdable('hbtn',()=>{if(!ST.houses){ST.houses=true;ST.hlab=0}else if(ST.hlab<2)ST.hlab++;else{ST.houses=false;ST.hlab=0}K=null;save();sync();
+holdable('hbtn',()=>{if(!$('hou').hidden){closeSheets();return}   /* Gemini Dec 23: tap closes the open Houses menu, like the X */
+ if(!ST.houses){ST.houses=true;ST.hlab=0}else if(ST.hlab<2)ST.hlab++;else{ST.houses=false;ST.hlab=0}K=null;save();sync();
  say(ST.houses?CFG.houses.find(h=>h[0]===ST.hsys)[1]+' houses'+['',', degrees',', degree sign minute'][ST.hlab]+'. Hold for more.':'Houses off.',3000)},()=>openSheet('hou'));
 holdable('obtn',()=>{if(ROW==='obj'){toggleRow('obj');return}ST.cons=!ST.cons;save();sync()},()=>toggleRow('obj'));
 holdable('cbtn',()=>{if(ST.cam)camOff();else camOn(ST.lastCam||'environment')},()=>openSheet('camm'));
@@ -2885,7 +2886,8 @@ function clockOpen(){ptOpen('pttim');setTimeout(drumSync,60)}
 /* PLACE, DATE, AND TIME (Gemini, Dec 21): tap the Clock to show or hide the strip above the bar (in the chart, the header's date and place); hold it for the Clock menu */
 /* CLOCK TOGGLE (Gemini, Dec 21): tap cycles 1) place, date, and time with the Time Machine (default) 2) place, date, and time only
    3) nothing, Clock dimmed 4) back to both. Hold still opens the Clock menu. */
-holdable('kbtn',()=>{let m;if(ST.ptoff){ST.ptoff=false;ST.dock=true;m='Place, date, time, and the Time Machine shown.'}else if(ST.dock){ST.dock=false;m='Place, date, and time shown. Tap the Clock again to hide them.'}else{ST.ptoff=true;m='All hidden. Tap the Clock to bring them back.'}
+holdable('kbtn',()=>{if(!$('pttim').hidden||!$('ptloc').hidden){closeSheets();return}   /* Gemini Dec 23: with Date And Time or Location open, a tap on the Clock closes it, like the X */
+ let m;if(ST.ptoff){ST.ptoff=false;ST.dock=true;m='Place, date, time, and the Time Machine shown.'}else if(ST.dock){ST.dock=false;m='Place, date, and time shown. Tap the Clock again to hide them.'}else{ST.ptoff=true;m='All hidden. Tap the Clock to bring them back.'}
  save();ptApply();dockUI();say(m,2600)},clockOpen);
 function ptApply(){document.body.classList.toggle('ptoff',!!ST.ptoff);ptText()}
 function ptText(){const q=zparts(Date.now()+TOFF),h=q.h;let c=null;try{c=chCur()}catch(e){}
