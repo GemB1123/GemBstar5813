@@ -4487,7 +4487,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 {const AP={conj:'<circle cx="-2" cy="2.2" r="3.2"/><path d="M0.3 -0.1 L5.5 -5.5"/>',opp:'<circle cx="-4.5" cy="4.5" r="2.4"/><circle cx="4.5" cy="-4.5" r="2.4"/><path d="M-2.8 2.8 L2.8 -2.8"/>',sq:'<rect x="-5" y="-5" width="10" height="10"/>',tri:'<path d="M0 -6 L6.2 5 L-6.2 5 Z"/>',sext:'<path d="M0 -6.5 L0 6.5 M-5.6 -3.25 L5.6 3.25 M-5.6 3.25 L5.6 -3.25"/>'};   /* Main's aspSvg shapes */
  const aIco=(A,col)=>`<svg viewBox="-8 -8 16 16" width="22" height="22" aria-hidden="true"><g fill="none" stroke="${col}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${AP[A.k]}</g></svg>`;
  const pIco=k=>{const G=PLG[k];return G?`<svg viewBox="-16 -16 32 32" width="22" height="22" aria-hidden="true"><g fill="none" stroke="#e8c46a" color="#e8c46a" stroke-linecap="round" stroke-linejoin="round">${G.replace('stroke-width="6"','stroke-width="9"')}</g></svg>`:k.slice(0,2)};
- const st=document.createElement('style');st.textContent=`#s-asp{max-height:78vh;padding:10px 4px}#s-asp h3,#s-asp .row,#s-asp .note{margin-left:6px;margin-right:6px}#s-asp table{border-collapse:collapse;margin:8px auto 4px;width:100%;table-layout:fixed}#s-asp td,#s-asp th{height:42px;padding:0;text-align:center;vertical-align:middle;border:1px solid rgba(209,171,116,.22)}
+ const st=document.createElement('style');st.textContent=`#s-asp{top:calc(env(safe-area-inset-top) + 62px);max-height:none;padding:10px 4px;transition:opacity .35s}body.rowopen #s-asp{top:calc(env(safe-area-inset-top) + 62px)}#s-asp.peek{opacity:.1;pointer-events:none}#s-asp h3,#s-asp .row,#s-asp .note{margin-left:6px;margin-right:6px}#s-asp table{border-collapse:collapse;margin:8px auto 4px;width:100%;table-layout:fixed}#s-asp td,#s-asp th{height:42px;padding:0;text-align:center;vertical-align:middle;border:1px solid rgba(209,171,116,.22)}
 #s-asp th{border:0}#s-asp td.e{border:0}#s-asp th.d{background:rgba(209,171,116,.12);border:1px solid rgba(209,171,116,.22)}#s-asp thead th{height:30px}#s-asp td.par{background:rgba(120,140,220,.06)}#s-asp td button{all:unset;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;cursor:pointer;border-radius:4px}
 #s-asp td button small{font-size:10px;line-height:1;color:#9aa0b4}#s-asp td.pin button{background:rgba(232,196,106,.28);box-shadow:inset 0 0 0 1.5px #e8c46a}#s-asp td.oos svg{opacity:.6}
 #s-asp .row button.on{background:rgba(209,171,116,.25)}#s-asp .note{font-size:12px;color:#9aa0b4;margin:4px 2px 0}`;document.head.appendChild(st);
@@ -4511,9 +4511,14 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
     if(o>PO){h+='<td></td>';continue}const on=arcsOn(B[i],B[j]);
     h+=`<td class="par${on?' pin':''}"><button data-pp="${B[i]}|${B[j]}" aria-pressed="${on}" aria-label="${B[i]} ${contra?'contra-parallel':'parallel'} ${B[j]}, orb ${o.toFixed(1)} degrees">${parIco(contra,contra?'rgb(204,90,78)':'rgb(232,196,106)')}<small>${o.toFixed(1)}°</small></button></td>`}
    h+='</tr>'}h+='</tbody></table>';$('aspgrid').innerHTML=h;
+  {const g=$('aspgrid'),free=s.clientHeight-(g.offsetTop-s.scrollTop)-(s.querySelector('.note')||{offsetHeight:0}).offsetHeight-28,ch=Math.max(42,Math.min(70,Math.floor((free-30)/B.length)));for(const td of g.querySelectorAll('tbody td,tbody th'))td.style.height=ch+'px'}
   $('aspall').textContent=ST.asp?'Hide All Aspects':'Show All Aspects';$('aspall').classList.toggle('on',!!ST.asp)};
- s.addEventListener('click',e=>{const b=e.target.closest('[data-ak]');if(b){const k=b.dataset.ak;APINS.has(k)?APINS.delete(k):APINS.add(k);apSave();K=null;setTimeout(draw,80);return}
-  const pb=e.target.closest('[data-pp]');if(pb){const [a,c]=pb.dataset.pp.split('|'),on=arcsOn(a,c);
+ /* FEEDBACK (Gemini, Dec 24: "it would be nice to have some feedback"): the full-screen grid fades for a moment so the line or arcs
+    can be seen arriving in the sky, with a line naming what was turned on or off */
+ let pkT=0;const feedback=(btn,on)=>{const t=(btn.getAttribute('aria-label')||'').replace(/, orb.*$/,'');say((on?'Showing ':'Hiding ')+t,2400);
+  clearTimeout(pkT);s.classList.add('peek');pkT=setTimeout(()=>s.classList.toggle('peek',false),1500)};
+ s.addEventListener('click',e=>{const b=e.target.closest('[data-ak]');if(b){const k=b.dataset.ak,on=!APINS.has(k);on?APINS.add(k):APINS.delete(k);apSave();K=null;feedback(b,on);setTimeout(draw,80);return}
+  const pb=e.target.closest('[data-pp]');if(pb){const [a,c]=pb.dataset.pp.split('|'),on=arcsOn(a,c);feedback(pb,!on);
    for(const k of [a,c]){if(on)IPATH.da.delete('p:'+k);else IPATH.da.set('p:'+k,{t:'p',k})}K=null;setTimeout(draw,80);return}
   if(e.target.id==='aspall'){ST.asp=!ST.asp;if(ST.asp&&!ST.planets)ST.planets=true;save();sync();draw();return}if(e.target.id==='aspclr'){APINS.clear();apSave();for(const k of ASPB)IPATH.da.delete('p:'+k);K=null;setTimeout(draw,80)}});
  new MutationObserver(()=>{if(!s.hidden)draw()}).observe(s,{attributes:true,attributeFilter:['hidden']});setInterval(draw,3000)}
@@ -4529,7 +4534,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='fa70acf37f';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='569541b1dc';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
