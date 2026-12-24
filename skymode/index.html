@@ -4610,11 +4610,13 @@ const famDeg=L=>{L=n360(L);return `${Math.floor(L%30)}° ${SIGNS[Math.floor(L/30
    North Node through the South Node and back, the path in silver, the family's stars lit and named as the view passes them. */
 let FTOUR=null;function famTourStop(msg){if(FTOUR){FTOUR=null;if(msg!==false)say('Tour stopped.',1500)}}
 function famPathV(O,u){const R=Math.PI/180,I=5.145*R,l=n360(O+Math.atan2(Math.cos(I)*Math.sin(u*R),Math.cos(u*R))/R),b=Math.asin(Math.sin(I)*Math.sin(u*R))/R;return K.ev(l,b)}
-function famTour(list,O,sign){famTourStop(false);closeSheets();if(ST.view==='chart'&&typeof chView==='function')chView('sky');if(ST.track){ST.track=false;if(typeof trackBtn==='function')trackBtn()}if(typeof ctrSet==='function')ctrSet(null);
+function famTour(list,O,sign,wa,wb){famTourStop(false);closeSheets();if(ST.view==='chart'&&typeof chView==='function')chView('sky');if(ST.track){ST.track=false;if(typeof trackBtn==='function')trackBtn()}if(typeof ctrSet==='function')ctrSet(null);
  const now=(K&&K.jd)||(Date.now()/864e5+2440587.5),pr=1.3969713*(now-2451545)/36525;
  FTOUR={O,t0:performance.now(),dur:18600,stars:list.map(n=>{const S=OSTARS.find(x=>x[0]===n);return S?{n,l:n360(S[1]+pr),b:S[2],mg:S[3]}:null}).filter(Boolean)};
  for(const x of FTOUR.stars){let best=0,bd=9;for(let u=0;u<360;u+=.5){const R=Math.PI/180,I=5.145*R,l=n360(O+Math.atan2(Math.cos(I)*Math.sin(u*R),Math.cos(u*R))/R),d=Math.abs(((l-x.l+540)%360)-180);if(d<bd){bd=d;best=u}}x.u=best}
- say(`Tour: the Moon’s path with the North Node at ${famDeg(O)}${sign?` (the ${sign} family)`:''}. Tap a lit star for its occultations, or the sky to stop.`,4200);
+ /* which of the family's stars the Moon really covers (somewhere on Earth) while the node is in this sign (Gemini, Dec 24) */
+ if(wa&&wb){const T0=FTOUR;let i=0;const chk=()=>{if(FTOUR!==T0||i>=T0.stars.length)return;const x=T0.stars[i++],L=famOccs(x.n,wa,wb);x.occ=L?L.length>0:null;setTimeout(chk,0)};setTimeout(chk,50)}
+ say(`Tour: the Moon’s path with the North Node at ${famDeg(O)}${sign?` (the ${sign} family)`:''}. Solid rings: stars the Moon covers this time; dashed: in reach but missed. Tap a star for its occultations, or the sky to stop.`,5200);
  const tick=()=>{if(!FTOUR||!K)return;const f=(performance.now()-FTOUR.t0)/FTOUR.dur;if(f>=1){FTOUR=null;say('Back at the North Node: one turn of the Moon’s path.',3000);draw();return}
   FTOUR.u=f*360;const [az,alt]=azAlt(famPathV(O,FTOUR.u));ST.yaw=n360(az-ST.off);ST.pitch=Math.max(-89,Math.min(89,alt));draw();requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 /* MOON'S PATH (Gemini, Dec 24): the Moon's orbit across the sky, 5.145° from the ecliptic, crossing it at the true Nodes, in silver
@@ -4628,7 +4630,7 @@ function famPathLine(g,O,al,col,w){g.save();g.globalAlpha=al;g.strokeStyle=col;g
  for(let u=0;u<=360;u+=2){const p=proj(famPathV(O,u));if(!p){on=false;continue}if(!on){g.moveTo(p[0],p[1]);on=true}else g.lineTo(p[0],p[1])}g.stroke();g.restore()}
 function famPathLayer(g,O,al){famGates(g,O);famPathLine(g,O,al,'rgba(215,222,235,.9)',1.8)}
 function famTourDraw(g){const T=FTOUR;if(!T||!K)return;famPathLayer(g,T.O,.85);g.save();
- for(const x of T.stars){const p=proj(K.ev(x.l,x.b));if(!p)continue;const d=Math.abs(((x.u-(T.u||0))+540)%360-180),near=d<22;g.globalAlpha=near?1:.45;g.strokeStyle='#e8c46a';g.lineWidth=near?2.2:1.2;g.beginPath();g.arc(p[0],p[1],near?11:7,0,7);g.stroke();
+ for(const x of T.stars){const p=proj(K.ev(x.l,x.b));if(!p)continue;const d=Math.abs(((x.u-(T.u||0))+540)%360-180),near=d<22;g.globalAlpha=(near?1:.45)*(x.occ===false?.6:1);g.strokeStyle='#e8c46a';g.lineWidth=near?2.2:1.2;g.setLineDash(x.occ===false?[3,3]:[]);g.beginPath();g.arc(p[0],p[1],near?11:7,0,7);g.stroke();g.setLineDash([]);if(x.occ){g.beginPath();g.arc(p[0],p[1],near?15:10,0,7);g.lineWidth=1;g.stroke()}
   if(near||x.mg<1.5)opText(g,x.n,p,'#f3d08a',-16)}g.globalAlpha=1;g.restore()}
 /* a tap on a lit star during the Tour stops it and opens that star's occultations, every date a gold event button (Gemini, Dec 24) */
 let FTLAST=null;
@@ -4636,32 +4638,39 @@ document.addEventListener('pointerdown',e=>{if(FTOUR&&e.target&&e.target.id==='s
 document.addEventListener('click',e=>{if(!FTLAST||!e.target||e.target.id!=='sky')return;const L=FTLAST;FTLAST=null;if(performance.now()-L.t>1500)return;
  if(L.best){e.stopImmediatePropagation();e.preventDefault();famOccOpen(L.best.n)}else say('Tour stopped.',1500)},true);
 /* the Moon's conjunctions with the star (NASA JPL Moon) where it passes within reach, 1.22° (semidiameter plus parallax) */
+/* the true test: the Moon's shadow cylinder along the star's direction must touch the Earth, |(X, Y)| < 1 + k Earth radii,
+   at its closest, found within 4 hours of the conjunction; the time given is that closest moment (greatest occultation) */
+function famBasis(S,jd){const R=Math.PI/180,pr=1.3969713*(jd-2451545)/36525,q=eclToEq(S[1]+pr,S[2],23.4393),a=q[0]*R,d=q[1]*R,z=[Math.cos(d)*Math.cos(a),Math.cos(d)*Math.sin(a),Math.sin(d)],x=[-Math.sin(a),Math.cos(a),0];return {x,y:[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]],z}}
+function famXY(B,jd){let M=null;try{M=JPL.body('Moon',jd)}catch(e){}if(!M)return null;const R=Math.PI/180,r=M.dist*149597870.7/6378.137,ma=M.ra*R,md=M.dec*R,mv=[r*Math.cos(md)*Math.cos(ma),r*Math.cos(md)*Math.sin(ma),r*Math.sin(md)],dt=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];return [dt(mv,B.x),dt(mv,B.y)]}
+function famClose(S,jd0){const B=famBasis(S,jd0);let best=null;for(let m=-240;m<=240;m+=10){const j=jd0+m/1440,q=famXY(B,j);if(!q)continue;const d=Math.hypot(q[0],q[1]);if(!best||d<best.d)best={jd:j,d}}
+ if(!best)return null;for(let h=5;h>=.25;h/=2)for(const sg of [-1,1]){const j=best.jd+sg*h/1440,q=famXY(B,j);if(q){const d=Math.hypot(q[0],q[1]);if(d<best.d)best={jd:j,d}}}return best}
 function famOccs(n,a,b){const S=OSTARS.find(x=>x[0]===n);if(!S||!JPL)return null;const out=[],R=Math.PI/180;
  const f=jd=>{let m=null;try{m=JPL.body('Moon',jd)}catch(e){}if(!m)return null;const pr=1.3969713*(jd-2451545)/36525;return {d:((m.lon-(S[1]+pr))+540)%360-180,lat:m.lat||0}};
  let p0=f(a);for(let t=a+1;t<=b;t+=1){const p1=f(t);if(!p0||!p1){p0=p1;continue}if(p0.d<0&&p1.d>=0&&p1.d-p0.d<30){let lo=t-1,hi=t;for(let k=0;k<22;k++){const m=(lo+hi)/2,q=f(m);if(!q)break;if(q.d<0)lo=m;else hi=m}
-   const q=f(hi);if(q&&Math.abs(q.lat-S[2])<=OCC_LIM)out.push({jd:hi,sep:Math.abs(q.lat-S[2])})}p0=p1}return out}
+   const q=f(hi);if(q&&Math.abs(q.lat-S[2])<=OCC_LIM+.3){const c=famClose(S,hi);if(c&&c.d<1.2725)out.push({jd:c.jd,sep:c.d})}}p0=p1}return out}
 function famOccOpen(n){let s=$('s-occ');
  if(!s){s=document.createElement('div');s.id='s-occ';s.className='sheet';s.hidden=true;s.setAttribute('role','dialog');s.setAttribute('aria-label','Occultations');
   const st=document.createElement('style');st.textContent=`#s-occ{max-height:70vh;overflow:auto}#s-occ button.stglk{display:inline-block;min-height:0;height:auto;padding:3px 8px;margin:3px 2px;border-radius:8px;font:inherit;font-weight:600;color:#f3d08a;background:rgba(209,171,116,.14);border:1px solid rgba(209,171,116,.6)}#s-occ p{margin:6px 2px;font-size:14px}#s-occ .note{font-size:12px;color:#9aa0b4}#s-occ h4{margin:10px 2px 2px;font-size:13px;color:#d7deeb}`;document.head.appendChild(st);
   $('s-asp').insertAdjacentElement('afterend',s);SHEETS.push('s-occ');
-  s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close')){closeSheets();return}if(b.dataset.ff){famStarGo(b.dataset.ff);return}if(b.dataset.fam){famOpen();return}
+  s.addEventListener('click',e=>{const d=e.target.closest('.fdot');if(d){const t=+d.dataset.ti;FGLB.sel=t;famGlobeAim(t);famGlobeDraw();famDotMark();return}const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close')){closeSheets();return}if(b.dataset.ff){famStarGo(b.dataset.ff);return}if(b.dataset.fam){famOpen();return}
    if(b.dataset.fj){closeSheets();if(ST.view==='chart'&&typeof chView==='function')chView('sky');jump(+b.dataset.fj);setTimeout(()=>famStarGo(s.dataset.n,true),350)}})}
  s.dataset.n=n;const F=famStar(n),now=(K&&K.jd)||(Date.now()/864e5+2440587.5),ms=jd=>Math.round((jd-2440587.5)*864e5),
   dm=jd=>new Date(ms(jd)).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:ST.tz||undefined}),
   dt=jd=>new Date(ms(jd)).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:ST.tz||undefined});
- let body='';
+ let body='',EV=[];
  if(!F||F.all)body='<p>No stretch found.</p>';else{const sts=F.runs.map(r=>r.st.find(x=>x.cur)||r.st.find(x=>x.a>now)).filter(Boolean).sort((p,q)=>p.a-q.a);
   for(const x of sts){const L=famOccs(n,x.a-20,x.b+20);body+=`<h4>${dm(x.a)} to ${dm(x.b)}${x.cur?' (now)':''}</h4>`;
-   body+=L==null?'<p>The Moon’s ephemeris isn’t loaded for these years.</p>':L.length?`<p>${L.map(o=>`<button class="stglk" data-fj="${ms(o.jd)}">${dt(o.jd)}</button>`).join('')}</p>`:'<p>No occultations in this stretch.</p>'}}
- s.innerHTML=`<button class="x" data-close aria-label="Close">×</button><h3>${n}: Occultations</h3><p><button class="stglk" data-ff="${n.replace(/"/g,'&quot;')}">Find ${n}</button><button class="stglk" data-fam="1">Occultation Families</button></p>${body}
-  <p class="note">Each time is the Moon’s conjunction with ${n} (seen from the Earth’s center) in a month when its disc can cover the star somewhere on the Earth; tap one to go there.</p>`;
- openSheet('s-occ');s.scrollTop=0}
+   body+=L==null?'<p>The Moon’s ephemeris isn’t loaded for these years.</p>':L.length?`<p>${L.map(o=>{const ti=EV.push(o)-1;return `<span style="white-space:nowrap;display:inline-block;margin:2px 6px 2px 0"><span class="fdot" data-ti="${ti}" style="display:inline-block;width:22px;height:22px;border-radius:50%;background:${FCOL[ti%FCOL.length]};vertical-align:middle;margin-right:3px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)" role="button" aria-label="Show this one on the globe"></span><button class="stglk" data-fj="${ms(o.jd)}">${dt(o.jd)}</button></span>`}).join('')}</p>`:'<p>No occultations in this stretch.</p>'}}
+ s.innerHTML=`<button class="x" data-close aria-label="Close">×</button><h3>${n}: Occultations</h3><canvas id="fgcv" style="display:block;width:240px;height:240px;margin:4px auto;touch-action:none" aria-label="Where on Earth each occultation is seen"></canvas><p class="note" style="text-align:center;margin-top:0">Where on Earth the Moon covers the star: the band of the chosen date (white ring), bright by night and faint by day; faint lines are the others. Red dot: you. Drag to turn; tap a colored dot to choose.</p><p><button class="stglk" data-ff="${n.replace(/"/g,'&quot;')}">Find ${n}</button><button class="stglk" data-fam="1">Occultation Families</button></p>${body}
+  <p class="note">Each time is the Moon’s conjunction with ${n}, seen from the Earth’s center, in a month when its disc covers the star somewhere on the Earth (the globe shows where); tap a time to go there.</p>`;
+ openSheet('s-occ');s.scrollTop=0;FGLB.tracks=[];FGLB.sel=Math.max(0,EV.findIndex(o=>o.jd>=now));if(!EV.length)FGLB.sel=-1;FGLB.lon=ST.lon;FGLB.lat=Math.max(-60,Math.min(60,ST.lat));famGlobeWire();famGlobeDraw();
+ let ti=0;const step=()=>{if(s.hidden||s.dataset.n!==n||ti>=EV.length)return;FGLB.tracks[ti]=famTrack(n,EV[ti].jd);if(ti===FGLB.sel)famGlobeAim(ti);ti++;famGlobeDraw();famDotMark();setTimeout(step,0)};setTimeout(step,30)}
 function famOpen(){let s=$('s-fam');
  if(!s){const st=document.createElement('style');st.textContent=`#s-fam{max-height:78vh;overflow:auto}#s-fam table{width:100%;border-collapse:collapse;font-size:13px}#s-fam td{vertical-align:top;padding:7px 4px;border-top:1px solid rgba(209,171,116,.18)}#s-fam tr.cur td{background:rgba(209,171,116,.12)}#s-fam td.sg{white-space:nowrap;font-weight:700;color:#f3d08a}#s-fam button.stglk{display:inline-block;min-height:0;height:auto;padding:2px 7px;margin:2px 1px;border-radius:8px;font:inherit;font-weight:600;color:#f3d08a;background:rgba(209,171,116,.14);border:1px solid rgba(209,171,116,.6)}#s-fam button.stglk.b1{font-weight:800}#s-fam .note{font-size:12px;color:#9aa0b4;margin:6px 2px 0}#s-fam .now{margin:2px 2px 8px;font-size:14px}#s-fam button.stglk.on{background:rgba(232,196,106,.4)}#s-fam tr.det td{border-top:0;padding-top:0}#s-fam .fdet{background:rgba(0,0,0,.25);border:1px solid rgba(209,171,116,.35);border-radius:10px;padding:8px 10px;font-size:13px}#s-fam .fdet p{margin:6px 0 0}#s-fam button.ftour{font-weight:800;margin-bottom:4px}`;document.head.appendChild(st);
   s=document.createElement('div');s.id='s-fam';s.className='sheet';s.hidden=true;s.setAttribute('role','dialog');s.setAttribute('aria-label','Occultation Families');
   $('s-asp').insertAdjacentElement('afterend',s);SHEETS.push('s-fam');
   s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close')){closeSheets();return}
-   if(b.dataset.ff){famStarGo(b.dataset.ff);return}if(b.dataset.fo){famOccOpen(b.dataset.fo);return}if(b.dataset.ft){const tr=b.closest('tr');famTour([...tr.querySelectorAll('[data-fs]')].map(x=>x.dataset.fs),+b.dataset.ft,b.dataset.fsg);return}
+   if(b.dataset.ff){famStarGo(b.dataset.ff);return}if(b.dataset.fo){famOccOpen(b.dataset.fo);return}if(b.dataset.ft){const tr=b.closest('tr');famTour([...tr.querySelectorAll('[data-fs]')].map(x=>x.dataset.fs),+b.dataset.ft,b.dataset.fsg,+b.dataset.fa,+b.dataset.fb);return}
    if(b.dataset.fs){const tr=b.closest('tr'),nx=tr.nextElementSibling,n=b.dataset.fs;s.querySelectorAll('button.on[data-fs]').forEach(x=>x.classList.remove('on'));if(nx&&nx.classList.contains('det')){const same=nx.dataset.n===n;nx.remove();if(same)return}
     const F=famStar(n),ms=jd=>Math.round((jd-2440587.5)*864e5),d=jd=>new Date(ms(jd)).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:ST.tz||undefined});b.classList.add('on');
     const html=!F?'':F.all?`<p>${n} is within the Moon’s reach wherever the node is.</p>`:F.runs.map(r=>`<p>In reach while the North Node moves from <b>${famDeg(r.hi)}</b> back to <b>${famDeg(r.lo)}</b>:</p><p>${r.st.map(x=>`<button class="stglk" data-fj="${ms(x.a)}">${d(x.a)}</button> to ${d(x.b)}${x.cur?' <b>(now)</b>':''}`).join('<br>')}</p>`).join('');
@@ -4670,11 +4679,48 @@ function famOpen(){let s=$('s-fam');
   ng=typeof pglyph==='function'?pglyph('NNode'):null,star=([n,mg])=>`<button class="stglk${mg<1.5?' b1':''}" data-fs="${n.replace(/"/g,'&quot;')}">${n}</button>`,c=R[0];
  s.innerHTML=`<button class="x" data-close aria-label="Close">×</button><h3>Occultation Families</h3>
   <p class="now">${c.cur?`The North Node is in <b>${SIGNS[c.k]}</b> now, until ${d(c.b)}.`:'The North Node is between signs.'} The Moon can cover these stars somewhere on the Earth:</p>
-  <table><tbody>${R.map(r=>`<tr class="${r.cur?'cur':''}"><td class="sg">${ng?`<img src="${ng.src}" alt="North Node in" style="width:15px;height:15px;vertical-align:-2px"> `:''}${SIGNS[r.k]}<br><button class="stglk" data-fj="${ms(r.a)}">${d(r.a)}</button><br><small>to ${d(r.b)}</small></td><td>${r.fam.length?`<button class="stglk ftour" data-ft="${r.cur?famMeanNode():r.k*30+15}" data-fsg="${SIGNS[r.k]}">Tour</button><br>`:''}${r.fam.map(star).join(' ')||'none'}</td></tr>`).join('')}</tbody></table>
+  <table><tbody>${R.map(r=>`<tr class="${r.cur?'cur':''}"><td class="sg">${ng?`<img src="${ng.src}" alt="North Node in" style="width:15px;height:15px;vertical-align:-2px"> `:''}${SIGNS[r.k]}<br><button class="stglk" data-fj="${ms(r.a)}">${d(r.a)}</button><br><small>to ${d(r.b)}</small></td><td>${r.fam.length?`<button class="stglk ftour" data-ft="${r.cur?famMeanNode():r.k*30+15}" data-fsg="${SIGNS[r.k]}" data-fa="${r.a}" data-fb="${r.b}">Tour</button><br>`:''}${r.fam.map(star).join(' ')||'none'}</td></tr>`).join('')}</tbody></table>
   <p class="note">With the North Node in each sign, the Moon’s path sweeps a band about 2½° wide that wanders up to about 5° north and south of the Sun’s path. Every star inside that band can be covered somewhere on the Earth: that is the sign’s occultation family. First-magnitude stars are in bold; only four of them, Aldebaran, Regulus, Spica, and Antares, ever come within reach. The node takes about a year and a half to cross each sign and returns every 18.6 years, so each family comes back in turn. Tap a star for the North Node degrees and dates that bring it in reach; Tour glides once around the Moon’s path in 18.6 seconds, one for each year of the node’s cycle, lighting the family’s stars; tap a date to go there.</p>`;
  openSheet('s-fam');s.scrollTop=0}
 /* Galileo's shared Stargazer Occultation Families tab (Device PR 563) tours here through this host hook */
 window.EA_STG_FAMTOUR=o=>{if(o&&o.stars)famTour(o.stars.map(x=>x.n),o.O,o.sign)};
+
+/* WHERE ON EARTH (Gemini, Dec 24): each occultation's ground track, from the Moon's shadow cylinder along the star's direction
+   (Besselian fundamental plane; Moon from NASA JPL, k = 0.2725 Earth radii), drawn on a small turning globe in the star's card.
+   The band is where the Moon's disc covers the star with the star above the horizon; the night part is drawn brighter. */
+function famTrack(n,jd0){const S=OSTARS.find(x=>x[0]===n);if(!S||!JPL)return null;const R=Math.PI/180,k=.2725;
+ const pr=1.3969713*(jd0-2451545)/36525,eps=23.4393,q=eclToEq(S[1]+pr,S[2],eps),a=q[0]*R,d=q[1]*R,z=[Math.cos(d)*Math.cos(a),Math.cos(d)*Math.sin(a),Math.sin(d)],x=[-Math.sin(a),Math.cos(a),0],y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+ const dt=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2],pts=[];
+ for(let m=-240;m<=240;m+=3){const jd=jd0+m/1440;let M=null;try{M=JPL.body('Moon',jd)}catch(e){}if(!M)continue;const r=M.dist*149597870.7/6378.137,ma=M.ra*R,md=M.dec*R,mv=[r*Math.cos(md)*Math.cos(ma),r*Math.cos(md)*Math.sin(ma),r*Math.sin(md)],X=dt(mv,x),Y=dt(mv,y);
+  if(Math.hypot(X,Y)>1+k)continue;const gm=n360(280.46061837+360.98564736629*(jd-2451545)),sn=sunEq(jd),row=[];
+  for(let o=-k;o<=k+1e-9;o+=k/4){/* across the band, perpendicular to the Moon's motion (taken as along x) */const xi=X,et=Y+o,zz=1-xi*xi-et*et;if(zz<0){row.push(null);continue}const ze=Math.sqrt(zz),v=[xi*x[0]+et*y[0]+ze*z[0],xi*x[1]+et*y[1]+ze*z[1],xi*x[2]+et*y[2]+ze*z[2]];
+   const lat=Math.asin(v[2])/R,lon=((Math.atan2(v[1],v[0])/R-gm)%360+540)%360-180,night=dt(v,sn)<-.1;row.push([lat,lon,night])}pts.push(row)}
+ return pts}
+function sunEq(jd){let S=null;try{S=JPL.body('Sun',jd)}catch(e){}const R=Math.PI/180;if(!S)return [0,0,0];return [Math.cos(S.dec*R)*Math.cos(S.ra*R),Math.cos(S.dec*R)*Math.sin(S.ra*R),Math.sin(S.dec*R)]}
+const FGLB={lon:-100,lat:20,tracks:[],sel:-1};
+const FCOL=['#ffd27a','#8fd0ff','#ff9ac8','#a8f0a0','#d7b8ff','#ffb08a'];
+function famGlobeDraw(){const c=$('fgcv');if(!c)return;const S=c.clientWidth||240,D=devicePixelRatio||1,N=Math.round(S*D);if(c.width!==N){c.width=N;c.height=N}
+ const g=c.getContext('2d'),tex=earthTex(),R=Math.PI/180,r=N*.47,cx=N/2,cy=N/2,l0=FGLB.lon*R,p0=FGLB.lat*R,img=g.createImageData(N,N),Dd=img.data;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=(i-cx)/r,Y=(cy-j)/r,rr=X*X+Y*Y;if(rr>1)continue;const Z=Math.sqrt(1-rr),lat=Math.asin(Y*Math.cos(p0)+Z*Math.sin(p0)),lon=l0+Math.atan2(X,Z*Math.cos(p0)-Y*Math.sin(p0));
+  let L=((lon/R+180)%360+360)%360,tx=Math.min(719,Math.floor(L*2)),ty=Math.min(359,Math.max(0,Math.floor((90-lat/R)*2))),land=tex[ty*720+tx]>127,sh=.55+.45*Z,o=(j*N+i)*4;
+  Dd[o]=(land?86:22)*sh;Dd[o+1]=(land?112:40)*sh;Dd[o+2]=(land?86:84)*sh;Dd[o+3]=255}
+ g.putImageData(img,0,0);g.strokeStyle='rgba(209,171,116,.6)';g.lineWidth=D;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
+ const P=(lat,lon)=>{const a=lat*R,b=lon*R-l0,X=Math.cos(a)*Math.sin(b),Y=Math.sin(a)*Math.cos(p0)-Math.cos(a)*Math.cos(b)*Math.sin(p0),Z=Math.sin(a)*Math.sin(p0)+Math.cos(a)*Math.cos(b)*Math.cos(p0);return Z<0?null:[cx+X*r,cy-Y*r]};
+ /* the chosen occultation as a filled band (across and along the shadow's path); the others as faint center lines */
+ const seg=(a,b,col,al,w)=>{const pa=a&&P(a[0],a[1]),pb=b&&P(b[0],b[1]);if(!pa||!pb)return;g.strokeStyle=col;g.globalAlpha=al*(a[2]?1:.45);g.lineWidth=w*D;g.beginPath();g.moveTo(pa[0],pa[1]);g.lineTo(pb[0],pb[1]);g.stroke()};
+ FGLB.tracks.forEach((T,ti)=>{if(!T||ti===FGLB.sel)return;const col=FCOL[ti%FCOL.length];for(let r=1;r<T.length;r++)seg(T[r-1][4],T[r][4],col,.28,1)});
+ const T=FGLB.tracks[FGLB.sel];if(T){const col=FCOL[FGLB.sel%FCOL.length];g.lineCap='round';
+  g.fillStyle=col;for(let r=1;r<T.length;r++)for(let c2=1;c2<T[r].length;c2++){const q=[T[r-1][c2-1],T[r-1][c2],T[r][c2],T[r][c2-1]];if(q.some(x=>!x))continue;const pp=q.map(x=>P(x[0],x[1]));if(pp.some(x=>!x))continue;
+   g.globalAlpha=q[0][2]?.65:.34;g.beginPath();pp.forEach((x,i)=>i?g.lineTo(x[0],x[1]):g.moveTo(x[0],x[1]));g.closePath();g.fill()}
+  const nc=T[0]?T[0].length:0;for(const c2 of [0,nc-1])for(let r=1;r<T.length;r++)seg(T[r-1][c2],T[r][c2],col,1,1.6);g.lineCap='butt'}
+ g.globalAlpha=1;
+ const me=P(ST.lat,ST.lon);if(me){g.fillStyle='#ff6b6b';g.beginPath();g.arc(me[0],me[1],3.5*D,0,7);g.fill()}}
+function famGlobeWire(){const c=$('fgcv');if(!c||c.dataset.w)return;c.dataset.w=1;let st=null;
+ c.addEventListener('pointerdown',e=>{st=[e.clientX,e.clientY,FGLB.lon,FGLB.lat];c.setPointerCapture(e.pointerId);e.stopPropagation()});
+ c.addEventListener('pointermove',e=>{if(!st)return;const k=180/(c.clientWidth||240);FGLB.lon=st[2]-(e.clientX-st[0])*k;FGLB.lat=Math.max(-89,Math.min(89,st[3]+(e.clientY-st[1])*k));famGlobeDraw()});
+ c.addEventListener('pointerup',()=>{st=null})}
+function famDotMark(){for(const d of document.querySelectorAll('#s-occ .fdot'))d.style.outline=+d.dataset.ti===FGLB.sel?'2px solid #fff':'none'}
+function famGlobeAim(ti){const T=FGLB.tracks[ti];if(!T)return;for(const row of T){const q=row[4];if(q){FGLB.lon=q[1];FGLB.lat=Math.max(-60,Math.min(60,q[0]));return}}}
 
 })();</script>
 
@@ -4682,7 +4728,7 @@ window.EA_STG_FAMTOUR=o=>{if(o&&o.stars)famTour(o.stars.map(x=>x.n),o.O,o.sign)}
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='d8ea327cd1';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='0a5fb577be';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
