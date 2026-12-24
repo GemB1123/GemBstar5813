@@ -249,7 +249,7 @@ body.ptoff.chartview #chhead .chl{display:none}body.chartview #ptstrip,body.ptof
  <div class="tm tm2"><button id="pback" aria-label="Play backward" aria-pressed="false">◀</button><button id="ppause" aria-label="Pause" aria-pressed="true">❚❚</button><button id="pfwd" aria-label="Play forward" aria-pressed="false">▶</button><select id="pspd" aria-label="Play speed"></select></div>
  <div class="tm tm2"><button id="cminus" aria-label="Back by the step">−</button><input type="number" id="camt" value="1" min="1" inputmode="numeric" aria-label="Step amount"><select id="cunit" aria-label="Step unit"><option value="sec">Seconds</option><option value="min">Minutes</option><option value="hour" selected>Hours</option><option value="day">Days</option><option value="week">Weeks</option><option value="month">Months</option><option value="year">Years</option><option value="century">Centuries</option><option value="millennium">Millennia</option></select><button id="cplus" aria-label="Forward by the step">+</button></div></div>
 <div id="skygazer" class="sheet" hidden role="dialog" aria-label="Stargazer"><button class="x" data-close aria-label="Close">×</button><h3>Stargazer</h3><div id="sgzbody"></div></div>
-<div id="s-circ" class="sheet" hidden role="dialog" aria-label="Circles"><button class="x" data-close aria-label="Close">×</button><h3>Circles</h3><div class="row"><button data-sw="ecl">Ecliptic</button><button data-sw="equ">Celestial Equator</button><button data-sw="mer">Meridian</button></div></div>
+<div id="s-circ" class="sheet" hidden role="dialog" aria-label="Circles"><button class="x" data-close aria-label="Close">×</button><h3>Circles</h3><div class="row"><button data-sw="ecl">Ecliptic</button><button data-sw="equ">Celestial Equator</button><button data-sw="mer">Meridian</button><button data-sw="mpath">Moon’s Path</button></div></div>
 <div id="s-agrid" class="sheet" hidden role="dialog" aria-label="Horizon"><button class="x" data-close aria-label="Close">×</button><h3>Horizon</h3><div class="row"><button data-sw="agrid">Horizon Grid</button><button data-sw="hline">Horizon Line</button><button data-sw="ground">Ground</button></div><p class="sub">The grid marks altitude every 10° and azimuth every 15°.</p>
  <div class="cap">GROUND</div><label class="sl">Ground Opacity <input type="range" id="gst" min="0" max="100" step="5" aria-label="Ground opacity"><b id="gstv"></b></label><p class="sub">Lower lets the stars below the horizon show through.</p>
  <div class="row gcr"><label class="gcl">Ground Color <input type="color" id="gcol" aria-label="Ground color"></label><button id="gcolr">Reset Color</button></div><p class="sub">Darker at night on its own.</p></div>
@@ -2464,7 +2464,7 @@ const ADDONS={
  video:{pack:'creator',what:'Record Video'},live:{pack:'creator',what:'Go Live streaming (native app only)'}};
 const OWNED=new Set(Object.keys(PACKS));   /* every pack is open while testing; a purchase check fills this later */
 const addonOn=k=>{const x=ADDONS[k];return !x||!x.pack||OWNED.has(x.pack)};
-const SW=[['hline','Horizon Line',true,'hor'],['ground','Ground',true,'hor'],['ecl','Ecliptic',true,'arm'],['equ','Celestial Equator',true,'arm'],['mer','Meridian',true,'arm'],['agrid','Horizon Grid',true,'arm'],['band','Zodiac Band',true,'arm'],['glyphs','Sign Glyphs',true,'arm'],['lgrid','Ecliptic Grid',false,'arm'],['egrid','Equatorial Grid',false,'arm'],['ggrid','Galactic Grid',false,'arm'],
+const SW=[['hline','Horizon Line',true,'hor'],['ground','Ground',true,'hor'],['ecl','Ecliptic',true,'arm'],['equ','Celestial Equator',true,'arm'],['mer','Meridian',true,'arm'],['mpath','Moon’s Path',false,'arm'],['agrid','Horizon Grid',true,'arm'],['band','Zodiac Band',true,'arm'],['glyphs','Sign Glyphs',true,'arm'],['lgrid','Ecliptic Grid',false,'arm'],['egrid','Equatorial Grid',false,'arm'],['ggrid','Galactic Grid',false,'arm'],
  ['decl','Decan Lines',false,'arm'],['decd','Decan Dashes',true,'arm'],['dwad','Dwad Dashes',false,'arm'],['egb','Egyptian Bounds',false,'arm'],['ptb','Ptolemaic Bounds',false,'arm'],['decg','Decan Guides',false,'arm'],
  ['sol','Solstice Lines',false,'arm'],['lsl','Lunar Standstills',false,'arm'],['scp','Sign Cusp Parallels',false,'arm'],['rbw','Declination Rainbow',false,'arm'],
  ['cons','Constellation Lines',true,'sky'],['art','Constellation Art',false,'sky'],['cnames','Constellation Names',false,'sky'],['snames','Star Names',false,'sky'],['planets','Planets',true,'sky'],['asp','Major Aspects',false,'sky'],['atm','Atmosphere',true,'sky'],['daystars','Daytime Stars',true,'sky'],['mw','Milky Way',true,'sky'],
@@ -2788,7 +2788,7 @@ function draw(){playTick();const now=Date.now();if(!K||now-lastSky>4000){K=sky()
  if(ST.hline){g.strokeStyle=CFG.horCol;g.lineWidth=1.6;g.beginPath();poly(g,HORZ);g.stroke()}
  g.font=`bold ${16*tiny}px -apple-system,Inter,sans-serif`;g.textAlign='center';for(const [az,n] of [[0,'N'],[45,'NE'],[90,'E'],[135,'SE'],[180,'S'],[225,'SW'],[270,'W'],[315,'NW']]){const p=proj(azV(az,0));if(p){g.fillStyle=n==='N'?'#ff8a7a':'#cfe3cf';g.fillText(n,p[0],p[1]+22)}}
  for(const [al,n] of [[90,'Z'],[-90,'Nd']]){const p=proj(azV(0,al));if(p){g.fillStyle='#cfe3cf';g.fillText(n,p[0],p[1]+6)}}   /* Zenith and Nadir (Gemini, Dec 19): Z and Nd, so Nadir never reads as North */
- if((ST.asp||APINS.size||APLS.size)&&ST.planets)drawAsp(g,fade);if(RAYS.size&&ST.planets)drawRays(g,fade);if(typeof FTOUR!=='undefined'&&FTOUR)famTourDraw(g);
+ if((ST.asp||APINS.size||APLS.size)&&ST.planets)drawAsp(g,fade);if(RAYS.size&&ST.planets)drawRays(g,fade);if(ST.mpath&&!(typeof FTOUR!=='undefined'&&FTOUR)&&typeof moonPathDraw==='function')moonPathDraw(g);if(typeof FTOUR!=='undefined'&&FTOUR)famTourDraw(g);
  /* Sun, Moon, and planets, drawn last so they sit above the ground line when they are low */
  if(ST.planets)for(const b of K.bodies){const p=proj(b.v);if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;const below=b.v[2]<0,r=bodyR(b);g.globalAlpha=below&&!camOn?0.45:1;
   drawBody(g,b,p,r);if(ST.plab==='gly'){const im=pglyph(b.k),gs=22*tiny*Math.pow(zsc(.6,4),.5);if(im)g.drawImage(im,p[0]+r+4,p[1]-gs/2,gs,gs)}else if(ST.plab==='name'){g.fillStyle=PCOL[b.k];g.font=`600 ${13*tiny}px -apple-system,Inter,sans-serif`;g.textAlign='left';g.fillText(b.k,p[0]+r+5,p[1]+4)}}
@@ -4147,7 +4147,7 @@ function srGo(e){closeSheets();if(!K){say('The sky is still loading. Try again i
  if(ST.view==='chart'&&typeof chView==='function')chView('sky');
  let v=null;
  if(e.dso){v=K.v(e.dso[0],e.dso[1])}
- else if(e.node!=null){const np={};if(typeof chNodes==='function'){const so=CHO.hide;CHO.hide=[];chNodes(np,K.jd,0);CHO.hide=so}const L=np.Node!=null?np.Node:famMeanNode();v=K.ev(n360(L+e.node),0)}
+ else if(e.node!=null){if(!ST.mpath){ST.mpath=true;save();if(typeof sync==='function')sync()}const np={};if(typeof chNodes==='function'){const so=CHO.hide;CHO.hide=[];chNodes(np,K.jd,0);CHO.hide=so}const L=np.Node!=null?np.Node:famMeanNode();v=K.ev(n360(L+e.node),0)}
  else if(e.sel){if(e.sel.t==='p'){const b=K.bodies.find(x=>x.k===e.sel.k);v=b&&b.v}else v=K.stars[e.sel.i]}
  else{const f=D.figs[e.con]||[],s=[0,0,0];let n=0;for(const i of new Set(f)){const w=K.stars[i];if(w){s[0]+=w[0];s[1]+=w[1];s[2]+=w[2];n++}}if(n){const m=Math.hypot(...s);v=s.map(x=>x/m)}}
  if(!v){say(`${e.name} isn't drawn in this sky.`,3000);return}
@@ -4617,6 +4617,13 @@ function famTour(list,O,sign){famTourStop(false);closeSheets();if(ST.view==='cha
  say(`Tour: the Moon’s path with the North Node at ${famDeg(O)}${sign?` (the ${sign} family)`:''}. Tap a lit star for its occultations, or the sky to stop.`,4200);
  const tick=()=>{if(!FTOUR||!K)return;const f=(performance.now()-FTOUR.t0)/FTOUR.dur;if(f>=1){FTOUR=null;say('Back at the North Node: one turn of the Moon’s path.',3000);draw();return}
   FTOUR.u=f*360;const [az,alt]=azAlt(famPathV(O,FTOUR.u));ST.yaw=n360(az-ST.off);ST.pitch=Math.max(-89,Math.min(89,alt));draw();requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+/* MOON'S PATH (Gemini, Dec 24): the Moon's orbit across the sky, 5.145° from the ecliptic, crossing it at the true Nodes, in silver
+   with the North and South Node glyphs; in Circles, and turned on by finding either Node (Rahu or Ketu) */
+function moonTrueNode(){const np={};if(typeof chNodes==='function'&&K){const so=CHO.hide;CHO.hide=[];try{chNodes(np,K.jd,0)}catch(e){}CHO.hide=so}return np.Node!=null?np.Node:famMeanNode()}
+function moonPathDraw(g){if(!K)return;famPathLayer(g,moonTrueNode(),.6)}
+function famPathLayer(g,O,al){g.save();g.globalAlpha=al;g.strokeStyle='rgba(215,222,235,.9)';g.lineWidth=1.8;g.beginPath();let on=false;
+ for(let u=0;u<=360;u+=2){const p=proj(famPathV(O,u));if(!p){on=false;continue}if(!on){g.moveTo(p[0],p[1]);on=true}else g.lineTo(p[0],p[1])}g.stroke();g.globalAlpha=1;
+ for(const [u,k,t] of [[0,'NNode','North Node'],[180,'SNode','South Node']]){const p=proj(famPathV(O,u));if(!p)continue;const im=typeof pglyph==='function'?pglyph(k):null;if(im)g.drawImage(im,p[0]-11,p[1]-30,22,22);opText(g,t,p,'#d7deeb',18)}g.restore()}
 function famTourDraw(g){const T=FTOUR;if(!T||!K)return;g.save();g.strokeStyle='rgba(215,222,235,.75)';g.lineWidth=2;g.setLineDash([]);g.beginPath();let on=false;
  for(let u=0;u<=360;u+=2){const p=proj(famPathV(T.O,u));if(!p){on=false;continue}if(!on){g.moveTo(p[0],p[1]);on=true}else g.lineTo(p[0],p[1])}g.stroke();
  for(const [u,k,t] of [[0,'NNode','North Node'],[180,'SNode','South Node']]){const p=proj(famPathV(T.O,u));if(!p)continue;const im=typeof pglyph==='function'?pglyph(k):null;if(im)g.drawImage(im,p[0]-11,p[1]-30,22,22);opText(g,t,p,'#d7deeb',18)}
@@ -4674,7 +4681,7 @@ window.EA_STG_FAMTOUR=o=>{if(o&&o.stars)famTour(o.stars.map(x=>x.n),o.O,o.sign)}
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='e22494141b';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='74f737e48a';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
