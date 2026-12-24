@@ -4381,4 +4381,13 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 })();</script>
 
 <script>/* offline helper (sw.js beside index.html) */if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
+   instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
+   A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
+{const LSV='495beb6fba';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+ const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
+  try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
+   if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
+   const res=await fetch(u,{cache:'no-store'});if(!res.ok)return;if(!(await res.clone().text()).includes("const LSV='"+m+"'"))return;try{localStorage.setItem('livesky-upd',m)}catch(e){}try{const c=await caches.open('livesky-v1');await c.put(new Request(new URL('./',u).href),res)}catch(e){}ready=true;if(wake||!touched)location.reload()}catch(e){}};
+ setTimeout(()=>check(false),1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check(true)});addEventListener('pageshow',e=>{if(e.persisted)check(true)})}</script>
 </body></html>
