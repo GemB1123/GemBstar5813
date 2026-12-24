@@ -2659,7 +2659,8 @@ function satRing(g,b,p,r){const T=ringTex();if(!T)return null;const P=b.pole,px=
    Tapping a planet (its info card open) narrows them to its own. Aspects pinned in the Aspect Grid always show at full width. */
 const SKYASP=[{k:'conj',n:'Conjunct',a:0,o:8,c:'232,196,106'},{k:'sext',n:'Sextile',a:60,o:6,c:'111,120,214'},{k:'sq',n:'Square',a:90,o:8,c:'204,90,78'},{k:'tri',n:'Trine',a:120,o:8,c:'111,120,214'},{k:'opp',n:'Opposite',a:180,o:8,c:'204,90,78'}];
 const ASPB=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
-let APINS=new Set();try{APINS=new Set(JSON.parse(localStorage.getItem('skymode-apins')||'[]'))}catch(e){}
+let APINS=new Set();try{localStorage.removeItem('skymode-apins')}catch(e){}   /* aspects start fresh each launch (Gemini, Dec 24): no pins, Show All off */
+ST.asp=false;
 const apKey=(a,b)=>ASPB.indexOf(a)<ASPB.indexOf(b)?a+'|'+b:b+'|'+a;
 function apSave(){try{localStorage.setItem('skymode-apins',JSON.stringify([...APINS]))}catch(e){}}
 function skyAspects(){const B=ASPB.map(k=>K.bodies.find(b=>b.k===k&&b.lon!=null)).filter(Boolean),out=[];
@@ -4484,11 +4485,11 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 /* ASPECT GRID (Gemini, Dec 23, like the Observatory): hold the Aspects tile in the Orion row. Major aspects only, Main's orbs.
    Tap a cell to pin that aspect: it shows in the sky at full width, whatever its orb, while Show All is on or off. */
 {const AP={conj:'<circle cx="-2" cy="2.2" r="3.2"/><path d="M0.3 -0.1 L5.5 -5.5"/>',opp:'<circle cx="-4.5" cy="4.5" r="2.4"/><circle cx="4.5" cy="-4.5" r="2.4"/><path d="M-2.8 2.8 L2.8 -2.8"/>',sq:'<rect x="-5" y="-5" width="10" height="10"/>',tri:'<path d="M0 -6 L6.2 5 L-6.2 5 Z"/>',sext:'<path d="M0 -6.5 L0 6.5 M-5.6 -3.25 L5.6 3.25 M-5.6 3.25 L5.6 -3.25"/>'};   /* Main's aspSvg shapes */
- const aIco=(A,col)=>`<svg viewBox="-8 -8 16 16" width="20" height="20" aria-hidden="true"><g fill="none" stroke="${col}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${AP[A.k]}</g></svg>`;
+ const aIco=(A,col)=>`<svg viewBox="-8 -8 16 16" width="22" height="22" aria-hidden="true"><g fill="none" stroke="${col}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${AP[A.k]}</g></svg>`;
  const pIco=k=>{const G=PLG[k];return G?`<svg viewBox="-16 -16 32 32" width="22" height="22" aria-hidden="true"><g fill="none" stroke="#e8c46a" color="#e8c46a" stroke-linecap="round" stroke-linejoin="round">${G.replace('stroke-width="6"','stroke-width="9"')}</g></svg>`:k.slice(0,2)};
- const st=document.createElement('style');st.textContent=`#s-asp table{border-collapse:collapse;margin:8px auto 4px}#s-asp td,#s-asp th{width:30px;height:33px;padding:0;text-align:center;vertical-align:middle;border:1px solid rgba(209,171,116,.22)}
-#s-asp th{border:0}#s-asp td.e{border:0}#s-asp td.d{background:rgba(209,171,116,.08)}#s-asp td.par{background:rgba(120,140,220,.06)}#s-asp td button{all:unset;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;cursor:pointer;border-radius:4px}
-#s-asp td button small{font-size:9px;line-height:1;color:#9aa0b4}#s-asp td.pin button{background:rgba(232,196,106,.28);box-shadow:inset 0 0 0 1.5px #e8c46a}#s-asp td.oos svg{opacity:.6}
+ const st=document.createElement('style');st.textContent=`#s-asp{max-height:78vh;padding:10px 4px}#s-asp h3,#s-asp .row,#s-asp .note{margin-left:6px;margin-right:6px}#s-asp table{border-collapse:collapse;margin:8px auto 4px;width:100%;table-layout:fixed}#s-asp td,#s-asp th{height:42px;padding:0;text-align:center;vertical-align:middle;border:1px solid rgba(209,171,116,.22)}
+#s-asp th{border:0}#s-asp td.e{border:0}#s-asp th.d{background:rgba(209,171,116,.12);border:1px solid rgba(209,171,116,.22)}#s-asp thead th{height:30px}#s-asp td.par{background:rgba(120,140,220,.06)}#s-asp td button{all:unset;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;cursor:pointer;border-radius:4px}
+#s-asp td button small{font-size:10px;line-height:1;color:#9aa0b4}#s-asp td.pin button{background:rgba(232,196,106,.28);box-shadow:inset 0 0 0 1.5px #e8c46a}#s-asp td.oos svg{opacity:.6}
 #s-asp .row button.on{background:rgba(209,171,116,.25)}#s-asp .note{font-size:12px;color:#9aa0b4;margin:4px 2px 0}`;document.head.appendChild(st);
  const s=document.createElement('div');s.id='s-asp';s.className='sheet';s.hidden=true;s.setAttribute('role','dialog');s.setAttribute('aria-label','Aspect Grid');
  s.innerHTML='<button class="x" data-close aria-label="Close">×</button><h3>Aspect Grid</h3><div class="row"><button id="aspall"></button><button id="aspclr">Clear Pins</button></div><div id="aspgrid"></div><p class="note">Below the diagonal: tap a square to pin that aspect in the sky (major aspects, Main\u2019s orbs). Above it: parallels and contra-parallels within 1\u00bd\u00b0; tap one to show both planets\u2019 arcs.</p>';
@@ -4500,9 +4501,9 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
  const arcsOn=(a,b)=>IPATH.da.has('p:'+a)&&IPATH.da.has('p:'+b);
  const draw=()=>{if(s.hidden||!K)return;const L=skyAspects(),M={};for(const x of L)M[x.key]=x;const B=ASPB.filter(k=>K.bodies.some(b=>b.k===k)),D={};
   for(const k of B){const b=K.bodies.find(q=>q.k===k);if(b&&b.v)D[k]=pDec(b)}
-  let h=`<table><thead><tr><th></th>${B.map(k=>`<th scope="col">${pIco(k)}</th>`).join('')}</tr></thead><tbody>`;
-  for(let i=0;i<B.length;i++){h+=`<tr><th scope="row">${pIco(B[i])}</th>`;for(let j=0;j<B.length;j++){
-    if(j===i){h+='<td class="d"></td>';continue}
+  let h=`<table><thead><tr>${B.map(k=>`<th scope="col">${pIco(k)}</th>`).join('')}</tr></thead><tbody>`;
+  for(let i=0;i<B.length;i++){h+='<tr>';for(let j=0;j<B.length;j++){
+    if(j===i){h+=`<th scope="row" class="d">${pIco(B[i])}</th>`;continue}   /* the diagonal names the row (bigger squares, Gemini Dec 24) */
     if(j<i){const key=apKey(B[i],B[j]),x=M[key];
      h+=x?`<td class="${APINS.has(key)?'pin':''}${x.oos?' oos':''}"><button data-ak="${key}" aria-pressed="${APINS.has(key)}" aria-label="${B[i]} ${x.A.n} ${B[j]}, orb ${x.o.toFixed(1)} degrees">${aIco(x.A,`rgb(${x.A.c})`)}<small>${x.o.toFixed(0)}°</small></button></td>`:'<td></td>';continue}
     const da=D[B[i]],db=D[B[j]];if(da==null||db==null){h+='<td></td>';continue}
@@ -4528,7 +4529,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='c2447b47c0';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='fa70acf37f';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
