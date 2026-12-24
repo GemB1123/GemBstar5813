@@ -2405,8 +2405,8 @@ let PLN_CPOLY=null;</script>
 const R=Math.PI/180,rad=x=>x*R,deg=x=>x/R,n360=x=>((x%360)+360)%360;
 const D=window.EA_PLN_SKY,E=window.EA_EPH;
 const SIGNS=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
-const GLY={Sun:'☉',Moon:'☽',Mercury:'☿',Venus:'♀',Mars:'♂',Jupiter:'♃',Saturn:'♄',Uranus:'♅',Neptune:'♆'};
-const PCOL={Sun:'#ffd75e',Moon:'#f2ecd8',Mercury:'#d9cfc0',Venus:'#fff3c4',Mars:'#ff9a6a',Jupiter:'#ffe2b0',Saturn:'#f0d08a',Uranus:'#a8e6e6',Neptune:'#8fb0ff'};
+const GLY={Sun:'☉',Moon:'☽',Mercury:'☿',Venus:'♀',Mars:'♂',Jupiter:'♃',Saturn:'♄',Uranus:'♅',Neptune:'♆',Pluto:'♇'};
+const PCOL={Sun:'#ffd75e',Moon:'#f2ecd8',Mercury:'#d9cfc0',Venus:'#fff3c4',Mars:'#ff9a6a',Jupiter:'#ffe2b0',Saturn:'#f0d08a',Uranus:'#a8e6e6',Neptune:'#8fb0ff',Pluto:'#c9b3e8'};
 /* the look, as data (the Device's rule: colors and sizes are editable, never buried in the drawing code) */
 const CFG={
  eclCol:'#e8c25a',equCol:'#4f8fe0',merCol:'#7fbf7a',horCol:'#7fbf7a',gridCol:'#7fbf7a',houseCol:'#e9dcc0',figCol:'rgba(120,150,210,.5)',
@@ -2415,8 +2415,8 @@ const CFG={
  glyCols:['#ec6a5c','#7fc79a','#e3c77c','#7fa6f0'],bandOp:.3,bandHalf:10,lgridCol:'#e8c25a',egridCol:'#4f8fe0',ggridCol:'#c79be8',
  ground:{night:[10,30,14],day:[46,78,42],red:[16,4,4]},   /* green by day and night (Gemini, Nov 13) */
  /* Enlarged planet sizes (radius in pixels), and the diameters (km) for Realistic */
- big:{Sun:15,Moon:15,Venus:8,Jupiter:8.5,Saturn:7.5,Mars:6.5,Mercury:5.5,Uranus:5,Neptune:5},
- km:{Sun:1392700,Moon:3474.8,Mercury:4879,Venus:12104,Mars:6779,Jupiter:139820,Saturn:116460,Uranus:50724,Neptune:49244},
+ big:{Sun:15,Moon:15,Venus:8,Jupiter:8.5,Saturn:7.5,Mars:6.5,Mercury:5.5,Uranus:5,Neptune:5,Pluto:4},
+ km:{Sun:1392700,Moon:3474.8,Mercury:4879,Venus:12104,Mars:6779,Jupiter:139820,Saturn:116460,Uranus:50724,Neptune:49244,Pluto:2376.6},
  houses:[['placidus','Placidus'],['whole','Whole Sign'],['equal','Equal'],['porphyry','Porphyry'],['alcabitius','Alcabitius'],['regio','Regiomontanus'],['campanus','Campanus'],['koch','Koch'],['morinus','Morinus']]};
 const SC=n=>CFG.zodCols[n%4][[0,1,2][n%3]];
 /* the bounds (terms), each sign's five Guides and their lengths in degrees: Egyptian (as in Time Lords) and Ptolemaic (Tetrabiblos I.21) */
@@ -2425,7 +2425,7 @@ const BND={egyptian:[[['Jupiter',6],['Venus',6],['Mercury',8],['Mars',5],['Satur
 /* Decan Guides: Traditional (Chaldean faces from Mars at 0 Aries), Traditional By Element (the traditional Guides of the
    sign and the next two of its element, e.g. Scorpio Mars, Jupiter, Moon), Modern (the same with modern Guides: Pluto, Neptune, Moon) */
 const CHALD=['Saturn','Jupiter','Mars','Sun','Venus','Mercury','Moon'],TGUIDE=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'],
- MGUIDE=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Pluto','Jupiter','Saturn','Uranus','Neptune'];
+ MGUIDE=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Pluto','Jupiter','Saturn','Uranus','Neptune','Pluto'];   /* Pluto as a marked point (Gemini, Dec 24): too faint to see, but in the grid and aspects */
 const decGuide=(sg,d)=>ST.decgm==='trad'?CHALD[(2+sg*3+d)%7]:(ST.decgm==='mod'?MGUIDE:TGUIDE)[(sg+4*d)%12];
 /* the Declination Rainbow's colors, top band to bottom (AstroGraphs), and the sign pairs of each band */
 const DCOL=['#e4574f','#ee9a3c','#e9d24a','#5fbf73','#4f8fe0','#8a63cf'],DPRS=[[2,3],[1,4],[0,5],[11,6],[10,7],[9,8]];
@@ -2487,7 +2487,7 @@ function planets(jd){const d=jd-2451543.5,ws=282.9404+4.70935e-5*d,es=0.016709-1
  return out}
 /* NASA JPL DE441 (Nov 12): the shared ephemeris (../ephemeris/jpl.js) gives the Sun, Moon, and planets, topocentric and apparent, for any date from about
    13,000 BCE to 17,000 CE. Each century of data is fetched only when the sky shows it; until it arrives, the core math above stands in. */
-const JPL=window.EA_JPL||null,JNAMES=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'];
+const JPL=window.EA_JPL||null,JNAMES=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];   /* Pluto as a marked point (Gemini, Dec 24): too faint to see, but in the grid and aspects */
 if(JPL){JPL.config.bases=['../ephemeris/de441/'];JPL.onLoad(()=>{K=null})}
 let JPLwant=null;
 function jplBodies(jd){if(!JPL)return null;const topo={lat:ST.lat,lon:ST.lon},o={topo,speed:false};let S;
@@ -2586,6 +2586,7 @@ function camera(){if(ST.ctr&&!ST.track&&K){const b=K.bodies.find(x=>x.k===ST.ctr
  const sf=ST.cam==='user'&&ST.track,r=col(M,0),u=col(M,1),f=col(M,2).map(x=>sf?x:-x),c=Math.cos(t),s=Math.sin(t);
  return {r:r.map((x,i)=>c*x-s*u[i]),u:r.map((x,i)=>s*x+c*u[i]),f,S:stereo(),F:stereo()?(H/2)/(2*Math.tan(rad(fovNow()/4))):(H/2)/Math.tan(rad(fovNow()/2))}}
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function projU(v){const C=CAM,z=dot(v,C.f);if(C.S){const k=2/Math.max(1e-4,1+z);return [W/2+C.F*dot(v,C.r)*k,H/2-C.F*dot(v,C.u)*k,z]}return proj(v)}
 function proj(v){const C=CAM,z=dot(v,C.f);if(C.S){if(z<-0.5)return null;const k=2/(1+z);return [W/2+C.F*dot(v,C.r)*k,H/2-C.F*dot(v,C.u)*k,z]}if(z<0.05)return null;return [W/2+C.F*dot(v,C.r)/z,H/2-C.F*dot(v,C.u)/z,z]}
 const azAlt=v=>[n360(deg(Math.atan2(v[0],v[1]))),deg(Math.asin(Math.max(-1,Math.min(1,v[2]))))];
 const dirName=az=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(az/22.5)%16];
@@ -2658,12 +2659,13 @@ function drawAsp(g,fade){const sel=typeof ISEL!=='undefined'&&ISEL&&ISEL.t==='p'
  for(const x of L){const pin=APINS.has(x.key);if(!pin){if(!ST.asp)continue;if(sel&&x.a.k!==sel&&x.b.k!==sel)continue}
   const w=pin?3.2:3.2*(.35+.65*Math.pow(x.t,1.5))*(x.oos?.55:1),dim=!pin&&pinned?.4:1;
   /* a straight line on the screen, planet to planet through space (Gemini, Dec 23: a great circle between two planets near the ecliptic just traced the ecliptic) */
-  let pa=proj(x.a.v),pb=proj(x.b.v);if(!pa&&!pb)continue;
-  if(!pa||!pb){/* one planet behind the view: aim the line from the visible one toward it, off the screen's edge */
-   const [v0,v1]=pa?[x.a.v,x.b.v]:[x.b.v,x.a.v],p0=pa||pb,ang=Math.acos(Math.max(-1,Math.min(1,dot(v0,v1))));let q=null;
-   for(let f=.5;f>.01;f*=.7){const sa=Math.sin((1-f)*ang)/Math.sin(ang),sb=Math.sin(f*ang)/Math.sin(ang),p=proj([v0[0]*sa+v1[0]*sb,v0[1]*sa+v1[1]*sb,v0[2]*sa+v1[2]*sb]);if(p){q=p;break}}
-   if(!q)continue;const dx=q[0]-p0[0],dy=q[1]-p0[1],m=Math.hypot(dx,dy)||1,far=[p0[0]+dx/m*2*(W+H),p0[1]+dy/m*2*(W+H)];if(pa)pb=far;else pa=far}
-  if(Math.abs(pa[0]-pb[0])+Math.abs(pa[1]-pb[1])>6*(W+H))continue;
+  /* both ends on the same unclipped map (Gemini, Dec 24: lines went astray when a planet was off the screen's edge); a far end is
+     brought in along the line so the canvas never draws a runaway segment */
+  let pa=projU(x.a.v),pb=projU(x.b.v);if(!pa||!pb)continue;
+  {const mx=W*.35,my=H*.25,inV=q=>q[0]>-mx&&q[0]<W+mx&&q[1]>-my&&q[1]<H+my;if(!inV(pa)&&!inV(pb))continue}   /* a line shows only while one of its planets is on or near the screen */
+  {const R=4*(W+H),cx=W/2,cy=H/2,fit=(p,q)=>{const d=Math.hypot(p[0]-cx,p[1]-cy);if(d<=R)return p;const dx=p[0]-q[0],dy=p[1]-q[1],L=Math.hypot(dx,dy)||1;
+    /* walk from q toward p until R from the center */let lo=0,hi=L;for(let n=0;n<30;n++){const m=(lo+hi)/2,X=q[0]+dx/L*m,Y=q[1]+dy/L*m;if(Math.hypot(X-cx,Y-cy)>R)hi=m;else lo=m}return [q[0]+dx/L*lo,q[1]+dy/L*lo]};
+   const da=Math.hypot(pa[0]-cx,pa[1]-cy),db=Math.hypot(pb[0]-cx,pb[1]-cy);if(da>R&&db>R)continue;if(da>R)pa=fit(pa,pb);if(db>R)pb=fit(pb,pa)}
   g.save();g.lineCap='round';for(const [m,al] of [[3,.10],[1.7,.22],[1,.9]]){g.strokeStyle=`rgba(${x.A.c},${(al*fade*dim).toFixed(3)})`;g.lineWidth=w*m;g.beginPath();g.moveTo(pa[0],pa[1]);g.lineTo(pb[0],pb[1]);g.stroke()}g.restore()}}
 function drawBody(g,b,p,r){const sun=K.bodies.find(x=>x.k==='Sun');let L=[0,0,1];
  if(b.k!=='Sun'){const t=sun.v.map((x,i)=>x-dot(sun.v,b.v)*b.v[i]);let sx=dot(t,CAM.r),sy=dot(t,CAM.u);const m=Math.hypot(sx,sy)||1;sx/=m;sy/=m;const i=rad(b.ph||0);L=[Math.sin(i)*sx,Math.sin(i)*sy,Math.cos(i)]}
@@ -3094,8 +3096,8 @@ setInterval(()=>{for(const id of SHEETS.concat(['info','plist','alist'])){const 
    evening, magnitude, distance, size, heliocentric position, and today's rise, top, and set.
    Stars: catalog numbers, constellation, the same positions, elongation, morning or evening, magnitude, distance, spectral type,
    and today's rise, top, and set. Positions come from NASA JPL DE441 (EA_JPL); stars are the Planetarium's catalog. */
-const IRKM={Sun:695700,Moon:1737.4,Mercury:2439.7,Venus:6051.8,Mars:3389.5,Jupiter:69911,Saturn:58232,Uranus:25362,Neptune:24622};
-const IAU=149597870.7,ISPD={Mercury:1.2,Venus:1.1,Mars:.5,Jupiter:.08,Saturn:.033,Uranus:.012,Neptune:.006};
+const IRKM={Sun:695700,Moon:1737.4,Mercury:2439.7,Venus:6051.8,Mars:3389.5,Jupiter:69911,Saturn:58232,Uranus:25362,Neptune:24622,Pluto:1188.3};
+const IAU=149597870.7,ISPD={Mercury:1.2,Venus:1.1,Mars:.5,Jupiter:.08,Saturn:.033,Uranus:.012,Neptune:.006,Pluto:.004};
 /* every quantity is padded to a fixed width (figure spaces, the width of a digit) so columns line up (Gemini, Nov 17, all apps) */
 const FSP='\u2007',iPad=(n,w)=>String(n).padStart(w,FSP);
 const iDMS=(x,sg,w=2)=>{const s=x<0?'−':sg?'+':'',t=Math.round(Math.abs(x)*60);return iPad(s+Math.floor(t/60),w+(s?1:0))+'°'+String(t%60).padStart(2,'0')+'′'};
@@ -3117,7 +3119,7 @@ function iMag(k,r,d,R,i,lon,lat,jd){const lg=5*Math.log10(Math.max(1e-9,r*d));
   case 'Mercury':return -0.42+lg+0.0380*i-0.000273*i*i+0.000002*i**3;case 'Venus':return -4.40+lg+0.0009*i+0.000239*i*i-0.00000065*i**3;
   case 'Mars':return -1.52+lg+0.016*i;case 'Jupiter':return -9.40+lg+0.005*i;
   case 'Saturn':{const T=(jd-2451545)/36525,ii=rad(28.075216-0.012998*T),Om=rad(169.508470+1.394681*T),la=rad(lon),be=rad(lat),sB=Math.abs(Math.sin(ii)*Math.cos(be)*Math.sin(la-Om)-Math.cos(ii)*Math.sin(be));return -8.88+lg-2.60*sB+1.25*sB*sB}
-  case 'Uranus':return -7.19+lg;case 'Neptune':return -6.87+lg;default:return lg}}
+  case 'Uranus':return -7.19+lg;case 'Neptune':return -6.87+lg;case 'Pluto':return -1.01+lg;default:return lg}}
 /* average magnitude and distance from the Earth, sampled over 60 years with the core's planet math (as the Planetarium does) */
 const IAVG={};function iAvg(k){if(IAVG[k])return IAVG[k];const n=720,st=60*365.25/n;let m=0,dd=0;
  for(let j=0;j<n;j++){const jd=2451545+j*st,P=planets(jd)[k],dd0=jd-2451543.5,h=helio(k.toLowerCase(),dd0),r=Math.hypot(h[0],h[1],h[2]);m+=iMag(k,r,P.dist,1,P.ph,P.lon,P.lat,jd);dd+=P.dist}
@@ -4490,6 +4492,8 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 /* MILKY WAY lives in the Sky menu now (Gemini, Dec 23), so the Orion row has room for Aspects */
 {const mw=$('s-mw'),sk=$('s-sky');if(mw&&sk){const cap=document.createElement('div');cap.className='cap';cap.textContent='MILKY WAY';sk.appendChild(cap);
  for(const el of [...mw.children])if(!el.matches('[data-close],h3'))sk.appendChild(el)}}
+/* STARGAZER PARALLELS GRID HOOK (Galileo, Dec 24, shared stargazing.js): a highlighted pair shows both planets' diurnal arcs; [] clears them */
+{let SGA=[];window.EA_STG_ARCS=keys=>{for(const k of SGA)IPATH.da.delete('p:'+k);SGA=[];for(const k of keys||[])if(ASPB.includes(k)&&!IPATH.da.has('p:'+k)){IPATH.da.set('p:'+k,{t:'p',k});SGA.push(k)}K=null}}
 
 })();</script>
 
@@ -4497,7 +4501,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='1da2836db6';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='ccfbbfe8c8';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
