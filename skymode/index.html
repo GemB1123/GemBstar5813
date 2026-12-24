@@ -131,7 +131,7 @@ body.camon #snapchip{top:calc(env(safe-area-inset-top) + 50px)}
 body.chartview #globe{display:none}body.globeon #snapchip{max-width:calc(100% - min(52vw,240px) - 30px)}body.globeon #snapchip span{max-width:30vw}
 body.camon #globe{top:calc(env(safe-area-inset-top) + 112px)}
 @media (orientation:landscape) and (max-height:520px){#globe{width:min(30vh,170px);right:auto;left:62px;top:calc(env(safe-area-inset-top) + 58px)!important}}
-#chhead{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 6px);text-align:center;z-index:2;color:#d1ab74;pointer-events:none}#chhead{transition:opacity .2s}body.chartview.eawz #chhead{opacity:0}
+#chhead{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 6px);text-align:center;z-index:2;color:#d1ab74;pointer-events:none}#chhead{transition:opacity .2s}body.chartview.eawz #chhead{opacity:1}
 #chhead[hidden]{display:none}#chhead button{pointer-events:auto}
 #chhead .cht{display:flex;align-items:center;justify-content:center;gap:4px;font-size:17px}#chhead .cht b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chhead .chstar{min-height:32px;width:32px;padding:0;border:0;background:none;font-size:21px;color:var(--gold)}#chhead .chstar[aria-pressed="true"]{color:#ffd24a;text-shadow:0 0 8px rgba(255,210,74,.6)}
@@ -3658,7 +3658,8 @@ const CHAS=['major','minor','sym'],CHAN={major:'Major aspects',minor:'Minor aspe
 let CHCT=null,CHCC=null;function chCenterHit(ev){if(CHO.style!=='basic'||!CHCC)return false;return Math.hypot(ev.clientX-CHCC[0],ev.clientY-CHCC[1])<=CHCC[2]}
 function chCenterTap(){CHO.asp=CHAS[(CHAS.indexOf(CHO.asp)+1)%3];CHE.key='';chSave();if(typeof chCenterUI==='function')chCenterUI();say(CHAN[CHO.asp],1600)}
 function chCenterDbl(){CHO.earth=CHEA[(CHEA.indexOf(CHO.earth)+1)%3];CHE.key='';chSave();if(typeof chCenterUI==='function')chCenterUI();say(CHEN[CHO.earth],1600)}
-let CHDT=0;function chartTap(ev){if(chCenterHit(ev)){if(CHCT){clearTimeout(CHCT);CHCT=null;chCenterDbl()}else CHCT=setTimeout(()=>{CHCT=null;chCenterTap()},260);return}
+let CHDT=0;function chartTap(ev){if(CHZ.s>1.02&&chCenterHit(ev)){const t=performance.now();if(t-CHDT<320){CHDT=0;if(CHCT){clearTimeout(CHCT);CHCT=null}chReset();return}CHDT=t}
+ if(chCenterHit(ev)){if(CHCT){clearTimeout(CHCT);CHCT=null;chCenterDbl()}else CHCT=setTimeout(()=>{CHCT=null;chCenterTap()},260);return}
  const t=performance.now();if(CHO.style==='basic'&&t-CHDT<320){CHDT=0;chReset();return}CHDT=t;let best=null,bd=26;for(const [k,x,y] of CHHIT){const d=Math.hypot(x-ev.clientX,y-ev.clientY);if(d<bd){bd=d;best=k}}if(best){if(CHO.style==='basic'){ISEL=null;chInfo(best)}else infoShow({t:'p',k:best})}else{CHI.k=null;infoClose()}}
 function chView(v){if(v!==ST.view){CHI.k=null;if(typeof infoClose==='function')infoClose()}ST.view=v;if(v!=='chart')document.body.classList.remove('eawz');$('chbtn').setAttribute('aria-pressed',v==='chart');document.body.classList.toggle('chartview',v==='chart');$('chhead').hidden=v!=='chart';CHHK='';if(v==='chart')say('Chart. Tap the wheel button to go back to the sky; hold it for Charts.',3500)}
 function chAtV(A){const v=CHO.at[A.key];return v===undefined?(A.on?A.orb:false):v}
@@ -3716,6 +3717,9 @@ function drawSimple(g){const top=CHTOP(),bot=CHBOT(),LY=CHLAY(),S0=LY.S0,S=S0*CH
  CHCC=[cx,cy,70*u];
  /* a pinch-zoomed wheel grows over the chart text as the top layer (Gemini, Nov 15, all apps): the header fades while zoomed */
  document.body.classList.toggle('eawz',CHZ.s>1.02);
+ /* THE LABEL ZOOMS WITH THE WHEEL (Gemini, Dec 24: "label connected to chart for zoom", for reading it): the label scales and pans about the
+    same point as the wheel, so a pinch enlarges both together; a double tap anywhere returns both to the normal fit */
+ {const hd=$('chhead');if(hd){if(CHZ.s>1.02){const r0=hd.offsetLeft,t0=hd.offsetTop;hd.style.transformOrigin=`${W/2-r0}px ${LY.cy-t0}px`;hd.style.transform=`translate(${CHZ.x}px,${CHZ.y}px) scale(${CHZ.s})`}else if(hd.style.transform){hd.style.transform='';hd.style.transformOrigin=''}}}
  CHHIT=[];if(!MW)for(const b of chVis(jd)){const [x,y]=XY(n360(b.lon-z),160);CHHIT.push([b.k,x,y])}
  /* house cusps take a tap too, on the house ring (Gemini, Dec 20: Leo's info boxes in Chart mode) */
  if(!MW&&cus&&!(ST.hsys==='whole'||ST.hsys==='natural'))for(let i=1;i<=12;i++){const [x,y]=XY(cus[i],184);CHHIT.push(['C'+i,x,y])}
@@ -4453,20 +4457,35 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 {const AP={conj:'<circle cx="-2" cy="2.2" r="3.2"/><path d="M0.3 -0.1 L5.5 -5.5"/>',opp:'<circle cx="-4.5" cy="4.5" r="2.4"/><circle cx="4.5" cy="-4.5" r="2.4"/><path d="M-2.8 2.8 L2.8 -2.8"/>',sq:'<rect x="-5" y="-5" width="10" height="10"/>',tri:'<path d="M0 -6 L6.2 5 L-6.2 5 Z"/>',sext:'<path d="M0 -6.5 L0 6.5 M-5.6 -3.25 L5.6 3.25 M-5.6 3.25 L5.6 -3.25"/>'};   /* Main's aspSvg shapes */
  const aIco=(A,col)=>`<svg viewBox="-8 -8 16 16" width="20" height="20" aria-hidden="true"><g fill="none" stroke="${col}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${AP[A.k]}</g></svg>`;
  const pIco=k=>{const G=PLG[k];return G?`<svg viewBox="-16 -16 32 32" width="22" height="22" aria-hidden="true"><g fill="none" stroke="#e8c46a" color="#e8c46a" stroke-linecap="round" stroke-linejoin="round">${G.replace('stroke-width="6"','stroke-width="9"')}</g></svg>`:k.slice(0,2)};
- const st=document.createElement('style');st.textContent=`#s-asp table{border-collapse:collapse;margin:8px auto 4px}#s-asp td,#s-asp th{width:32px;height:34px;padding:0;text-align:center;vertical-align:middle;border:1px solid rgba(209,171,116,.22)}
-#s-asp th{border:0}#s-asp td.e{border:0}#s-asp td button{all:unset;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;cursor:pointer;border-radius:4px}
+ const st=document.createElement('style');st.textContent=`#s-asp table{border-collapse:collapse;margin:8px auto 4px}#s-asp td,#s-asp th{width:30px;height:33px;padding:0;text-align:center;vertical-align:middle;border:1px solid rgba(209,171,116,.22)}
+#s-asp th{border:0}#s-asp td.e{border:0}#s-asp td.d{background:rgba(209,171,116,.08)}#s-asp td.par{background:rgba(120,140,220,.06)}#s-asp td button{all:unset;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;cursor:pointer;border-radius:4px}
 #s-asp td button small{font-size:9px;line-height:1;color:#9aa0b4}#s-asp td.pin button{background:rgba(232,196,106,.28);box-shadow:inset 0 0 0 1.5px #e8c46a}#s-asp td.oos svg{opacity:.6}
 #s-asp .row button.on{background:rgba(209,171,116,.25)}#s-asp .note{font-size:12px;color:#9aa0b4;margin:4px 2px 0}`;document.head.appendChild(st);
  const s=document.createElement('div');s.id='s-asp';s.className='sheet';s.hidden=true;s.setAttribute('role','dialog');s.setAttribute('aria-label','Aspect Grid');
- s.innerHTML='<button class="x" data-close aria-label="Close">×</button><h3>Aspect Grid</h3><div class="row"><button id="aspall"></button><button id="aspclr">Clear Pins</button></div><div id="aspgrid"></div><p class="note">Tap a square to pin that aspect in the sky. Major aspects, Main\u2019s orbs.</p>';
+ s.innerHTML='<button class="x" data-close aria-label="Close">×</button><h3>Aspect Grid</h3><div class="row"><button id="aspall"></button><button id="aspclr">Clear Pins</button></div><div id="aspgrid"></div><p class="note">Below the diagonal: tap a square to pin that aspect in the sky (major aspects, Main\u2019s orbs). Above it: parallels and contra-parallels within 1\u00bd\u00b0; tap one to show both planets\u2019 arcs.</p>';
  $('s-plan').insertAdjacentElement('afterend',s);SHEETS.push('s-asp');s.querySelector('[data-close]').onclick=closeSheets;
- const draw=()=>{if(s.hidden||!K)return;const L=skyAspects(),M={};for(const x of L)M[x.key]=x;const B=ASPB.filter(k=>K.bodies.some(b=>b.k===k));
-  let h='<table><tbody>';for(let i=1;i<B.length;i++){h+=`<tr><th scope="row">${pIco(B[i])}</th>`;for(let j=0;j<i;j++){const key=apKey(B[i],B[j]),x=M[key];
-    h+=x?`<td class="${APINS.has(key)?'pin':''}${x.oos?' oos':''}"><button data-ak="${key}" aria-pressed="${APINS.has(key)}" aria-label="${B[i]} ${x.A.n} ${B[j]}, orb ${x.o.toFixed(1)} degrees">${aIco(x.A,`rgb(${x.A.c})`)}<small>${x.o.toFixed(0)}°</small></button></td>`:'<td></td>'}
-   h+='</tr>'}h+=`<tr><th></th>${B.slice(0,-1).map(k=>`<th scope="col">${pIco(k)}</th>`).join('')}</tr></tbody></table>`;$('aspgrid').innerHTML=h;
+ /* PARALLELS (Gemini, Dec 24): right of the diagonal, declinations within 1½°; parallel (same side) gold, contra-parallel (opposite sides) red.
+    Tapping one shows both planets' diurnal arcs (their circles of declination), each in its own color. Planets across the TOP. */
+ const PO=1.5,pDec=b=>{const P=K.v(0,90),v=b.v;return deg(Math.asin(Math.max(-1,Math.min(1,v[0]*P[0]+v[1]*P[1]+v[2]*P[2]))))};
+ const parIco=(contra,col)=>`<svg viewBox="-8 -8 16 16" width="20" height="20" aria-hidden="true"><g fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round"><path d="M-2.5 -6V6M2.5 -6V6${contra?'M-6 0H6':''}"/></g></svg>`;
+ const arcsOn=(a,b)=>IPATH.da.has('p:'+a)&&IPATH.da.has('p:'+b);
+ const draw=()=>{if(s.hidden||!K)return;const L=skyAspects(),M={};for(const x of L)M[x.key]=x;const B=ASPB.filter(k=>K.bodies.some(b=>b.k===k)),D={};
+  for(const k of B){const b=K.bodies.find(q=>q.k===k);if(b&&b.v)D[k]=pDec(b)}
+  let h=`<table><thead><tr><th></th>${B.map(k=>`<th scope="col">${pIco(k)}</th>`).join('')}</tr></thead><tbody>`;
+  for(let i=0;i<B.length;i++){h+=`<tr><th scope="row">${pIco(B[i])}</th>`;for(let j=0;j<B.length;j++){
+    if(j===i){h+='<td class="d"></td>';continue}
+    if(j<i){const key=apKey(B[i],B[j]),x=M[key];
+     h+=x?`<td class="${APINS.has(key)?'pin':''}${x.oos?' oos':''}"><button data-ak="${key}" aria-pressed="${APINS.has(key)}" aria-label="${B[i]} ${x.A.n} ${B[j]}, orb ${x.o.toFixed(1)} degrees">${aIco(x.A,`rgb(${x.A.c})`)}<small>${x.o.toFixed(0)}°</small></button></td>`:'<td></td>';continue}
+    const da=D[B[i]],db=D[B[j]];if(da==null||db==null){h+='<td></td>';continue}
+    const op=Math.abs(da-db),oc=Math.abs(da+db),contra=oc<op,o=Math.min(op,oc);
+    if(o>PO){h+='<td></td>';continue}const on=arcsOn(B[i],B[j]);
+    h+=`<td class="par${on?' pin':''}"><button data-pp="${B[i]}|${B[j]}" aria-pressed="${on}" aria-label="${B[i]} ${contra?'contra-parallel':'parallel'} ${B[j]}, orb ${o.toFixed(1)} degrees">${parIco(contra,contra?'rgb(204,90,78)':'rgb(232,196,106)')}<small>${o.toFixed(1)}°</small></button></td>`}
+   h+='</tr>'}h+='</tbody></table>';$('aspgrid').innerHTML=h;
   $('aspall').textContent=ST.asp?'Hide All Aspects':'Show All Aspects';$('aspall').classList.toggle('on',!!ST.asp)};
- s.addEventListener('click',e=>{const b=e.target.closest('[data-ak]');if(b){const k=b.dataset.ak;APINS.has(k)?APINS.delete(k):APINS.add(k);apSave();K=null;draw();return}
-  if(e.target.id==='aspall'){ST.asp=!ST.asp;if(ST.asp&&!ST.planets)ST.planets=true;save();sync();draw();return}if(e.target.id==='aspclr'){APINS.clear();apSave();draw()}});
+ s.addEventListener('click',e=>{const b=e.target.closest('[data-ak]');if(b){const k=b.dataset.ak;APINS.has(k)?APINS.delete(k):APINS.add(k);apSave();K=null;setTimeout(draw,80);return}
+  const pb=e.target.closest('[data-pp]');if(pb){const [a,c]=pb.dataset.pp.split('|'),on=arcsOn(a,c);
+   for(const k of [a,c]){if(on)IPATH.da.delete('p:'+k);else IPATH.da.set('p:'+k,{t:'p',k})}K=null;setTimeout(draw,80);return}
+  if(e.target.id==='aspall'){ST.asp=!ST.asp;if(ST.asp&&!ST.planets)ST.planets=true;save();sync();draw();return}if(e.target.id==='aspclr'){APINS.clear();apSave();for(const k of ASPB)IPATH.da.delete('p:'+k);K=null;setTimeout(draw,80)}});
  new MutationObserver(()=>{if(!s.hidden)draw()}).observe(s,{attributes:true,attributeFilter:['hidden']});setInterval(draw,3000)}
 /* MILKY WAY lives in the Sky menu now (Gemini, Dec 23), so the Orion row has room for Aspects */
 {const mw=$('s-mw'),sk=$('s-sky');if(mw&&sk){const cap=document.createElement('div');cap.className='cap';cap.textContent='MILKY WAY';sk.appendChild(cap);
@@ -4478,7 +4497,7 @@ $('start').addEventListener('click',()=>$('start').classList.remove('stglow'));
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='d6fbc32b1b';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='1da2836db6';let at=0,touched=false,ready=false;addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
