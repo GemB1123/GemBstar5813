@@ -4879,6 +4879,29 @@ function xmasDraw(g){if(!XM||!K)return;const now=performance.now(),P=k=>{const i
    g.fillStyle='#ffd75e';g.strokeStyle='#fff3c4';g.lineWidth=1.5;g.beginPath();for(let k=0;k<10;k++){const r=k%2?R0*.42:R0,a=-Math.PI/2+k*Math.PI/5;g.lineTo(pp[0]+r*Math.cos(a),pp[1]+r*Math.sin(a))}g.closePath();g.fill();g.stroke()}}
  g.restore()}
 window.__xmas={start:()=>xmasStart(),tree:()=>xmasTree(),pos:k=>{const i=XMS[k];return K&&K.stars[i]?proj(K.stars[i]):null}};
+/* LATITUDE AND LONGITUDE ROLLERS (Gemini, Dec 24: "I wasn't able to travel to the North Pole"): a small Lat / Lon button in the
+   Location menu opens degrees | minutes | seconds | N/S and E/W rollers; Go takes you there. The place's clock uses the time zone
+   of its longitude (whole hours from Greenwich). Same idea as the Observatory's D M S fields (Galileo, Device PR 568). */
+{const st=document.createElement('style');st.textContent=`#llb{margin-top:8px;min-height:34px;padding:0 12px;font-size:13px;background:none;border:1px solid rgba(209,171,116,.45);color:#d1ab74;border-radius:17px}
+#llblk[hidden]{display:none}#llblk .llc{font-size:12px;color:#a9b0c8;margin:8px 0 0}#llblk .drrow .drumw:last-child{flex:.8}#llgo{width:100%;margin-top:6px;min-height:44px;background:#d1ab74;color:#0a0c16;font-weight:700;border:none;border-radius:22px}`;document.head.appendChild(st);
+ const b=document.createElement('button');b.id='llb';b.type='button';b.textContent='Lat / Lon';b.setAttribute('aria-expanded','false');
+ const k=document.createElement('div');k.id='llblk';k.hidden=true;k.innerHTML='<p class="llc">LATITUDE</p><div class="drrow" id="llr1"></div><p class="llc">LONGITUDE</p><div class="drrow" id="llr2"></div><button type="button" id="llgo">Go</button>';
+ $('ptlocb').insertAdjacentElement('afterend',b);b.insertAdjacentElement('afterend',k);
+ const split=x=>{const a=Math.abs(x);let d=Math.floor(a),m=Math.floor((a-d)*60),s=Math.round(((a-d)*60-m)*60);if(s===60){s=0;m++}if(m===60){m=0;d++}return {d,m,s,neg:x<0}};
+ const LL={lat:split(ST.lat),lon:split(ST.lon)};
+ const num=(n,pad)=>{const a=[];for(let i=0;i<=n;i++)a.push([String(i),pad?String(i).padStart(2,'0'):String(i)]);return a};
+ const mk=(row,key,max,hem)=>{const ph=[0,1,2,3].map(()=>{const i=document.createElement('i');i.hidden=true;$(row).appendChild(i);return i});
+  drum(ph[0],num(max).map(([v,n])=>[v,n+'°']),()=>String(LL[key].d),v=>{LL[key].d=+v},key==='lat'?'Latitude degrees':'Longitude degrees');
+  drum(ph[1],num(59,1).map(([v,n])=>[v,n+'′']),()=>String(LL[key].m),v=>{LL[key].m=+v},'Minutes');
+  drum(ph[2],num(59,1).map(([v,n])=>[v,n+'″']),()=>String(LL[key].s),v=>{LL[key].s=+v},'Seconds');
+  drum(ph[3],[['0',hem[0]],['1',hem[1]]],()=>LL[key].neg?'1':'0',v=>{LL[key].neg=v==='1'},key==='lat'?'North or south':'East or west')};
+ mk('llr1','lat',90,['N','S']);mk('llr2','lon',180,['E','W']);
+ b.onclick=()=>{const open=k.hidden;if(open){LL.lat=split(ST.lat);LL.lon=split(ST.lon)}k.hidden=!open;b.setAttribute('aria-expanded',open);if(open)setTimeout(()=>{drumSync();k.scrollIntoView({block:'nearest'})},60)};
+ $('llgo').onclick=()=>{const val=q=>Math.min(q.max,q.d+q.m/60+q.s/3600)*(q.neg?-1:1);let lat=val({...LL.lat,max:90}),lon=val({...LL.lon,max:180});lat=Math.max(-89.999,Math.min(89.999,lat));
+  const f=(q,max,h)=>{const d=Math.min(max,q.d),z=d===max;return `${d}°${String(z?0:q.m).padStart(2,'0')}′${String(z?0:q.s).padStart(2,'0')}″ ${h[q.neg?1:0]}`};
+  const name=Math.abs(lat)>89.99?(lat>0?'North Pole':'South Pole'):`${f(LL.lat,90,'NS')}, ${f(LL.lon,180,'EW')}`;
+  const o=Math.round(lon/15),tz=o===0?'Etc/GMT':`Etc/GMT${o>0?'-':'+'}${Math.abs(o)}`;   /* Etc/GMT signs run backward */
+  setPlace(name,lat,lon,tz);k.hidden=true;b.setAttribute('aria-expanded','false');closeSheets();say('Now at '+name+'.',2500)}}
 
 })();</script>
 
@@ -4886,7 +4909,7 @@ window.__xmas={start:()=>xmasStart(),tree:()=>xmasTree(),pos:k=>{const i=XMS[k];
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='b113fb9651';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='d9e437ad60';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
