@@ -2587,8 +2587,9 @@ let K=null,lastSky=0,CAM=null;
 /* the zoom is set on the screen's short side, as Stellarium does (Gemini, Nov 13: start at 40°, like Stellarium's opening view) */
 /* the projection (Gemini, Nov 13): stereographic by default, as in Stellarium (shapes stay true, wide views stay graceful);
    gnomonic (perspective, straight great circles) when chosen, and always while the camera is on, so the sky matches the lens */
-const stereo=()=>!ST.cam&&ST.proj==='stereo';
-function fovNow(){if(!ST.cam){const f=stereo()?ST.fov:Math.min(100,ST.fov);if(H<W)return f;return stereo()?4*deg(Math.atan(Math.tan(rad(f/4))*H/Math.max(1,W))):2*deg(Math.atan(Math.tan(rad(f/2))*H/Math.max(1,W)))}const t=Math.tan(rad(ST.camFov/2));return H>=W?ST.camFov:2*deg(Math.atan(t*H/W))}
+const stereo=()=>(typeof XM!=='undefined'&&XM)?true:!ST.cam&&ST.proj==='stereo';
+function fovNow(){if(!ST.cam||(typeof XM!=='undefined'&&XM)){   /* the Christmas story keeps its own wide view even with the camera on (Gemini, Dec 25) */
+ const f=stereo()?ST.fov:Math.min(100,ST.fov);if(H<W)return f;return stereo()?4*deg(Math.atan(Math.tan(rad(f/4))*H/Math.max(1,W))):2*deg(Math.atan(Math.tan(rad(f/2))*H/Math.max(1,W)))}const t=Math.tan(rad(ST.camFov/2));return H>=W?ST.camFov:2*deg(Math.atan(t*H/W))}
 /* the screen's turn (landscape) applies to the sensors' frame only: the drag view is already in screen terms, so turning it too
    showed the sky sideways or upside down after a drag in landscape (Gemini's bug, Nov 13) */
 /* Center (Gemini, Nov 26): keep one planet in the middle of the screen while the Time Machine moves; dragging or phone tracking lets go */
@@ -2644,7 +2645,7 @@ const PGI={};function pglyph(k){if(PGI[k]!==undefined)return PGI[k];PGI[k]=null;
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-16 -16 32 32"><g fill="none" stroke="#04060f" color="#04060f" stroke-opacity=".85" stroke-linecap="round" stroke-linejoin="round">${w(15)}</g><g fill="none" stroke="#e8c46a" color="#e8c46a" stroke-linecap="round" stroke-linejoin="round">${w(10)}</g></svg>`;
  const im=new Image();im.onload=()=>{PGI[k]=im};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);return null}
 /* grows when zooming in, shrinks when zooming out (Gemini, Nov 13); 1 at the startup zoom */
-const zsc=(lo,hi)=>Math.max(lo,Math.min(hi,40/Math.max(1,ST.cam?ST.camFov*.6:ST.fov)));
+const zsc=(lo,hi)=>Math.max(lo,Math.min(hi,40/Math.max(1,ST.cam&&!(typeof XM!=='undefined'&&XM)?ST.camFov*.6:ST.fov)));
 function bodyR(b){if(ST.psize==='real')return Math.max(b.k==='Sun'||b.k==='Moon'?2:1.2,CAM.F*Math.tan(b.ang/2));return CFG.big[b.k]*(ST.psize==='small'?.55:1)*(W<500?.9:1)*Math.pow(zsc(.35,12),.85)}
 /* Saturn's rings (Gemini, Nov 26): the Device's ring texture, tilted by Saturn's pole as seen from here; back half behind the globe, front half over it */
 const SRING={};function ringTex(){if(SRING.st)return SRING.ok?SRING:null;SRING.st=1;const src=(window.APP_PTEX||{}).rings;if(!src)return null;const im=new Image();
@@ -4927,7 +4928,7 @@ window.addEventListener('message',e=>{if(e.data==='sacredhoop-close')hoopClose()
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='b808c4e7fb';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='5db59f62d8';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
