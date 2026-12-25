@@ -3043,7 +3043,7 @@ async function camOn(mode){if(!navigator.mediaDevices||!navigator.mediaDevices.g
 function camOff(){if(REC.on)recStop();if(STREAM)STREAM.getTracks().forEach(t=>t.stop());STREAM=null;vid.srcObject=null;vid.hidden=true;ST.cam=null;document.body.classList.remove('camon','teach');applyMix();sync()}
 /* photos and video: the camera picture (cropped to fill, as on screen) with the sky drawn over it, onto one canvas */
 const REC={on:false,snap:false,cv:null,mr:null,chunks:[]};
-function compose(){if(!REC.cv)REC.cv=document.createElement('canvas');const c=REC.cv,w=cv.width,h=cv.height;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');
+function compose(){if(!REC.cv){REC.cv=document.createElement('canvas');REC.cv.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';document.body.appendChild(REC.cv)}/* iPhone Safari stops sending frames from a canvas that is not in the page or that changes size, so the recording froze (Dec 25): keep it in the page and keep one size while recording */const c=REC.cv,w=cv.width,h=cv.height;if(!REC.on&&(c.width!==w||c.height!==h)){c.width=w;c.height=h}const g=c.getContext('2d');g.setTransform(c.width/w,0,0,c.height/h,0,0);
  if(ST.cam==='teacher'){g.fillStyle='#04060f';g.fillRect(0,0,w,h);g.drawImage(cv,0,0);if(vid.videoWidth){const r=vid.getBoundingClientRect(),k=w/innerWidth,x=r.left*k,y=r.top*k,bw=r.width*k,bh=r.height*k,vw=vid.videoWidth,vh=vid.videoHeight,sc=Math.max(bw/vw,bh/vh),rr=14*k;
    g.save();g.beginPath();g.roundRect?g.roundRect(x,y,bw,bh,rr):g.rect(x,y,bw,bh);g.clip();g.translate(x+bw,y);g.scale(-1,1);g.drawImage(vid,(bw-vw*sc)/2,(bh-vh*sc)/2,vw*sc,vh*sc);g.restore();
    g.save();g.strokeStyle='#cfd4da';g.lineWidth=2*k;g.beginPath();g.roundRect?g.roundRect(x,y,bw,bh,rr):g.rect(x,y,bw,bh);g.stroke();g.restore()}
@@ -4931,7 +4931,7 @@ window.addEventListener('message',e=>{if(e.data==='sacredhoop-close')hoopClose()
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='e658e6f2cf';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='d285d0882f';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
