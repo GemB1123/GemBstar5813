@@ -4765,6 +4765,19 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
   if(pt&&pb){g.setLineDash([5,5]);g.lineWidth=1.4;g.strokeStyle=`rgba(${col},${(.7*fade).toFixed(3)})`;g.beginPath();g.moveTo(pt[0],pt[1]);g.lineTo(pb[0],pb[1]);g.stroke();g.setLineDash([])}
   if(p){g.fillStyle=`rgba(${col},${fade.toFixed(3)})`;g.beginPath();g.arc(p[0],p[1],6,0,7);g.fill();opText(g,`${lab} ${x.p} ${x.a}°`,p,'#f3d08a',-12)}}
  g.restore()}
+/* CAMERA CONTROLS IN THEIR OWN SPOT (Gemini, Dec 24: stuck in Teacher mode, the close button hid behind her picture; and whenever the camera
+   is on, offer a photo and a video right there). One column on the right edge, halfway down, clear of the teacher picture (upper right):
+   Flip (not in Teacher), Take Photo, Record Video (Stop while recording), Close Camera. */
+{const st=document.createElement('style');st.textContent=`#camctl{position:fixed;right:8px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:10px;z-index:4}body.camon #camctl,body.teach #camctl{display:flex}
+#camctl .flipov,#camctl #camx,#camctl .ccb{position:static!important;right:auto!important;top:auto!important;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;background:rgba(10,12,22,.72);border:1px solid rgba(255,255,255,.45);align-items:center;justify-content:center}
+#camctl #camx,#camctl .ccb{display:flex}#camctl .ccb svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#camctl #ccrec i{width:18px;height:18px;border-radius:50%;background:#e0443a;display:block}body.recording #camctl #ccrec i{border-radius:3px;width:15px;height:15px}`;document.head.appendChild(st);
+ const c=document.createElement('div');c.id='camctl';c.setAttribute('role','toolbar');c.setAttribute('aria-label','Camera');document.body.appendChild(c);
+ const mk=(id,lab,html,fn)=>{const b=document.createElement('button');b.id=id;b.className='ccb';b.setAttribute('aria-label',lab);b.title=lab;b.innerHTML=html;b.onclick=e=>{e.stopPropagation();fn()};return b};
+ c.appendChild($('flipov'));
+ c.appendChild(mk('ccsnap','Take photo','<svg viewBox="0 0 24 24"><path d="M3 8.5a2 2 0 0 1 2-2h2.5L9 4.5h6l1.5 2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>',()=>$('snapb').click()));
+ c.appendChild(mk('ccrec','Record video','<i></i>',()=>$('recb').click()));
+ c.appendChild($('camx'))}
 
 })();</script>
 
@@ -4772,7 +4785,7 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='4b05e036b0';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='a563e43c44';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
