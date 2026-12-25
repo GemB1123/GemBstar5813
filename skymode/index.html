@@ -2789,7 +2789,7 @@ function draw(){playTick();const now=Date.now();if(!K||now-lastSky>4000){K=sky()
  if(ST.hline){g.strokeStyle=CFG.horCol;g.lineWidth=1.6;g.beginPath();poly(g,HORZ);g.stroke()}
  g.font=`bold ${16*tiny}px -apple-system,Inter,sans-serif`;g.textAlign='center';for(const [az,n] of [[0,'N'],[45,'NE'],[90,'E'],[135,'SE'],[180,'S'],[225,'SW'],[270,'W'],[315,'NW']]){const p=proj(azV(az,0));if(p){g.fillStyle=n==='N'?'#ff8a7a':'#cfe3cf';g.fillText(n,p[0],p[1]+22)}}
  for(const [al,n] of [[90,'Z'],[-90,'Nd']]){const p=proj(azV(0,al));if(p){g.fillStyle='#cfe3cf';g.fillText(n,p[0],p[1]+6)}}   /* Zenith and Nadir (Gemini, Dec 19): Z and Nd, so Nadir never reads as North */
- if((ST.asp||APINS.size||APLS.size)&&ST.planets)drawAsp(g,fade);if(RAYS.size&&ST.planets)drawRays(g,fade);if(typeof TRL!=='undefined'&&TRL&&ST.planets)trlDraw(g,fade);if(ST.mpath&&!(typeof FTOUR!=='undefined'&&FTOUR)&&typeof moonPathDraw==='function')moonPathDraw(g);if(typeof FTOUR!=='undefined'&&FTOUR)famTourDraw(g);
+ if((ST.asp||APINS.size||APLS.size)&&ST.planets)drawAsp(g,fade);if(RAYS.size&&ST.planets)drawRays(g,fade);if(typeof TRL!=='undefined'&&TRL&&ST.planets)trlDraw(g,fade);if(typeof xmasDraw==='function')xmasDraw(g);if(ST.mpath&&!(typeof FTOUR!=='undefined'&&FTOUR)&&typeof moonPathDraw==='function')moonPathDraw(g);if(typeof FTOUR!=='undefined'&&FTOUR)famTourDraw(g);
  /* Sun, Moon, and planets, drawn last so they sit above the ground line when they are low */
  if(ST.planets)for(const b of K.bodies){const p=proj(b.v);if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;const below=b.v[2]<0,r=bodyR(b);g.globalAlpha=below&&!camOn?0.45:1;
   drawBody(g,b,p,r);if(ST.plab==='gly'){const im=pglyph(b.k),gs=22*tiny*Math.pow(zsc(.6,4),.5);if(im)g.drawImage(im,p[0]+r+4,p[1]-gs/2,gs,gs)}else if(ST.plab==='name'){g.fillStyle=PCOL[b.k];g.font=`600 ${13*tiny}px -apple-system,Inter,sans-serif`;g.textAlign='left';g.fillText(b.k,p[0]+r+5,p[1]+4)}}
@@ -4805,6 +4805,80 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
  b.innerHTML='<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';b.onclick=e=>{e.stopPropagation();FL=!FL;apply(false)};
  $('camctl').insertBefore(b,$('ccsnap'));
  const on0=camOn,off0=camOff;camOn=async function(m){await on0(m);if(FL)apply(true)};camOff=function(){FL=false;document.body.classList.remove('flash');off0()}}
+/* CHRISTMAS EASTER EGG (Gemini's story, Dec 24 2026). Triple tap Arcturus: we are carried to the North Pole on snow, Polaris overhead.
+   The Big Dipper becomes Santa's sleigh, its handle and Boötes the eight reindeer, and Arcturus is Rudolph's red nose, leading.
+   The clock runs as Christmas midnight travels all the way around the world. Then triple tap Polaris: Santa and the reindeer fade,
+   and the turning stars become the lights wrapped around the tree, Earth's axis, with Polaris the star on top. */
+let XM=null;
+let XMS0=null;const XMF=()=>{const f=(ra,de)=>{let b=-1,bd=.6;D.stars.forEach((s,i)=>{if(s[2]>4.8)return;const d=Math.hypot((s[0]-ra)*Math.cos(rad(de)),s[1]-de);if(d<bd){bd=d;b=i}});return b};
+ return {arc:f(213.915,19.182),pol:f(37.95,89.264),dub:f(165.93,61.75),mer:f(165.46,56.38),phe:f(178.46,53.69),meg:f(183.86,57.03),
+  ali:f(193.51,55.96),miz:f(200.98,54.93),alk:f(206.89,49.31),seg:f(218.02,38.31),nek:f(225.49,40.39),rho:f(217.96,30.37),del:f(228.88,33.31),iza:f(221.25,27.07)}};const XMS=new Proxy({},{get:(o,k)=>{if(!XMS0&&D&&D.stars)XMS0=XMF();return XMS0?XMS0[k]:-1},ownKeys:()=>{if(!XMS0&&D&&D.stars)XMS0=XMF();return XMS0?Reflect.ownKeys(XMS0):[]},getOwnPropertyDescriptor:(o,k)=>({enumerable:true,configurable:true})});
+const XMDEER=[['ali','Dasher'],['miz','Dancer'],['alk','Prancer'],['seg','Vixen'],['nek','Comet'],['rho','Cupid'],['del','Donner'],['iza','Blitzen']];
+const XMCITY=[[14,'Kiritimati'],[13,'Auckland'],[11,'Sydney'],[9,'Tokyo'],[8,'Beijing'],[5.5,'Delhi'],[4,'Dubai'],[3,'Moscow'],[2,'Cairo'],[1,'Paris'],[0,'London'],[-3,'Rio de Janeiro'],[-5,'New York'],[-6,'Chicago'],[-7,'Denver'],[-8,'San Francisco'],[-10,'Honolulu'],[-11,'Pago Pago']];
+{const st=document.createElement('style');st.textContent=`#xmcap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:6;max-width:min(86vw,520px);background:rgba(10,12,30,.78);border:1px solid rgba(209,171,116,.75);border-radius:14px;padding:9px 14px;color:#f3e7c4;font-size:15px;line-height:1.35;text-align:center}#xmcap[hidden]{display:none}#xmcap b{color:#f3d08a}#xmcap button{margin-top:7px;min-height:40px;padding:0 16px;border-radius:20px;background:#1c2348;color:#f3d08a;border:1px solid rgba(209,171,116,.7);font:600 14px/1 inherit}`;document.head.appendChild(st);
+ const c=document.createElement('div');c.id='xmcap';c.hidden=true;c.setAttribute('role','status');c.innerHTML='<div id="xmtx"></div><button type="button" id="xmback">Back Home</button>';document.body.appendChild(c);
+ c.addEventListener('click',e=>{if(e.target.id==='xmback'){e.stopPropagation();xmasEnd()}})}
+function xmasStart(){if(XM)return;const y=zparts(Date.now()+TOFF).y;
+ XM={ph:1,t0:performance.now(),save:{lat:ST.lat,lon:ST.lon,place:ST.place,tz:ST.tz,TOFF,yaw:ST.yaw,pitch:ST.pitch,fov:ST.fov,track:ST.track,ctr:ST.ctr,ground:ST.ground,gcol:ST.gcol,gN:CFG.ground.night,gD:CFG.ground.day},
+  ms0:Date.UTC(y,11,24,10,0),ms1:Date.UTC(y,11,25,11,30),fade:1,tree:0};
+ if(PLAY.dir)playSet(0);if(ST.ctr)ctrSet(null);ST.track=false;if(typeof trackBtn==='function')trackBtn();
+ ST.lat=89.95;ST.place='North Pole';ST.yaw=180;ST.pitch=36;ST.fov=110;ST.ground=true;ST.gcol=null;CFG.ground.night=[150,168,196];CFG.ground.day=[236,242,252];
+ TOFF=XM.ms0-Date.now();SKY=null;K=null;barText();$('xmcap').hidden=false;xmCap('Ho ho ho! We are at the <b>North Pole</b>. Polaris is right overhead.')}
+function xmasEnd(){if(!XM)return;const s=XM.save;Object.assign(ST,{lat:s.lat,lon:s.lon,place:s.place,tz:s.tz,yaw:s.yaw,pitch:s.pitch,fov:s.fov,track:s.track,ground:s.ground,gcol:s.gcol});
+ CFG.ground.night=s.gN;CFG.ground.day=s.gD;TOFF=s.TOFF;if(s.ctr)ctrSet(s.ctr);if(typeof trackBtn==='function')trackBtn();XM=null;$('xmcap').hidden=true;SKY=null;K=null;barText()}
+function xmCap(h){const t=$('xmtx');if(t.innerHTML!==h)t.innerHTML=h}
+function xmasTree(){if(!XM||XM.ph===3)return;XM.ph=3;XM.t3=performance.now();ST.pitch=22;ST.fov=150;
+ xmCap('The stars are the lights wrapped around the tree: <b>Earth’s axis</b>, with <b>Polaris</b> the star on top. Merry Christmas!')}
+/* a triple tap on a star: three taps within 700 ms near it */
+{const hits={arc:[],pol:[]};cv.addEventListener('click',e=>{if(!K||ST.view==='chart')return;for(const k of ['arc','pol']){const i=XMS[k],v=i>=0&&K.stars[i];if(!v)continue;const p=proj(v);if(!p||Math.hypot(p[0]-e.clientX,p[1]-e.clientY)>36)continue;
+  const now=performance.now(),h=hits[k].filter(t=>now-t<700);h.push(now);hits[k]=h;if(h.length>=3){hits[k]=[];e.stopImmediatePropagation();if(k==='arc')xmasStart();else if(XM)xmasTree()}}},true)}
+function xmReindeer(g,x,y,s,dir,al){g.save();g.translate(x,y);g.scale(dir*s,s);g.globalAlpha=al;g.fillStyle='#e8c070';g.strokeStyle='#e8c070';g.lineWidth=1.3/s;g.lineCap='round';
+ g.beginPath();g.ellipse(0,0,7,3.6,0,0,7);g.fill();for(const lx of [-5,-2.5,3,5.5]){g.beginPath();g.moveTo(lx,2);g.lineTo(lx+(lx<0?-.6:.6),8);g.stroke()}
+ g.beginPath();g.moveTo(5,-1);g.lineTo(8.5,-6);g.stroke();g.beginPath();g.ellipse(9.6,-6.8,2.4,1.6,-.3,0,7);g.fill();
+ g.beginPath();g.moveTo(8.6,-8);g.lineTo(7.4,-12.5);g.moveTo(7.9,-10.4);g.lineTo(5.8,-11.6);g.moveTo(9.8,-8.2);g.lineTo(10.8,-12.6);g.moveTo(10.4,-10.6);g.lineTo(12.6,-11.4);g.stroke();g.restore()}
+function xmasDraw(g){if(!XM||!K)return;const now=performance.now(),P=k=>{const i=XMS[k],v=i>=0&&K.stars[i];return v?proj(v):null};
+ /* the clock: Christmas midnight sweeps around the world in about 40 seconds, then time keeps turning slowly */
+ if(XM.ph===1){const u=Math.min(1,(now-XM.t0)/40000),ms=XM.ms0+(XM.ms1-XM.ms0)*u;TOFF=ms-Date.now();const uh=(ms-Date.UTC(new Date(XM.ms0).getUTCFullYear(),11,24,0,0))/36e5;let city=null;for(const [o,n] of XMCITY)if(uh>=24-o)city=n;
+  xmCap(city?`Christmas midnight has reached <b>${city}</b>. Santa’s sleigh circles the North Pole, with <b>Rudolph</b> leading the way.`:'Ho ho ho! We are at the <b>North Pole</b>. Polaris is right overhead.');
+  if(u>=1){XM.ph=2;xmCap('Santa has carried Christmas <b>all the way around the world</b>. Merry Christmas!')}}
+ else{TOFF+=(XM.ph===3?36e5:9e5)*Math.min(.25,(now-(XM.last||now))/1000)}XM.last=now;lastSky=0;barText();
+ /* the view follows the sleigh around the pole (the team's middle, between Alkaid and Seginus) */
+ if(XM.ph!==3&&!dragged){const i=XMS.alk,v=i>=0&&K.stars[i];if(v){const az=n360(azAlt(v)[0]-ST.off),d=((az-ST.yaw+540)%360)-180;ST.yaw=n360(ST.yaw+d*(XM.snap?0.08:1));XM.snap=1}}
+ const fadeTo=XM.ph===3?0:1;XM.fade+=(fadeTo-XM.fade)*.04;const f=XM.fade;
+ g.save();
+ if(f>.01){const q={};for(const k in XMS)q[k]=P(k);const ln=(ks,col,w,dash)=>{g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();let on=false;for(const k of ks){const p=q[k];if(!p){on=false;continue}on?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);on=true}g.stroke();g.setLineDash([])};
+  g.globalAlpha=f;
+  /* the sleigh: the Dipper's bowl, red with a gold rim and a curled runner */
+  if(q.dub&&q.mer&&q.phe&&q.meg){g.fillStyle='rgba(190,30,40,.55)';g.beginPath();g.moveTo(...q.dub.slice(0,2));g.lineTo(...q.mer.slice(0,2));g.lineTo(...q.phe.slice(0,2));g.lineTo(...q.meg.slice(0,2));g.closePath();g.fill();ln(['dub','mer','phe','meg','dub'],'#f3d08a',2.2);
+   const cx=(q.dub[0]+q.mer[0]+q.phe[0]+q.meg[0])/4,cy=(q.dub[1]+q.mer[1]+q.phe[1]+q.meg[1])/4,mx=(q.mer[0]+q.phe[0])/2,my=(q.mer[1]+q.phe[1])/2;let nx=mx-cx,ny=my-cy;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
+   let tx=q.mer[0]-q.phe[0],ty=q.mer[1]-q.phe[1];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;const o=16,a=[q.phe[0]+nx*o-tx*10,q.phe[1]+ny*o-ty*10],b=[q.mer[0]+nx*o+tx*8,q.mer[1]+ny*o+ty*8];
+   g.strokeStyle='#f3d08a';g.lineWidth=3;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.quadraticCurveTo(b[0]+tx*16,b[1]+ty*16,b[0]+tx*12-nx*14,b[1]+ty*12-ny*14);g.stroke();
+   for(const p of [q.phe,q.mer]){g.lineWidth=1.6;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]+nx*o,p[1]+ny*o);g.stroke()}
+   g.font='bold 15px -apple-system,Inter,sans-serif';g.textAlign='center';g.fillStyle='#ffe2a0';g.fillText('Santa',cx,cy+5)}
+  /* the reins, from the sleigh along the handle, then both sides of Boötes to Rudolph */
+  ln(['meg','ali','miz','alk'],'rgba(243,208,138,.8)',1.6);ln(['alk','seg','rho','arc'],'rgba(243,208,138,.8)',1.6);ln(['alk','nek','del','iza','arc'],'rgba(243,208,138,.8)',1.6);
+  const dirTo=(p)=>q.arc&&p?(q.arc[0]>=p[0]?1:-1):1;
+  g.font='12px -apple-system,Inter,sans-serif';g.textAlign='center';
+  for(const [k,n] of XMDEER){const p=q[k];if(!p)continue;xmReindeer(g,p[0],p[1]-10,1.15,dirTo(p),f);g.globalAlpha=f;g.fillStyle='#f3e7c4';g.fillText(n,p[0],p[1]+16)}
+  /* Rudolph's red nose */
+  if(q.arc){const r=14+4*Math.sin(now/260),gr=g.createRadialGradient(q.arc[0],q.arc[1],1,q.arc[0],q.arc[1],r*2.2);gr.addColorStop(0,'rgba(255,70,50,1)');gr.addColorStop(.35,'rgba(255,40,30,.65)');gr.addColorStop(1,'rgba(255,30,20,0)');g.fillStyle=gr;g.beginPath();g.arc(q.arc[0],q.arc[1],r*2.2,0,7);g.fill();
+   g.fillStyle='#ff8a7a';g.font='bold 15px -apple-system,Inter,sans-serif';g.fillText('Rudolph',q.arc[0],q.arc[1]+30)}
+  if(q.pol&&XM.ph!==3){g.fillStyle='#cfe3ff';g.font='13px -apple-system,Inter,sans-serif';g.fillText('Polaris · North Pole',q.pol[0],q.pol[1]+22)}}
+ /* the tree: Earth's axis rising from the snow to Polaris, the turning stars its lights */
+ if(XM.ph===3){XM.tree=Math.min(1,XM.tree+.02);const t=XM.tree,pp=P('pol');
+  if(pp){const L=proj(azV(ST.yaw-55,0)),R=proj(azV(ST.yaw+55,0));
+   if(L&&R){g.globalAlpha=.5*t;const gr=g.createLinearGradient(0,pp[1],0,Math.max(L[1],R[1]));gr.addColorStop(0,'rgba(40,140,70,.35)');gr.addColorStop(1,'rgba(20,90,45,.75)');g.fillStyle=gr;g.beginPath();g.moveTo(pp[0],pp[1]);g.lineTo(R[0],R[1]);g.lineTo(L[0],L[1]);g.closePath();g.fill();
+    const bx=(L[0]+R[0])/2,by=(L[1]+R[1])/2,tw=Math.abs(R[0]-L[0])*.08;g.globalAlpha=.85*t;g.fillStyle='#6b4226';g.fillRect(bx-tw/2,by,tw,tw*1.6)}
+   /* lights: the brighter stars glow in color, each with the short arc it has just travelled */
+   const COLS=['255,70,60','255,210,90','90,220,120','110,160,255','255,140,220'],dA=rad(18);
+   for(let i=0;i<K.stars.length;i++){const v=K.stars[i];if(!v||i===XMS.pol||D.stars[i][2]>3.2||v[2]<0)continue;const c=COLS[i%5],tw=.6+.4*Math.sin(now/300+i);
+    g.globalAlpha=t*.7;g.strokeStyle=`rgba(${c},.7)`;g.lineWidth=1.6;g.beginPath();let on=false;for(let s=0;s<=6;s++){const a=-dA*s/6,ca=Math.cos(a),sa=Math.sin(a),w=[v[0]*ca+v[1]*sa,-v[0]*sa+v[1]*ca,v[2]],p=proj(w);if(!p){on=false;continue}on?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);on=true}g.stroke();
+    const p=proj(v);if(!p)continue;g.globalAlpha=t*tw;const gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],7);gr.addColorStop(0,`rgba(${c},1)`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.beginPath();g.arc(p[0],p[1],7,0,7);g.fill()}
+   /* Polaris, the star on top */
+   g.globalAlpha=t;const R0=22+3*Math.sin(now/400);const gl=g.createRadialGradient(pp[0],pp[1],2,pp[0],pp[1],R0*2.4);gl.addColorStop(0,'rgba(255,230,140,.9)');gl.addColorStop(1,'rgba(255,215,94,0)');g.fillStyle=gl;g.beginPath();g.arc(pp[0],pp[1],R0*2.4,0,7);g.fill();
+   g.fillStyle='#ffd75e';g.strokeStyle='#fff3c4';g.lineWidth=1.5;g.beginPath();for(let k=0;k<10;k++){const r=k%2?R0*.42:R0,a=-Math.PI/2+k*Math.PI/5;g.lineTo(pp[0]+r*Math.cos(a),pp[1]+r*Math.sin(a))}g.closePath();g.fill();g.stroke()}}
+ g.restore()}
+window.__xmas={start:()=>xmasStart(),tree:()=>xmasTree(),pos:k=>{const i=XMS[k];return K&&K.stars[i]?proj(K.stars[i]):null}};
 
 })();</script>
 
@@ -4812,7 +4886,7 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='749c8d9fd0';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='b113fb9651';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
