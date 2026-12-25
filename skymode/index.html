@@ -3063,7 +3063,8 @@ async function recStart(){if(!window.MediaRecorder||!cv.captureStream&&!document
  const vs=REC.cv.captureStream(30);REC.mic=null;
  if(ST.mic){try{REC.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});REC.mic.getAudioTracks().forEach(t=>vs.addTrack(t))}catch(e){say('Recording without sound: microphone permission was not given.',4000)}}
  try{const mr=new MediaRecorder(vs,type?{mimeType:type,videoBitsPerSecond:8e6}:{});REC.chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)REC.chunks.push(e.data)};
-  mr.onstop=()=>{const t=mr.mimeType||type||'video/mp4',b=new Blob(REC.chunks,{type:t});deliver(b,'sky-'+stamp()+(t.includes('webm')?'.webm':'.mp4'))};mr.start(1000);REC.mr=mr;REC.on=true;closeSheets();say('Recording. Tap Stop to finish.',3000)}
+  mr.onstop=()=>{const t=mr.mimeType||type||'video/mp4',b=new Blob(REC.chunks,{type:t});deliver(b,'sky-'+stamp()+(t.includes('webm')?'.webm':'.mp4'))};mr.start();   /* one piece, no timeslice: chunked MP4 from iPhone Safari had no real length (Photos showed 5,965 hours, Dec 25) */
+ REC.mr=mr;REC.on=true;closeSheets();say('Recording. Tap Stop to finish.',3000)}
  catch(e){say('Video recording did not start.',5000)}sync()}
 function recStop(){if(REC.mr&&REC.mr.state!=='inactive')REC.mr.stop();if(REC.mic){REC.mic.getTracks().forEach(t=>t.stop());REC.mic=null}REC.on=false;say('Recording saved.',3000);sync()}
 $('recb').onclick=()=>{REC.on?recStop():recStart()};
@@ -4930,7 +4931,7 @@ window.addEventListener('message',e=>{if(e.data==='sacredhoop-close')hoopClose()
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='44df0f927b';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='e658e6f2cf';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
