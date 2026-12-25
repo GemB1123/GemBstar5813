@@ -37,7 +37,7 @@ button:where(:not(#sp-panel *)):is(.on,[aria-pressed="true"]){background:var(--g
 body.tx1{--tz:1.2}body.tx2{--tz:1.4}/* larger text zooms the boxes, so their height is cut by the same zoom to keep the top on screen (Gemini, Dec 20) */body:is(.tx1,.tx2) :is(.sheet,#info,#plist,#alist,#calov){max-height:calc((100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px) / var(--tz) - 170px)!important}body.tx1 :is(.sheet,#info,#plist,#alist,#calov){zoom:1.2}body.tx2 :is(.sheet,#info,#plist,#alist,#calov){zoom:1.4}
 /* sub-menu rows (Gemini, Nov 12): holding Armillary or Orion slides up a row of smaller icons above the bar; tap = on/off, hold = its panel */
 /* camera overlays (Gemini, Nov 12): seen on screen only, never in photos or videos (those draw from the canvas) */
-.mixov{position:fixed;right:8px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:6px;z-index:2;opacity:.55;color:#d1ab74;font-size:15px}
+.mixov{position:fixed;left:8px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:6px;z-index:2;opacity:.55;color:#d1ab74;font-size:15px}
 body.camon .mixov{display:flex}.mixov:active,.mixov:focus-within{opacity:.95}
 .mixov input{writing-mode:vertical-lr;direction:rtl;width:22px;height:170px;accent-color:#d1ab74;margin:0}
 .stopov{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 66px);display:none;align-items:center;gap:8px;padding:9px 18px 9px 14px;border-radius:24px;border:1px solid rgba(255,255,255,.35);background:rgba(160,20,20,.85);color:#fff;font:600 15px -apple-system,Inter,sans-serif;z-index:3}
@@ -4785,7 +4785,7 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='a563e43c44';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='c91ddb51f6';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
