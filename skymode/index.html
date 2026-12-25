@@ -3046,16 +3046,16 @@ function compose(){if(!REC.cv)REC.cv=document.createElement('canvas');const c=RE
    g.save();g.beginPath();g.roundRect?g.roundRect(x,y,bw,bh,rr):g.rect(x,y,bw,bh);g.clip();g.translate(x+bw,y);g.scale(-1,1);g.drawImage(vid,(bw-vw*sc)/2,(bh-vh*sc)/2,vw*sc,vh*sc);g.restore();
    g.save();g.strokeStyle='#cfd4da';g.lineWidth=2*k;g.beginPath();g.roundRect?g.roundRect(x,y,bw,bh,rr):g.rect(x,y,bw,bh);g.stroke();g.restore()}
   if(ST.night){g.globalCompositeOperation='multiply';g.fillStyle='#ff2a10';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}
-  if(REC.snap){REC.snap=false;c.toBlob(b=>b&&deliver(b,'sky-'+stamp()+'.png'),'image/png')}return}
+  if(REC.snap){REC.snap=false;c.toBlob(b=>b&&deliver(b,'sky-'+stamp()+'.jpg'),'image/jpeg',.92)}return}
  if(ST.cam&&vid.videoWidth){const vw=vid.videoWidth,vh=vid.videoHeight,s=Math.max(w/vw,h/vh),dw=vw*s,dh=vh*s;g.save();if(ST.cam==='user'){g.translate(w,0);g.scale(-1,1)}g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalAlpha=mixA()[0];g.drawImage(vid,(w-dw)/2,(h-dh)/2,dw,dh);g.restore()}
  else{g.fillStyle='#04060f';g.fillRect(0,0,w,h)}
  g.globalAlpha=ST.cam?mixA()[1]:1;g.drawImage(cv,0,0);g.globalAlpha=1;if(ST.night){g.globalCompositeOperation='multiply';g.fillStyle='#ff2a10';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}
- if(REC.snap){REC.snap=false;c.toBlob(b=>b&&deliver(b,'sky-'+stamp()+'.png'),'image/png')}}
+ if(REC.snap){REC.snap=false;c.toBlob(b=>b&&deliver(b,'sky-'+stamp()+'.jpg'),'image/jpeg',.92)}}
 const stamp=()=>{const d=new Date(Date.now()+TOFF),i=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${i(d.getMonth()+1)}-${i(d.getDate())}-${i(d.getHours())}${i(d.getMinutes())}`};
 async function deliver(blob,name){const f=new File([blob],name,{type:blob.type});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
-$('snapb').onclick=()=>{REC.snap=true;closeSheets();say('Photo taken.',2500)};
+$('snapb').onclick=()=>{REC.snap=true;closeSheets();say('Photo taken. Tap Save Image to put it in your Photos.',3500)};
 async function recStart(){if(!window.MediaRecorder||!cv.captureStream&&!document.createElement('canvas').captureStream){say('Video recording is not available in this browser.',5000);return}
  compose();const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'],type=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
  const vs=REC.cv.captureStream(30);REC.mic=null;
@@ -4771,11 +4771,11 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
 {const st=document.createElement('style');st.textContent=`#camctl{position:fixed;right:8px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:10px;z-index:4}body.camon #camctl,body.teach #camctl{display:flex}
 #camctl .flipov,#camctl #camx,#camctl .ccb{position:static!important;right:auto!important;top:auto!important;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;background:rgba(10,12,22,.72);border:1px solid rgba(255,255,255,.45);align-items:center;justify-content:center}
 #camctl #camx,#camctl .ccb{display:flex}#camctl .ccb svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#camctl #ccrec i{width:18px;height:18px;border-radius:50%;background:#e0443a;display:block}body.recording #camctl #ccrec i{border-radius:3px;width:15px;height:15px}`;document.head.appendChild(st);
+#camctl #ccsnap b{width:30px;height:30px;border-radius:50%;background:#fff;display:block;box-shadow:0 0 0 2px rgba(10,12,22,.72),0 0 0 4px #fff}#camctl #ccsnap:active b{transform:scale(.88)}#camctl #ccrec i{width:18px;height:18px;border-radius:50%;background:#e0443a;display:block}body.recording #camctl #ccrec i{border-radius:3px;width:15px;height:15px}`;document.head.appendChild(st);
  const c=document.createElement('div');c.id='camctl';c.setAttribute('role','toolbar');c.setAttribute('aria-label','Camera');document.body.appendChild(c);
  const mk=(id,lab,html,fn)=>{const b=document.createElement('button');b.id=id;b.className='ccb';b.setAttribute('aria-label',lab);b.title=lab;b.innerHTML=html;b.onclick=e=>{e.stopPropagation();fn()};return b};
  c.appendChild($('flipov'));
- c.appendChild(mk('ccsnap','Take photo','<svg viewBox="0 0 24 24"><path d="M3 8.5a2 2 0 0 1 2-2h2.5L9 4.5h6l1.5 2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>',()=>$('snapb').click()));
+ c.appendChild(mk('ccsnap','Take photo','<b></b>',()=>$('snapb').click()));
  c.appendChild(mk('ccrec','Record video','<i></i>',()=>$('recb').click()));
  c.appendChild($('camx'))}
 
@@ -4785,7 +4785,7 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='c91ddb51f6';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='bb4e517c15';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
