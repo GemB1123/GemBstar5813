@@ -4812,7 +4812,7 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
 let XM=null;
 let XMS0=null;const XMF=()=>{const f=(ra,de)=>{let b=-1,bd=.6;D.stars.forEach((s,i)=>{if(s[2]>4.8)return;const d=Math.hypot((s[0]-ra)*Math.cos(rad(de)),s[1]-de);if(d<bd){bd=d;b=i}});return b};
  return {arc:f(213.915,19.182),pol:f(37.95,89.264),dub:f(165.93,61.75),mer:f(165.46,56.38),phe:f(178.46,53.69),meg:f(183.86,57.03),
-  ali:f(193.51,55.96),miz:f(200.98,54.93),alk:f(206.89,49.31),seg:f(218.02,38.31),nek:f(225.49,40.39),rho:f(217.96,30.37),del:f(228.88,33.31),iza:f(221.25,27.07)}};const XMS=new Proxy({},{get:(o,k)=>{if(!XMS0&&D&&D.stars)XMS0=XMF();return XMS0?XMS0[k]:-1},ownKeys:()=>{if(!XMS0&&D&&D.stars)XMS0=XMF();return XMS0?Reflect.ownKeys(XMS0):[]},getOwnPropertyDescriptor:(o,k)=>({enumerable:true,configurable:true})});
+  ali:f(193.51,55.96),miz:f(200.98,54.93),alk:f(206.89,49.31),seg:f(218.02,38.31),nek:f(225.49,40.39),rho:f(217.96,30.37),del:f(228.88,33.31),iza:f(221.25,27.07),ald:f(68.98,16.51)}};const XMS=new Proxy({},{get:(o,k)=>{if(!XMS0&&D&&D.stars)XMS0=XMF();return XMS0?XMS0[k]:-1},ownKeys:()=>{if(!XMS0&&D&&D.stars)XMS0=XMF();return XMS0?Reflect.ownKeys(XMS0):[]},getOwnPropertyDescriptor:(o,k)=>({enumerable:true,configurable:true})});
 const XMDEER=[['ali','Dasher'],['miz','Dancer'],['alk','Prancer'],['seg','Vixen'],['nek','Comet'],['rho','Cupid'],['del','Donner'],['iza','Blitzen']];
 const XMCITY=[[14,'Kiritimati'],[13,'Auckland'],[11,'Sydney'],[9,'Tokyo'],[8,'Beijing'],[5.5,'Delhi'],[4,'Dubai'],[3,'Moscow'],[2,'Cairo'],[1,'Paris'],[0,'London'],[-3,'Rio de Janeiro'],[-5,'New York'],[-6,'Chicago'],[-7,'Denver'],[-8,'San Francisco'],[-10,'Honolulu'],[-11,'Pago Pago']];
 {const st=document.createElement('style');st.textContent=`#xmcap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 142px);z-index:6;width:min(94vw,560px);box-sizing:border-box;display:flex;align-items:center;gap:8px;background:rgba(10,12,30,.8);border:1px solid rgba(209,171,116,.75);border-radius:12px;padding:6px 6px 6px 10px;color:#f3e7c4;font-size:13px;line-height:1.3;text-align:left}#xmcap[hidden]{display:none}#xmtx{flex:1}#xmcap[hidden]{display:none}#xmcap b{color:#f3d08a}#xmcap button{flex:none;min-height:36px;padding:0 12px;border-radius:20px;background:#1c2348;color:#f3d08a;border:1px solid rgba(209,171,116,.7);font:600 14px/1 inherit}`;document.head.appendChild(st);
@@ -4830,11 +4830,11 @@ function xmCap(h){const t=$('xmtx');if(t.innerHTML!==h)t.innerHTML=h}
 function xmasTree(){if(!XM||XM.ph===3)return;XM.ph=3;XM.t3=performance.now();try{infoClose()}catch(e){}ST.pitch=22;ST.fov=150;
  xmCap('The stars are the lights wrapped around the tree: <b>Earth’s axis</b>, with <b>Polaris</b> the star on top. Merry Christmas!')}
 /* PRESS AND HOLD a star (Gemini, Dec 25; was a triple tap): hold Arcturus for the sleigh, then hold Polaris for the tree */
-{let T=0,at=null,swallow=false;const near=(x,y)=>{if(!K||ST.view==='chart')return null;for(const k of ['arc','pol']){const i=XMS[k],v=i>=0&&K.stars[i];if(!v)continue;const p=proj(v);if(p&&Math.hypot(p[0]-x,p[1]-y)<=36)return k}return null};
+{let T=0,at=null,swallow=false;const near=(x,y)=>{if(!K||ST.view==='chart')return null;for(const k of ['arc','pol','ald']){const i=XMS[k],v=i>=0&&K.stars[i];if(!v)continue;const p=proj(v);if(p&&Math.hypot(p[0]-x,p[1]-y)<=36)return k}return null};
  const stop=()=>{clearTimeout(T);T=0;at=null};
  cv.style.webkitTouchCallout='none';cv.style.webkitUserSelect='none';
  cv.addEventListener('pointerdown',e=>{stop();const k=near(e.clientX,e.clientY);if(!k)return;at=[e.clientX,e.clientY];
-  T=setTimeout(()=>{T=0;at=null;swallow=true;setTimeout(()=>swallow=false,900);try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}if(k==='arc')xmasStart();else if(XM)xmasTree()},650)});
+  T=setTimeout(()=>{T=0;at=null;swallow=true;setTimeout(()=>swallow=false,900);try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}if(k==='arc')xmasStart();else if(k==='ald')hoopOpen();else if(XM)xmasTree()},650)});
  cv.addEventListener('pointermove',e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>10)stop()});
  for(const ev of ['pointerup','pointercancel','pointerleave'])cv.addEventListener(ev,()=>{if(T)stop()});
  cv.addEventListener('contextmenu',e=>{if(near(e.clientX,e.clientY))e.preventDefault()});
@@ -4885,7 +4885,7 @@ function xmasDraw(g){if(!XM||!K)return;const now=performance.now(),P=k=>{const i
    g.globalAlpha=t;const R0=22+3*Math.sin(now/400);const gl=g.createRadialGradient(pp[0],pp[1],2,pp[0],pp[1],R0*2.4);gl.addColorStop(0,'rgba(255,230,140,.9)');gl.addColorStop(1,'rgba(255,215,94,0)');g.fillStyle=gl;g.beginPath();g.arc(pp[0],pp[1],R0*2.4,0,7);g.fill();
    g.fillStyle='#ffd75e';g.strokeStyle='#fff3c4';g.lineWidth=1.5;g.beginPath();for(let k=0;k<10;k++){const r=k%2?R0*.42:R0,a=-Math.PI/2+k*Math.PI/5;g.lineTo(pp[0]+r*Math.cos(a),pp[1]+r*Math.sin(a))}g.closePath();g.fill();g.stroke()}}
  g.restore()}
-window.__xmas={start:()=>xmasStart(),tree:()=>xmasTree(),pos:k=>{const i=XMS[k];return K&&K.stars[i]?proj(K.stars[i]):null}};
+window.__xmas={hoop:()=>hoopOpen(),start:()=>xmasStart(),tree:()=>xmasTree(),pos:k=>{const i=XMS[k];return K&&K.stars[i]?proj(K.stars[i]):null}};
 /* LATITUDE AND LONGITUDE ROLLERS (Gemini, Dec 24: "I wasn't able to travel to the North Pole"): a small Lat / Lon button in the
    Location menu opens degrees | minutes | seconds | N/S and E/W rollers; Go takes you there. The place's clock uses the time zone
    of its longitude (whole hours from Greenwich). Same idea as the Observatory's D M S fields (Galileo, Device PR 568). */
@@ -4910,13 +4910,24 @@ window.__xmas={start:()=>xmasStart(),tree:()=>xmasTree(),pos:k=>{const i=XMS[k];
   const o=Math.round(lon/15),tz=o===0?'Etc/GMT':`Etc/GMT${o>0?'-':'+'}${Math.abs(o)}`;   /* Etc/GMT signs run backward */
   setPlace(name,lat,lon,tz);k.hidden=true;b.setAttribute('aria-expanded','false');closeSheets();say('Now at '+name+'.',2500)}}
 
+/* SACRED HOOP / APOTHEOSIS (Gemini, Dec 25): press and hold Aldebaran, like Galileo's double click in the Observatory. It opens his
+   Sacred Hoop page (window.EA_HOOP_HTML from worlds/planetarium/sacredhoop.js), loaded only when asked: it is 1.5 MB. */
+let HOOPW=null;
+function hoopOpen(){if(HOOPW)return;try{infoClose()}catch(e){}const go=()=>{if(HOOPW||!window.EA_HOOP_HTML)return;const w=document.createElement('div');
+  w.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#04070f;opacity:0;transition:opacity .7s ease';
+  const f=document.createElement('iframe');f.title='Sacred Hoop';f.style.cssText='border:0;width:100%;height:100%;display:block';f.srcdoc=window.EA_HOOP_HTML;w.appendChild(f);
+  /* the page's own × (top left) posts 'sacredhoop-close' */document.body.appendChild(w);HOOPW=w;requestAnimationFrame(()=>requestAnimationFrame(()=>w.style.opacity='1'))};
+ if(window.EA_HOOP_HTML){go();return}say('Opening the Sacred Hoop…',4000);const sc=document.createElement('script');sc.src='sacredhoop.js?v=ae6de2c';sc.onload=()=>{say('',0);go()};sc.onerror=()=>say('The Sacred Hoop needs an internet connection the first time.',4000);document.head.appendChild(sc)}
+function hoopClose(){const w=HOOPW;if(!w)return;HOOPW=null;w.style.opacity='0';setTimeout(()=>w.remove(),700)}
+window.addEventListener('message',e=>{if(e.data==='sacredhoop-close')hoopClose()});
+
 })();</script>
 
 <script>/* offline helper (sw.js beside index.html) */if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='09e57f6da7';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='f6f3b3e06d';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
