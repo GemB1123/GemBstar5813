@@ -4821,7 +4821,7 @@ const XMCITY=[[14,'Kiritimati'],[13,'Auckland'],[11,'Sydney'],[9,'Tokyo'],[8,'Be
  c.addEventListener('click',e=>{if(e.target.id==='xmback'){e.stopPropagation();xmasEnd()}})}
 function xmasStart(){if(XM)return;const y=zparts(Date.now()+TOFF).y;
  XM={ph:1,t0:performance.now(),save:{lat:ST.lat,lon:ST.lon,place:ST.place,tz:ST.tz,TOFF,yaw:ST.yaw,pitch:ST.pitch,fov:ST.fov,track:ST.track,ctr:ST.ctr,ground:ST.ground,gcol:ST.gcol,gN:CFG.ground.night,gD:CFG.ground.day},
-  ms0:Date.UTC(y,11,24,10,0),ms1:Date.UTC(y,11,25,11,30),fade:1,tree:0};
+  ms0:Date.now()+TOFF,ms1:Date.now()+TOFF+864e5,fade:1,tree:0};   /* from this moment, one whole day forward */
  if(PLAY.dir)playSet(0);if(ST.ctr)ctrSet(null);ST.track=false;if(typeof trackBtn==='function')trackBtn();
  /* a slow glide from Arcturus to Polaris, then the sleigh begins its circle (Gemini, Dec 25) */
  {let y0=ST.yaw,p0=ST.pitch;if(CAM){const aa=azAlt(CAM.f);y0=n360(aa[0]-ST.off);p0=aa[1]}XM.gl={t:performance.now(),y0,p0,f0:ST.fov,y1:n360(0-ST.off),p1:Math.max(10,Math.abs(ST.lat)),f1:130,ms:3500};XM.t0+=3500;ST.yaw=y0;ST.pitch=p0}   /* facing north, Polaris in the middle: the sleigh wheels around it. Santa flies over your own sky (Gemini, Dec 25); the tree is at the North Pole */
@@ -4847,13 +4847,12 @@ function xmReindeer(g,x,y,s,dir,al){g.save();g.translate(x,y);g.scale(dir*s,s);g
  g.beginPath();g.moveTo(8.6,-8);g.lineTo(7.4,-12.5);g.moveTo(7.9,-10.4);g.lineTo(5.8,-11.6);g.moveTo(9.8,-8.2);g.lineTo(10.8,-12.6);g.moveTo(10.4,-10.6);g.lineTo(12.6,-11.4);g.stroke();g.restore()}
 function xmasDraw(g){if(!XM||!K)return;const now=performance.now();if(XM.gl){const G=XM.gl,u=Math.min(1,(now-G.t)/G.ms),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,dy=((G.y1-G.y0+540)%360)-180;ST.yaw=n360(G.y0+dy*e);ST.pitch=G.p0+(G.p1-G.p0)*e;ST.fov=G.f0+(G.f1-G.f0)*e;if(u>=1)XM.gl=null}const P=k=>{const i=XMS[k],v=i>=0&&K.stars[i];return v?proj(v):null};
  /* the clock: Christmas midnight sweeps around the world in about 40 seconds, then time keeps turning slowly */
- /* SANTA'S WAY (Gemini, Dec 25): the reindeer pull the sleigh, clockwise around Polaris. The real sky turns the other way, Dipper bowl
-    first, so during the flight the stars turn backward (the clock is hidden); clockwise is also Santa's real path, west with midnight,
-    seen from above the North Pole. The captions still follow midnight forward around the world. The tree scene runs forward again. */
- if(XM.ph===1){const u=Math.max(0,Math.min(1,(now-XM.t0)/40000)),ms=XM.ms0+(XM.ms1-XM.ms0)*u;TOFF=XM.ms1-(ms-XM.ms0)-Date.now();const uh=(ms-Date.UTC(new Date(XM.ms0).getUTCFullYear(),11,24,0,0))/36e5;let city=null;for(const [o,n] of XMCITY)if(uh>=24-o)city=n;
-  xmCap(city?`Christmas midnight has reached <b>${city}</b>. <b>Rudolph</b> leads Santa’s sleigh around Polaris.`:'Ho ho ho! <b>Rudolph</b> is leading Santa’s sleigh around Polaris.');
+ /* SANTA'S WAY (Gemini, Dec 25, final): the real sky from this moment, one whole day forward, so the sleigh turns counterclockwise around
+    Polaris (from California in the morning, Arcturus climbs and then swings left); the caption follows midnight west around the world. */
+ if(XM.ph===1){const u=Math.max(0,Math.min(1,(now-XM.t0)/40000)),ms=XM.ms0+(XM.ms1-XM.ms0)*u;TOFF=ms-Date.now();const uh=(ms/36e5)%24;let city=null,best=99;for(const [o,n] of XMCITY){const lh=((uh+o)%24+24)%24;if(lh<best){best=lh;city=n}}
+  xmCap(city&&now-XM.t0>0?`It’s midnight in <b>${city}</b>, so Santa is there now. <b>Rudolph</b> leads the sleigh around Polaris.`:'Ho ho ho! <b>Rudolph</b> is leading Santa’s sleigh around Polaris.');
   if(u>=1){XM.ph=2;xmCap('Santa has carried Christmas <b>all the way around the world</b>. Merry Christmas!')}}
- else{TOFF+=(XM.ph===3?36e5:-9e5)*Math.min(.25,(now-(XM.last||now))/1000)}XM.last=now;lastSky=0;barText();
+ else{TOFF+=(XM.ph===3?36e5:9e5)*Math.min(.25,(now-(XM.last||now))/1000)}XM.last=now;lastSky=0;barText();
 
  const fadeTo=XM.ph===3?0:1;XM.fade+=(fadeTo-XM.fade)*.04;const f=XM.fade;
  g.save();
@@ -4931,7 +4930,7 @@ window.addEventListener('message',e=>{if(e.data==='sacredhoop-close')hoopClose()
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='7815c32790';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='44df0f927b';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
