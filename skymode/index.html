@@ -3043,17 +3043,17 @@ async function camOn(mode){if(!navigator.mediaDevices||!navigator.mediaDevices.g
 function camOff(){if(REC.on)recStop();if(STREAM)STREAM.getTracks().forEach(t=>t.stop());STREAM=null;vid.srcObject=null;vid.hidden=true;ST.cam=null;document.body.classList.remove('camon','teach');applyMix();sync()}
 /* photos and video: the camera picture (cropped to fill, as on screen) with the sky drawn over it, onto one canvas */
 const REC={on:false,snap:false,cv:null,mr:null,chunks:[]};
-function compose(){if(!REC.cv){REC.cv=document.createElement('canvas');REC.cv.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';document.body.appendChild(REC.cv)}/* iPhone Safari stops sending frames from a canvas that is not in the page or that changes size, so the recording froze (Dec 25): keep it in the page and keep one size while recording */const c=REC.cv,w=cv.width,h=cv.height;if(!REC.on&&(c.width!==w||c.height!==h)){c.width=w;c.height=h}const g=c.getContext('2d');g.setTransform(c.width/w,0,0,c.height/h,0,0);
+function compose(){if(!REC.cv){REC.cv=document.createElement('canvas');REC.cv.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';document.body.appendChild(REC.cv)}/* iPhone Safari stops sending frames from a canvas that is not in the page or that changes size, so the recording froze (Dec 25): keep it in the page and keep one size while recording */const c=REC.cv,w=cv.width,h=cv.height;if(!REC.on){const k=REC.sizing?Math.min(1,1280/Math.max(w,h)):1,cw=2*Math.round(w*k/2),ch=2*Math.round(h*k/2);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}}   /* video: at most 1280 px tall, even sizes, easier for the iPhone encoder */const g=c.getContext('2d');g.setTransform(c.width/w,0,0,c.height/h,0,0);
  if(ST.cam==='teacher'){g.fillStyle='#04060f';g.fillRect(0,0,w,h);g.drawImage(cv,0,0);if(vid.videoWidth){const r=vid.getBoundingClientRect(),k=w/innerWidth,x=r.left*k,y=r.top*k,bw=r.width*k,bh=r.height*k,vw=vid.videoWidth,vh=vid.videoHeight,sc=Math.max(bw/vw,bh/vh),rr=14*k;
    g.save();g.beginPath();g.roundRect?g.roundRect(x,y,bw,bh,rr):g.rect(x,y,bw,bh);g.clip();g.translate(x+bw,y);g.scale(-1,1);g.drawImage(vid,(bw-vw*sc)/2,(bh-vh*sc)/2,vw*sc,vh*sc);g.restore();
    g.save();g.strokeStyle='#cfd4da';g.lineWidth=2*k;g.beginPath();g.roundRect?g.roundRect(x,y,bw,bh,rr):g.rect(x,y,bw,bh);g.stroke();g.restore()}
   if(ST.night){g.globalCompositeOperation='multiply';g.fillStyle='#ff2a10';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}
-  if(REC.on&&REC.vt)try{REC.vt.requestFrame()}catch(e){}
+  if(REC.on&&REC.vt){const t=performance.now();if(t-(REC.lf||0)>=32){REC.lf=t;try{REC.vt.requestFrame()}catch(e){}}}
   if(REC.snap){REC.snap=false;c.toBlob(b=>b&&deliver(b,'sky-'+stamp()+'.jpg'),'image/jpeg',.92)}return}
  if(ST.cam&&vid.videoWidth){const vw=vid.videoWidth,vh=vid.videoHeight,s=Math.max(w/vw,h/vh),dw=vw*s,dh=vh*s;g.save();if(ST.cam==='user'){g.translate(w,0);g.scale(-1,1)}g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalAlpha=mixA()[0];g.drawImage(vid,(w-dw)/2,(h-dh)/2,dw,dh);g.restore()}
  else{g.fillStyle='#04060f';g.fillRect(0,0,w,h)}
  g.globalAlpha=ST.cam?mixA()[1]:1;g.drawImage(cv,0,0);g.globalAlpha=1;if(ST.night){g.globalCompositeOperation='multiply';g.fillStyle='#ff2a10';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}
- if(REC.on&&REC.vt)try{REC.vt.requestFrame()}catch(e){}
+ if(REC.on&&REC.vt){const t=performance.now();if(t-(REC.lf||0)>=32){REC.lf=t;try{REC.vt.requestFrame()}catch(e){}}}
  if(REC.snap){REC.snap=false;c.toBlob(b=>b&&deliver(b,'sky-'+stamp()+'.jpg'),'image/jpeg',.92)}}
 const stamp=()=>{const d=new Date(Date.now()+TOFF),i=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${i(d.getMonth()+1)}-${i(d.getDate())}-${i(d.getHours())}${i(d.getMinutes())}`};
 async function deliver(blob,name){const f=new File([blob],name,{type:blob.type});
@@ -3061,14 +3061,14 @@ async function deliver(blob,name){const f=new File([blob],name,{type:blob.type})
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 $('snapb').onclick=()=>{REC.snap=true;closeSheets();0};
 async function recStart(){if(!window.MediaRecorder||!cv.captureStream&&!document.createElement('canvas').captureStream){say('Video recording is not available in this browser.',5000);return}
- compose();const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'],type=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+ REC.sizing=1;compose();REC.sizing=0;const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'],type=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
  let vs=REC.cv.captureStream(0);REC.vt=vs.getVideoTracks()[0];if(!REC.vt||typeof REC.vt.requestFrame!=='function'){vs=REC.cv.captureStream(30);REC.vt=null}REC.mic=null;   /* hand each drawn frame to the recorder ourselves: iPhone froze the video about 4 s in with the timed stream (Dec 25) */
- if(ST.mic){try{REC.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});REC.mic.getAudioTracks().forEach(t=>vs.addTrack(t))}catch(e){say('Recording without sound: microphone permission was not given.',4000)}}
+ if(ST.mic){try{REC.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});/* louder voice (Gemini, Dec 25): mic through a gentle compressor and 2.5x gain */try{const ac=new (window.AudioContext||window.webkitAudioContext)();REC.ac=ac;if(ac.state==='suspended')await ac.resume();const src=ac.createMediaStreamSource(REC.mic),cp=ac.createDynamicsCompressor(),gn=ac.createGain(),dst=ac.createMediaStreamDestination();cp.threshold.value=-24;cp.knee.value=12;cp.ratio.value=4;cp.attack.value=.005;cp.release.value=.2;gn.gain.value=2.5;src.connect(cp);cp.connect(gn);gn.connect(dst);dst.stream.getAudioTracks().forEach(t=>vs.addTrack(t))}catch(e2){REC.mic.getAudioTracks().forEach(t=>vs.addTrack(t))}}catch(e){say('Recording without sound: microphone permission was not given.',4000)}}
  try{const mr=new MediaRecorder(vs,type?{mimeType:type,videoBitsPerSecond:5e6}:{});REC.chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)REC.chunks.push(e.data)};
   mr.onstop=()=>{const t=mr.mimeType||type||'video/mp4',b=new Blob(REC.chunks,{type:t});deliver(b,'sky-'+stamp()+(t.includes('webm')?'.webm':'.mp4'))};mr.start();   /* one piece, no timeslice: chunked MP4 from iPhone Safari had no real length (Photos showed 5,965 hours, Dec 25) */
  REC.mr=mr;REC.on=true;closeSheets();say('Recording. Tap Stop to finish.',3000)}
  catch(e){say('Video recording did not start.',5000)}sync()}
-function recStop(){if(REC.mr&&REC.mr.state!=='inactive')REC.mr.stop();if(REC.mic){REC.mic.getTracks().forEach(t=>t.stop());REC.mic=null}REC.on=false;say('Recording saved.',3000);sync()}
+function recStop(){if(REC.mr&&REC.mr.state!=='inactive')REC.mr.stop();if(REC.mic){REC.mic.getTracks().forEach(t=>t.stop());REC.mic=null}if(REC.ac){const ac=REC.ac;REC.ac=null;setTimeout(()=>ac.close().catch(()=>{}),800)}REC.on=false;say('Recording saved.',3000);sync()}
 $('recb').onclick=()=>{REC.on?recStop():recStart()};
 $('zsel').innerHTML='<option value="trop">Tropical</option>'+PLN_AYAN.map(a=>`<option value="${a[0]}">Sidereal: ${a[1]}</option>`).join('');
 $('zsel').addEventListener('change',()=>{ST.zod=$('zsel').value;K=null;save();sync()});
@@ -4933,7 +4933,7 @@ window.addEventListener('message',e=>{if(e.data==='sacredhoop-close')hoopClose()
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='669f821f22';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='9208888fd6';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
