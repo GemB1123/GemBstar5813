@@ -2702,7 +2702,7 @@ function drawBody(g,b,p,r){const sun=K.bodies.find(x=>x.k==='Sun');let L=[0,0,1]
  const rg=sp&&b.pole?satRing(g,b,p,r):null;if(rg)rg(false);if(sp)g.drawImage(sp,p[0]-r,p[1]-r,r*2,r*2);if(rg)rg(true);if(!sp){g.fillStyle=PCOL[b.k];g.beginPath();g.arc(p[0],p[1],Math.max(1.2,r),0,7);g.fill()}}
 function draw(){playTick();const now=Date.now();if(!K||now-lastSky>4000){K=sky();lastSky=now}if(typeof splTick==='function')splTick();CAM=camera();const g=cx;g.setTransform(DPR,0,0,DPR,0,0);
  if(ST.view==='chart'){g.globalAlpha=1;drawChart(g);if(REC.on||REC.snap)compose();requestAnimationFrame(draw);return}
- const sa0=K.sunAlt,sa=ST.atm?sa0:-90,day=Math.max(0,Math.min(1,(sa+12)/14)),camOn=!!ST.cam&&ST.cam!=='teacher',tiny=W<500?0.85:1;   /* Atmosphere off: a night sky even by day (Gemini, Nov 12) */
+ const sa0=K.sunAlt,sa=ST.atm&&!(typeof XM!=='undefined'&&XM)?sa0:-90,day=Math.max(0,Math.min(1,(sa+12)/14)),camOn=!!ST.cam&&ST.cam!=='teacher',tiny=W<500?0.85:1;   /* Atmosphere off: a night sky even by day (Gemini, Nov 12) */
  if(camOn)g.clearRect(0,0,W,H);else{g.fillStyle=`rgb(${Math.round(4+40*day)},${Math.round(6+80*day)},${Math.round(16+130*day)})`;g.fillRect(0,0,W,H)}
  const dark=Math.max(0,Math.min(1,(-sa-4)/10));   /* sa is -90 with the Atmosphere off */
  if(ST.mw)mwDraw(g,(camOn?.55:.9)*dark);
@@ -4806,7 +4806,7 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
  b.innerHTML='<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';b.onclick=e=>{e.stopPropagation();FL=!FL;apply(false)};
  $('camctl').insertBefore(b,$('ccsnap'));
  const on0=camOn,off0=camOff;camOn=async function(m){await on0(m);if(FL)apply(true)};camOff=function(){FL=false;document.body.classList.remove('flash');off0()}}
-/* CHRISTMAS EASTER EGG (Gemini's story, Dec 24 2026). Press and hold Arcturus: we are carried to the North Pole on snow, Polaris overhead.
+/* CHRISTMAS EASTER EGG (Gemini's story, Dec 24 2026). Press and hold Arcturus: over your own sky,
    The Big Dipper becomes Santa's sleigh, its handle and Boötes the eight reindeer, and Arcturus is Rudolph's red nose, leading.
    The clock runs as Christmas midnight travels all the way around the world. Then press and hold Polaris: Santa and the reindeer fade,
    and the turning stars become the lights wrapped around the tree, Earth's axis, with Polaris the star on top. */
@@ -4823,14 +4823,14 @@ function xmasStart(){if(XM)return;const y=zparts(Date.now()+TOFF).y;
  XM={ph:1,t0:performance.now(),save:{lat:ST.lat,lon:ST.lon,place:ST.place,tz:ST.tz,TOFF,yaw:ST.yaw,pitch:ST.pitch,fov:ST.fov,track:ST.track,ctr:ST.ctr,ground:ST.ground,gcol:ST.gcol,gN:CFG.ground.night,gD:CFG.ground.day},
   ms0:Date.UTC(y,11,24,10,0),ms1:Date.UTC(y,11,25,11,30),fade:1,tree:0};
  if(PLAY.dir)playSet(0);if(ST.ctr)ctrSet(null);ST.track=false;if(typeof trackBtn==='function')trackBtn();
- ST.lat=89.95;ST.place='North Pole';ST.yaw=180;ST.pitch=36;ST.fov=110;ST.ground=true;ST.gcol=null;CFG.ground.night=[150,168,196];CFG.ground.day=[236,242,252];
- TOFF=XM.ms0-Date.now();SKY=null;K=null;barText();try{infoClose()}catch(e){}if(typeof closeSheets==='function')closeSheets();$('xmcap').hidden=false;document.body.classList.add('xmas');xmCap('Ho ho ho! We are at the <b>North Pole</b>. Polaris is right overhead.')}
+ ST.yaw=n360(0-ST.off);ST.pitch=Math.max(10,Math.abs(ST.lat));ST.fov=130;   /* facing north, Polaris in the middle: the sleigh wheels around it. Santa flies over your own sky (Gemini, Dec 25); the tree is at the North Pole */
+ TOFF=XM.ms0-Date.now();SKY=null;K=null;barText();try{infoClose()}catch(e){}if(typeof closeSheets==='function')closeSheets();$('xmcap').hidden=false;document.body.classList.add('xmas');xmCap('Ho ho ho! <b>Rudolph</b> is leading Santa’s sleigh around Polaris.')}
 function xmasEnd(){if(!XM)return;const s=XM.save;Object.assign(ST,{lat:s.lat,lon:s.lon,place:s.place,tz:s.tz,yaw:s.yaw,pitch:s.pitch,fov:s.fov,track:s.track,ground:s.ground,gcol:s.gcol});
  CFG.ground.night=s.gN;CFG.ground.day=s.gD;TOFF=s.TOFF;if(s.ctr)ctrSet(s.ctr);if(typeof trackBtn==='function')trackBtn();XM=null;$('xmcap').hidden=true;document.body.classList.remove('xmas');SKY=null;K=null;barText()}
 function xmCap(h){const t=$('xmtx');if(t.innerHTML!==h)t.innerHTML=h}
-function xmasTree(){if(!XM||XM.ph===3)return;XM.ph=3;XM.t3=performance.now();try{infoClose()}catch(e){}ST.pitch=22;ST.fov=150;
- xmCap('The stars are the lights wrapped around the tree: <b>Earth’s axis</b>, with <b>Polaris</b> the star on top. Merry Christmas!')}
-/* PRESS AND HOLD a star (Gemini, Dec 25; was a triple tap): hold Arcturus for the sleigh, then hold Polaris for the tree */
+function xmasTree(){if(!XM||XM.ph===3)return;XM.ph=3;ST.lat=89.95;ST.place='North Pole';ST.ground=true;ST.gcol=null;CFG.ground.night=[150,168,196];CFG.ground.day=[236,242,252];SKY=null;K=null;XM.t3=performance.now();try{infoClose()}catch(e){}ST.pitch=22;ST.fov=150;
+ xmCap('At the <b>North Pole</b>, the stars are the lights wrapped around the tree: <b>Earth’s axis</b>, with <b>Polaris</b> the star on top. Merry Christmas!')}
+/* PRESS AND HOLD a star (Gemini, Dec 25; was a triple tap): hold Arcturus for the sleigh over your own sky, then hold Polaris to fly to the North Pole for the tree */
 {let T=0,at=null,swallow=false;const near=(x,y)=>{if(!K||ST.view==='chart')return null;for(const k of ['arc','pol','ald']){const i=XMS[k],v=i>=0&&K.stars[i];if(!v)continue;const p=proj(v);if(p&&Math.hypot(p[0]-x,p[1]-y)<=36)return k}return null};
  const stop=()=>{clearTimeout(T);T=0;at=null};
  cv.style.webkitTouchCallout='none';cv.style.webkitUserSelect='none';
@@ -4850,11 +4850,10 @@ function xmasDraw(g){if(!XM||!K)return;const now=performance.now(),P=k=>{const i
     first, so during the flight the stars turn backward (the clock is hidden); clockwise is also Santa's real path, west with midnight,
     seen from above the North Pole. The captions still follow midnight forward around the world. The tree scene runs forward again. */
  if(XM.ph===1){const u=Math.min(1,(now-XM.t0)/40000),ms=XM.ms0+(XM.ms1-XM.ms0)*u;TOFF=XM.ms1-(ms-XM.ms0)-Date.now();const uh=(ms-Date.UTC(new Date(XM.ms0).getUTCFullYear(),11,24,0,0))/36e5;let city=null;for(const [o,n] of XMCITY)if(uh>=24-o)city=n;
-  xmCap(city?`Christmas midnight has reached <b>${city}</b>. Santa’s sleigh circles the North Pole, with <b>Rudolph</b> leading the way.`:'Ho ho ho! We are at the <b>North Pole</b>. Polaris is right overhead.');
+  xmCap(city?`Christmas midnight has reached <b>${city}</b>. <b>Rudolph</b> leads Santa’s sleigh around Polaris.`:'Ho ho ho! <b>Rudolph</b> is leading Santa’s sleigh around Polaris.');
   if(u>=1){XM.ph=2;xmCap('Santa has carried Christmas <b>all the way around the world</b>. Merry Christmas!')}}
  else{TOFF+=(XM.ph===3?36e5:-9e5)*Math.min(.25,(now-(XM.last||now))/1000)}XM.last=now;lastSky=0;barText();
- /* the view follows the sleigh around the pole (the team's middle, between Alkaid and Seginus) */
- if(XM.ph!==3&&!dragged){const i=XMS.alk,v=i>=0&&K.stars[i];if(v){const az=n360(azAlt(v)[0]-ST.off),d=((az-ST.yaw+540)%360)-180;ST.yaw=n360(ST.yaw+d*(XM.snap?0.08:1));XM.snap=1}}
+
  const fadeTo=XM.ph===3?0:1;XM.fade+=(fadeTo-XM.fade)*.04;const f=XM.fade;
  g.save();
  if(f>.01){const q={};for(const k in XMS)q[k]=P(k);const ln=(ks,col,w,dash)=>{g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();let on=false;for(const k of ks){const p=q[k];if(!p){on=false;continue}on?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);on=true}g.stroke();g.setLineDash([])};
@@ -4874,7 +4873,7 @@ function xmasDraw(g){if(!XM||!K)return;const now=performance.now(),P=k=>{const i
   /* Rudolph's red nose */
   if(q.arc){const r=14+4*Math.sin(now/260),gr=g.createRadialGradient(q.arc[0],q.arc[1],1,q.arc[0],q.arc[1],r*2.2);gr.addColorStop(0,'rgba(255,70,50,1)');gr.addColorStop(.35,'rgba(255,40,30,.65)');gr.addColorStop(1,'rgba(255,30,20,0)');g.fillStyle=gr;g.beginPath();g.arc(q.arc[0],q.arc[1],r*2.2,0,7);g.fill();
    g.fillStyle='#ff8a7a';g.font='bold 15px -apple-system,Inter,sans-serif';g.fillText('Rudolph',q.arc[0],q.arc[1]+30)}
-  if(q.pol&&XM.ph!==3){g.fillStyle='#cfe3ff';g.font='13px -apple-system,Inter,sans-serif';g.fillText('Polaris · North Pole',q.pol[0],q.pol[1]+22)}}
+  if(q.pol&&XM.ph!==3){g.fillStyle='#cfe3ff';g.font='13px -apple-system,Inter,sans-serif';g.fillText('Polaris',q.pol[0],q.pol[1]+22)}}
  /* the tree: Earth's axis rising from the snow to Polaris, the turning stars its lights */
  if(XM.ph===3){XM.tree=Math.min(1,XM.tree+.02);const t=XM.tree,pp=P('pol');
   if(pp){const L=proj(azV(ST.yaw-55,0)),R=proj(azV(ST.yaw+55,0));
@@ -4931,7 +4930,7 @@ window.addEventListener('message',e=>{if(e.data==='sacredhoop-close')hoopClose()
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='3370c75d5e';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='2258d5d017';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
