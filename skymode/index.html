@@ -4794,6 +4794,17 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});shut();return}}catch(x){if(x&&x.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(cur.blob);a.download=cur.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);shut()});
  const D0=deliver;deliver=function(blob,name){if(!/\.jpg$/.test(name))return D0(blob,name);cur={blob,name};img.src=URL.createObjectURL(blob);v.hidden=false}}
+/* FLASH (Gemini, Dec 24): a lightning button in the camera column. Selfie = a bright white frame around the screen (a ring light; taps
+   pass through it, so the slider and buttons still work). Back camera = the phone's flashlight, where the browser allows it. */
+{const st=document.createElement('style');st.textContent=`#flring{position:fixed;inset:0;border:13vmin solid #fff;pointer-events:none;z-index:3;display:none}body.flash.camon:not(.teach) #flring{display:block}
+#camctl #ccfl svg{fill:none}body.flash #camctl #ccfl{background:#fff;box-shadow:0 0 0 2px #0a0c16}body.flash #camctl #ccfl svg{stroke:#0a0c16;fill:#ffd75e}body.teach #camctl #ccfl{display:none}`;document.head.appendChild(st);
+ const r=document.createElement('div');r.id='flring';document.body.appendChild(r);
+ let FL=false;const torch=async on=>{const t=STREAM&&STREAM.getVideoTracks()[0];if(!t)return false;const cp=t.getCapabilities?t.getCapabilities():{};if(!cp.torch)return false;try{await t.applyConstraints({advanced:[{torch:on}]});return true}catch(e){return false}};
+ const apply=async quiet=>{document.body.classList.toggle('flash',FL);if(ST.cam!=='environment')return;const ok=await torch(FL);if(FL&&!ok){FL=false;document.body.classList.remove('flash');if(!quiet)say("This phone's browser doesn't let a web page turn on the flashlight. The App Store version will. Flip to selfie for the white light frame.",5500)}};
+ const b=document.createElement('button');b.id='ccfl';b.className='ccb';b.setAttribute('aria-label','Flash');b.title='Flash';
+ b.innerHTML='<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';b.onclick=e=>{e.stopPropagation();FL=!FL;apply(false)};
+ $('camctl').insertBefore(b,$('ccsnap'));
+ const on0=camOn,off0=camOff;camOn=async function(m){await on0(m);if(FL)apply(true)};camOff=function(){FL=false;document.body.classList.remove('flash');off0()}}
 
 })();</script>
 
@@ -4801,7 +4812,7 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='7e7f76fa52';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='749c8d9fd0';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
