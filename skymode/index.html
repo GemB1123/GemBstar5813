@@ -4805,9 +4805,9 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
  b.innerHTML='<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';b.onclick=e=>{e.stopPropagation();FL=!FL;apply(false)};
  $('camctl').insertBefore(b,$('ccsnap'));
  const on0=camOn,off0=camOff;camOn=async function(m){await on0(m);if(FL)apply(true)};camOff=function(){FL=false;document.body.classList.remove('flash');off0()}}
-/* CHRISTMAS EASTER EGG (Gemini's story, Dec 24 2026). Triple tap Arcturus: we are carried to the North Pole on snow, Polaris overhead.
+/* CHRISTMAS EASTER EGG (Gemini's story, Dec 24 2026). Press and hold Arcturus: we are carried to the North Pole on snow, Polaris overhead.
    The Big Dipper becomes Santa's sleigh, its handle and Boötes the eight reindeer, and Arcturus is Rudolph's red nose, leading.
-   The clock runs as Christmas midnight travels all the way around the world. Then triple tap Polaris: Santa and the reindeer fade,
+   The clock runs as Christmas midnight travels all the way around the world. Then press and hold Polaris: Santa and the reindeer fade,
    and the turning stars become the lights wrapped around the tree, Earth's axis, with Polaris the star on top. */
 let XM=null;
 let XMS0=null;const XMF=()=>{const f=(ra,de)=>{let b=-1,bd=.6;D.stars.forEach((s,i)=>{if(s[2]>4.8)return;const d=Math.hypot((s[0]-ra)*Math.cos(rad(de)),s[1]-de);if(d<bd){bd=d;b=i}});return b};
@@ -4829,9 +4829,16 @@ function xmasEnd(){if(!XM)return;const s=XM.save;Object.assign(ST,{lat:s.lat,lon
 function xmCap(h){const t=$('xmtx');if(t.innerHTML!==h)t.innerHTML=h}
 function xmasTree(){if(!XM||XM.ph===3)return;XM.ph=3;XM.t3=performance.now();try{infoClose()}catch(e){}ST.pitch=22;ST.fov=150;
  xmCap('The stars are the lights wrapped around the tree: <b>Earth’s axis</b>, with <b>Polaris</b> the star on top. Merry Christmas!')}
-/* a triple tap on a star: three taps within 700 ms near it */
-{const hits={arc:[],pol:[]};cv.addEventListener('click',e=>{if(!K||ST.view==='chart')return;for(const k of ['arc','pol']){const i=XMS[k],v=i>=0&&K.stars[i];if(!v)continue;const p=proj(v);if(!p||Math.hypot(p[0]-e.clientX,p[1]-e.clientY)>36)continue;
-  const now=performance.now(),h=hits[k].filter(t=>now-t<700);h.push(now);hits[k]=h;if(h.length>=3){hits[k]=[];e.stopImmediatePropagation();if(k==='arc')xmasStart();else if(XM)xmasTree()}}},true)}
+/* PRESS AND HOLD a star (Gemini, Dec 25; was a triple tap): hold Arcturus for the sleigh, then hold Polaris for the tree */
+{let T=0,at=null,swallow=false;const near=(x,y)=>{if(!K||ST.view==='chart')return null;for(const k of ['arc','pol']){const i=XMS[k],v=i>=0&&K.stars[i];if(!v)continue;const p=proj(v);if(p&&Math.hypot(p[0]-x,p[1]-y)<=36)return k}return null};
+ const stop=()=>{clearTimeout(T);T=0;at=null};
+ cv.style.webkitTouchCallout='none';cv.style.webkitUserSelect='none';
+ cv.addEventListener('pointerdown',e=>{stop();const k=near(e.clientX,e.clientY);if(!k)return;at=[e.clientX,e.clientY];
+  T=setTimeout(()=>{T=0;at=null;swallow=true;setTimeout(()=>swallow=false,900);try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}if(k==='arc')xmasStart();else if(XM)xmasTree()},650)});
+ cv.addEventListener('pointermove',e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>10)stop()});
+ for(const ev of ['pointerup','pointercancel','pointerleave'])cv.addEventListener(ev,()=>{if(T)stop()});
+ cv.addEventListener('contextmenu',e=>{if(near(e.clientX,e.clientY))e.preventDefault()});
+ cv.addEventListener('click',e=>{if(swallow){swallow=false;e.stopImmediatePropagation()}},true)}
 function xmReindeer(g,x,y,s,dir,al){g.save();g.translate(x,y);g.scale(dir*s,s);g.globalAlpha=al;g.fillStyle='#e8c070';g.strokeStyle='#e8c070';g.lineWidth=1.3/s;g.lineCap='round';
  g.beginPath();g.ellipse(0,0,7,3.6,0,0,7);g.fill();for(const lx of [-5,-2.5,3,5.5]){g.beginPath();g.moveTo(lx,2);g.lineTo(lx+(lx<0?-.6:.6),8);g.stroke()}
  g.beginPath();g.moveTo(5,-1);g.lineTo(8.5,-6);g.stroke();g.beginPath();g.ellipse(9.6,-6.8,2.4,1.6,-.3,0,7);g.fill();
@@ -4909,7 +4916,7 @@ window.__xmas={start:()=>xmasStart(),tree:()=>xmasTree(),pos:k=>{const i=XMS[k];
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='22a9452fd9';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='09e57f6da7';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
