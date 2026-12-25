@@ -2679,7 +2679,8 @@ function drawRays(g,fade){for(const k of RAYS){const b=K.bodies.find(q=>q.k===k)
    g.fillStyle=`rgba(${A.c},${(.95*fade).toFixed(3)})`;g.strokeStyle=`rgba(255,255,255,${(.8*fade).toFixed(3)})`;g.lineWidth=1.2;g.beginPath();g.arc(p1[0],p1[1],6,0,7);g.fill();g.stroke();
    g.font='600 11px system-ui,sans-serif';g.textAlign='center';g.fillStyle=`rgba(${A.c},${fade.toFixed(3)})`;g.fillText(`${k.slice(0,3)} ${Math.abs(d)}°`,p1[0],p1[1]-11);g.restore()}}}
 function drawAsp(g,fade){const sel=typeof ISEL!=='undefined'&&ISEL&&ISEL.t==='p'?ISEL.k:null,L=skyAspects(),pinned=L.some(x=>APINS.has(x.key));
- for(const x of L){const pin=APINS.has(x.key),own=APLS.has(x.a.k)||APLS.has(x.b.k);if(!pin&&!own){if(!ST.asp)continue;if(sel&&x.a.k!==sel&&x.b.k!==sel)continue}
+ for(const x of L){const pin=APINS.has(x.key),own=APLS.has(x.a.k)||APLS.has(x.b.k);if(!pin&&!own){if(!ST.asp||APLS.size)continue;   /* a card's Aspects shows only that planet's lines, even with all aspects on (Gemini, Dec 24) */
+  if(sel&&x.a.k!==sel&&x.b.k!==sel)continue}
   const w=pin?3.2:3.2*(.35+.65*Math.pow(x.t,1.5))*(x.oos?.55:1),dim=!pin&&pinned?.4:1;
   /* a straight line on the screen, planet to planet through space (Gemini, Dec 23: a great circle between two planets near the ecliptic just traced the ecliptic) */
   /* both ends on the same unclipped map (Gemini, Dec 24: lines went astray when a planet was off the screen's edge); a far end is
@@ -4800,7 +4801,7 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='3dfaa1bd15';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='7e7f76fa52';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
