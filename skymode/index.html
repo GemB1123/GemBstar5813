@@ -4815,7 +4815,7 @@ let XMS0=null;const XMF=()=>{const f=(ra,de)=>{let b=-1,bd=.6;D.stars.forEach((s
   ali:f(193.51,55.96),miz:f(200.98,54.93),alk:f(206.89,49.31),seg:f(218.02,38.31),nek:f(225.49,40.39),rho:f(217.96,30.37),del:f(228.88,33.31),iza:f(221.25,27.07)}};const XMS=new Proxy({},{get:(o,k)=>{if(!XMS0&&D&&D.stars)XMS0=XMF();return XMS0?XMS0[k]:-1},ownKeys:()=>{if(!XMS0&&D&&D.stars)XMS0=XMF();return XMS0?Reflect.ownKeys(XMS0):[]},getOwnPropertyDescriptor:(o,k)=>({enumerable:true,configurable:true})});
 const XMDEER=[['ali','Dasher'],['miz','Dancer'],['alk','Prancer'],['seg','Vixen'],['nek','Comet'],['rho','Cupid'],['del','Donner'],['iza','Blitzen']];
 const XMCITY=[[14,'Kiritimati'],[13,'Auckland'],[11,'Sydney'],[9,'Tokyo'],[8,'Beijing'],[5.5,'Delhi'],[4,'Dubai'],[3,'Moscow'],[2,'Cairo'],[1,'Paris'],[0,'London'],[-3,'Rio de Janeiro'],[-5,'New York'],[-6,'Chicago'],[-7,'Denver'],[-8,'San Francisco'],[-10,'Honolulu'],[-11,'Pago Pago']];
-{const st=document.createElement('style');st.textContent=`#xmcap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:6;max-width:min(86vw,520px);background:rgba(10,12,30,.78);border:1px solid rgba(209,171,116,.75);border-radius:14px;padding:9px 14px;color:#f3e7c4;font-size:15px;line-height:1.35;text-align:center}#xmcap[hidden]{display:none}#xmcap b{color:#f3d08a}#xmcap button{margin-top:7px;min-height:40px;padding:0 16px;border-radius:20px;background:#1c2348;color:#f3d08a;border:1px solid rgba(209,171,116,.7);font:600 14px/1 inherit}`;document.head.appendChild(st);
+{const st=document.createElement('style');st.textContent=`#xmcap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 142px);z-index:6;width:min(94vw,560px);box-sizing:border-box;display:flex;align-items:center;gap:8px;background:rgba(10,12,30,.8);border:1px solid rgba(209,171,116,.75);border-radius:12px;padding:6px 6px 6px 10px;color:#f3e7c4;font-size:13px;line-height:1.3;text-align:left}#xmcap[hidden]{display:none}#xmtx{flex:1}#xmcap[hidden]{display:none}#xmcap b{color:#f3d08a}#xmcap button{flex:none;min-height:36px;padding:0 12px;border-radius:20px;background:#1c2348;color:#f3d08a;border:1px solid rgba(209,171,116,.7);font:600 14px/1 inherit}`;document.head.appendChild(st);
  const c=document.createElement('div');c.id='xmcap';c.hidden=true;c.setAttribute('role','status');c.innerHTML='<div id="xmtx"></div><button type="button" id="xmback">Back Home</button>';document.body.appendChild(c);
  c.addEventListener('click',e=>{if(e.target.id==='xmback'){e.stopPropagation();xmasEnd()}})}
 function xmasStart(){if(XM)return;const y=zparts(Date.now()+TOFF).y;
@@ -4823,11 +4823,11 @@ function xmasStart(){if(XM)return;const y=zparts(Date.now()+TOFF).y;
   ms0:Date.UTC(y,11,24,10,0),ms1:Date.UTC(y,11,25,11,30),fade:1,tree:0};
  if(PLAY.dir)playSet(0);if(ST.ctr)ctrSet(null);ST.track=false;if(typeof trackBtn==='function')trackBtn();
  ST.lat=89.95;ST.place='North Pole';ST.yaw=180;ST.pitch=36;ST.fov=110;ST.ground=true;ST.gcol=null;CFG.ground.night=[150,168,196];CFG.ground.day=[236,242,252];
- TOFF=XM.ms0-Date.now();SKY=null;K=null;barText();$('xmcap').hidden=false;xmCap('Ho ho ho! We are at the <b>North Pole</b>. Polaris is right overhead.')}
+ TOFF=XM.ms0-Date.now();SKY=null;K=null;barText();try{infoClose()}catch(e){}if(typeof closeSheets==='function')closeSheets();$('xmcap').hidden=false;xmCap('Ho ho ho! We are at the <b>North Pole</b>. Polaris is right overhead.')}
 function xmasEnd(){if(!XM)return;const s=XM.save;Object.assign(ST,{lat:s.lat,lon:s.lon,place:s.place,tz:s.tz,yaw:s.yaw,pitch:s.pitch,fov:s.fov,track:s.track,ground:s.ground,gcol:s.gcol});
  CFG.ground.night=s.gN;CFG.ground.day=s.gD;TOFF=s.TOFF;if(s.ctr)ctrSet(s.ctr);if(typeof trackBtn==='function')trackBtn();XM=null;$('xmcap').hidden=true;SKY=null;K=null;barText()}
 function xmCap(h){const t=$('xmtx');if(t.innerHTML!==h)t.innerHTML=h}
-function xmasTree(){if(!XM||XM.ph===3)return;XM.ph=3;XM.t3=performance.now();ST.pitch=22;ST.fov=150;
+function xmasTree(){if(!XM||XM.ph===3)return;XM.ph=3;XM.t3=performance.now();try{infoClose()}catch(e){}ST.pitch=22;ST.fov=150;
  xmCap('The stars are the lights wrapped around the tree: <b>Earth’s axis</b>, with <b>Polaris</b> the star on top. Merry Christmas!')}
 /* a triple tap on a star: three taps within 700 ms near it */
 {const hits={arc:[],pol:[]};cv.addEventListener('click',e=>{if(!K||ST.view==='chart')return;for(const k of ['arc','pol']){const i=XMS[k],v=i>=0&&K.stars[i];if(!v)continue;const p=proj(v);if(!p||Math.hypot(p[0]-e.clientX,p[1]-e.clientY)>36)continue;
@@ -4909,7 +4909,7 @@ window.__xmas={start:()=>xmasStart(),tree:()=>xmasTree(),pos:k=>{const i=XMS[k];
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='d9e437ad60';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='22a9452fd9';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
