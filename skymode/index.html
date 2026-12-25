@@ -3055,7 +3055,7 @@ const stamp=()=>{const d=new Date(Date.now()+TOFF),i=x=>String(x).padStart(2,'0'
 async function deliver(blob,name){const f=new File([blob],name,{type:blob.type});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
-$('snapb').onclick=()=>{REC.snap=true;closeSheets();say('Photo taken. Tap Save Image to put it in your Photos.',3500)};
+$('snapb').onclick=()=>{REC.snap=true;closeSheets();0};
 async function recStart(){if(!window.MediaRecorder||!cv.captureStream&&!document.createElement('canvas').captureStream){say('Video recording is not available in this browser.',5000);return}
  compose();const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'],type=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
  const vs=REC.cv.captureStream(30);REC.mic=null;
@@ -4778,6 +4778,21 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
  c.appendChild(mk('ccsnap','Take photo','<b></b>',()=>$('snapb').click()));
  c.appendChild(mk('ccrec','Record video','<i></i>',()=>$('recb').click()));
  c.appendChild($('camx'))}
+/* PHOTO PREVIEW (Gemini, Dec 24): a photo fills the screen with Save, Send, and Delete. Save and Send open the phone's share screen
+   (Save Image there goes to Photos; a web app can't write to Photos by itself); pressing and holding the photo also offers Save to Photos. */
+{const st=document.createElement('style');st.textContent=`#phv{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}#phv[hidden]{display:none}
+#phv img{max-width:100%;max-height:calc(100% - 150px);object-fit:contain;-webkit-touch-callout:default;user-select:auto}
+#phv .phb{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;justify-content:center;gap:14px}
+#phv .phb button{min-width:96px;min-height:48px;padding:0 16px;border-radius:24px;font:600 16px/1 inherit;background:#1c2348;color:#f3d08a;border:1px solid rgba(209,171,116,.7)}#phv .phb button.del{color:#ff9a8f;border-color:rgba(255,120,110,.6)}
+#phv p{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:0;right:0;margin:0;text-align:center;color:#a9b0c8;font-size:13px}`;document.head.appendChild(st);
+ const v=document.createElement('div');v.id='phv';v.hidden=true;v.setAttribute('role','dialog');v.setAttribute('aria-label','Photo');
+ v.innerHTML='<p>Press and hold the photo to Save to Photos</p><img alt="Your sky photo"><div class="phb"><button type="button" data-ph="save">Save</button><button type="button" data-ph="send">Send</button><button type="button" class="del" data-ph="del">Delete</button></div>';document.body.appendChild(v);
+ let cur=null;const img=v.querySelector('img'),shut=()=>{v.hidden=true;if(img.src)URL.revokeObjectURL(img.src);img.removeAttribute('src');cur=null};
+ v.addEventListener('click',async e=>{const b=e.target.closest('[data-ph]');if(!b)return;e.stopPropagation();const k=b.dataset.ph;if(k==='del'){shut();say('Photo deleted.',1600);return}
+  if(!cur)return;const f=new File([cur.blob],cur.name,{type:cur.blob.type});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});shut();return}}catch(x){if(x&&x.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(cur.blob);a.download=cur.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);shut()});
+ const D0=deliver;deliver=function(blob,name){if(!/\.jpg$/.test(name))return D0(blob,name);cur={blob,name};img.src=URL.createObjectURL(blob);v.hidden=false}}
 
 })();</script>
 
@@ -4785,7 +4800,7 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='bb4e517c15';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='3dfaa1bd15';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
