@@ -4831,13 +4831,13 @@ const XMCITY=[[14,'Kiritimati'],[13,'Auckland'],[11,'Sydney'],[9,'Tokyo'],[8,'Be
  const c=document.createElement('div');c.id='xmcap';c.hidden=true;c.setAttribute('role','status');c.innerHTML='<div id="xmtx"></div><button type="button" id="xmback">Back Home</button>';document.body.appendChild(c);
  c.addEventListener('click',e=>{if(e.target.id==='xmback'){e.stopPropagation();xmasEnd()}})}
 function xmasStart(){if(XM)return;const y=zparts(Date.now()+TOFF).y;
- XM={ph:1,t0:performance.now(),save:{lat:ST.lat,lon:ST.lon,place:ST.place,tz:ST.tz,TOFF,yaw:ST.yaw,pitch:ST.pitch,fov:ST.fov,track:ST.track,ctr:ST.ctr,ground:ST.ground,gcol:ST.gcol,gN:CFG.ground.night,gD:CFG.ground.day},
+ XM={ph:1,t0:performance.now(),save:{lat:ST.lat,lon:ST.lon,place:ST.place,tz:ST.tz,TOFF,yaw:ST.yaw,pitch:ST.pitch,fov:ST.fov,track:ST.track,ctr:ST.ctr,houses:ST.houses,ground:ST.ground,gcol:ST.gcol,gN:CFG.ground.night,gD:CFG.ground.day},
   ms0:Date.now()+TOFF,ms1:Date.now()+TOFF+864e5,fade:1,tree:0};   /* from this moment, one whole day forward */
- if(PLAY.dir)playSet(0);if(ST.ctr)ctrSet(null);ST.track=false;if(typeof trackBtn==='function')trackBtn();
+ if(PLAY.dir)playSet(0);if(ST.ctr)ctrSet(null);ST.track=false;ST.houses=false;if(typeof trackBtn==='function')trackBtn();   /* no houses in Santa / tree (Gemini, Dec 26) */
  /* a slow glide from Arcturus to Polaris, then the sleigh begins its circle (Gemini, Dec 25) */
  {let y0=ST.yaw,p0=ST.pitch;if(CAM){const aa=azAlt(CAM.f);y0=n360(aa[0]-ST.off);p0=aa[1]}XM.gl={t:performance.now(),y0,p0,f0:ST.fov,y1:n360(0-ST.off),p1:Math.max(10,Math.abs(ST.lat)),f1:130,ms:3500};XM.t0+=3500;ST.yaw=y0;ST.pitch=p0}   /* facing north, Polaris in the middle: the sleigh wheels around it. Santa flies over your own sky (Gemini, Dec 25); the tree is at the North Pole */
  TOFF=XM.ms0-Date.now();SKY=null;K=null;barText();try{infoClose()}catch(e){}if(typeof closeSheets==='function')closeSheets();$('xmcap').hidden=false;document.body.classList.add('xmas');xmCap('Ho ho ho! <b>Rudolph</b> is leading Santa’s sleigh around Polaris.')}
-function xmasEnd(){if(!XM)return;const s=XM.save;Object.assign(ST,{lat:s.lat,lon:s.lon,place:s.place,tz:s.tz,yaw:s.yaw,pitch:s.pitch,fov:s.fov,track:s.track,ground:s.ground,gcol:s.gcol});
+function xmasEnd(){if(!XM)return;const s=XM.save;Object.assign(ST,{lat:s.lat,lon:s.lon,place:s.place,tz:s.tz,yaw:s.yaw,pitch:s.pitch,fov:s.fov,track:s.track,ground:s.ground,gcol:s.gcol,houses:s.houses});
  CFG.ground.night=s.gN;CFG.ground.day=s.gD;TOFF=s.TOFF;if(s.ctr)ctrSet(s.ctr);if(typeof trackBtn==='function')trackBtn();XM=null;$('xmcap').hidden=true;document.body.classList.remove('xmas');SKY=null;K=null;barText()}
 function xmCap(h){const t=$('xmtx');if(t.innerHTML!==h)t.innerHTML=h}
 function xmasTree(){if(!XM||XM.ph===3)return;XM.ph=3;ST.lat=89.95;ST.place='North Pole';ST.ground=true;ST.gcol=null;CFG.ground.night=[150,168,196];CFG.ground.day=[236,242,252];SKY=null;K=null;XM.t3=performance.now();try{infoClose()}catch(e){}ST.pitch=22;ST.fov=150;
@@ -4956,7 +4956,7 @@ window.addEventListener('message',e=>{if(e.data==='sacredhoop-close')hoopClose()
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='05d7962076';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='fab39bebe8';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
