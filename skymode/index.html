@@ -2601,6 +2601,11 @@ function camera(){if(ST.ctr&&!ST.track&&K){const b=K.bodies.find(x=>x.k===ST.ctr
  return {r:r.map((x,i)=>c*x-s*u[i]),u:r.map((x,i)=>s*x+c*u[i]),f,S:stereo(),F:stereo()?(H/2)/(2*Math.tan(rad(fovNow()/4))):(H/2)/Math.tan(rad(fovNow()/2))}}
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 function projU(v){const C=CAM,z=dot(v,C.f);if(C.S){const k=2/Math.max(1e-4,1+z);return [W/2+C.F*dot(v,C.r)*k,H/2-C.F*dot(v,C.u)*k,z]}return proj(v)}
+/* a line between two sky points on the screen. With the camera on (a flat, not stereographic, view) a point behind the viewer can't be
+   placed, so aspect lines to it vanished (Gemini, Dec 26); a great circle is a straight line in that view, so clip it where it leaves the front */
+function segU(va,vb){if(CAM.S)return [projU(va),projU(vb)];const C=CAM,z=v=>dot(v,C.f),za=z(va),zb=z(vb),E=.06;if(za<E&&zb<E)return null;if(za>=E&&zb>=E)return [proj(va),proj(vb)];
+ const fr=za>=E?va:vb,bk=za>=E?vb:va,at=t=>{const q=fr.map((x,i)=>x*(1-t)+bk[i]*t),m=Math.hypot(...q)||1;return q.map(x=>x/m)};let lo=0,hi=1;for(let n=0;n<28;n++){const m=(lo+hi)/2;if(z(at(m))>=E)lo=m;else hi=m}
+ const pf=proj(fr),pc=proj(at(lo));if(!pf||!pc)return null;return za>=E?[pf,pc]:[pc,pf]}
 function proj(v){const C=CAM,z=dot(v,C.f);if(C.S){if(z<-0.5)return null;const k=2/(1+z);return [W/2+C.F*dot(v,C.r)*k,H/2-C.F*dot(v,C.u)*k,z]}if(z<0.05)return null;return [W/2+C.F*dot(v,C.r)/z,H/2-C.F*dot(v,C.u)/z,z]}
 const azAlt=v=>[n360(deg(Math.atan2(v[0],v[1]))),deg(Math.asin(Math.max(-1,Math.min(1,v[2]))))];
 const dirName=az=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(az/22.5)%16];
@@ -2674,9 +2679,11 @@ function skyAspects(){const B=ASPB.map(k=>K.bodies.find(b=>b.k===k&&b.lon!=null)
    off (APLS); its Rays button draws the planet's seven rays (RAYS): the points 60°, 90°, 120°, and 180° from it along the ecliptic, where
    an aspect to it would fall (Main's Seven Rays). Both start fresh each launch. */
 const APLS=new Set(),RAYS=new Set();
-function drawRays(g,fade){for(const k of RAYS){const b=K.bodies.find(q=>q.k===k);if(!b||b.lon==null)continue;const p0=projU(K.ev(b.lon,0));if(!p0)continue;
+function drawRays(g,fade){for(const k of RAYS){const b=K.bodies.find(q=>q.k===k);if(!b||b.lon==null)continue;   
   for(const [d,A] of [[60,SKYASP[1]],[-60,SKYASP[1]],[90,SKYASP[2]],[-90,SKYASP[2]],[120,SKYASP[3]],[-120,SKYASP[3]],[180,SKYASP[4]]]){
-   const pv=K.ev(n360(b.lon+d),0),p1=proj(pv);if(!p1)continue;g.save();g.lineCap='round';
+   const pv=K.ev(n360(b.lon+d),0);{const sg=segU(K.ev(b.lon,0),pv);if(sg&&sg[0]&&sg[1]){const R=4*(W+H),ok=q=>Math.abs(q[0])<R&&Math.abs(q[1])<R;if(ok(sg[0])||ok(sg[1])){g.save();g.lineCap='round';   /* SEVEN RAYS LINES (Gemini, Dec 26): a line from the planet's ecliptic point to each ray point, in that aspect's color */
+    for(const [m,al] of [[2.6,.12],[1,.75]]){g.strokeStyle=`rgba(${A.c},${(al*fade).toFixed(3)})`;g.lineWidth=1.6*m;g.beginPath();g.moveTo(sg[0][0],sg[0][1]);g.lineTo(sg[1][0],sg[1][1]);g.stroke()}g.restore()}}}
+   const p1=proj(pv);if(!p1)continue;g.save();g.lineCap='round';
    g.fillStyle=`rgba(${A.c},${(.95*fade).toFixed(3)})`;g.strokeStyle=`rgba(255,255,255,${(.8*fade).toFixed(3)})`;g.lineWidth=1.2;g.beginPath();g.arc(p1[0],p1[1],6,0,7);g.fill();g.stroke();
    g.font='600 11px system-ui,sans-serif';g.textAlign='center';g.fillStyle=`rgba(${A.c},${fade.toFixed(3)})`;g.fillText(`${k.slice(0,3)} ${Math.abs(d)}°`,p1[0],p1[1]-11);g.restore()}}}
 function drawAsp(g,fade){const sel=typeof ISEL!=='undefined'&&ISEL&&ISEL.t==='p'?ISEL.k:null,L=skyAspects(),pinned=L.some(x=>APINS.has(x.key));
@@ -2689,7 +2696,7 @@ function drawAsp(g,fade){const sel=typeof ISEL!=='undefined'&&ISEL&&ISEL.t==='p'
   /* IN ZODIACO (Gemini, Dec 24): each line starts at the planet's point on the ecliptic, its longitude; a faint tick joins the planet to that point */
   const ea=K.ev(x.a.lon,0),eb=K.ev(x.b.lon,0);
   for(const [pv,ep] of [[x.a.v,ea],[x.b.v,eb]]){if(dot(pv,ep)>.99996)continue;const q1=proj(pv),q2=proj(ep);if(!q1||!q2)continue;g.save();g.strokeStyle=`rgba(${x.A.c},${(.55*fade*dim).toFixed(3)})`;g.lineWidth=1.2;g.setLineDash([3,3]);g.beginPath();g.moveTo(q1[0],q1[1]);g.lineTo(q2[0],q2[1]);g.stroke();g.restore()}
-  let pa=projU(ea),pb=projU(eb);if(!pa||!pb)continue;
+  const sg=segU(ea,eb);if(!sg||!sg[0]||!sg[1])continue;let [pa,pb]=sg;
   {const mx=W*.35,my=H*.25,inV=q=>q[0]>-mx&&q[0]<W+mx&&q[1]>-my&&q[1]<H+my;if(!pin&&!inV(pa)&&!inV(pb))continue}   /* a line shows only while one of its planets is on or near the screen; a pinned (selected) aspect always stays (Gemini, Dec 24) */
   {const R=4*(W+H),cx=W/2,cy=H/2,fit=(p,q)=>{const d=Math.hypot(p[0]-cx,p[1]-cy);if(d<=R)return p;const dx=p[0]-q[0],dy=p[1]-q[1],L=Math.hypot(dx,dy)||1;
     /* walk from q toward p until R from the center */let lo=0,hi=L;for(let n=0;n<30;n++){const m=(lo+hi)/2,X=q[0]+dx/L*m,Y=q[1]+dy/L*m;if(Math.hypot(X-cx,Y-cy)>R)hi=m;else lo=m}return [q[0]+dx/L*lo,q[1]+dy/L*lo]};
@@ -4949,7 +4956,7 @@ window.addEventListener('message',e=>{if(e.data==='sacredhoop-close')hoopClose()
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='7e073bf8bd';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='05d7962076';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
