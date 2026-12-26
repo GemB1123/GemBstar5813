@@ -4926,6 +4926,13 @@ function hoopOpen(){if(HOOPW)return;try{infoClose()}catch(e){}const go=()=>{if(H
  if(window.EA_HOOP_HTML){go();return}say('Opening the Sacred Hoop…',4000);const sc=document.createElement('script');sc.src='sacredhoop.js?v=ae6de2c';sc.onload=()=>{say('',0);go()};sc.onerror=()=>say('The Sacred Hoop needs an internet connection the first time.',4000);document.head.appendChild(sc)}
 function hoopClose(){const w=HOOPW;if(!w)return;HOOPW=null;w.style.opacity='0';setTimeout(()=>w.remove(),700)}
 window.addEventListener('message',e=>{if(e.data==='sacredhoop-close')hoopClose()});
+/* CAMERA TAG COLORS + RECORDING CLOCK (Gemini, Dec 26, "for my old eyes"): the tag in the upper left is ORANGE while the camera is on,
+   RED while recording video, with the time recorded so far; larger text. */
+{const st=document.createElement('style');st.textContent=`#camtag{background:rgba(232,126,20,.92)!important;font-size:17px!important;padding:7px 14px 7px 11px!important;border-radius:18px!important;gap:8px!important}
+#camtag::before{width:10px!important;height:10px!important}body.recording #camtag{background:rgba(214,28,22,.95)!important;font-variant-numeric:tabular-nums}body.recording #camtag::before{animation:blink 1s infinite}body.recording #camtag,body.teach.recording #camtag{display:flex!important}`;document.head.appendChild(st);
+ let t0=0,base='';setInterval(()=>{const tg=$('camtag');if(!tg)return;
+  if(REC.on){if(!t0){t0=Date.now();base=tg.textContent}const s=Math.floor((Date.now()-t0)/1000),txt='REC '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(tg.textContent!==txt)tg.textContent=txt}
+  else if(t0){t0=0;tg.textContent=ST.cam==='user'?'Selfie':ST.cam==='teacher'?'Teacher':'Camera'}},250)}
 
 })();</script>
 
@@ -4933,7 +4940,7 @@ window.addEventListener('message',e=>{if(e.data==='sacredhoop-close')hoopClose()
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='9208888fd6';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='8558a6ee95';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
