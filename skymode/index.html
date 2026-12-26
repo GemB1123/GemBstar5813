@@ -2587,9 +2587,9 @@ let K=null,lastSky=0,CAM=null;
 /* the zoom is set on the screen's short side, as Stellarium does (Gemini, Nov 13: start at 40°, like Stellarium's opening view) */
 /* the projection (Gemini, Nov 13): stereographic by default, as in Stellarium (shapes stay true, wide views stay graceful);
    gnomonic (perspective, straight great circles) when chosen, and always while the camera is on, so the sky matches the lens */
-const stereo=()=>(typeof XM!=='undefined'&&XM)?true:!ST.cam&&ST.proj==='stereo';
-function fovNow(){if(!ST.cam||(typeof XM!=='undefined'&&XM)){   /* the Christmas story keeps its own wide view even with the camera on (Gemini, Dec 25) */
- const f=stereo()?ST.fov:Math.min(100,ST.fov);if(H<W)return f;return stereo()?4*deg(Math.atan(Math.tan(rad(f/4))*H/Math.max(1,W))):2*deg(Math.atan(Math.tan(rad(f/2))*H/Math.max(1,W)))}const t=Math.tan(rad(ST.camFov/2));return H>=W?ST.camFov:2*deg(Math.atan(t*H/W))}
+const stereo=()=>(typeof XM!=='undefined'&&XM)?true:(!ST.cam||ST.cam==='teacher')&&ST.proj==='stereo';
+function fovNow(){if(!ST.cam||ST.cam==='teacher'||(typeof XM!=='undefined'&&XM)){   /* the Christmas story keeps its own wide view even with the camera on (Gemini, Dec 25) */
+ const f=stereo()?ST.fov:Math.min(100,ST.fov);if(H<W)return f;return stereo()?4*deg(Math.atan(Math.tan(rad(f/4))*H/Math.max(1,W))):2*deg(Math.atan(Math.tan(rad(f/2))*H/Math.max(1,W)))}const cf=ST.camFov/(ST.camZoom||1),t=Math.tan(rad(cf/2));return H>=W?cf:2*deg(Math.atan(t*H/W))}
 /* the screen's turn (landscape) applies to the sensors' frame only: the drag view is already in screen terms, so turning it too
    showed the sky sideways or upside down after a drag in landscape (Gemini's bug, Nov 13) */
 /* Center (Gemini, Nov 26): keep one planet in the middle of the screen while the Time Machine moves; dragging or phone tracking lets go */
@@ -2645,7 +2645,7 @@ const PGI={};function pglyph(k){if(PGI[k]!==undefined)return PGI[k];PGI[k]=null;
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-16 -16 32 32"><g fill="none" stroke="#04060f" color="#04060f" stroke-opacity=".85" stroke-linecap="round" stroke-linejoin="round">${w(15)}</g><g fill="none" stroke="#e8c46a" color="#e8c46a" stroke-linecap="round" stroke-linejoin="round">${w(10)}</g></svg>`;
  const im=new Image();im.onload=()=>{PGI[k]=im};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);return null}
 /* grows when zooming in, shrinks when zooming out (Gemini, Nov 13); 1 at the startup zoom */
-const zsc=(lo,hi)=>Math.max(lo,Math.min(hi,40/Math.max(1,ST.cam&&!(typeof XM!=='undefined'&&XM)?ST.camFov*.6:ST.fov)));
+const zsc=(lo,hi)=>Math.max(lo,Math.min(hi,40/Math.max(1,ST.cam&&ST.cam!=='teacher'&&!(typeof XM!=='undefined'&&XM)?ST.camFov/(ST.camZoom||1)*.6:ST.fov)));
 function bodyR(b){if(ST.psize==='real')return Math.max(b.k==='Sun'||b.k==='Moon'?2:1.2,CAM.F*Math.tan(b.ang/2));return CFG.big[b.k]*(ST.psize==='small'?.55:1)*(W<500?.9:1)*Math.pow(zsc(.35,12),.85)}
 /* Saturn's rings (Gemini, Nov 26): the Device's ring texture, tilted by Saturn's pole as seen from here; back half behind the globe, front half over it */
 const SRING={};function ringTex(){if(SRING.st)return SRING.ok?SRING:null;SRING.st=1;const src=(window.APP_PTEX||{}).rings;if(!src)return null;const im=new Image();
@@ -2810,12 +2810,12 @@ cv.addEventListener('click',ev=>{if(dragged)return;if(!K)return;if(ST.view==='ch
 let dragging=null,dragged=false;
 /* pinch to zoom (Gemini, Nov 12): two fingers set the field of view; a pinch never turns tracking off */
 const PTS=new Map();let pinch=null;
-cv.addEventListener('pointerdown',e=>{PTS.set(e.pointerId,[e.clientX,e.clientY]);if(PTS.size===2){const [a,b]=[...PTS.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,fov:ST.fov,cd:Math.hypot(a[0]-b[0],a[1]-b[1])||1};dragging=null;dragged=true;return}
+cv.addEventListener('pointerdown',e=>{PTS.set(e.pointerId,[e.clientX,e.clientY]);if(PTS.size===2){const [a,b]=[...PTS.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,fov:ST.fov,z:ST.camZoom||1,cd:Math.hypot(a[0]-b[0],a[1]-b[1])||1};dragging=null;dragged=true;return}
  if(PTS.size>2)return;dragging=[e.clientX,e.clientY];dragged=false});
 for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{PTS.delete(e.pointerId);if(PTS.size<2)pinch=null;if(!PTS.size)dragging=null});
 cv.addEventListener('pointermove',e=>{if(!PTS.has(e.pointerId))return;PTS.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&PTS.size===2){const [a,b]=[...PTS.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1])||1;
  if(ST.view==='chart'){if(CHO.style==='basic'){chZoom(d/pinch.cd,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch.cd=d}return}
- if(ST.cam){say('Zoom is set by the camera while it is on: use Match Camera in the Camera menu.',3000);return}ST.fov=Math.max(5,Math.min(stereo()?180:100,pinch.fov*pinch.d/d))}});
+ if(ST.cam&&ST.cam!=='teacher'&&!(typeof XM!=='undefined'&&XM)){camZoomSet(pinch.z*d/pinch.d);return}   /* pinch with the camera on zooms the picture and the sky together (Gemini, Dec 26, for teaching); Teacher pinches the sky as usual */ST.fov=Math.max(5,Math.min(stereo()?180:100,pinch.fov*pinch.d/d))}});
 /* tap and drag turns tracking off and leaves the sky where it was (Gemini, Nov 7); Track Sky turns it back on */
 addEventListener('pointermove',e=>{if(!dragging||pinch)return;const dx=e.clientX-dragging[0],dy=e.clientY-dragging[1];if(!dragged&&Math.abs(dx)+Math.abs(dy)<6)return;
  if(ST.view==='chart'){dragged=true;dragging=[e.clientX,e.clientY];if(CHO.style==='basic')chPan(dx,dy);return}
@@ -3038,9 +3038,10 @@ $('here').onclick=()=>{closeSheets();locateMe()};
 const vid=$('cam');let STREAM=null;
 async function camOn(mode){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('This browser has no camera access. Open the page in Safari or Chrome.',5000);return}
  try{if(STREAM)STREAM.getTracks().forEach(t=>t.stop());STREAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:mode==='teacher'?'user':mode},width:{ideal:1920},height:{ideal:1080}},audio:false});
-  vid.srcObject=STREAM;vid.classList.toggle('selfie',mode!=='environment');document.body.classList.toggle('teach',mode==='teacher');vid.hidden=false;await vid.play().catch(()=>{});ST.cam=mode;ST.lastCam=mode;document.body.classList.add('camon');$('camtag').textContent=mode==='user'?'Selfie':mode==='teacher'?'Teacher':'Camera';applyMix();sync()}
+  vid.srcObject=STREAM;vid.classList.toggle('selfie',mode!=='environment');document.body.classList.toggle('teach',mode==='teacher');vid.hidden=false;await vid.play().catch(()=>{});ST.cam=mode;ST.lastCam=mode;if(mode==='teacher')vid.style.transform='';else camZoomSet(ST.camZoom);document.body.classList.add('camon');$('camtag').textContent=mode==='user'?'Selfie':mode==='teacher'?'Teacher':'Camera';applyMix();sync()}
  catch(e){say('The camera did not open'+(e&&e.name==='NotAllowedError'?': camera permission was not given.':'.'),5000);camOff()}}
-function camOff(){if(REC.on)recStop();if(STREAM)STREAM.getTracks().forEach(t=>t.stop());STREAM=null;vid.srcObject=null;vid.hidden=true;ST.cam=null;document.body.classList.remove('camon','teach');applyMix();sync()}
+function camZoomSet(z){ST.camZoom=Math.max(1,Math.min(5,z||1));vid.style.transform=(ST.cam==='user'?'scaleX(-1) ':'')+'scale('+ST.camZoom+')'}
+function camOff(){ST.camZoom=1;vid.style.transform='';if(REC.on)recStop();if(STREAM)STREAM.getTracks().forEach(t=>t.stop());STREAM=null;vid.srcObject=null;vid.hidden=true;ST.cam=null;document.body.classList.remove('camon','teach');applyMix();sync()}
 /* photos and video: the camera picture (cropped to fill, as on screen) with the sky drawn over it, onto one canvas */
 const REC={on:false,snap:false,cv:null,mr:null,chunks:[]};
 function compose(){if(!REC.cv){REC.cv=document.createElement('canvas');REC.cv.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';document.body.appendChild(REC.cv)}/* iPhone Safari stops sending frames from a canvas that is not in the page or that changes size, so the recording froze (Dec 25): keep it in the page and keep one size while recording */const c=REC.cv,w=cv.width,h=cv.height;if(!REC.on){const k=REC.sizing?Math.min(1,1280/Math.max(w,h)):1,cw=2*Math.round(w*k/2),ch=2*Math.round(h*k/2);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}}   /* video: at most 1280 px tall, even sizes, easier for the iPhone encoder */const g=c.getContext('2d');g.setTransform(c.width/w,0,0,c.height/h,0,0);
@@ -3050,7 +3051,7 @@ function compose(){if(!REC.cv){REC.cv=document.createElement('canvas');REC.cv.st
   if(ST.night){g.globalCompositeOperation='multiply';g.fillStyle='#ff2a10';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}
   if(REC.on&&REC.vt){const t=performance.now();if(t-(REC.lf||0)>=32){REC.lf=t;try{REC.vt.requestFrame()}catch(e){}}}
   if(REC.snap){REC.snap=false;c.toBlob(b=>b&&deliver(b,'sky-'+stamp()+'.jpg'),'image/jpeg',.92)}return}
- if(ST.cam&&vid.videoWidth){const vw=vid.videoWidth,vh=vid.videoHeight,s=Math.max(w/vw,h/vh),dw=vw*s,dh=vh*s;g.save();if(ST.cam==='user'){g.translate(w,0);g.scale(-1,1)}g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalAlpha=mixA()[0];g.drawImage(vid,(w-dw)/2,(h-dh)/2,dw,dh);g.restore()}
+ if(ST.cam&&vid.videoWidth){const vw=vid.videoWidth,vh=vid.videoHeight,s=Math.max(w/vw,h/vh)*(ST.camZoom||1),dw=vw*s,dh=vh*s;g.save();if(ST.cam==='user'){g.translate(w,0);g.scale(-1,1)}g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalAlpha=mixA()[0];g.drawImage(vid,(w-dw)/2,(h-dh)/2,dw,dh);g.restore()}
  else{g.fillStyle='#04060f';g.fillRect(0,0,w,h)}
  g.globalAlpha=ST.cam?mixA()[1]:1;g.drawImage(cv,0,0);g.globalAlpha=1;if(ST.night){g.globalCompositeOperation='multiply';g.fillStyle='#ff2a10';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}
  if(REC.on&&REC.vt){const t=performance.now();if(t-(REC.lf||0)>=32){REC.lf=t;try{REC.vt.requestFrame()}catch(e){}}}
@@ -4800,8 +4801,8 @@ function trlDraw(g,fade){const R=trlFind();if(!R||!R.v)return;const {last,next,m
  const D0=deliver;deliver=function(blob,name){if(!/\.jpg$/.test(name))return D0(blob,name);cur={blob,name};img.src=URL.createObjectURL(blob);v.hidden=false}}
 /* FLASH (Gemini, Dec 24): a lightning button in the camera column. Selfie = a bright white frame around the screen (a ring light; taps
    pass through it, so the slider and buttons still work). Back camera = the phone's flashlight, where the browser allows it. */
-{const st=document.createElement('style');st.textContent=`#flring{position:fixed;inset:0;border:13vmin solid #fff;pointer-events:none;z-index:3;display:none}body.flash.camon:not(.teach) #flring{display:block}
-#camctl #ccfl svg{fill:none}body.flash #camctl #ccfl{background:#fff;box-shadow:0 0 0 2px #0a0c16}body.flash #camctl #ccfl svg{stroke:#0a0c16;fill:#ffd75e}body.teach #camctl #ccfl{display:none}`;document.head.appendChild(st);
+{const st=document.createElement('style');st.textContent=`#flring{position:fixed;inset:0;border:13vmin solid #fff;pointer-events:none;z-index:3;display:none}body.flash.camon #flring{display:block}
+#camctl #ccfl svg{fill:none}body.flash #camctl #ccfl{background:#fff;box-shadow:0 0 0 2px #0a0c16}body.flash #camctl #ccfl svg{stroke:#0a0c16;fill:#ffd75e}`;document.head.appendChild(st);
  const r=document.createElement('div');r.id='flring';document.body.appendChild(r);
  let FL=false;const torch=async on=>{const t=STREAM&&STREAM.getVideoTracks()[0];if(!t)return false;const cp=t.getCapabilities?t.getCapabilities():{};if(!cp.torch)return false;try{await t.applyConstraints({advanced:[{torch:on}]});return true}catch(e){return false}};
  const apply=async quiet=>{document.body.classList.toggle('flash',FL);if(ST.cam!=='environment')return;const ok=await torch(FL);if(FL&&!ok){FL=false;document.body.classList.remove('flash');if(!quiet)say("This phone's browser doesn't let a web page turn on the flashlight. The App Store version will. Flip to selfie for the white light frame.",5500)}};
@@ -4934,13 +4935,21 @@ window.addEventListener('message',e=>{if(e.data==='sacredhoop-close')hoopClose()
   if(REC.on){if(!t0){t0=Date.now();base=tg.textContent}const s=Math.floor((Date.now()-t0)/1000),txt='REC '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(tg.textContent!==txt)tg.textContent=txt}
   else if(t0){t0=0;tg.textContent=ST.cam==='user'?'Selfie':ST.cam==='teacher'?'Teacher':'Camera'}},250)}
 
+/* TEACHER BUTTON IN THE CAMERA COLUMN (Gemini, Dec 26): a chalkboard button switches the camera to Teacher (sky as usual, her picture
+   small in the upper right) and back to the camera she came from. Flash works in Teacher too (the white frame). */
+{const st=document.createElement('style');st.textContent=`body.teach #camctl #cctch{background:#f3d08a;border-color:#f3d08a}body.teach #camctl #cctch svg{stroke:#0a0c16}`;document.head.appendChild(st);
+ let back='user';const b=document.createElement('button');b.id='cctch';b.className='ccb';b.setAttribute('aria-label','Teacher');b.title='Teacher';
+ b.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M7 20l3-4M17 20l-3-4M7 9h6M7 12h9"/></svg>';
+ b.onclick=e=>{e.stopPropagation();if(ST.cam==='teacher')camOn(back);else{back=ST.cam||'user';camOn('teacher')}};
+ $('camctl').insertBefore(b,$('ccfl'))}
+
 })();</script>
 
 <script>/* offline helper (sw.js beside index.html) */if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='055d5f049b';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='7e073bf8bd';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
