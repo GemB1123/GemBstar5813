@@ -1734,21 +1734,21 @@ window.EA_LILITH={true:trueLilith,trueAt:jd=>trueLilith(jd,{full:true}),mean:mea
     if (!nm || !R.length) return out;
     var c = byFirst[nm.charAt(0)] || [];
     for (var j = 0; j < c.length; j++) {
-      var r = R[c[j]], s = 0, i;
+      var r = R[c[j]], s = 0, i, qm = 0;
       if (r.k1 === nm || r.k2 === nm) s = 2000; else if (r.k1.indexOf(nm) === 0 || r.k2.indexOf(nm) === 0) s = 1000;
       else if (nm.length >= 3 && (r.k1.indexOf(' ' + nm) > 0 || r.k2.indexOf(' ' + nm) > 0)) s = 600;   // a later word of the name: Tahoe or Lake Tahoe finds South Lake Tahoe (Gemini, Dec 22)
-      for (i = 0; i < r.al.length; i++) { if (r.al[i] === nm) s = Math.max(s, 2000); else if (prefixOnly && r.al[i].indexOf(nm) === 0) s = Math.max(s, 900); }
-      if (!s) continue;
+      for (i = 0; i < r.al.length; i++) { if (r.al[i] === nm) s = Math.max(s, 1900); else if (prefixOnly && r.al[i].indexOf(nm) === 0) s = Math.max(s, 900); }
+      if (!s) continue; var ali = s === 1900 || s === 900;
       var ctry = nz(country(r.cc)), usn = r.cc === 'US' ? r.rk : '';
       qual.forEach(function (w, qi) {   // the last word may be only part of a name while typing (Philip finds Philippines)
         var part = qi === qual.length - 1 && w.length >= 3, m = function (t) { return t === w || (part && t.indexOf(w) === 0); },
           reg = r.a1.toLowerCase() === w || (r.rk && r.rk.split(' ').some(m)), cty = r.cc.toLowerCase() === w || ctry.split(' ').some(m);
-        if (reg) s += part && r.a1.toLowerCase() !== w && !(r.rk && r.rk.split(' ').indexOf(w) >= 0) ? 250 : 400; else if (cty) s += part && r.cc.toLowerCase() !== w && ctry.split(' ').indexOf(w) < 0 ? 250 : 300;   // a half-typed word counts a little less than a whole one
+        if (reg || cty) qm = 1; if (reg) s += part && r.a1.toLowerCase() !== w && !(r.rk && r.rk.split(' ').indexOf(w) >= 0) ? 250 : 400; else if (cty) s += part && r.cc.toLowerCase() !== w && ctry.split(' ').indexOf(w) < 0 ? 250 : 300;   // a half-typed word counts a little less than a whole one
       });
-      out.push([s - c[j] / 1e6, r]);
+      out.push([s - c[j] / 1e6, r, ali, qm]);
     }
     out.sort(function (a, b) { return b[0] - a[0]; });
-    return out.slice(0, max || 10).map(function (x) { var r = x[1]; return { name: r.n, region: r.rn || r.a1, regionCode: r.a1, country: r.cc, label: label(r), latitude: r.la, longitude: r.lo, timezone: r.tz }; });
+    return out.slice(0, max || 10).map(function (x) { var r = x[1]; return { alias: x[2], qualified: !!x[3] || !qual.length, name: r.n, region: r.rn || r.a1, regionCode: r.a1, country: r.cc, label: label(r), latitude: r.la, longitude: r.lo, timezone: r.tz }; });
   }
   /* ONLINE PLACES (Gemini, Dec 22: Incline Village and Lake Tahoe were missing from the short list): while online, a typed name that the
      list matches poorly is also looked up in the free Open-Meteo place search (GeoNames, with time zones). Results arrive a moment later:
