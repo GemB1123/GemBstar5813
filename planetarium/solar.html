@@ -655,7 +655,7 @@ const SAMEKEY={S:'stars',c:'figs',C:'figs',y:'mw',Y:'mw'};
 function orbStep(){if(S.orb&&S.orbM!=='moon'){S.orb=false}else if(!S.orb){S.orb=true;S.orbM='moon'}else{S.orbM='all'}S.dirty=true;syncUI()}
 KEYS.push(e=>{if(HOST&&!HOST.shown())return;if(typing(e))return;
  const stop=()=>{e.preventDefault();e.stopImmediatePropagation()},dg=/^Digit([1-5])$/.exec(e.code);
- if(e.altKey&&dg&&!e.metaKey&&!e.ctrlKey){setView(VIEWS[+dg[1]-1]);stop()}
+ if((e.altKey||e.metaKey)&&!(e.altKey&&e.metaKey)&&dg&&!e.ctrlKey&&!e.shiftKey){setView(VIEWS[+dg[1]-1]);stop()}   /* Cmd+1-5 (Gemini, Dec 29), Option still works */
  else if(!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&HK[e.code]){if(!e.repeat&&!HELD[e.code]){const c=e.code;HELD[c]={tm:setTimeout(()=>{HELD[c].done=true;HK[c].hold()},HOLDMS)}}stop()}
  else if((e.key==='v'||e.key==='V')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){if(!e.repeat)setView(VIEWS[(VIEWS.indexOf(S.view)+1)%VIEWS.length]);stop()}
  else if(e.altKey&&!e.metaKey&&!e.ctrlKey&&(e.code==='KeyP'||e.code==='KeyC')){if(!e.repeat){const k=e.code==='KeyP'?'names':'cnames';S[k]=!S[k];S.dirty=true;syncUI()}stop()}
