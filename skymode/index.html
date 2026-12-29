@@ -2712,7 +2712,7 @@ function drawBody(g,b,p,r){const sun=K.bodies.find(x=>x.k==='Sun');let L=[0,0,1]
  const rg=sp&&b.pole?satRing(g,b,p,r):null;if(rg)rg(false);if(sp)g.drawImage(sp,p[0]-r,p[1]-r,r*2,r*2);if(rg)rg(true);if(!sp){g.fillStyle=PCOL[b.k];g.beginPath();g.arc(p[0],p[1],Math.max(1.2,r),0,7);g.fill()}}
 function draw(){playTick();if(typeof vwTick==='function')vwTick();const now=Date.now();if(!K||now-lastSky>4000){K=sky();lastSky=now}if(typeof splTick==='function')splTick();CAM=camera();const g=cx;g.setTransform(DPR,0,0,DPR,0,0);
  if(ST.view==='chart'){g.globalAlpha=1;drawChart(g);if(REC.on||REC.snap)compose();requestAnimationFrame(draw);return}
- const sa0=K.sunAlt,sa=ST.atm&&!(typeof XM!=='undefined'&&XM)?sa0:-90,day=Math.max(0,Math.min(1,(sa+12)/14)),camOn=!!ST.cam&&ST.cam!=='teacher',tiny=W<500?0.85:1;   /* Atmosphere off: a night sky even by day (Gemini, Nov 12) */
+ const sa0=K.sunAlt,sa=ST.atm&&!(typeof XM!=='undefined'&&XM)&&!(typeof VW!=='undefined'&&VW==='nat')?sa0:-90,day=Math.max(0,Math.min(1,(sa+12)/14)),camOn=!!ST.cam&&ST.cam!=='teacher',tiny=W<500?0.85:1;   /* Atmosphere off: a night sky even by day (Gemini, Nov 12) */
  /* DAYLIGHT (Gemini, Dec 29, from Galileo's Observatory slider): 50% = the usual look; 100% = a brighter blue day sky with no stars,
     figures, or Milky Way while the Sun is up; 0% = a night sky even by day */
  const DL=ST.dayl!=null?ST.dayl:.5,dlT=DL>.5?(DL-.5)/.5:0,dsk=DL<.5?day*Math.sqrt(DL/.5):day;
@@ -2808,7 +2808,7 @@ function draw(){playTick();if(typeof vwTick==='function')vwTick();const now=Date
  const dayHide=!camOn&&DL>=.99&&ST.psize==='real'&&sa>0;   /* full daylight with Actual size: only the Sun, the Moon, and a Venus bright enough to see by day */
  if(ST.planets)for(const b of K.bodies){if(dayHide&&b.k!=='Sun'&&b.k!=='Moon'&&!(b.k==='Venus'&&venusDay()))continue;const p=proj(b.v);if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;const below=b.v[2]<0,r=bodyR(b);g.globalAlpha=below&&!camOn?0.45:1;
   drawBody(g,b,p,r);if(ST.plab==='gly'){const im=pglyph(b.k),gs=22*tiny*Math.pow(zsc(.6,4),.5);if(im)g.drawImage(im,p[0]+r+4,p[1]-gs/2,gs,gs)}else if(ST.plab==='name'){g.fillStyle=PCOL[b.k];g.font=`600 ${13*tiny}px -apple-system,Inter,sans-serif`;g.textAlign='left';g.fillText(b.k,p[0]+r+5,p[1]+4)}}
- g.globalAlpha=1;
+ g.globalAlpha=1;if(typeof famGatesLate==='function')famGatesLate(g);
  infoPaths(g);infoRing(g);infoTick();pbTick();glbTick();glbDraw();
  /* the aim ring */
  /* no aim circle (Gemini, Nov 13: it is not something we see in the sky) */
@@ -4650,7 +4650,13 @@ function famGates(g,O){for(const [u,k,t] of [[0,'NNode','North Node'],[180,'SNod
   g.save();g.shadowColor='rgba(215,222,235,.55)';g.shadowBlur=14;g.globalAlpha=.92;if(im)g.drawImage(im,p[0]-S/2,p[1]-S/2,S,S);g.restore();opText(g,t,p,'#d7deeb',S/2+14)}}
 function famPathLine(g,O,al,col,w){g.save();g.globalAlpha=al;g.strokeStyle=col;g.lineWidth=w;g.beginPath();let on=false;
  for(let u=0;u<=360;u+=2){const p=proj(famPathV(O,u));if(!p){on=false;continue}if(!on){g.moveTo(p[0],p[1]);on=true}else g.lineTo(p[0],p[1])}g.stroke();g.restore()}
-function famPathLayer(g,O,al){famGates(g,O);famPathLine(g,O,al,'rgba(215,222,235,.9)',1.8)}
+function famPathLayer(g,O,al){famPathLine(g,O,al,'rgba(215,222,235,.9)',1.8);GATEQ.push(O)}
+/* NODE GATES (Gemini, Dec 29, from the Observatory): the Moon goes THROUGH the gate, so the gates are drawn after the Moon and planets;
+   the ecliptic is drawn again over each gate's left half, so it passes in front of the left post and behind the right one */
+let GATEQ=[];
+function famGatesLate(g){const Q=GATEQ;GATEQ=[];for(const O of Q){famGates(g,O);if(!ST.ecl||!K)continue;
+  for(const u of [0,180]){const p=proj(famPathV(O,u));if(!p)continue;g.save();g.beginPath();g.rect(p[0]-40,p[1]-40,40,80);g.clip();
+   g.strokeStyle=CFG.eclCol;g.lineWidth=1.5;g.globalAlpha=.9;g.beginPath();poly(g,K.ecl.map(e=>e.v));g.stroke();g.restore()}}}
 function famTourDraw(g){const T=FTOUR;if(!T||!K)return;famPathLayer(g,T.O,.85);g.save();
  for(const x of T.stars){const p=proj(K.ev(x.l,x.b));if(!p)continue;const d=Math.abs(((x.u-(T.u||0))+540)%360-180),near=d<22;g.globalAlpha=(near?1:.45)*(x.occ===false?.6:1);g.strokeStyle='#e8c46a';g.lineWidth=near?2.2:1.2;g.setLineDash(x.occ===false?[3,3]:[]);g.beginPath();g.arc(p[0],p[1],near?11:7,0,7);g.stroke();g.setLineDash([]);if(x.occ){g.beginPath();g.arc(p[0],p[1],near?15:10,0,7);g.lineWidth=1;g.stroke()}
   if(near||x.mg<1.5)opText(g,x.n,p,'#f3d08a',-16)}g.globalAlpha=1;g.restore()}
@@ -5045,7 +5051,7 @@ function landMark(){document.querySelectorAll('[data-land]').forEach(b=>b.setAtt
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='bcfb7f59b3';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='fa1f4383b2';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
