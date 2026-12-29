@@ -2680,11 +2680,12 @@ function skyAspects(){const B=ASPB.map(k=>K.bodies.find(b=>b.k===k&&b.lon!=null)
    off (APLS); its Rays button draws the planet's seven rays (RAYS): the points 60°, 90°, 120°, and 180° from it along the ecliptic, where
    an aspect to it would fall (Main's Seven Rays). Both start fresh each launch. */
 const APLS=new Set(),RAYS=new Set();
-function drawRays(g,fade){for(const k of RAYS){const b=K.bodies.find(q=>q.k===k);if(!b||b.lon==null)continue;   
+let RAYHIT=[];
+function drawRays(g,fade){RAYHIT=[];for(const k of RAYS){const b=K.bodies.find(q=>q.k===k);if(!b||b.lon==null)continue;   
   for(const [d,A] of [[60,SKYASP[1]],[-60,SKYASP[1]],[90,SKYASP[2]],[-90,SKYASP[2]],[120,SKYASP[3]],[-120,SKYASP[3]],[180,SKYASP[4]]]){
    const pv=K.ev(n360(b.lon+d),0);{const sg=segU(K.ev(b.lon,0),pv);if(sg&&sg[0]&&sg[1]){const R=4*(W+H),ok=q=>Math.abs(q[0])<R&&Math.abs(q[1])<R;if(ok(sg[0])||ok(sg[1])){g.save();g.lineCap='round';   /* SEVEN RAYS LINES (Gemini, Dec 26): a line from the planet's ecliptic point to each ray point, in that aspect's color */
     for(const [m,al] of [[2.6,.12],[1,.75]]){g.strokeStyle=`rgba(${A.c},${(al*fade).toFixed(3)})`;g.lineWidth=1.6*m;g.beginPath();g.moveTo(sg[0][0],sg[0][1]);g.lineTo(sg[1][0],sg[1][1]);g.stroke()}g.restore()}}}
-   const p1=proj(pv);if(!p1)continue;g.save();g.lineCap='round';
+   const p1=proj(pv);if(!p1)continue;RAYHIT.push({k,d,lon:n360(b.lon+d),x:p1[0],y:p1[1]});g.save();g.lineCap='round';
    g.fillStyle=`rgba(${A.c},${(.95*fade).toFixed(3)})`;g.strokeStyle=`rgba(255,255,255,${(.8*fade).toFixed(3)})`;g.lineWidth=1.2;g.beginPath();g.arc(p1[0],p1[1],6,0,7);g.fill();g.stroke();
    g.font='600 11px system-ui,sans-serif';g.textAlign='center';g.fillStyle=`rgba(${A.c},${fade.toFixed(3)})`;g.fillText(`${k.slice(0,3)} ${Math.abs(d)}°`,p1[0],p1[1]-11);g.restore()}}}
 function drawAsp(g,fade){const sel=typeof ISEL!=='undefined'&&ISEL&&ISEL.t==='p'?ISEL.k:null,L=skyAspects(),pinned=L.some(x=>APINS.has(x.key));
@@ -2771,7 +2772,7 @@ function draw(){playTick();if(typeof vwTick==='function')vwTick();const now=Date
  if(ST.mer){g.strokeStyle=CFG.merCol;g.lineWidth=1.3;g.beginPath();poly(g,MER);g.stroke()}
  /* houses In Zodiaco: lines through the cusps and the poles of the ecliptic, angles bolder */
  if(ST.houses&&K.hs){g.strokeStyle=CFG.houseCol;for(const h of K.hs){g.lineWidth=ST.hw;g.globalAlpha=.6;g.beginPath();poly(g,h.pts);g.stroke()}g.globalAlpha=.9;
-  const hf=13*tiny*ST.hsz*Math.pow(zsc(.6,4),.5);g.fillStyle=CFG.houseCol;g.font=`600 ${hf}px -apple-system,Inter,sans-serif`;g.lineJoin='round';g.textAlign='center';g.textBaseline='middle';for(const h of K.hs){if(ST.hnum==='none'||(ST.hnum==='ang'&&h.i%3!==1))continue;const p=proj(h.lab);if(p){const t=h.i===1?'AS':h.i===10?'MC':h.i===7?'DS':h.i===4?'IC':String(h.i);g.strokeStyle='rgba(4,6,15,.85)';g.lineWidth=3.2;g.strokeText(t,p[0],p[1]);g.fillStyle=CFG.houseCol;g.fillText(t,p[0],p[1])}}   /* on the ecliptic, at each cusp's own degree (Gemini, Nov 13) */
+  const hf=13*tiny*ST.hsz*Math.pow(zsc(.6,4),.5);g.fillStyle=CFG.houseCol;g.font=`600 ${hf}px -apple-system,Inter,sans-serif`;g.lineJoin='round';g.textAlign='center';g.textBaseline='middle';for(const h of K.hs){if(ST.hnum==='none'||(ST.hnum==='ang'&&h.i%3!==1))continue;const p=proj(h.lab);if(p){const t=typeof VW!=='undefined'&&VW==='nat'?String(h.i):h.i===1?'AS':h.i===10?'MC':h.i===7?'DS':h.i===4?'IC':String(h.i);   /* Natural Zodiac shows no angles, only house numbers (Gemini, Dec 18, Observatory) */g.strokeStyle='rgba(4,6,15,.85)';g.lineWidth=3.2;g.strokeText(t,p[0],p[1]);g.fillStyle=CFG.houseCol;g.fillText(t,p[0],p[1])}}   /* on the ecliptic, at each cusp's own degree (Gemini, Nov 13) */
   /* cusp labels (Gemini, Nov 12): Degrees (rounded, the band shows the sign), or Degree Sign Minute */
   /* cusp degrees sit inside the band's colors, or near the ecliptic when the band is off (Gemini, Nov 13), with a dark edge */
   const halo=(t,x,y)=>{g.strokeStyle='rgba(4,6,15,.85)';g.lineWidth=3;g.strokeText(t,x,y);g.fillText(t,x,y)};
@@ -2803,7 +2804,8 @@ function draw(){playTick();if(typeof vwTick==='function')vwTick();const now=Date
  if(ST.hline){g.strokeStyle=CFG.horCol;g.lineWidth=1.6;g.beginPath();poly(g,HORZ);g.stroke()}
  g.font=`bold ${16*tiny}px -apple-system,Inter,sans-serif`;g.textAlign='center';if(!(typeof VW!=='undefined'&&VW==='nat'))for(const [az,n] of [[0,'N'],[45,'NE'],[90,'E'],[135,'SE'],[180,'S'],[225,'SW'],[270,'W'],[315,'NW']]){const p=proj(azV(az,0));if(p){g.fillStyle=n==='N'?'#ff8a7a':'#cfe3cf';g.fillText(n,p[0],p[1]+22)}}
  for(const [al,n] of [[90,'Z'],[-90,'Nd']]){if(n==='Z'&&typeof XM!=='undefined'&&XM||typeof VW!=='undefined'&&VW==='nat')continue;const p=proj(azV(0,al));if(p){g.fillStyle='#cfe3cf';g.fillText(n,p[0],p[1]+6)}}   /* Zenith and Nadir (Gemini, Dec 19): Z and Nd, so Nadir never reads as North */
- if((ST.asp||APINS.size||APLS.size)&&ST.planets)drawAsp(g,fadeA);if(RAYS.size&&ST.planets)drawRays(g,fadeA);if(typeof TRL!=='undefined'&&TRL&&ST.planets)trlDraw(g,fade);if(typeof xmasDraw==='function')xmasDraw(g);if(ST.mpath&&!(typeof FTOUR!=='undefined'&&FTOUR)&&typeof moonPathDraw==='function')moonPathDraw(g);if(typeof FTOUR!=='undefined'&&FTOUR)famTourDraw(g);
+ if((ST.asp||APINS.size||APLS.size)&&ST.planets)drawAsp(g,fadeA);if(RAYS.size&&ST.planets)drawRays(g,fadeA);else RAYHIT=[];if(typeof TRL!=='undefined'&&TRL&&ST.planets)trlDraw(g,fade);if(typeof xmasDraw==='function')xmasDraw(g);if(ST.mpath&&!(typeof FTOUR!=='undefined'&&FTOUR)&&typeof moonPathDraw==='function')moonPathDraw(g);if(typeof FTOUR!=='undefined'&&FTOUR)famTourDraw(g);
+ if(typeof natEarth==='function')natEarth(g);
  /* Sun, Moon, and planets, drawn last so they sit above the ground line when they are low */
  const dayHide=!camOn&&DL>=.99&&ST.psize==='real'&&sa>0;   /* full daylight with Actual size: only the Sun, the Moon, and a Venus bright enough to see by day */
  if(ST.planets)for(const b of K.bodies){if(dayHide&&b.k!=='Sun'&&b.k!=='Moon'&&!(b.k==='Venus'&&venusDay()))continue;const p=proj(b.v);if(!p||p[0]<-40||p[0]>W+40||p[1]<-40||p[1]>H+40)continue;const below=b.v[2]<0,r=bodyR(b);g.globalAlpha=below&&!camOn?0.45:1;
@@ -3609,7 +3611,7 @@ function chEP(lat,lon,B,south,any){const la=rad(lat),dl=rad(lon-B.lon0),cl=Math.
  const x=c1*B.ux+c2*B.ex+sa*B.ax,y=c1*B.uy+c2*B.ey+sa*B.ay,z=c1*B.uz+c2*B.ez+sa*B.az,hid=south?z>=1e-3:z<=-1e-3;return hid&&!any?null:[x,y,!hid]}
 function chGlow(g,x,y,col,core,r,gl){const G=g.createRadialGradient(x,y,0,x,y,gl);G.addColorStop(0,col+'e6');G.addColorStop(.35,col+'73');G.addColorStop(1,col+'00');g.fillStyle=G;g.beginPath();g.arc(x,y,gl,0,7);g.fill();
  g.fillStyle=core;g.strokeStyle=col;g.lineWidth=1.2;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke()}
-function chEarth(g,cx,cy,rEa,XY,AS){const jd=K.jd,gm=n360(280.46061837+360.98564736629*(jd-2451545)),sb=K.bodies.find(b=>b.k==='Sun'),sunL=n360(sb?sb.lon:0),south=ST.lat<0;
+function chEarth(g,cx,cy,rEa,XY,AS,o){const jd=K.jd,gm=n360(280.46061837+360.98564736629*(jd-2451545)),sb=K.bodies.find(b=>b.k==='Sun'),sunL=n360(sb?sb.lon:0),o0=o||{},pla=o0.lat!=null?o0.lat:ST.lat,plo=o0.lon!=null?o0.lon:ST.lon,south=o0.south!=null?o0.south:ST.lat<0;   /* o: the Natural Zodiac's own place and pole view */
  const P=(L)=>{const [x,y]=XY(L,1);return [x-cx,y-cy]},[dx,dy]=P(90),[sx,sy]=P(sunL),dpr=Math.min(2,devicePixelRatio||1),n=Math.max(64,Math.min(520,Math.round(2*rEa*dpr/.98)));
  /* no blue atmosphere glow (Gemini, Dec 21, global: the gold Earth ring replaces it) */
  const cv=chEarthImg(n,gm,sunL,south,dx,dy,sx,sy),sz=2*rEa/.98;g.drawImage(cv,cx-sz/2,cy-sz/2,sz,sz);
@@ -3625,7 +3627,7 @@ function chEarth(g,cx,cy,rEa,XY,AS){const jd=K.jd,gm=n360(280.46061837+360.98564
   g.save();g.translate(gx,gy);g.rotate(an);g.scale(eb,ea);g.fillStyle=SG;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()}
  /* the poles (a quarter of the place dot: Gemini, Nov 15, all apps), and the chart's place: red on the Realistic Earth, blue on the Gray */
  for(const la of [90,-90]){const p=chEP(la,0,B,south);if(p)chGlow(g,cx+p[0]*rEa,cy+p[1]*rEa,'#ffffff','#ffffff',.8*k,2.75*k)}
- const pp=chEP(ST.lat,ST.lon,B,south);if(pp){const real=CHO.etx==='real';chGlow(g,cx+pp[0]*rEa,cy+pp[1]*rEa,real?'#ff4a3d':'#5fb4ff',real?'#ffd9d4':'#d9eeff',3.2*k,11*k)}
+ const pp=chEP(pla,plo,B,south);if(pp){const real=CHO.etx==='real';chGlow(g,cx+pp[0]*rEa,cy+pp[1]*rEa,real?'#ff4a3d':'#5fb4ff',real?'#ffd9d4':'#d9eeff',3.2*k,11*k)}
  /* GOLD EARTH RING (Gemini, Dec 21, global; Leo's shared opts.earthRing, Device #554): half the bezel's thickness, gold on the Sun's side
     to dark on the night side, stopping 17 deg short of the overhead Sun on each side, plain ends */
  {const rw=Math.max(1.2,rEa*(CHO.earth==='large'?.027:.037)),rr=rEa+rw/2,sl0=Math.hypot(sx,sy)||1,ux=sx/sl0,uy=sy/sl0,th=Math.atan2(uy,ux),gp=17*Math.PI/180,
@@ -5003,9 +5005,9 @@ function vwSet(v){const prev=VW;
  if(prev==='nat'&&v!=='nat'&&VWS){Object.assign(ST,VWS);VWS=null;K=null;SKY=null}
  if(v==='off'||!v){VW=null;VWF=false;barText();vwMark();save();return}
  if(ST.track){ST.track=false;trackBtn()}if(ST.ctr)ctrSet(null);
- if(v==='nat'&&prev!=='nat')VWS={lat:ST.lat,lon:ST.lon,place:ST.place,tz:ST.tz,ground:ST.ground,fov:ST.fov,proj:ST.proj,topo:ST.topo,hline:ST.hline,atm:ST.atm};
+ if(v==='nat'&&prev!=='nat')VWS={lat:ST.lat,lon:ST.lon,place:ST.place,tz:ST.tz,ground:ST.ground,fov:ST.fov,proj:ST.proj,topo:ST.topo,hline:ST.hline,atm:ST.atm,hsys:ST.hsys};
  VW=v;VWF=true;VWT=0;ST.proj='stereo';
- if(v==='nat'){ST.ground=false;ST.hline=false;ST.topo=false;ST.atm=false;ST.place='Natural Zodiac';ST.fov=200}else ST.fov=VW==='mc'?120:180;
+ if(v==='nat'){ST.ground=false;ST.hline=false;ST.topo=false;ST.atm=false;ST.hsys='whole';ST.place='Natural Zodiac';ST.fov=200}else ST.fov=VW==='mc'?120:180;
  K=null;vwMark();barText();say(v==='asds'?'AS To DS: the Ascendant at the left edge, the Descendant at the right.':v==='mc'?'Midheaven: the horizon, facing the Midheaven.':'Natural Zodiac: Aries rising, Capricorn overhead.',2600)}
 function vwMark(){document.querySelectorAll('[data-vw]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.vw==='off'&&!VW)||b.dataset.vw===VW))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(!b)return;vwSet(b.dataset.vw);closeSheets()});vwMark();
@@ -5044,6 +5046,27 @@ function landMark(){document.querySelectorAll('[data-land]').forEach(b=>b.setAtt
  const c=$('landcr');if(c){const L=ST.land&&(window.EA_PLN_LANDS||{})[ST.land];c.textContent=!ST.land?'The plain colored ground. Pick a photo landscape to stand somewhere real.':L?'Photo: '+L.credit.replace(/, Poly Haven \(CC0\)/,'')+' · Poly Haven (CC0). Lit by the Sun: dusk-dim in twilight, dark at night.':'Loading the landscape…'}}
 {const r=$('landrow');if(r)r.innerHTML=LANDS.map(([id,n])=>`<button data-land="${id}">${n}</button>`).join('');landMark();if(ST.land)landPix(ST.land);
  document.addEventListener('click',e=>{const b=e.target.closest('[data-land]');if(!b)return;ST.land=b.dataset.land;if(ST.land){ST.ground=true;try{sync()}catch(x){}landPix(ST.land)}LANDC.v='';landMark();save()})}
+/* TAP A RAY (Gemini, Dec 29): a tap on a ray's dot names it ("Saturn's Opposition Ray") with its zodiac degree and offers to clear that planet's rays */
+{const RNM={60:'Sextile',90:'Square',120:'Trine',180:'Opposition'};
+ const pop=document.createElement('div');pop.id='raypop';pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Ray');document.body.appendChild(pop);
+ const st=document.createElement('style');st.textContent='#raypop{position:fixed;z-index:60;max-width:260px;background:#1c2348;border:1px solid #e8c46a;border-radius:12px;padding:10px 12px 10px;color:#f3e6c4;font:500 14px -apple-system,Inter,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.55)}#raypop b{display:block;font-size:15px;color:#f3d08a;margin:0 22px 2px 0}#raypop .rsub{opacity:.8;font-size:13px;margin-bottom:8px}#raypop button.rcl{background:#e8c46a;color:#1c2348;border:0;border-radius:8px;padding:7px 10px;font:600 14px -apple-system,Inter,sans-serif}#raypop button.rx{position:absolute;top:4px;right:6px;background:none;border:0;color:#f3e6c4;font-size:20px;line-height:1;padding:2px 6px}';document.head.appendChild(st);
+ const close=()=>{pop.hidden=true};
+ cv.addEventListener('click',e=>{if(dragged||ST.view==='chart'||!RAYHIT.length)return;let best=null,bd=22;for(const r of RAYHIT){const d=Math.hypot(r.x-e.clientX,r.y-e.clientY);if(d<bd){bd=d;best=r}}if(!best)return;
+  e.stopImmediatePropagation();e.preventDefault();const a=Math.abs(best.d),deg=Math.floor(best.lon%30),mn=Math.floor((best.lon%1)*60);
+  pop.innerHTML=`<button class="rx" aria-label="Close">×</button><b>${best.k}’s ${RNM[a]} Ray</b><div class="rsub">${a}° ${best.d>0?'ahead of':'behind'} ${best.k} · ${deg}°${String(mn).padStart(2,'0')}′ ${SIGNS[Math.floor(best.lon/30)%12]}</div><button class="rcl">Clear ${best.k}’s Rays</button>`;
+  pop.hidden=false;const w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,best.x-w/2))+'px';pop.style.top=(best.y-h-18<60?best.y+18:best.y-h-18)+'px';
+  pop.querySelector('.rx').onclick=close;pop.querySelector('.rcl').onclick=()=>{RAYS.delete(best.k);RAYHIT=[];close();if(!$('info').hidden&&ISEL)try{infoShow(ISEL)}catch(x){}say(best.k+'’s rays cleared',1800)}},true);
+ cv.addEventListener('pointerdown',()=>{if(!pop.hidden)close()},true)}
+
+/* NATURAL ZODIAC EARTH (Gemini, Dec 29, from Galileo's Observatory): the chart's Earth in the middle of the zodiac circle, about the size
+   of the Start Live Sky circle, in front of the house lines: the home place, the poles, and the overhead Sun. Always the north pole view
+   for now (Gemini: hold on a southern flip here). Whole Sign houses while in the view, so each house is its sign: a 0 Aries chart on the sky. */
+function natEarth(g){if(typeof VW==='undefined'||VW!=='nat'||!K||!VWS||typeof chEarth!=='function')return;
+ const q=[0,90,180,270].map(l=>projU(K.ev(l,0)));if(q.some(p=>!p||!isFinite(p[0])))return;
+ const cx=(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,cy=(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4,rz=q.reduce((a,p)=>a+Math.hypot(p[0]-cx,p[1]-cy),0)/4;if(!(rz>40))return;
+ const XY=(L,r)=>{const p=projU(K.ev(L,0)),dx=p[0]-cx,dy=p[1]-cy,d=Math.hypot(dx,dy)||1;return [cx+dx/d*r,cy+dy/d*r]},rEa=Math.max(24,Math.min(rz*.36,90));
+ g.save();g.fillStyle='#03050a';g.beginPath();g.arc(cx,cy,rEa,0,7);g.fill();   /* opaque: no stars through the night side */
+ try{chEarth(g,cx,cy,rEa,XY,0,{lat:VWS.lat,lon:VWS.lon,south:false})}catch(e){}g.restore()}
 
 })();</script>
 
@@ -5051,7 +5074,7 @@ function landMark(){document.querySelectorAll('[data-land]').forEach(b=>b.setAtt
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='fa1f4383b2';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='d1a6c34297';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
