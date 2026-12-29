@@ -11721,9 +11721,14 @@ function chartChanged(){const c=chart(),k=c?String(c.name||'')+'|'+c.jd:'';if(ST
  ST.place=null;ST.placeName='';ST.placeTz='';ST.hits=[];ST.lastReloc=null;ST.rp=[]}
 /* RELOCATE RECENTS (Gemini, Dec 29): the places this chart was relocated to in this visit, newest first, with the chart's own place at the top
    once it has been relocated away. Kept only in memory and cleared with a new chart, so the next client never sees them. */
-function rpAdd(){if(!ST.place)return;const nm=String(ST.placeName||nearName()||llTxt(ST.place)).replace(/^Near /,'');ST.rp=[{p:ST.place.slice(),name:nm,tz:ST.placeTz||''}].concat((ST.rp||[]).filter(x=>x.name!==nm)).slice(0,6)}
-function rpHTML(){const c=chart(),cur=relocTxt(c);if(!cur&&!(ST.rp||[]).length)return '';const L=(ST.rp||[]).filter(x=>x.name.replace(/ \([^)]*\)$/,'')!==cur);
- return `<div class="cap">RECENTS</div><div class="segs amp-found">${cur?`<button type="button" class="seg" data-act="ampclr" title="The chart's own place (X)">${esc((c&&c.place)||'Birthplace')} (Natal)</button>`:''}${L.map(x=>`<button type="button" class="seg" data-act="amprp" data-id="${(ST.rp||[]).indexOf(x)}">${esc(x.name.replace(/ \([^)]*\)$/,''))}</button>`).join('')}</div>`}
+/* Leo's shared list (Main PR 601, window.EARelocRecent: list(), add({label,lat,lon,tz}), newest first, cleared by Wipe The Slate) when Main has it;
+   until then a list kept in memory for this chart */
+const RR=()=>window.EARelocRecent&&EARelocRecent.list&&EARelocRecent.add?EARelocRecent:null;
+function rpAdd(){if(!ST.place)return;const nm=String(ST.placeName||nearName()||llTxt(ST.place)).replace(/^Near /,''),q={label:nm,lat:ST.place[1],lon:ST.place[0],tz:ST.placeTz||''};
+ try{if(RR()){RR().add(q);return}}catch(e){}ST.rp=[q].concat((ST.rp||[]).filter(x=>x.label!==nm)).slice(0,8)}
+function rpList(){try{if(RR())return RR().list()||[]}catch(e){}return ST.rp||[]}
+function rpHTML(){const c=chart(),cur=relocTxt(c),all=rpList(),cut=t=>String(t||'').replace(/ \([^)]*\)$/,'');if(!cur&&!all.length)return '';const L=all.map((x,i)=>[x,i]).filter(([x])=>cut(x.label)!==cur);
+ return `<div class="cap">RECENT PLACES</div><div class="segs amp-recent">${cur?`<button type="button" class="seg" data-act="ampclr" title="Remove the relocation (X)">Birth Place: ${esc((c&&c.place)||'the chart\'s own place')}</button>`:''}${L.map(([x,i])=>`<button type="button" class="seg" data-act="amprp" data-id="${i}">${esc(cut(x.label))}</button>`).join('')}</div>`}
 function mount(el){chartChanged();STAGE=el;const stg=document.getElementById('stage');if(stg){const F=FR();stg.style.setProperty('--amp-dx',(F.x+16)+'px');stg.style.setProperty('--amp-dy',(F.y+F.h-56)+'px');stg.style.setProperty('--amp-dw',(F.w-32)+'px');stg.style.setProperty('--amp-hy',(F.y+BARY())+'px');stg.style.setProperty('--amp-hx',(F.x+32)+'px');stg.style.setProperty('--amp-cx',(F.x+F.w/2)+'px');stg.style.setProperty('--amp-ix',(F.x+F.w-130)+'px');stg.classList.toggle('ampfull',FULL())}wireBox();const sv=el.querySelector('svg.amp');{const pre=sv&&sv.querySelector('.amp-sub .amp-pre'),pin=sv&&sv.querySelector('svg.amp-pin');if(pre&&pin){try{pin.setAttribute('x',f1(24+pre.getComputedTextLength()+3))}catch(e){}}}if(sv&&ST.view==='map')paintStreets(sv);if(!sv||sv.__amp)return;sv.__amp=true;sv.style.touchAction='none';
  const toLocal=e=>{const m=sv.getScreenCTM();if(!m)return null;return new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse())};
  const toPlace=p=>ST.view==='map'?mapInv(Math.max(MAPR().x,Math.min(MAPR().x+MAPR().w,p.x)),p.y):gInv(view(),p.x,p.y);
@@ -12036,7 +12041,7 @@ function act(a,id){
  else if(a==='amporb')ST.orb=+id||700;
  else if(a==='ampclr'){clearReloc(id==='stay');return}   /* Clear Relocation (Gemini, Dec 16; Main's wording): back to the place the chart was cast for, a chart relocated in Main included */
  else if(a==='ampgo'){const r=found()[+id];if(r){goPlace(r);return}}
- else if(a==='amprp'){const x=(ST.rp||[])[+id];if(x){ST.place=x.p.slice();ST.placeName=x.name;ST.placeTz=x.tz;ST.placeTzAt=ST.place;rpAdd();reading();renderAll();flyOver(x.p[0],x.p[1]);return}}
+ else if(a==='amprp'){const x=rpList()[+id];if(x&&isFinite(x.lat)){ST.place=[+x.lon,+x.lat];ST.placeName=x.label;ST.placeTz=x.tz||'';ST.placeTzAt=ST.place;rpAdd();reading();renderAll();flyOver(+x.lon,+x.lat);return}}
  else if(a==='ampzoom'){if(id==='0'){if(ST.view==='map'){ST.mz=1;ST.mc=[ST.mc[0],0]}else ST.gz=1}else{animZoom(+id>0?2:.5,null);return}}
  else if(a==='ampcenter'){const c=chart();if(id==='place'&&ST.place)ST.rot=[ST.place[0],Math.max(-60,Math.min(60,ST.place[1]))];else if(c&&c.lat!=null)ST.rot=[c.lon,Math.max(-60,Math.min(60,c.lat))]}
  else if(a==='ampgeo'){ST.geo=!ST.geo}
