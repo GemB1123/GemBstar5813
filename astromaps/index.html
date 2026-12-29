@@ -11642,7 +11642,7 @@ let NLT=null;
 function nightLights(){if(NLT)return NLT.ok?NLT:null;NLT={ok:false};const src=(window.APP_PTEX||{}).earthNight;if(!src||typeof Image==='undefined')return null;const im=new Image();
  im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);NLT={ok:true,w:c.width,h:c.height,d:g.getImageData(0,0,c.width,c.height).data};if(ST.view==='globe'&&S.gv==='amap')redraw(1.5)}catch(e){}};im.src=src;return null}
 
-function svg(scale){const c=chart(),F=FR(),I=TH();
+function svg(scale){chartChanged();const c=chart(),F=FR(),I=TH();
  if(!window.EA_PLN_MAP)return `<div class="slate">AstroGlobe<br><span>The world map data is missing from this build.</span></div>`;
  let L=[];try{L=c&&!c.unknown?lines()||[]:[]}catch(e){return `<div class="slate">AstroGlobe<br><span>The lines could not be drawn: ${esc(String(e&&e.message||e))}</span></div>`}
  /* the title names the chart being mapped (Gemini, Nov 20), with its data beneath; Time Machine lines and In Zodiaco follow on a third line */
@@ -11679,7 +11679,7 @@ function tapAt(p){{const sid=stoHit(p);if(sid){stoGo(sid);return}}
  {const h=lineHit(p);if(h){ST.ltag=h;renderAll();return}if(ST.ltag){ST.ltag=null}}
  let q=ST.view==='map'?mapInv(p.x,p.y):gInv(view(),p.x,p.y),nmx='',best=12;if(!q)return;for(const c of CITY_SEEN){const d=Math.hypot(c.x-p.x,c.y-p.y);if(d<best){best=d;q=[c.r.lo,c.r.la];nmx=cityLabel(c.r)}}
  /* a tap moves the place only after Pick Place is pressed (Gemini, Nov 22): grabbing to pan a zoomed map must never relocate */
- if(ST.pick){ST.place=q;ST.placeName=nmx;ST.pick=false;reading();renderAll()}
+ if(ST.pick){ST.place=q;ST.placeName=nmx;ST.pick=false;rpAdd();reading();renderAll()}
  if(eclShown()&&A.openGaze){const e=eclNear(q);if(e){let tz='UTC',nmP=nmx;try{const G=window.GemBPlaces,r=G&&G.nearest?G.nearest(q[1],q[0]):null;if(r){tz=r.tz||r.timezone||tz;if(!nmP)nmP=r.label}}catch(err){}
   const o={tab:'eclipses',jd:e.jd,place:{lat:q[1],lon:q[0],name:nmP||llTxt(q),label:nmP||llTxt(q),tz},watch:'here'};ST.gazeO=o;
   if(A.gaze){A.gaze().open(o);ST.pops.gaze=true;ST.popOrder=ST.popOrder.filter(x=>x!=='gaze');ST.popOrder.push('gaze');renderAll()}else A.openGaze(o);return}}
@@ -11715,7 +11715,16 @@ function globeKey(e){if(e.metaKey||e.ctrlKey||e.altKey)return false;const k=e.ke
 if(!window.__ampKeys){window.__ampKeys=true;document.addEventListener('keydown',e=>{if(S.gv!=='amap'||e.defaultPrevented||window.EA_PHONE)return;const t=e.target;
  if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||(t.closest&&t.closest('#box,.amp-pop'))))return;globeKey(e)})}
 addEventListener('resize',()=>{if(S.gv==='amap'&&FULL()){clearTimeout(window.__ampRs);window.__ampRs=setTimeout(renderAll,120)}});
-function mount(el){STAGE=el;const stg=document.getElementById('stage');if(stg){const F=FR();stg.style.setProperty('--amp-dx',(F.x+16)+'px');stg.style.setProperty('--amp-dy',(F.y+F.h-56)+'px');stg.style.setProperty('--amp-dw',(F.w-32)+'px');stg.style.setProperty('--amp-hy',(F.y+BARY())+'px');stg.style.setProperty('--amp-hx',(F.x+32)+'px');stg.style.setProperty('--amp-cx',(F.x+F.w/2)+'px');stg.style.setProperty('--amp-ix',(F.x+F.w-130)+'px');stg.classList.toggle('ampfull',FULL())}wireBox();const sv=el.querySelector('svg.amp');{const pre=sv&&sv.querySelector('.amp-sub .amp-pre'),pin=sv&&sv.querySelector('svg.amp-pin');if(pre&&pin){try{pin.setAttribute('x',f1(24+pre.getComputedTextLength()+3))}catch(e){}}}if(sv&&ST.view==='map')paintStreets(sv);if(!sv||sv.__amp)return;sv.__amp=true;sv.style.touchAction='none';
+/* A NEW CHART, A FRESH START (Gemini, Dec 29): when Main's chart changes (Wipe The Slate, a new client cast), AstroGlobe lets go of the
+   last chart's relocation and its R memory, so the Time Machine's Location is the new chart's own place */
+function chartChanged(){const c=chart(),k=c?String(c.name||'')+'|'+c.jd:'';if(ST.ck===undefined){ST.ck=k;return}if(k===ST.ck)return;ST.ck=k;
+ ST.place=null;ST.placeName='';ST.placeTz='';ST.hits=[];ST.lastReloc=null;ST.rp=[]}
+/* RELOCATE RECENTS (Gemini, Dec 29): the places this chart was relocated to in this visit, newest first, with the chart's own place at the top
+   once it has been relocated away. Kept only in memory and cleared with a new chart, so the next client never sees them. */
+function rpAdd(){if(!ST.place)return;const nm=String(ST.placeName||nearName()||llTxt(ST.place)).replace(/^Near /,'');ST.rp=[{p:ST.place.slice(),name:nm,tz:ST.placeTz||''}].concat((ST.rp||[]).filter(x=>x.name!==nm)).slice(0,6)}
+function rpHTML(){const c=chart(),cur=relocTxt(c);if(!cur&&!(ST.rp||[]).length)return '';const L=(ST.rp||[]).filter(x=>x.name.replace(/ \([^)]*\)$/,'')!==cur);
+ return `<div class="cap">RECENTS</div><div class="segs amp-found">${cur?`<button type="button" class="seg" data-act="ampclr" title="The chart's own place (X)">${esc((c&&c.place)||'Birthplace')} (Natal)</button>`:''}${L.map(x=>`<button type="button" class="seg" data-act="amprp" data-id="${(ST.rp||[]).indexOf(x)}">${esc(x.name.replace(/ \([^)]*\)$/,''))}</button>`).join('')}</div>`}
+function mount(el){chartChanged();STAGE=el;const stg=document.getElementById('stage');if(stg){const F=FR();stg.style.setProperty('--amp-dx',(F.x+16)+'px');stg.style.setProperty('--amp-dy',(F.y+F.h-56)+'px');stg.style.setProperty('--amp-dw',(F.w-32)+'px');stg.style.setProperty('--amp-hy',(F.y+BARY())+'px');stg.style.setProperty('--amp-hx',(F.x+32)+'px');stg.style.setProperty('--amp-cx',(F.x+F.w/2)+'px');stg.style.setProperty('--amp-ix',(F.x+F.w-130)+'px');stg.classList.toggle('ampfull',FULL())}wireBox();const sv=el.querySelector('svg.amp');{const pre=sv&&sv.querySelector('.amp-sub .amp-pre'),pin=sv&&sv.querySelector('svg.amp-pin');if(pre&&pin){try{pin.setAttribute('x',f1(24+pre.getComputedTextLength()+3))}catch(e){}}}if(sv&&ST.view==='map')paintStreets(sv);if(!sv||sv.__amp)return;sv.__amp=true;sv.style.touchAction='none';
  const toLocal=e=>{const m=sv.getScreenCTM();if(!m)return null;return new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse())};
  const toPlace=p=>ST.view==='map'?mapInv(Math.max(MAPR().x,Math.min(MAPR().x+MAPR().w,p.x)),p.y):gInv(view(),p.x,p.y);
  const PT=new Map();let G=null,raf=0;
@@ -11960,12 +11969,12 @@ function linesHTML(){const ck=(on,act,id,lab,inner)=>`<button type="button" clas
  ${ST.parOn?`<div class="amp-asps" role="group" aria-label="Paran options">${ck(ST.parPolar,'amppar','polar','Hide parans above the polar circles','Hide Polar Parans')}${ck(ST.parBand,'amppar','band','Moon paran bands','Moon Paran Bands')}</div>${ST.parBand?`<div class="amp-asps" role="group" aria-label="Moon band hours">${[2,6,12].map(h=>ck(AMP_CFG.par.bandHours===h,'amppar','h:'+h,`${h} hours either side`,`± ${h} Hours`)).join('')}</div>`:''}<div class="amp-asps amp-mw" role="group" aria-label="Parans with">${ck(!ST.parWith,'amppar','w:','All pairs','All')}${BODIES.filter(k=>ST.on.has(k)).map(k=>ck(ST.parWith===k,'amppar','w:'+k,`Parans with ${nm(k)}`,PGH(k,14,colOf(k)))).join('')}</div>`:''}
  <small class="amp-pn">A paran is a latitude where two planets are on angles at the same moment, for example one at Rise while the other is at Reach. It holds all the way around the Earth, so it is drawn as a two-color line across the map. Uses the planets and angles that are on. Moon Paran Bands shade how far each Moon paran's latitude drifts as the Moon moves through the hours you pick either side of the chart's moment.</small></div></div>`}
 function relocateHTML(){const P=ST.place,near=P?(ST.placeName||nearName()||llTxt(P)):'';const orb=orbKm(),top=P?(ST.hits.length?ST.hits:(reading(),ST.hits)).slice(0,4):[];
- return (relocTxt(chart())?`<div class="btns"><button type="button" class="solid" data-act="ampclr" title="Back to the place the chart was cast for (X)">Clear Relocation</button></div>`:'')+`<div class="btns amp-pickb"><button type="button" class="${ST.pick?'solid on':''}" aria-pressed="${ST.pick}" data-act="amppick" data-id="1">${ST.pick?'Tap The Map To Choose':'Pick Place'}</button></div><div class="amp-find"><input type="search" data-amp-in="q" value="${esc(ST.q)}" placeholder="City name, then Enter" aria-label="Relocate to a place"></div><div class="segs amp-found">${foundHTML()}</div>`+
+ return (relocTxt(chart())?`<div class="btns"><button type="button" class="solid" data-act="ampclr" title="Back to the place the chart was cast for (X)">Clear Relocation</button></div>`:'')+`<div class="btns amp-pickb"><button type="button" class="${ST.pick?'solid on':''}" aria-pressed="${ST.pick}" data-act="amppick" data-id="1">${ST.pick?'Tap The Map To Choose':'Pick Place'}</button></div>${rpHTML()}<div class="amp-find"><input type="search" data-amp-in="q" value="${esc(ST.q)}" placeholder="City name, then Enter" aria-label="Relocate to a place"></div><div class="segs amp-found">${foundHTML()}</div>`+
  (P?`<small class="amp-pn">Now: ${esc(near.replace(/ \([^)]*\)$/,''))}</small><div class="amp-ctbl"><table>${top.map(h=>`<tr${h.km<=orb?' class="in"':''}><th scope="row">${PGH(h.l.k,13,colOf(h.l.k))} ${esc(lineName(h.l))}</th><td>${distTxt(h.km)}</td></tr>`).join('')}</table></div>`:`<small class="amp-pn">Or press Pick Place, then tap the map. The Chart Wheel and Compass follow the place you choose.</small>`)}
 function found(){const G=window.GemBPlaces;if(!G||!ST.q||ST.q.trim().length<2)return [];try{return G.search(ST.q,6)||[]}catch(e){return []}}
 function foundHTML(){return found().map((r,i)=>`<button class="seg" data-act="ampgo" data-id="${i}">${esc(r.label)}</button>`).join('')}
 function findPlace(first){const f=found();if(!f.length){toast('No place found by that name.');return}const r=f[0];goPlace(r)}
-function goPlace(r){ST.place=[r.longitude,r.latitude];ST.placeName=r.label;reading();if(ST.view==='globe')ST.rot=[r.longitude,Math.max(-60,Math.min(60,r.latitude))];renderAll()}
+function goPlace(r){ST.place=[r.longitude,r.latitude];ST.placeName=r.label;ST.placeTz='';rpAdd();reading();if(ST.view==='globe')ST.rot=[r.longitude,Math.max(-60,Math.min(60,r.latitude))];renderAll()}
 function readingHTML(){if(!ST.place)return `<small class="note">Press Pick Place in Relocate and tap the map or globe, or type a city, to relocate and read the lines near that place. Drag to move the map, pinch or double tap to zoom in.</small>`;
  if(!ST.hits.length)reading();const near=nearName();const orb=orbKm();
  const rows=ST.hits.slice(0,10).map(h=>`<tr class="${h.km<=orb?'in':''}"><th scope="row">${PGH(h.l.k,15,colOf(h.l.k))} ${esc(lineName(h.l))}${h.l.approx?' *':''}</th><td>${distTxt(h.km)}</td></tr>`).join('');
@@ -12027,6 +12036,7 @@ function act(a,id){
  else if(a==='amporb')ST.orb=+id||700;
  else if(a==='ampclr'){clearReloc(id==='stay');return}   /* Clear Relocation (Gemini, Dec 16; Main's wording): back to the place the chart was cast for, a chart relocated in Main included */
  else if(a==='ampgo'){const r=found()[+id];if(r){goPlace(r);return}}
+ else if(a==='amprp'){const x=(ST.rp||[])[+id];if(x){ST.place=x.p.slice();ST.placeName=x.name;ST.placeTz=x.tz;ST.placeTzAt=ST.place;rpAdd();reading();renderAll();flyOver(x.p[0],x.p[1]);return}}
  else if(a==='ampzoom'){if(id==='0'){if(ST.view==='map'){ST.mz=1;ST.mc=[ST.mc[0],0]}else ST.gz=1}else{animZoom(+id>0?2:.5,null);return}}
  else if(a==='ampcenter'){const c=chart();if(id==='place'&&ST.place)ST.rot=[ST.place[0],Math.max(-60,Math.min(60,ST.place[1]))];else if(c&&c.lat!=null)ST.rot=[c.lon,Math.max(-60,Math.min(60,c.lat))]}
  else if(a==='ampgeo'){ST.geo=!ST.geo}
@@ -12274,7 +12284,7 @@ function dkMake(){if(DKA||!window.EADock)return DKA;
   values:()=>{const d=new Date(dkMs()),tz=dkTz(),f=o=>{try{return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(d)}catch(e){return ''}};
    return {loc:dkPlace().label.replace(/, USA$/,''),date:f({year:'numeric',month:'short',day:'numeric'}),time:(f({hour:'numeric',minute:'2-digit'})+' '+(tzAbM(d.getTime(),tz)||'')).trim()}},
   getPlace:dkPlace,getMoment:dkMs,
-  setPlace:pl=>{ST.place=[pl.lon,pl.lat];ST.placeName=pl.label||'';ST.placeTz=pl.tz||'';ST.placeTzAt=ST.place;if(ST.view==='globe')ST.rot=[pl.lon,Math.max(-60,Math.min(60,pl.lat))];reading()},
+  setPlace:pl=>{ST.place=[pl.lon,pl.lat];ST.placeName=pl.label||'';ST.placeTz=pl.tz||'';ST.placeTzAt=ST.place;rpAdd();if(ST.view==='globe')ST.rot=[pl.lon,Math.max(-60,Math.min(60,pl.lat))];reading()},
   setMoment:ms=>{S.tm.active=true;S.tm.playing=false;S.tm.time=ms;S.tm.msg='';if(kind()==='natal'){ST.kind=null;ST.moment='tm'}},
   redraw:()=>renderAll(),active:()=>S.gv==='amap'&&!window.EA_PHONE,toast:m=>toast(m)});
  if(!DKA.__t){DKA.__t=setInterval(()=>{if(S.gv==='amap')DKA.tick()},1000)}
@@ -12282,7 +12292,7 @@ function dkMake(){if(DKA||!window.EADock)return DKA;
  if(!DKA.__c){DKA.__c=setInterval(()=>{if(S.gv!=='amap'||!ST.clock||!cbLive()||S.open)return;const A=window.__app;if(!A||!A.nowRec)return;try{setChart(A.nowRec());ST.chart.name='Clock';renderAll()}catch(e){}},60000)}
  return DKA}
 /* the docked Time Machine with the three windows in front of it */
-function dock(base){const D=dkMake();if(!D)return base;return D.bar()+'<span class="sep"></span>'+base+D.popHTML()}
+function dock(base){chartChanged();const D=dkMake();if(!D)return base;return D.bar()+'<span class="sep"></span>'+base+D.popHTML()}
 const API={box,act,svg,mount,opened,dock,config:AMP_CFG,state:ST,zoneShades,lines,distKm,eqOf,renderAll,mapXY,tapAt,skyShades};window.EA_AMP=API;   /* for tests and the console */
  return API};
 })();
