@@ -1,7 +1,7 @@
 /* Time Machine (shared, Nov 18 2026): the Time Machine Kepler built for Planetary Tables (Nov 15-16), made global for every
    World and app (Gemini, Nov 18). The bar follows the layout Gemini helped design for Astro Gold:
      Now · date · ◀ run back · |◀ step back · ■ stop · ▶| step forward · ▶ run forward · step size · Star Target
-   The Star Target (Gemini, Nov 16; the astrolabe is saved for a future Astrolabe app) opens Warp Chart To Event.
+   The Star Target (Gemini, Nov 16; the astrolabe is saved for a future Astrolabe app) opens Warp To Event.
 
    window.EATime
      UNITS            [[key, name, ms or 0 for calendar units]]: Second, Minute, Hour, Day, Week, Month, Year, Decade, Century
@@ -11,10 +11,10 @@
                       Defaults Crawl 120 s (very slow, for teaching), Slow 30 s, Run 6 s (Gemini, Nov 16); Walk sits evenly between Crawl
                       and Slow, Medium and Fast between Slow and Run. Patterns (Mercury 3, Venus 5) take 3x at Crawl, 1.5x from Slow on.
      STAR_TARGET      the Star Target icon (SVG string)
-     TABS, LUNATIONS, ASPECTS, KINDS_FROM, KINDS_TO   Warp Chart To Event data
+     TABS, LUNATIONS, ASPECTS, KINDS_FROM, KINDS_TO   Warp To Event data
      find(spec, ctx, t0, dir)  search engine. ctx = {lon(planet, jd) -> ecliptic longitude, moonLat(jd)? , natal:{jd, cusps}?}
                       spec = {tab:'asp'|'rd'|'ing'|'pos'|'house'|'ret'|'lun', ...fields as in the panel}; returns {jd, label, ring} or {jd:null, msg}
-     events({anchor, ctx, getMs, go, natal, title})   opens the Warp Chart To Event panel beside anchor. Prev and Next search from getMs();
+     events({anchor, ctx, getMs, go, natal, title})   opens the Warp To Event panel beside anchor. Prev and Next search from getMs();
                       go(ms, label, ring) moves the app's chart (ring: 'tr' | 'pr' | 'sa', which wheel moved). X, Escape, or a click outside closes it.
      close()          closes the panel
      lunar            lunation arrows: syz(ms, dir), eclipse(jd, full), icon(t, size) (see below) */
@@ -65,7 +65,7 @@ function find(s,ctx,t0,dir){s=s||{};const L=ctx.lon,tab=s.tab||'asp',N=ctx.natal
   return near((h?[h]:[1,2,3,4,5,6,7,8,9,10,11,12]).map(n=>{const r=seek(t=>e180(L(p,t)-c[n]),st(p),400*Y,t0,dir,90);return {jd:r?r.t:null,label:`${p} enters House ${n}`}}))}
  if(tab==='ret'){if(!N)return {jd:null,msg:'Return needs a birth chart'};const p=s.rp||'Sun',g=L(p,N.jd),r=seek(t=>e180(L(p,t)-g),st(p),400*Y,t0,dir,90);return {jd:r?r.t:null,label:`${p} Return`}}
  return {jd:null}}
-/* ---------- the Warp Chart To Event panel ---------- */
+/* ---------- the Warp To Event panel ---------- */
 const ST={tab:'asp'};let P=null,O=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const sel=(k,lab,L,v)=>`<select data-eat="${k}" aria-label="${lab}">${L.map(([q,n])=>`<option value="${q}"${String(q)===String(v)?' selected':''}>${n}</option>`).join('')}</select>`;
@@ -80,7 +80,7 @@ function body(){const n=!!(O&&O.natal),pl=PL.map(p=>[p,p]),sg=SGN.map((x,i)=>[i,
  if(t==='ret')return n?col('Transiting',sel('rp','Planet',pl,ST.rp||'Sun'))+col('&nbsp;','<span class="eat-r">returns to its natal place</span>'):'<p class="eat-m">Open a birth chart to step to returns.</p>';
  return col('Event',sel('le','Event',LUNATIONS,ST.le||'new'))}
 function draw(focus){if(!P||!O)return;const ms=O.getMs();
- P.innerHTML=`<div class="eat-h"><b>${esc(O.title||'Warp Chart To Event')}</b><button class="eat-x" data-eat-x aria-label="Close">&#10005;</button></div>`
+ P.innerHTML=`<div class="eat-h"><b>${esc(O.title||'Warp To Event')}</b><button class="eat-x" data-eat-x aria-label="Close">&#10005;</button></div>`
  +`<div class="eat-t" role="tablist" aria-label="Kind of event">${TABS.map(([k,n])=>`<button role="tab" data-eat-tab="${k}" aria-selected="${k===ST.tab}">${n}</button>`).join('')}</div>`
  +`<div class="eat-b">${body()}</div>`
  +`<div class="eat-f"><button data-eat-go="-1">Prev</button><div class="eat-s"><small>Search From</small><b>${esc((O.fmt||fmt)(ms))}</b></div><button data-eat-go="1">Next</button></div>`
@@ -94,7 +94,7 @@ function go(dir){let r;try{r=find(ST,O.ctx,O.getMs()/864e5+2440587.5,dir)}catch(
 function close(){if(!P)return;const a=O&&O.anchor;P.remove();P=null;O=null;document.removeEventListener('keydown',onKey,true);document.removeEventListener('pointerdown',onOut,true);removeEventListener('resize',place);if(a&&a.isConnected)a.focus()}
 const onKey=e=>{if(e.key==='Escape'&&P){e.stopPropagation();e.preventDefault();close()}};
 const onOut=e=>{if(P&&!P.contains(e.target)&&!(O.anchor&&O.anchor.contains(e.target)))close()};
-function events(o){if(P){const same=O&&O.anchor===o.anchor;close();if(same)return}O=o;injectCss();P=document.createElement('div');P.className='eat-p';P.setAttribute('role','dialog');P.setAttribute('aria-label',o.title||'Warp Chart To Event');
+function events(o){if(P){const same=O&&O.anchor===o.anchor;close();if(same)return}O=o;injectCss();P=document.createElement('div');P.className='eat-p';P.setAttribute('role','dialog');P.setAttribute('aria-label',o.title||'Warp To Event');
  document.body.appendChild(P);ST.msg='';
  P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-eat-x')){close();return}
   if(b.dataset.eatTab){ST.tab=b.dataset.eatTab;ST.msg='';draw(`[data-eat-tab="${ST.tab}"]`);return}if(b.dataset.eatGo)go(+b.dataset.eatGo)});
