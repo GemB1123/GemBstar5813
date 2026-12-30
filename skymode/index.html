@@ -157,6 +157,7 @@ body.night{filter:grayscale(1) sepia(1) saturate(9) hue-rotate(-40deg) brightnes
 .bar .cv{display:none!important}body.chartview .bar .cv{display:flex!important}body.chartview .bar .sv{display:none!important}
 .bar #chbtn .skyi{display:none}body.chartview .bar #chbtn .skyi{display:block}body.chartview .bar #chbtn .chi{display:none}
 .bar #chtheme{font-size:24px;color:var(--gold)}#chtheme{display:none!important}/* Night only for now (Gemini, Dec 20) */
+#tmdock [data-chp]{position:relative}#tmdock [data-chp][data-x]:not([data-x=''])::after{content:attr(data-x);position:absolute;top:-7px;right:-4px;font:700 10px -apple-system,Inter,sans-serif;background:#e8c46a;color:#1c2348;border-radius:8px;padding:1px 4px;line-height:1.2}
 #tmdock{position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:2;display:flex;gap:4px;justify-content:center}#tmdock[hidden]{display:none}.drumw{position:relative;margin:6px 0 10px;border-radius:12px;background:rgba(255,255,255,.03)}.drumw::after{content:"";position:absolute;left:8px;right:8px;top:40px;height:40px;border-top:1px solid rgba(209,171,116,.55);border-bottom:1px solid rgba(209,171,116,.55);pointer-events:none;border-radius:2px}.drum{height:120px;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;outline:none;-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}.drum::-webkit-scrollbar{display:none}.drpad{height:40px}.dri{height:40px;line-height:40px;text-align:center;font-size:17px;scroll-snap-align:center;color:var(--dim,#bbb);cursor:pointer;user-select:none;-webkit-user-select:none}.dri.on{color:#f3d08a;font-weight:600}#tmsp .drumw{margin:0}#tmsp .drq{width:78px}#tmsp .dru{width:140px}#tmsp{align-items:center}#tmsp{position:fixed;z-index:6;display:flex;gap:6px;padding:8px;background:rgba(14,17,32,.96);border:1px solid rgba(209,171,116,.5);border-radius:12px;box-shadow:0 8px 24px #0009}#tmsp[hidden]{display:none}#tmsp input{width:76px;min-height:42px;font-size:17px;text-align:center;border-radius:9px}#tmsp select{min-height:42px;font-size:16px;border-radius:9px}#tmsp button{min-width:44px;min-height:42px}#tmdock #tmstar{display:grid;place-items:center;padding:0}#tmstar svg{width:20px;height:20px;display:block}#tmdock button{flex:1;min-height:40px;padding:0 4px;font-size:14px;max-width:64px;background:rgba(10,12,22,.82)}#tmdock #tmstep{flex:1.3;max-width:78px;min-height:40px;padding:0 4px;font-size:13px;color:inherit;background:rgba(10,12,22,.82);border:1px solid rgba(200,205,220,.35);border-radius:10px;text-align:center}#tmdock button[aria-pressed="true"]{background:rgba(212,175,55,.35);border-color:#e6bf5c;color:#fff3c8;box-shadow:0 0 10px rgba(230,191,92,.55)}#tmdock #chtnow.stop{color:#ffd6c8;border-color:#e6bf5c}#tmdock button.tflash{animation:tflash .6s ease-out}@keyframes tflash{0%{background:rgba(230,191,92,.75);color:#1b1408;border-color:#e6bf5c;box-shadow:0 0 14px rgba(230,191,92,.8)}100%{background:rgba(10,12,22,.82);box-shadow:none}}
 #chrow2{bottom:calc(env(safe-area-inset-bottom) + 62px)!important}body.docked #chrow2{bottom:calc(env(safe-area-inset-bottom) + 108px)!important}
 #skygazer{--col:#d1ab74;max-height:72vh}#skygazer .segs{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}#skygazer .seg{flex:1 1 auto;padding:8px 6px;border-radius:10px;border:1px solid var(--col);background:none;color:inherit;font:inherit;font-weight:600;font-size:13px}#skygazer .seg.on{background:var(--col);color:#0a0a0a}
@@ -2955,18 +2956,21 @@ function stepBy(n,u){const now=Date.now()+TOFF,f=UNIT[u];if(typeof f==='number')
 document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const [n,u]=b.dataset.st.split(' ');stepBy(+n,u)});
 for(const [id,sg] of [['cminus',-1],['cplus',1]])$(id).onclick=()=>{const n=Math.max(0,Math.round(+$('camt').value||0));if(n)stepBy(sg*n,$('cunit').value);try{localStorage.setItem('skymode-step',$('camt').value+' '+$('cunit').value)}catch(e){}};
 /* Play and Pause (Gemini, Nov 12): time runs forward or back at the chosen speed; "By The Step" moves by the row above, four times a second */
-const PLAY={dir:0,last:0,acc:0};
+const PLAY={dir:0,last:0,acc:0,lv:0,mul:1};   /* SPEED LADDER (Gemini, Dec 29): each tap of a play button moves one rung, -5..5; 0 = stopped; rung n runs 2^(n-1) times the set pace */
 const SPEEDS=[['rt','Real Time',1],['m1','1 Minute A Second',60],['m10','10 Minutes A Second',600],['h1','1 Hour A Second',3600],['d1','1 Day A Second',86400],['w1','1 Week A Second',604800],['step','By The Step',0]];
 $('pspd').innerHTML=SPEEDS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');$('pspd').value='m10';
-function playSet(d){PLAY.dir=PLAY.dir===d?0:d;PLAY.last=performance.now();PLAY.acc=0;$('pback').setAttribute('aria-pressed',PLAY.dir<0);$('pfwd').setAttribute('aria-pressed',PLAY.dir>0);$('ppause').setAttribute('aria-pressed',PLAY.dir===0);
+function playSet(d){PLAY.lv=PLAY.dir===d?0:d;playLv()}
+function playStep(d){const was=PLAY.lv;PLAY.lv=Math.max(-5,Math.min(5,PLAY.lv+d));playLv();say(PLAY.lv===was&&was?'Fastest speed':PLAY.lv?`${PLAY.lv>0?'Forward':'Backward'} ${PLAY.mul}×`:'Stopped',1200)}
+function playLv(){const lv=PLAY.lv,d=Math.sign(lv);PLAY.mul=lv?2**(Math.abs(lv)-1):1;const was=PLAY.dir;PLAY.dir=d;if(d!==was){PLAY.last=performance.now();PLAY.acc=0}
+ document.querySelectorAll('#tmdock [data-chp]').forEach(b=>b.dataset.x=d&&+b.dataset.chp===d&&PLAY.mul>1?PLAY.mul+'×':'');$('pback').setAttribute('aria-pressed',PLAY.dir<0);$('pfwd').setAttribute('aria-pressed',PLAY.dir>0);$('ppause').setAttribute('aria-pressed',PLAY.dir===0);
  $('kbtn').classList.toggle('play',PLAY.dir!==0);
  /* docked Time Machine (Gemini, Dec 21): the lit play button shows it's running; Now becomes Stop, and Stop becomes Now once tapped */
  document.querySelectorAll('#tmdock [data-chp]').forEach(b=>b.setAttribute('aria-pressed',PLAY.dir!==0&&+b.dataset.chp===PLAY.dir));
  const nb=$('chtnow');if(nb){nb.textContent=PLAY.dir?'Stop':'Now';nb.classList.toggle('stop',!!PLAY.dir);nb.setAttribute('aria-label',PLAY.dir?'Stop':'Now')}}
-$('pfwd').onclick=()=>playSet(1);$('pback').onclick=()=>playSet(-1);$('ppause').onclick=()=>playSet(0);
+$('pfwd').onclick=()=>playStep(1);$('pback').onclick=()=>playStep(-1);$('ppause').onclick=()=>playSet(0);
 function playTick(){if(!PLAY.dir)return;const t=performance.now(),dt=Math.min(.25,(t-PLAY.last)/1000);PLAY.last=t;const sp=SPEEDS.find(x=>x[0]===$('pspd').value)||SPEEDS[0];
- if(sp[0]==='step'){PLAY.acc+=dt;if(PLAY.acc>=.25){PLAY.acc=0;const n=Math.max(1,Math.round(+$('camt').value||1));stepBy(PLAY.dir*n,$('cunit').value)}return}
- const ms=Date.now()+TOFF+PLAY.dir*sp[2]*dt*1000,y=new Date(ms).getUTCFullYear();if(y<LIM[0]||y>LIM[1]){playSet(0);return}
+ if(sp[0]==='step'){PLAY.acc+=dt;const iv=.25/PLAY.mul;let k=0;while(PLAY.acc>=iv&&k<8){PLAY.acc-=iv;k++;const n=Math.max(1,Math.round(+$('camt').value||1));stepBy(PLAY.dir*n,$('cunit').value)}if(k===8)PLAY.acc=0;return}
+ const ms=Date.now()+TOFF+PLAY.dir*PLAY.mul*sp[2]*dt*1000,y=new Date(ms).getUTCFullYear();if(y<LIM[0]||y>LIM[1]){playSet(0);return}
  TOFF=ms-Date.now();if(sp[2]>1)K=null}
 /* STEP SIZE on the docked Time Machine (Gemini, Dec 21): step size, play back, step back, Now, step forward, play forward.
    It shares the Clock menu's custom step (amount + unit), so both always agree. */
@@ -3902,7 +3906,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-chr]');if(
  CHRK='';CHHK=''});
 $('chrbtn').onclick=()=>{ST.chring=ST.chring===false;save();CHRK='';chRowUI()};
 $('chtnow').onclick=()=>{if(PLAY.dir){playSet(0);return}if(CHREC){CHREC=null;homeBack()}TOFF=0;SKY=null;K=null;barText()};
-document.querySelectorAll('[data-chp]').forEach(b=>b.onclick=()=>playSet(+b.dataset.chp));
+document.querySelectorAll('[data-chp]').forEach(b=>b.onclick=()=>playStep(+b.dataset.chp));
 window.__sky&&(window.__sky.chcc=()=>CHCC,window.__sky.cho=CHO);
 if(window.__sky)window.__sky.chhit=()=>CHHIT;
 
@@ -5150,7 +5154,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='fa62dff8b2';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='4c59816a62';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
