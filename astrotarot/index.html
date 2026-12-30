@@ -990,9 +990,9 @@ window.EAPopMem = window.EAPopMem || (function () {
      - or give it no handler and set EAWipe.onWipe = () => { ...clear this World's charts, Recents and relocation... }.
    In the Device, Main sets EAWipe.onWipe to its one shared slate (clearAll), so every World inside the Device wipes the same slate.
    EAWipe.sel lists extra selectors that count as Wipe the Slate buttons (Main adds its own). Stand-alone apps include this file and
-   set their own onWipe. window.EAWipe = {sel, onWipe, armed(el), disarm()} */
+   set their own onWipe. window.EAWipe = {sel, onWipe, onClearChart, armed(el), disarm()} */
 (function(){if(window.EAWipe)return;
- const W=window.EAWipe={sel:['[data-ea-wipe]'],onWipe:null,armed:el=>!!(el&&el.classList.contains('ea-wipe-armed')),disarm};let cur=null,tm=0;
+ const W=window.EAWipe={sel:['[data-ea-wipe]'],onWipe:null,onClearChart:null,armed:el=>!!(el&&el.classList.contains('ea-wipe-armed')),disarm};let cur=null,tm=0;
  const st=document.createElement('style');st.textContent='.ea-wipe-armed,.ea-wipe-armed *{color:#ff5a4f!important}.ea-wipe-armed{border-color:#ff5a4f!important;box-shadow:0 0 0 1px #ff5a4f55 inset}';(document.head||document.documentElement).appendChild(st);
  const swap=(el,q)=>{const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))if(/Wipe the Slate/i.test(n.nodeValue)){n.nodeValue=q?n.nodeValue.replace(/(Wipe the Slate)(?!\?)/i,'$1?'):n.nodeValue.replace(/(Wipe the Slate)\?/i,'$1');return}};
  function disarm(){if(cur){cur.classList.remove('ea-wipe-armed');swap(cur,false);cur.removeAttribute('aria-live')}cur=null;clearTimeout(tm)}
@@ -1002,6 +1002,10 @@ window.EAPopMem = window.EAPopMem || (function () {
   if(el!==cur||!document.contains(el)){e.preventDefault();e.stopImmediatePropagation();arm(el);return}
   disarm();if(typeof W.onWipe==='function'&&el.hasAttribute('data-ea-wipe')&&!el.dataset.act&&!el.dataset.qm){e.preventDefault();e.stopImmediatePropagation();W.onWipe()}},true);
  addEventListener('keydown',e=>{if(e.key==='Escape')disarm()},true);
+ /* DOUBLE-CLICK A CHART TITLE CLEARS THAT CHART (Gemini, Dec 30, every World): mark the title data-ea-clear-chart="<chart id>" and set
+    EAWipe.onClearChart = id => {...}. Main's rule: an added wheel is erased, a lone chart goes back to Transits, lone Transits back to now. */
+ addEventListener('dblclick',e=>{const el=e.target.closest&&e.target.closest('[data-ea-clear-chart]');if(!el||typeof W.onClearChart!=='function')return;
+  e.preventDefault();e.stopImmediatePropagation();if(window.getSelection)getSelection().removeAllRanges();W.onClearChart(el.getAttribute('data-ea-clear-chart'))},true);
 })();
 </script>
 <script>window.AT_PLG={
@@ -5524,7 +5528,9 @@ window.AT_HOUSES={cuspsFor,houseSystem,HOUSE_SYS,meanNode};})();</script>
     const v = (tmSheet.querySelector('#tm-in') || {}).value; if (!v) return; const [dd, tt] = v.split('T'), [y, mo, d] = dd.split('-').map(Number), [h, mi] = (tt || '12:00').split(':').map(Number);
     const ms = localToMs(y, mo, d, h, mi, tmTz); await needAll([jdOf(ms)]); await tmGo(ms); tmClose(); });
   const h2Open = e => { const h = e.target.closest && e.target.closest('.mn-head2'); if (!h || !tmK || h.hidden) return false; tmUmClose(); tmOpen(); return true; };
-  document.addEventListener('click', h2Open);
+  /* a single tap on a title waits a moment, so a double tap can clear that chart instead (Gemini, Dec 30, below) */
+  let hTap = 0; const later = f => { clearTimeout(hTap); hTap = setTimeout(f, 280); };
+  document.addEventListener('click', e => { if (e.detail > 1) { clearTimeout(hTap); return; } const h = e.target.closest && e.target.closest('.mn-head2'); if (h && tmK && !h.hidden) later(() => h2Open(e)); });
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && h2Open(e)) e.preventDefault(); });
   tmRow.addEventListener('click', async e => { const b = e.target.closest('[data-tm]'); if (!b || tmBusy) return; const a = b.dataset.tm;
     if (a === 'unit' || a === 'qty') { if (!tmUm.hidden && tmUmFor === b) tmUmClose(); else tmUmOpen(a); return; }
@@ -5682,6 +5688,14 @@ window.AT_HOUSES={cuspsFor,houseSystem,HOUSE_SYS,meanNode};})();</script>
      and the added wheel are cleared and the app returns to Present; saved charts, Favorites, and relocations stay. */
   if (window.EAWipe) EAWipe.onWipe = () => { try { localStorage.removeItem(RKEY); } catch (e) { } setW2(''); if (!sheet.hidden) ioMsg = 'Recents and the chart are cleared. Saved charts and Favorites stay.';
     const px = document.querySelector('#pop-set:not([hidden]) .mn-pop-x'); if (px) px.click(); setLast('now'); setAT(false); cast(null); if (!sheet.hidden) render('list'); };
+  /* DOUBLE-CLICK A CHART TITLE CLEARS THAT CHART (Gemini via Leo, Dec 30, every World; shared hook in src/wipeslate.js). As in Main:
+     the added wheel's title erases the added wheel; the chart's own title goes back to Present (its added wheel goes too). */
+  const markTitles = () => { const h = document.querySelector('.mn-head:not(.mn-head2)'), h2 = document.querySelector('.mn-head2');
+    if (h) h.setAttribute('data-ea-clear-chart', 'main'); if (h2) h2.setAttribute('data-ea-clear-chart', 'w2'); };
+  { const hd = document.querySelector('.mn-head'); if (hd && hd.parentNode) new MutationObserver(markTitles).observe(hd.parentNode, { childList: true }); } markTitles();   /* the added wheel's title is made later, beside the first */
+  if (window.EAWipe) EAWipe.onClearChart = id => { clearTimeout(hTap);
+    if (id === 'w2') { if (getW2()) setW2(''); return; }
+    if (getW2()) setW2(''); setLast('now'); setAT(false); cast(null); };
   function choose(id) {
     if (id !== 'now' && id !== 'at') alone(load().find(x => x.id === id));
     setLast(id); closeSheet(); setAT(id === 'at');
@@ -5756,7 +5770,7 @@ window.AT_HOUSES={cuspsFor,houseSystem,HOUSE_SYS,meanNode};})();</script>
     const row = $('mn-readg') && $('mn-readg').closest('.mn-img'); if (!row || $('mn-chb')) return;
     const b = document.createElement('button'); b.type = 'button'; b.id = 'mn-chb'; b.className = 'mn-chb'; b.textContent = 'Charts'; b.title = 'Charts: open, add, or edit a birth chart'; b.setAttribute('aria-haspopup', 'dialog');
     row.insertBefore(b, row.firstChild); b.addEventListener('click', () => openSheet('list'));
-    const hd = document.querySelector('.mn-head'); if (hd) { hd.style.cursor = 'pointer'; hd.addEventListener('click', () => openSheet('list')); }
+    const hd = document.querySelector('.mn-head'); if (hd) { hd.style.cursor = 'pointer'; hd.addEventListener('click', e => { if (e.detail > 1) { clearTimeout(hTap); return; } later(() => openSheet('list')); }); }
   }
   function start() {
     addButton();
