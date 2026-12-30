@@ -3353,7 +3353,8 @@ if(window.__sky)window.__sky.pathhit=()=>PATHHIT;
 
 /* FOUR Rs AS BUTTONS (Gemini, Dec 23: "what if the Rise, Reach, Rest, and Root were also buttons wherever they appear?"):
    in the info card each time is a button that takes the Time Machine there, keeping the sky on the object */
-function iRTSBtns(txt,T){return iEsc(txt).replace(/\b(Rise|Reach|Rest|Root) ([^·]+?)(?= ·|$)/g,(m,w,t)=>T[w]!=null?`${w} <button class="irt" data-irt="${Math.round(T[w])}" aria-label="Go to ${w}, ${t.trim()}">${t.trim()}</button>`:m)}
+function iRTSBtns(txt,T){return iRTSBtn1(txt,T).split(' · ').join('<br>')}   /* each R on its own line (Gemini Dec 30) */
+function iRTSBtn1(txt,T){return iEsc(txt).replace(/\b(Rise|Reach|Rest|Root) ([^·]+?)(?= ·|$)/g,(m,w,t)=>T[w]!=null?`${w} <button class="irt" data-irt="${Math.round(T[w])}" aria-label="Go to ${w}, ${t.trim()}">${t.trim()}</button>`:m)}
 {const st=document.createElement('style');st.textContent='#info button.irt{display:inline;min-height:0;height:auto;padding:1px 7px;margin:1px 0;border-radius:8px;font:inherit;font-weight:700;color:#f3d08a;background:rgba(209,171,116,.12);border:1px solid rgba(209,171,116,.55)}';document.head.appendChild(st)
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#info button.irt');if(!b)return;e.stopPropagation();const sel=ISEL;if(PLAY.dir)playSet(0);jump(+b.dataset.irt);
   if(sel&&sel.t==='p')try{ctrSet(sel.k)}catch(x){}setTimeout(()=>{try{infoShow(sel)}catch(x){}},60)},true)}
@@ -5164,7 +5165,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='4e989befc4';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='11461a49ab';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
