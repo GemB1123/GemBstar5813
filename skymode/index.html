@@ -4027,8 +4027,9 @@ const TSTEPS=[
  {s:'#abtn',t:'Armillary',p:'The sky’s great circles: the ecliptic with the zodiac band and sign glyphs, the celestial equator, and the meridian. Tap to turn them on or off. Hold for a row of smaller icons.',on:['ecl','equ','mer','band','glyphs']},
  {s:'#obtn',t:'Constellations',p:'Star figures, the planets, and the Milky Way. Hold for Figures, Star Names, Planets, Aspects, and Sky (the Milky Way is in Sky).',on:['cons','planets','mw']},
  {s:'#obtn',t:'Aspects',p:'Lines between the planets for the major aspects: blue for trines and sextiles, red for squares and oppositions, and gold for conjunctions. Each line starts at its planet’s point on the ecliptic (in Zodiaco), and closer aspects are thicker. Hold Orion, then hold Aspects, for the Aspect Grid: tap a square to pin an aspect, or a parallel to see both planets’ arcs. Holding Chart in the sky, or the Aspects tab in Stargazer, opens it too.',on:['asp']},
+ {s:'#obtn',t:'Aspects Table',p:'For a dated list of every aspect coming up, tap Aspects Table in the Aspect Grid or on the Moon card. It lists the Moon’s aspects and the planets’ exact aspects, with ingresses and stations if you like, and minor aspects too. Tap any row to jump the sky to that moment.'},
  {s:'#hbtn',t:'Houses',p:'Lays the houses across the sky. Hold it to choose the house system.',tap:'Tap it now to see them.',after:()=>{if(!ST.houses){ST.houses=true;K=null}}},
- {s:'#kbtn',t:'Clock',p:'Your place, date, and time show just above the bar. Tap the Clock to hide or show them, and the Time Machine that runs the sky forward or back. Tap the place or the date to change them; hold the Clock to go straight to Date And Time.'},
+ {s:'#kbtn',t:'Clock',p:'Your place, date, and time show just above the bar. Tap the Clock to hide or show them, and the Time Machine that runs the sky forward or back. Tap a play button again to go faster, up to 16×, and tap the other one to slow down and reverse. Tap the place or the date to change them; hold the Clock to go straight to Date And Time.'},
  {s:'#sgzbtn',t:'Stargazer',p:'What to see tonight: rising and setting times, the Moon, parallels, aspects, and the events coming up.'},
  {s:'#cbtn',open:true,t:'Camera',p:'Tap for the real sky behind the stars. Hold for photos and video, Selfie and Teacher modes, Illuminate, and Calibrate.'},
  {s:'#chbtn',t:'Chart',p:'Tap to turn the sky into a chart wheel. The chart has its own tour: tap the logo, then this tour button, while you’re in the chart.'},
@@ -4038,7 +4039,7 @@ const CSTEPS=[
  {t:'Welcome to the Chart',p:'This is the same sky, for the same place and moment, drawn as a chart wheel. Leave anytime with the ×, and the tour picks up where you stopped.'},
  {s:'#chhead .chpk',t:'The Chart Button',p:'Everything about chart data lives behind this golden Earth: New, Open, Save, Now, and Clear, plus your saved charts and favorites. The star beside it makes this chart a favorite.'},
  {t:'The Wheel',p:'Tap a planet or a house line for its details. Tap the Earth in the center to step through Major aspects, Minor aspects, and Symmetry. Pinch to zoom in on a crowded part of the wheel.'},
- {s:'#tmdock',t:'The Time Machine',p:'Step back or forward by the step size, play time backward or forward, and come back with Now. Tap the step size to change it, down to seconds.'},
+ {s:'#tmdock',t:'The Time Machine',p:'Step back or forward by the step size, play time backward or forward, and come back with Now. Tap a play button again to go faster: 2×, 4×, 8×, and 16×. Tap the other play button to slow down, stop, and then run the other way. Tap the step size to change it, down to seconds.'},
  {s:'#tmstar',t:'Warp To Event',p:'Find the next Full Moon, an aspect, a station, or a planet entering a sign. The chart jumps there and takes the event’s name.'},
  {s:'#kbtn',t:'Clock',p:'Tap to show or hide the Time Machine and the place and date lines. Hold it to go straight to Date And Time.'},
  {s:'#hbtn',t:'Houses',p:'Choose the house system for the wheel.'},
@@ -5155,7 +5156,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='a57df91cd6';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='93dfd437ca';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
