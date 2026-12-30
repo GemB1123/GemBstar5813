@@ -4452,8 +4452,10 @@ function plnGroundSVG(){{const P=plnS();if(!!P.zcirc!==PLN_ZL){PLN_ZL=!!P.zcirc;
  const upN=K.bodies.filter(b=>b.alt>=0).map(b=>b.k).join(', ')||'no planets';
  let h=`<svg class="plnsvg plnground" role="group" aria-roledescription="sky view" aria-label="Sky view facing ${['North','Northeast','East','Southeast','South','Southwest','West','Northwest'][Math.round(n360(P.az)/45)%8]}, field ${Math.round(P.fov)} degrees. Above the horizon: ${upN}. Arrow keys turn and tilt, plus and minus zoom." viewBox="0 0 ${W} ${H}" style="position:absolute;left:${C.gx}px;top:${C.gy}px;width:${W}px;height:${H}px;pointer-events:auto;cursor:grab;touch-action:none"><defs><clipPath id="plnGC"><rect width="${W}" height="${H}" rx="${C.rb?0:14}"/></clipPath><linearGradient id="plnSkyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.sky.night}"/><stop offset="1" stop-color="${skyE}"/></linearGradient></defs><g clip-path="url(#plnGC)">${glOn?'':`<rect width="${W}" height="${H}" fill="url(#plnSkyG)"/>`}`;
  /* azimuth / altitude grid */
- if(P.grid){let g='';for(let al=-80;al<=80;al+=10){const pts=[];for(let az=0;az<=360;az+=3)pts.push([al,az]);g+=plnLine(pr,pts)}
-  for(let az=0;az<360;az+=10){const pts=[];for(let al=-88;al<=88;al+=3)pts.push([al,az]);g+=plnLine(pr,pts)}
+ const gZ=plnGZ(P),gD=(sa,so,ci,cj,pt,dr,skip0)=>{let g='';const w=gZ.w,q=gZ.q,win=w&&ci!=null&&Math.abs(cj)+w<84,ja=win?Math.max(-90,cj-w):-90,jb=win?Math.min(90,cj+w):90,wi=win?Math.min(180,w/Math.cos(cj*Math.PI/180)):180,ia=win?ci-wi:0,ib=win?ci+wi:360;
+   for(let j=Math.ceil((ja+1e-9)/sa)*sa;j<jb;j+=sa){if(j<=-90||j>=90||(skip0&&Math.abs(j)<1e-6))continue;const a=[];for(let i=ia;i<=ib+1e-9;i+=q)a.push(pt(i,j));g+=dr(a)}
+   for(let i=Math.ceil(ia/so)*so;i<(win?ib:360)-1e-9;i+=so){const a=[];for(let j=Math.max(-88,ja);j<=Math.min(88,jb)+1e-9;j+=q)a.push(pt(i,j));g+=dr(a)}return g},gC=gZ.w?plnGCtr():null,gL=a=>plnLine(pr,a);   /* GRIDS GROW FINER AS YOU ZOOM IN (Gemini, Dec 30, every grid); zoomed far in, only the lines near the view are drawn */
+ if(P.grid){const g=gD(gZ.s([10,5,2,1]),gZ.s([10,5,2,1]),gC&&gC.az,gC&&gC.alt,(az,al)=>[al,az],gL);
   h+=`<path d="${g}" fill="none" stroke="${plnLC(P,'grid')[0]}" stroke-opacity="${plnLC(P,'grid')[1]}" stroke-width=".8"/>`}
  /* the zodiac ball (the signs around the whole sky) and band (10 degrees either side of the ecliptic), behind everything */
  const zt=(si,k)=>plnTone(plnSignCol(si),P[k+'Br']??1,P[k+'Sat']??1);   /* Gemini, Dec 19 8:35 AM: brightness and saturation sliders for the band and the sphere */
@@ -4473,12 +4475,12 @@ function plnGroundSVG(){{const P=plnS();if(!!P.zcirc!==PLN_ZL){PLN_ZL=!!P.zcirc;
   if(P.dlun)for(const [de,t] of [[e+5.145,'Major Standstill'],[e-5.145,'Minor Standstill'],[-(e-5.145),'Minor Standstill'],[-(e+5.145),'Major Standstill']]){const m=pr(...eqp(K.lst+12,de));if(m[2]<plnBk(-.3)||m[0]<0||m[0]>W||m[1]<0||m[1]>H)continue;
    h+=`<text x="${plnF(m[0])}" y="${plnF(m[1]-4)}" font-size="10" fill="#d9def5" fill-opacity=".8">${t}</text>`}}
  /* equatorial grid (declination every 10 degrees, right ascension every hour) and ecliptic grid */
- if(P.egrid){let g='';for(let de=-80;de<=80;de+=10){const pts=[];for(let ra=0;ra<=360;ra+=3)pts.push(eqp(ra,de));g+=plnLine(pr,pts)}for(let ra=0;ra<360;ra+=15){const pts=[];for(let de=-88;de<=88;de+=3)pts.push(eqp(ra,de));g+=plnLine(pr,pts)}
+ if(P.egrid){const g=gD(gZ.s([10,5,2,1]),gZ.s([15,7.5,2.5,1.25]),gC&&gC.ra,gC&&gC.dec,(ra,de)=>eqp(ra,de),gL);   /* right ascension 1 h, 30 min, 10 min, 5 min */
   h+=`<path d="${g}" fill="none" stroke="${plnLC(P,'egrid')[0]}" stroke-opacity="${plnLC(P,'egrid')[1]}" stroke-width=".8"/>`}
- if(P.lgrid){let g='';for(let b=-80;b<=80;b+=10){if(!b)continue;const pts=[];for(let l=0;l<=360;l+=3)pts.push(ecp(l,b));g+=plnLine(pr,pts)}for(let l=0;l<360;l+=30){const pts=[];for(let b=-88;b<=88;b+=3)pts.push(ecp(l,b));g+=plnLine(pr,pts)}
+ if(P.lgrid){const g=gD(gZ.s([10,5,2.5,1]),gZ.s([10,5,2.5,1]),gC&&gC.l,gC&&gC.b,(l,b)=>ecp(l,b),gL,true);   /* ecliptic: decans, 5 degrees, dwads, 1 degree (Gemini, Dec 30) */
   h+=`<path d="${g}" fill="none" stroke="${plnLC(P,'lgrid')[0]}" stroke-opacity="${plnLC(P,'lgrid')[1]}" stroke-width=".8"/>`}
  /* Galactic Grid (Gemini, Dec 19 8:44 AM): galactic latitude every 10 degrees, longitude every 30, in the Galactic Equator's color */
- if(P.ggrid){let g='';for(let b=-80;b<=80;b+=10){const v=[];for(let l=0;l<=360;l+=3)v.push(plnGalV(l,b));g+=vline(v)}for(let l=0;l<360;l+=30){const v=[];for(let b=-88;b<=88;b+=3)v.push(plnGalV(l,b));g+=vline(v)}
+ if(P.ggrid){const g=gD(gZ.s([10,5,2,1]),gZ.s([30,10,5,1]),gC&&gC.gl,gC&&gC.gb,(l,b)=>plnGalV(l,b),vline);
   h+=`<path d="${g}" fill="none" stroke="${plnLC(P,'ggrid')[0]}" stroke-opacity="${plnLC(P,'ggrid')[1]}" stroke-width=".8"/>`}
  /* PLANET TRAILS (Gemini, Dec 15, Shift+T): the path among the stars around now, a small dot each day and a bigger one every 10 */
  /* THE LEMNISCATE IN THE SKY (Gemini, Dec 20 12:47 AM): Planet Trails with a Dawn or Dusk time step show the clicked planet
@@ -4906,10 +4908,10 @@ const PLN_TOGGLES=[
  ['hor','lines','Horizon','Where the sky meets the ground',true,'.',0,''],
  ['pv','lines','Prime Vertical','East to West through the zenith',false,',',0,''],
  ['geq','lines','Galactic Equator','The middle of the Milky Way',false,'x',0,''],
- ['grid','grids','Azimuthal Grid','Altitude and azimuth every 10 degrees, with the Zenith and Nadir marked',true,"'",1,'qaz'],
- ['egrid','grids','Equatorial Grid','Declination every 10 degrees, right ascension every hour',false,']',1,'qeqg'],
- ['lgrid','grids','Ecliptic Grid','Ecliptic latitude every 10 degrees, longitude every 30',false,';',0,''],
- ['ggrid','grids','Galactic Grid','Galactic latitude every 10 degrees, longitude every 30, around the Milky Way',false,'Alt+KeyX',0,''],
+ ['grid','grids','Azimuthal Grid','Altitude and azimuth every 10 degrees, with the Zenith and Nadir marked; finer lines as you zoom in',true,"'",1,'qaz'],
+ ['egrid','grids','Equatorial Grid','Declination every 10 degrees, right ascension every hour; finer lines as you zoom in',false,']',1,'qeqg'],
+ ['lgrid','grids','Ecliptic Grid','Ecliptic latitude every 10 degrees, longitude every 10 (the decans); finer lines as you zoom in',false,';',0,''],
+ ['ggrid','grids','Galactic Grid','Galactic latitude every 10 degrees, longitude every 30, around the Milky Way; finer lines as you zoom in',false,'Alt+KeyX',0,''],
  ['meas','grids','Measure The Sky','Drag across the sky to measure the angle between two points; the ends snap to stars and planets (Option+A)',false,'Alt+KeyA',0,''],   /* Gemini, Dec 29 */
  ['pcoord','grids','Pointer Coordinates','Where the pointer is on the sky, in the system you choose below (Option+U)',false,'Alt+KeyU',0,''],   /* Gemini, Dec 29 */
  ['drain','decl','Rainbow Bands','Six bands of declination, each shared by two signs: Gemini and Cancer at the top, Capricorn and Sagittarius at the bottom',false,'r',0,''],
@@ -5737,6 +5739,8 @@ const PLN_TONE={};function plnTone(c,br,sat){if(br===1&&sat===1)return c;const k
 const plnZnSz=P=>Math.max(.5,Math.min(2.5,(P.znSz??100)/100)),plnZnBr=P=>Math.max(.1,Math.min(1,(P.znBr??100)/100)),plnZnCol=P=>/^#[0-9a-f]{6}$/i.test(P.znCol||'')?P.znCol:PLN_CFG.horCol;
 /* the Zenith And Nadir tick means what you see, even while the Azimuthal Grid would mark them (Gemini, Dec 24: "Zenith not turning off") */
 function plnZnShown(){const P=plnS();return !!(P.zn||P.grid)&&!['Zenith','Nadir'].every(x=>(P.dirOff||[]).includes(x))}
+function plnGZ(P){const f=+P.fov||100,i=f>=60?0:f>=25?1:f>=10?2:3;return {s:a=>a[i],q:[3,1.5,1,.5][i],w:i>=2?f*.9+3:0}}   /* grid step by zoom: field 60+ = base lines, 25-60 = halves, 10-25 = finer, under 10 = finest */
+function plnGCtr(){try{const sv=document.querySelector('svg.plnground');if(!sv)return null;const r=sv.getBoundingClientRect(),v=plnUnproj(r.left+r.width/2,r.top+r.height/2);return v?plnCoordsOf(v):null}catch(e){return null}}   /* the sky at the middle of the screen, in every system */
 function plnZnSet(v){const P=plnS();P.dirOff=(P.dirOff||[]).filter(x=>x!=='Zenith'&&x!=='Nadir');if(v)P.zn=true;else{P.zn=false;if(P.grid)P.dirOff=P.dirOff.concat(['Zenith','Nadir'])}}
 function plnDirOn(P,t){return !!P[plnDirTier(t)]&&!(P.dirOff||[]).includes(t)}
 window.EA_PLN_DIRS={rows:()=>[['N','E','S','W'],['NE','SE','SW','NW'],PLN_DIR3.map(x=>x[0])],on:t=>plnDirOn(plnS(),t),tier:t=>!!plnS()[plnDirTier(t)],
