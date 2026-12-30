@@ -2543,7 +2543,7 @@ function sky(){const jd=jdNow(),eps=obl(jd),gm=E.gmst(jd),lst=n360(gm+ST.lon),ph
  const equ=[];for(let ra=0;ra<=360;ra+=3)equ.push(v(ra,0));
  /* houses In Zodiaco: each cusp's line runs through its zodiac degree and both poles of the ecliptic */
  let hs=null,non=null;if(ST.houses){const h0=cuspsFor(jd,ST.lat,ST.lon),c=houseSystem(h0,ST.hsys);hs=[];for(let i=1;i<=12;i++){const L=c[i],pts=[];for(let b=-90;b<=90;b+=3)pts.push(ev(L,b));
-  const nx=c[i%12+1],mid=n360(L+(((nx-L)%360+360)%360)/2);hs.push({i,L,pts,lab:ev(L,0),deg:ev(L,CFG.bandHalf+3.5)})}
+  const nx=c[i%12+1],mid=n360(L+(((nx-L)%360+360)%360)/2);const hsd=ST.lat<0?1:-1;hs.push({i,L,pts,dot:ev(L,0),lab:ev(L,hsd*(CFG.bandHalf+1.5)),deg:ev(L,-hsd*(CFG.bandHalf+3.5))})   /* number on its house line just past the band's edge, away from the pole side; degrees on the other edge; a dot stays on the ecliptic (Gemini Dec 30, from the Observatory) */}
   /* the nonagesimals (Gemini, Nov 12): 90° from the Ascendant, above and below, marked in every house system */
   non=[n360(h0[1]-90),n360(h0[1]+90)].map(L=>[ev(L,-2.6),ev(L,2.6),ev(L,0),L])}
  const sunAlt=deg(Math.asin(sv[2]));
@@ -2776,7 +2776,7 @@ function draw(){playTick();if(typeof vwTick==='function')vwTick();const now=Date
  if(ST.mer){g.strokeStyle=CFG.merCol;g.lineWidth=1.3;g.beginPath();poly(g,MER);g.stroke()}
  /* houses In Zodiaco: lines through the cusps and the poles of the ecliptic, angles bolder */
  if(ST.houses&&K.hs){g.strokeStyle=CFG.houseCol;for(const h of K.hs){g.lineWidth=ST.hw;g.globalAlpha=.6;g.beginPath();poly(g,h.pts);g.stroke()}g.globalAlpha=.9;
-  const hf=13*tiny*ST.hsz*Math.pow(zsc(.6,4),.5);g.fillStyle=CFG.houseCol;g.font=`600 ${hf}px -apple-system,Inter,sans-serif`;g.lineJoin='round';g.textAlign='center';g.textBaseline='middle';for(const h of K.hs){if(ST.hnum==='none'||(ST.hnum==='ang'&&h.i%3!==1))continue;const p=proj(h.lab);if(p){const t=typeof VW!=='undefined'&&VW==='nat'?String(h.i):h.i===1?'AS':h.i===10?'MC':h.i===7?'DS':h.i===4?'IC':String(h.i);   /* Natural Zodiac shows no angles, only house numbers (Gemini, Dec 18, Observatory) */g.strokeStyle='rgba(4,6,15,.85)';g.lineWidth=3.2;g.strokeText(t,p[0],p[1]);g.fillStyle=CFG.houseCol;g.fillText(t,p[0],p[1])}}   /* on the ecliptic, at each cusp's own degree (Gemini, Nov 13) */
+  const hf=13*tiny*ST.hsz*Math.pow(zsc(.6,4),.5);g.fillStyle=CFG.houseCol;g.font=`600 ${hf}px -apple-system,Inter,sans-serif`;g.lineJoin='round';g.textAlign='center';g.textBaseline='middle';for(const h of K.hs){const pd=h.dot&&proj(h.dot);if(pd){g.beginPath();g.arc(pd[0],pd[1],2.2*Math.max(.8,tiny),0,7);g.fill()}}for(const h of K.hs){if(ST.hnum==='none'||(ST.hnum==='ang'&&h.i%3!==1))continue;const p=proj(h.lab);if(p){const t=typeof VW!=='undefined'&&VW==='nat'?String(h.i):h.i===1?'AS':h.i===10?'MC':h.i===7?'DS':h.i===4?'IC':String(h.i);   /* Natural Zodiac shows no angles, only house numbers (Gemini, Dec 18, Observatory) */g.strokeStyle='rgba(4,6,15,.85)';g.lineWidth=3.2;g.strokeText(t,p[0],p[1]);g.fillStyle=CFG.houseCol;g.fillText(t,p[0],p[1])}}   /* on the ecliptic, at each cusp's own degree (Gemini, Nov 13) */
   /* cusp labels (Gemini, Nov 12): Degrees (rounded, the band shows the sign), or Degree Sign Minute */
   /* cusp degrees sit inside the band's colors, or near the ecliptic when the band is off (Gemini, Nov 13), with a dark edge */
   const halo=(t,x,y)=>{g.strokeStyle='rgba(4,6,15,.85)';g.lineWidth=3;g.strokeText(t,x,y);g.fillText(t,x,y)};
@@ -5182,7 +5182,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='672b28ae92';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='ecc88a7adc';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
