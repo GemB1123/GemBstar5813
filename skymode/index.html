@@ -4681,13 +4681,19 @@ function famGates(g,O){for(const [u,k,t] of [[0,'NNode','North Node'],[180,'SNod
   g.save();g.shadowColor='rgba(215,222,235,.55)';g.shadowBlur=14;g.globalAlpha=.92;if(im)g.drawImage(im,p[0]-S/2,p[1]-S/2,S,S);g.restore();opText(g,t,p,'#d7deeb',S/2+14)}}
 function famPathLine(g,O,al,col,w){g.save();g.globalAlpha=al;g.strokeStyle=col;g.lineWidth=w;g.beginPath();let on=false;
  for(let u=0;u<=360;u+=2){const p=proj(famPathV(O,u));if(!p){on=false;continue}if(!on){g.moveTo(p[0],p[1]);on=true}else g.lineTo(p[0],p[1])}g.stroke();g.restore()}
-function famPathLayer(g,O,al){famPathLine(g,O,al,'rgba(215,222,235,.9)',1.8);GATEQ.push(O)}
+function famPathLayer(g,O,al){famPathLine(g,O,al,'rgba(215,222,235,.9)',1.8);GATEQ.push({O,al})}
 /* NODE GATES (Gemini, Dec 29, from the Observatory): the Moon goes THROUGH the gate, so the gates are drawn after the Moon and planets;
    the ecliptic is drawn again over each gate's left half, so it passes in front of the left post and behind the right one */
 let GATEQ=[];
-function famGatesLate(g){const Q=GATEQ;GATEQ=[];for(const O of Q){famGates(g,O);if(!ST.ecl||!K)continue;
-  for(const u of [0,180]){const p=proj(famPathV(O,u));if(!p)continue;g.save();g.beginPath();g.rect(p[0]-40,p[1]-40,40,80);g.clip();
-   g.strokeStyle=CFG.eclCol;g.lineWidth=1.5;g.globalAlpha=.9;g.beginPath();poly(g,K.ecl.map(e=>e.v));g.stroke();g.restore()}}}
+function famGatesLate(g){const Q=GATEQ;GATEQ=[];for(const {O,al} of Q){famGates(g,O);if(!K)continue;
+  /* THREADING (Gemini Dec 30, from the Observatory): over each gate's left half, paint again the ecliptic, the Moon's path, and the Moon herself,
+     so all three pass in front of the left post and behind the right one */
+  const M=ST.planets?K.bodies.find(b=>b.k==='Moon'):null,mp=M&&proj(M.v);
+  for(const u of [0,180]){const p=proj(famPathV(O,u));if(!p)continue;g.save();g.beginPath();g.rect(p[0]-70,p[1]-70,70,140);g.clip();
+   if(ST.ecl){g.save();g.strokeStyle=CFG.eclCol;g.lineWidth=1.5;g.globalAlpha=.9;g.beginPath();poly(g,K.ecl.map(e=>e.v));g.stroke();g.restore()}
+   famPathLine(g,O,al,'rgba(215,222,235,.9)',1.8);
+   if(mp&&Math.abs(mp[0]-p[0])<110&&Math.abs(mp[1]-p[1])<110){g.globalAlpha=M.v[2]<0&&!(ST.cam&&ST.cam!=='teacher')?.45:1;try{drawBody(g,M,mp,bodyR(M))}catch(e){}g.globalAlpha=1}
+   g.restore()}}}
 function famTourDraw(g){const T=FTOUR;if(!T||!K)return;famPathLayer(g,T.O,.85);g.save();
  for(const x of T.stars){const p=proj(K.ev(x.l,x.b));if(!p)continue;const d=Math.abs(((x.u-(T.u||0))+540)%360-180),near=d<22;g.globalAlpha=(near?1:.45)*(x.occ===false?.6:1);g.strokeStyle='#e8c46a';g.lineWidth=near?2.2:1.2;g.setLineDash(x.occ===false?[3,3]:[]);g.beginPath();g.arc(p[0],p[1],near?11:7,0,7);g.stroke();g.setLineDash([]);if(x.occ){g.beginPath();g.arc(p[0],p[1],near?15:10,0,7);g.lineWidth=1;g.stroke()}
   if(near||x.mg<1.5)opText(g,x.n,p,'#f3d08a',-16)}g.globalAlpha=1;g.restore()}
@@ -5176,7 +5182,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='09e2e0db00';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='672b28ae92';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
