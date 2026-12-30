@@ -2934,7 +2934,7 @@ function svg(r,o){o=o||{};const P=o.p==null?1:o.p,MOO=r.planet==='Moon',MAR=r.pl
   for(let j=1;j<days.length-1;j++){const d=days[j],c=sep(d);if(c<14&&c<=sep(days[j-1])&&c<sep(days[j+1])&&j-lj>20){const p=mz(d.m);if(!p)continue;lj=j;const S=XY(d.s[0],d.s[1]);mo+=moon(p[0],p[1],4.6,d.mk,S[0],S[1]);BX.push([p[0]-5.5,p[1]-5.5,p[0]+5.5,p[1]+5.5]);
    const t=md(d.ms,0,r.tz),wd=t.length*4,ly=[p[1]-8,p[1]+14].find(y=>!hit([p[0]-wd/2,y-7,p[0]+wd/2,y+1.5]));if(ly!=null){BX.push([p[0]-wd/2,ly-7,p[0]+wd/2,ly+1.5]);mo+=`<text x="${eF(p[0])}" y="${eF(ly)}" class="eaml">${t}</text>`}}}}
  /* greatest elongation and greatest brightness in gold first, then the dates along the path, set on its outer side where there is room */
- const ev=[[r.ge,MOO?'Full Moon':MAR?'First Breath':`Maximum Elongation ${Math.round(Math.abs(days[r.ge].el))}&deg;`+(!SKY&&r.ga!=null&&r.ga===r.ge?` · Greatest Altitude ${Math.round(days[r.ga].v[0])}&deg;`:'')],[r.br,`Brightest ${days[r.br].mag.toFixed(1)}`]].concat(SKY||r.ga==null||r.ga===r.ge?[]:[[r.ga,`Greatest Altitude ${Math.round(days[r.ga].v[0])}&deg;`]]).filter(([j],k)=>j<=last&&days[j].v[0]>0&&!(k&&SKY&&Math.abs(j-r.ge)<12));
+ const ev=[[r.ge,MOO?'Full Moon':MAR?'First Breath':`Maximum Elongation ${Math.round(Math.abs(days[r.ge].el))}&deg;`+(!SKY&&r.ga!=null&&r.ga===r.ge?` · Greatest Altitude ${Math.round(days[r.ga].v[0])}&deg;`:'')],[r.br,`Brightest ${days[r.br].mag.toFixed(1)}`]].concat(SKY||r.ga==null||r.ga===r.ge?[]:[[r.ga,`Greatest Altitude ${Math.round(days[r.ga].v[0])}&deg;`]]).filter(([j],k)=>j<=last&&days[j].v[0]>0&&!(k&&SKY&&Math.abs(j-r.ge)<12)).map(([j,t])=>[j,`${t} · ${md(days[j].ms,0,r.tz)}`]);   /* Gemini, Dec 30: the gold labels carry their dates */
  let tx='';if(r.six){r.six.forEach((c,ci)=>{const dd=c.days,lt=F.live?Math.floor(P*(dd.length-1)):dd.length-1;if(c.ge>lt||!vis(dd[c.ge]))return;const y=new Date(dd[c.ge].ms).getUTCFullYear();tx+=lbl(c.ge,String(y),'eaev',true,dd).replace('class="eaev"',`class="eaev" style="fill:${COLS[ci]}"`)})}else ev.forEach(([j,t])=>{tx+=lbl(j,t,'eaev',true)});
  let lp=null;if(!r.six&&!r.tile)up.forEach(j=>{const d=days[j],p=XY(d.v[0],d.v[1]);if(d.v[0]<=0)return;   /* dates only above the horizon */
  if(ev.some(([k])=>Math.abs(k-j)<4))return;if(lp&&Math.hypot(p[0]-lp[0],p[1]-lp[1])<26*zk)return;const o=lbl(j,md(d.ms,0,r.tz),'eadl');if(o){lp=p;tx+=o}});
@@ -4430,6 +4430,8 @@ function plnKeepTex(root){for(const im of root.querySelectorAll('image[data-tx]'
  if(!im.__w){im.__w=1;im.addEventListener('load',()=>{const o=PLN_IMB.get(bd);PLN_IMB.set(bd,im);if(o&&o!==im&&o.parentNode&&o.nextSibling===im)o.remove()})}}}
 {const watch=()=>{const w=document.getElementById('wheel');if(!w){setTimeout(watch,500);return}new MutationObserver(()=>{try{if(S.gv==='sky'){plnKeepTex(w);plnLGHold()}}catch(e){}}).observe(w,{childList:true})};watch()}
 let PLN_LEMH='';
+/* LEMNISCATE COLOR (Gemini, Dec 30): a color picker in the Lemniscates window; defaults to the planet's own color (Main's planet colors, as orbits and trails) */
+const plnLemnCol=(P,k)=>{const o=(P.lemnCol||{})[k];return /^#[0-9a-f]{6}$/i.test(o||'')?o:(typeof PLN_ORBCOL!=='undefined'&&PLN_ORBCOL[k])||'#f3dc9a'};window.EA_PLN_LEMNCOL=k=>plnLemnCol(plnS(),k);
 function plnBodySVG(K,pr,b,p,sz,col){const run=!!window.EA_PLN_RUN,bk=b.k+'|'+sz,now=performance.now();
  const key=b.k+'|'+Math.round(K.jd*1440)+'|'+sz;let t=PLN_TEX[key];
  if(t===undefined&&run&&PLN_TEXOK[bk]&&now-(PLN_TEXT[bk]||0)<250)t=PLN_TEXOK[bk];   /* running: a new texture at most four times a second */
@@ -4532,9 +4534,9 @@ function plnGroundSVG(){{const P=plnS();if(!!P.zcirc!==PLN_ZL){PLN_ZL=!!P.zcirc;
     from Kepler's shared EALemn (src/lemniscate.js), the same Lemniscate Planetary Tables draws, here in the real sky */
  const lemK=P.trail||P.lemn?plnLemn(K,P):null;   /* the Lemniscates menu (Gemini, Dec 20 12:20 PM) draws it on its own, any time step (P.lemn) */
  if(lemK){const r=lemK.r,AP=window.EA_PLN_LEMNP,anim=AP!=null&&AP<1&&window.EALemn&&EALemn.frame,F=anim?EALemn.frame(r,AP):null,upto=F?F.i:r.days.length-1,   /* ANIMATE (plnlemn.js): the loop draws itself as the planet glides along it */
-  pts=r.days.slice(0,upto+1).map(d=>[d.v[0],d.v[1]]).concat(F?[[F.v[0],F.v[1]]]:[]),now=F?-1:r.days.reduce((b,d,i)=>Math.abs(d.t-K.jd)<Math.abs(r.days[b].t-K.jd)?i:b,0),c='#f3dc9a';let dots='';
-  pts.forEach((q,i)=>{const p=pr(q[0],q[1]);if(!p||p[2]===false||p[0]<-5||p[0]>W+5||p[1]<-5||p[1]>H+5)return;const big=i===now;dots+=`<circle cx="${plnF(p[0])}" cy="${plnF(p[1])}" r="${big?3.2:1.4}" fill="${big?'#fff3c4':c}" fill-opacity="${big?1:.75}"/>`});
-  PLN_LEMH=`<path d="${plnLine(pr,pts)}" fill="none" stroke="${c}" stroke-opacity=".38" stroke-width="1.2"/>`+dots;   /* drawn after the planets, so the planet sits behind its lemniscate (Gemini, Dec 30) */
+  pts=r.days.slice(0,upto+1).map(d=>[d.v[0],d.v[1]]).concat(F?[[F.v[0],F.v[1]]]:[]),now=F?-1:r.days.reduce((b,d,i)=>Math.abs(d.t-K.jd)<Math.abs(r.days[b].t-K.jd)?i:b,0),c=plnLemnCol(P,window.EA_PLN_LEMNK?EA_PLN_LEMNK():'Venus');let dots='';
+  pts.forEach((q,i)=>{const p=pr(q[0],q[1]);if(!p||p[2]===false||p[0]<-5||p[0]>W+5||p[1]<-5||p[1]>H+5)return;const big=i===now;dots+=`<circle cx="${plnF(p[0])}" cy="${plnF(p[1])}" r="${big?3.2:1.4}" fill="${big?'#fff':c}" fill-opacity="${big?1:.75}"/>`});
+  PLN_LEMH=`<path d="${plnLine(pr,pts)}" fill="none" stroke="${c}" stroke-opacity="${r.ana?.75:.38}" stroke-width="${r.ana?1.6:1.2}"/>`+dots;   /* drawn after the planets, so the planet sits behind its lemniscate (Gemini, Dec 30) */
   if(F){const p=pr(F.v[0],F.v[1]);if(p&&p[2]!==false)h+=`<circle cx="${plnF(p[0])}" cy="${plnF(p[1])}" r="7" fill="#fff3c4" fill-opacity=".18"/><circle cx="${plnF(p[0])}" cy="${plnF(p[1])}" r="3.4" fill="#fff3c4"/>`}
   /* GREATEST ALTITUDE beside GREATEST ELONGATION (Gemini, Dec 20 7:00 AM): the highest the planet stands at that moment, for this latitude */
   if(!r.sky){const ga=r.ga!=null?r.ga:r.days.reduce((b,d,i)=>d.v[0]>r.days[b].v[0]?i:b,0),   /* Kepler's EALemn r.ga, shared with Planetary Tables */
@@ -5576,8 +5578,24 @@ function plnPC(k){const P=plnS();return (P.pcol&&P.pcol[k])||PLN_ORBCOL[k]||'#b9
 let PLN_ORBC={};
 /* TRAILS: days before and after now, and the step in days */
 let PLN_LEMC={key:'',v:null};
-window.EA_PLN_LEMNK=()=>{const P=plnS();if(P.lemn)return P.lemnPl||'Venus';return P.sel&&P.sel.t==='p'&&/^(Venus|Mercury|Mars|Moon)$/.test(P.sel.k)?P.sel.k:'Venus'};   /* the Lemniscate's planet: clicked, or Venus */
-function plnLemn(K,P){if(window.EA_PLN_LEMNP!=null&&PLN_LEMC.v)return PLN_LEMC.v;   /* while Animate plays, the same period stays put */
+window.EA_PLN_LEMNK=()=>{const P=plnS();if(P.lemn)return /^(Venus|Mercury|Mars|Sun|Moon)$/.test(P.lemnPl)?P.lemnPl:'Venus';return P.sel&&P.sel.t==='p'&&/^(Venus|Mercury|Mars|Moon)$/.test(P.sel.k)?P.sel.k:'Venus'};   /* the Lemniscate's planet: clicked, or Venus */
+/* ANALEMMAS (Gemini, Dec 30): the Sun at the same clock time every day for a year, and the Moon every lunar day (24 h 50 m) for a
+   month, drawn in the Lemniscates window's place. Clock time = the place's standard time (no daylight-saving jump). */
+const plnTzOff=(tz,ms)=>{try{const d=new Date(ms),f=z=>new Date(d.toLocaleString('en-US',{timeZone:z}));return (f(tz)-f('UTC'))/6e4}catch(e){return null}};
+function plnStdOff(w,ms){const y=new Date(ms).getUTCFullYear(),a=plnTzOff(w.tz,Date.UTC(y,0,1)),b=plnTzOff(w.tz,Date.UTC(y,6,1));return a==null||b==null?Math.round((w.lon||0)/15)*60:Math.min(a,b)}
+function plnBodyAltAz(k,jd,w){const lon=positions(jd)[k],la=k==='Moon'?(plnEclLat(jd).Moon||0):0,q=plnEq(lon,la,plnObliq(jd)),lst=n360(280.46061837+360.98564736629*(jd-2451545)+(w.lon||0));return plnAltAz(q[0],q[1],lst,w.lat)}
+const plnHM=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
+function plnMoonTransit(w,ms){const jd0=ms/864e5+2440587.5;let best=null,prev=null;for(let i=0;i<=26*6;i++){const jd=jd0+i/144,lon=positions(jd).Moon,q=plnEq(lon,0,plnObliq(jd)),lst=n360(280.46061837+360.98564736629*(jd-2451545)+(w.lon||0)),H=((lst-q[0]+540)%360)-180;if(prev!=null&&prev<0&&H>=0){best=jd;break}prev=H}return best?(best-2440587.5)*864e5:ms}
+function plnAnal(K,P,k){const w=K.w,ms=(K.jd-2440587.5)*864e5,off=plnStdOff(w,ms),T=(P.anaT||{})[k],day=Math.floor((ms+off*6e4)/864e5);
+ const key=['ana',k,T||'',w.lat.toFixed(2),(w.lon||0).toFixed(2),k==='Sun'?new Date(ms).getUTCFullYear():day].join('|');if(PLN_LEMC.key===key)return PLN_LEMC.v;
+ const days=[];let t0;
+ if(k==='Sun'){const y=new Date(ms+off*6e4).getUTCFullYear(),m=plnHM(T)??720;t0=Date.UTC(y,0,1)+m*6e4-off*6e4;for(let i=0;i<=365;i++)days.push(t0+i*864e5)}
+ else{const m=plnHM(T);t0=m!=null?day*864e5+m*6e4-off*6e4:plnMoonTransit(w,day*864e5-off*6e4);for(let i=0;i<=29;i++)days.push(t0+i*(24*60+50.47)*6e4)}   /* a lunar day, transit to transit */
+ const r={sky:true,ana:k,tz:w.tz,t0,days:days.map(x=>{const jd=x/864e5+2440587.5;return {ms:x,t:jd,v:plnBodyAltAz(k,jd,w),el:0,vl:0}})};
+ const v={k,r};PLN_LEMC={key,v};return v}
+window.EA_PLN_ANAT=k=>{const P=plnS(),T=(P.anaT||{})[k];if(T)return T;const v=PLN_LEMC.v;if(v&&v.r&&v.r.ana===k){const w=plnK0w();const o=plnStdOff(w,v.r.t0),d=new Date(v.r.t0+o*6e4);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')}return k==='Sun'?'12:00':''};
+function plnK0w(){const pl=plnPlace();return {lat:pl.lat,lon:pl.lon,tz:pl.tz||'UTC'}}
+function plnLemn(K,P){const ak=window.EA_PLN_LEMNK&&EA_PLN_LEMNK();if(ak==='Sun'||ak==='Moon')return plnAnal(K,P,ak);if(window.EA_PLN_LEMNP!=null&&PLN_LEMC.v)return PLN_LEMC.v;   /* while Animate plays, the same period stays put */
  const side=P.lemn?(P.lemnSide==='eve'?'eve':'morn'):window.EA_PLN_TW&&EA_PLN_TW(),L=window.EALemn,ap=window.__app;if(!side||!L||!ap||!ap.positions)return null;
  const k=window.EA_PLN_LEMNK(),lat=K.w.lat,ms=(K.jd-2440587.5)*864e5,key=[k,side,lat.toFixed(2),(K.w.lon||0).toFixed(2),Math.floor(K.jd-.5),window.EA_LEMN_DEPTH?EA_LEMN_DEPTH(k):10].join('|');
  if(PLN_LEMC.key===key)return PLN_LEMC.v;let v=null;
@@ -5586,7 +5604,7 @@ function plnLemn(K,P){if(window.EA_PLN_LEMNP!=null&&PLN_LEMC.v)return PLN_LEMC.v
   if(r&&r.days.length)v={k,r}}catch(e){console.warn('Lemniscate',e);v=null}
  PLN_LEMC={key,v};return v}
 /* for the Lemniscates menu (plnlemn.js): the Lemniscate now drawn, and a jump to one of its days */
-window.EA_PLN_LEMNR=()=>{const v=PLN_LEMC.v;return v&&PLN_LEMC.key&&PLN_LEMC.key.startsWith(window.EA_PLN_LEMNK()+'|')?v.r:null};
+window.EA_PLN_LEMNR=()=>{const v=PLN_LEMC.v;return v&&v.k===window.EA_PLN_LEMNK()?v.r:null};
 window.EA_PLN_GOMS=(ms,look,quiet)=>{const L=S.layers,P=plnS();if(Object.keys(L).some(k=>k!=='trn'&&L[k])){for(const k in L)L[k]=false;L.trn=true}S.tm.active=true;S.tm.time=ms;S.tm.msg='';
  if(look){P.view='ground';for(const k of ['az','alt','fov'])if(look[k]!=null)P[k]=look[k]}if(!quiet)try{save();persistLast()}catch(e){}renderAll()};   /* quiet: Animate's dawn-by-dawn steps skip saving each one */
 const PLN_TRAILD={Moon:4,Mercury:60,Venus:120,Mars:180,Jupiter:180,Saturn:180,Uranus:180,Neptune:180,Pluto:180},PLN_TRAILS={Moon:.25,Mercury:1,Venus:1,Mars:1,Jupiter:2,Saturn:2,Uranus:2,Neptune:2,Pluto:2};let PLN_TRC={};
@@ -11064,10 +11082,10 @@ const AMP_CFG={
   night:{name:'Night',bg:'#0a0d17',ocean:[14,30,58],ocean2:[6,14,30],land:[38,74,50],land2:[58,98,64],ice:[206,220,226],coast:[150,196,160],border:'#ffffff26',landStroke:'#9cc4a4',grat:'#ffffff1c',gratStrong:'#ffffff38',tropic:'#e0a52666',ecl:'#f2c650',text:'#efe6d2',dim:'#a99b80',night:'#0b1446',nightOp:.5,
    /* GLOBE DAY AND NIGHT (Gemini, Dec 16): day side blue seas and brighter continents; night side a black globe with dimmed continents and city lights */
    gOcean:[46,112,200],gOcean2:[26,72,146],gLand:[74,140,86],gLand2:[102,162,106],gNight:'#000000',gNightLand:[40,50,44],gNightOp:.94,place:'#ffd166',birth:'#ffd166',city:'#f3e7c4',geoOp:.42},
-  antique:{name:'Antique',bg:'#efe6cf',ocean:[200,190,160],ocean2:[170,158,124],land:[240,228,196],land2:[226,208,166],coast:[120,92,56],border:'#7a5f3a55',landStroke:'#7a5f3a',grat:'#7a5f3a22',gratStrong:'#7a5f3a55',tropic:'#a86f0088',ecl:'#9a6200',text:'#2b2116',dim:'#6b5a3a',night:'#2b2160',nightOp:.24,place:'#a8321e',birth:'#a86f00',city:'#3b2c18',geoOp:.22,
+  antique:{name:'Antique',bg:'#efe6cf',relocStar:'#7a6a50',ocean:[200,190,160],ocean2:[170,158,124],land:[240,228,196],land2:[226,208,166],coast:[120,92,56],border:'#7a5f3a55',landStroke:'#7a5f3a',grat:'#7a5f3a22',gratStrong:'#7a5f3a55',tropic:'#a86f0088',ecl:'#9a6200',text:'#2b2116',dim:'#6b5a3a',night:'#2b2160',nightOp:.24,place:'#a8321e',birth:'#a86f00',city:'#3b2c18',geoOp:.22,
    color:{Sun:'#b07c00',Moon:'#6c7480',Mercury:'#2186cc',Venus:'#1f8f45',Mars:'#d0201a',Jupiter:'#d96a00',Saturn:'#6f747c',Uranus:'#1f4fd8',Neptune:'#0d9488',Pluto:'#3f434a',Node:'#7b4fc4',SNode:'#5e3fa0'}},
   /* Light mode (Gemini, Nov 11): the Device's silver Earth (Wheel Display > Earth Look: Silver), land in silver white, seas in slate */
-  light:{name:'Light',bg:'#eef0f4',ocean:[170,180,198],ocean2:[146,156,177],land:[244,246,249],land2:[220,224,232],coast:[88,96,116],border:'#4a526870',landStroke:'#7c8496',grat:'#2a304226',gratStrong:'#2a304266',tropic:'#a87a08a0',ecl:'#9c7000',text:'#1b1f2b',dim:'#4f566a',night:'#1d2a6c',nightOp:.3,gNight:'#262a34',gNightLand:[92,96,106],gNightOp:.6,place:'#c0392b',birth:'#9a6b00',city:'#262b3a',geoOp:.24,
+  light:{name:'Light',bg:'#eef0f4',relocStar:'#7c8496',ocean:[170,180,198],ocean2:[146,156,177],land:[244,246,249],land2:[220,224,232],coast:[88,96,116],border:'#4a526870',landStroke:'#7c8496',grat:'#2a304226',gratStrong:'#2a304266',tropic:'#a87a08a0',ecl:'#9c7000',text:'#1b1f2b',dim:'#4f566a',night:'#1d2a6c',nightOp:.3,gNight:'#262a34',gNightLand:[92,96,106],gNightOp:.6,place:'#c0392b',birth:'#9a6b00',city:'#262b3a',geoOp:.24,
    color:{Sun:'#b07c00',Moon:'#6c7480',Mercury:'#2186cc',Venus:'#1f8f45',Mars:'#d0201a',Jupiter:'#d96a00',Saturn:'#6f747c',Uranus:'#1f4fd8',Neptune:'#0d9488',Pluto:'#3f434a',Node:'#7b4fc4',SNode:'#5e3fa0'}}},
  show:{labels:['Planet Glyphs On The Lines',true],daynight:['Day And Night',true],lights:['City Lights On The Night Side (Globe)',true],cities:['Cities And Towns',true],birth:['Birthplace',true],borders:['Country Borders',true],grat:['Grid',true],equator:['The Equator',true],tropics:['Tropics And Polar Circles',true],ecliptic:['The Ecliptic',true],houses:['House Cusp Lines',false],cusps:['Sign Cusp Lines',true],gores:['MC Sign Zones (Zodiac Gores)',false],asGores:['Rising Sign Zones (Sign On The AS)',false],signDec:['Sign Declination Bands',false],zenith:['Zenith Circles On The MC Lines',true],nadir:['Anti-Zenith Circles On The IC Lines',true],localSpace:['Local Space Lines From The Chosen Place',false]},
  defaults:{view:'globe',theme:'night',units:'mi',orb:700,on:['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto','Node','SNode'],ang:['AS','DS','MC','IC']}
@@ -11231,7 +11249,7 @@ function lineStyle0(l,second){if(l.par!=null){const m=AMP_CFG.par,dim=ST.focus&&
 const TAG=l=>l.midpt?'/'+AMP_CFG.mid.ab[l.k2]+' '+l.a:l.asp?AMP_CFG.aspects[l.asp][2]+l.a:l.a==='LS'?'':l.a;
 function glyphAt(k,x,y,tag,I,left){const col=colOf(k);return `<g class="amp-lab">${ST.oob.has(k)?`<circle cx="${f1(x)}" cy="${f1(y)}" r="14" fill="${AMP_CFG.zod.oobGlow}" opacity=".55" filter="url(#amp-blur)"/>`:''}<circle cx="${f1(x)}" cy="${f1(y)}" r="10.5" fill="${I.bg}" stroke="${col}" stroke-width="1.3"/>${PGW(k,f1(x),f1(y),.5,col)}${tag?`<text x="${f1(left?x-13:x+13)}" y="${f1(y+4)}"${left?' text-anchor="end"':''} font-size="10.5" font-weight="700" fill="${col}" stroke="${I.bg}" stroke-width="3" paint-order="stroke">${tag}</text>`:''}</g>`}
 /* labels: MC across the top, IC across the bottom, AS and DS at the first free latitude along the curve */
-function labels(L,proj,vis,onMap){const I=TH(),placed=[],out=[],c=chart();if(SH('birth')&&c&&c.lat!=null){const b=proj(c.lon,c.lat);if(b)for(let dx=0;dx<=110;dx+=22)placed.push([b[0]+dx,b[1]-6])}const free=(x,y)=>placed.every(p=>Math.hypot(p[0]-x,p[1]-y)>30);
+function labels(L,proj,vis,onMap){const I=TH(),placed=[],out=[],c=chart();if(SH('birth')&&c&&c.lat!=null){const b=proj(c.lon,c.lat);if(b)for(let dx=0;dx<=110;dx+=22)placed.push([b[0]+dx,b[1]-6])}if(ST.place){const b=proj(ST.place[0],ST.place[1]);if(b)for(let dx=0;dx<=110;dx+=22)placed.push([b[0]+dx,b[1]-6])}const free=(x,y)=>placed.every(p=>Math.hypot(p[0]-x,p[1]-y)>30);
  for(const l of L){if(l.par!=null||l.back||ST.focus&&ST.focus!==l.k)continue;let spot=null;
   if(onMap&&(l.a==='MC'||l.a==='IC')){const M=MAPR(),x=mapXY(l.mer,0)[0];if(x<M.x+10||x>M.x+M.w-10)continue;const rows=l.a==='MC'?[M.y-14,M.y+16,M.y+44]:[M.y+M.h+38,M.y+M.h+64,M.y+M.h-16];for(const y of rows)if(free(x,y)){spot=[x,y];break}}
   else if(l.a==='MC'||l.a==='IC'){const tries=l.a==='MC'?[72,64,56,48,40]:[-60,-52,-44,-36,-28];for(const la of tries){const p=proj(l.pts[0][0],la);if(p&&vis(p)&&free(p[0],p[1])){spot=p;break}}}
@@ -11307,7 +11325,7 @@ let CITY_SEEN=[];
 /* proj(lon, lat) gives a point or null; ok(p) says whether it shows; z is how far in we are (map zoom, or globe zoom x 1.8) */
 function citiesLayer(I,proj,ok,z){CITY_SEEN=[];const G=window.GemBPlaces,rows=G&&G.rows?G.rows():null;if(!rows||!rows.length||!SH('cities'))return '';const C=AMP_CFG.cities,F=FR();
  const lim=Math.min(rows.length,C.rank(z)),maxN=C.max(z),maxL=C.labels(z),cell=C.cell,occ=new Set(),labs=[],out=[],txt=[],right=ST.view==='map'?MAPR().x+MAPR().w-4:F.w-70;
- const ch=chart();for(const P of [SH('birth')&&ch&&ch.lat!=null?[ch.lon,ch.lat,(ch.place||'Birthplace').length*7+20]:null,ST.place?[ST.place[0],ST.place[1],10]:null]){if(!P)continue;const q=proj(P[0],P[1]);if(q)labs.push([q[0]-16,q[1]-20,q[0]+P[2]+14,q[1]+16])}   /* keep city names off the birthplace and the chosen place */
+ const ch=chart();for(const P of [SH('birth')&&ch&&ch.lat!=null?[ch.lon,ch.lat,(ch.place||'Birthplace').length*7+20]:null,ST.place?[ST.place[0],ST.place[1],String(relocTxt(ch)||'').length*7+20]:null]){if(!P)continue;const q=proj(P[0],P[1]);if(q)labs.push([q[0]-16,q[1]-20,q[0]+P[2]+14,q[1]+16])}   /* keep city names off the birthplace and the chosen place */
  for(let i=0;i<lim&&out.length<maxN;i++){const r=rows[i],q=proj(r.lo,r.la);if(!q||!ok(q))continue;const x=q[0],y=q[1],key=Math.floor(x/cell)+','+Math.floor(y/cell);if(occ.has(key))continue;occ.add(key);
   out.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${i<30?2.8:2.1}" fill="${I.city}" stroke="${I.bg}" stroke-width="1"/>`);CITY_SEEN.push({x,y,r});
   if(labs.length<maxL){const w=r.n.length*5.9+6,bx=[x+4,y-12,x+4+w,y+1];if(bx[2]<right&&labs.every(b=>bx[0]>b[2]||bx[2]<b[0]||bx[1]>b[3]||bx[3]<b[1])){labs.push(bx);txt.push(`<text x="${f1(x+5)}" y="${f1(y-3)}" font-size="${i<30?11:10}" font-weight="${i<30?600:500}" fill="${I.city}" stroke="${I.bg}" stroke-width="2.6" paint-order="stroke" opacity=".9">${esc(r.n)}</text>`)}}}
@@ -11315,6 +11333,8 @@ function citiesLayer(I,proj,ok,z){CITY_SEEN=[];const G=window.GemBPlaces,rows=G&
 function citiesMap(I){const V=MV(),hx=MAPR().w/2/V.s+.5,hy=MAPR().h/2/V.sy+.5,c0=ST.mc[0],c1=ST.mc[1];
  return citiesLayer(I,(lo,la)=>Math.abs(la-c1)>hy||Math.abs(w180(lo-c0))>hx?null:mapXY(lo,la),p=>inMap(p,3),ST.mz)}
 function birthMark(c,x,y,I){return `<g class="amp-birth"><path d="M${f1(x)} ${f1(y-11)}l3.2 7 7.6.8-5.7 5.1 1.6 7.5-6.7-3.9-6.7 3.9 1.6-7.5-5.7-5.1 7.6-.8z" fill="${I.birth}" stroke="${I.bg}" stroke-width="1.6"/><text x="${f1(x+13)}" y="${f1(y-6)}" font-size="12" font-weight="700" fill="${I.text}" stroke="${I.bg}" stroke-width="3.5" paint-order="stroke">${esc(c.place||'Birthplace')}</text></g>`}
+/* THE RELOCATION STAR (Gemini, Dec 30): a second star, silver, with the place's name, where the chart is relocated to, beside the gold birthplace star */
+function relocMark(x,y,I){const nm=relocTxt(chart())||'';return `<g class="amp-reloc"><path d="M${f1(x)} ${f1(y-11)}l3.2 7 7.6.8-5.7 5.1 1.6 7.5-6.7-3.9-6.7 3.9 1.6-7.5-5.7-5.1 7.6-.8z" fill="${I.relocStar||'#e4e9f0'}" stroke="${I.bg}" stroke-width="1.6"/><text x="${f1(x+13)}" y="${f1(y-6)}" font-size="12" font-weight="700" fill="${I.text}" stroke="${I.bg}" stroke-width="3.5" paint-order="stroke">${esc(nm)}</text></g>`}
 function placeMark(x,y,I){return `<g class="amp-place" transform="translate(${f1(x)} ${f1(y)})"><circle r="15" fill="${I.place}" opacity=".18"/><circle r="9" fill="none" stroke="${I.place}" stroke-width="2.2"/><circle r="2.2" fill="${I.place}"/><line x1="-16" y1="0" x2="-10" y2="0" stroke="${I.place}" stroke-width="2"/><line x1="10" y1="0" x2="16" y2="0" stroke="${I.place}" stroke-width="2"/><line x1="0" y1="-16" x2="0" y2="-10" stroke="${I.place}" stroke-width="2"/><line x1="0" y1="10" x2="0" y2="16" stroke="${I.place}" stroke-width="2"/></g>`}
 /* green land with white snow and ice toward the poles (Gemini, Nov 23: the old land was too close to the Sun's gold) */
 function landGrad(I){if(!I.ice)return '';const g=rgb(I.land),w=rgb(I.ice),o=l=>((90-l)/180).toFixed(4),st=(l,c)=>`<stop offset="${o(l)}" stop-color="${c}"/>`;
@@ -11553,7 +11573,7 @@ function parLabels(L,I){const M=MAPR(),ab=AMP_CFG.mid.ab,used=[];let s='';for(co
 function mapLab(c,L){const M=MAPR(),I=TH();let s=(SH('grat')?gratLabels(I):'')+creditSVG();
  if(SH('labels'))s+=mapLabels(L,I)+parLabels(L,I);s+=skyLabels(I)+eclLabels(I);
  if(SH('birth')&&c&&c.lat!=null){const p=mapXY(c.lon,c.lat);if(inMap(p))s+=birthMark(c,p[0],p[1],I)}
- if(ST.place){const p=mapXY(ST.place[0],ST.place[1]);if(inMap(p))s+=placeMark(p[0],p[1],I)}
+ if(ST.place){const p=mapXY(ST.place[0],ST.place[1]);if(inMap(p))s+=relocMark(p[0],p[1],I)}
  s+=stoPins((lo,la)=>{const p=mapXY(lo,la);return inMap(p,4)?p:null},I);
  s+=measSVG(I)+ltagSVG(I)+'<g class="amp-measlive"></g>';
  return s}
@@ -11690,7 +11710,7 @@ function globeVector(V,c,L){const I=TH(),F=FR();let s='';
  const vis=p=>p[2]>.25&&p[0]>12&&p[0]<F.w-12&&p[1]>80&&p[1]<F.h-12;
  if(SH('labels'))s+=labels(L,(lo,la)=>gProj(V,lo,la),vis);
  if(SH('birth')&&c.lat!=null){const p=gProj(V,c.lon,c.lat);if(p&&p[2]>.05)s+=birthMark(c,p[0],p[1],I)}
- if(ST.place){const p=gProj(V,ST.place[0],ST.place[1]);if(p&&p[2]>.02)s+=placeMark(p[0],p[1],I)}
+ if(ST.place){const p=gProj(V,ST.place[0],ST.place[1]);if(p&&p[2]>.02)s+=relocMark(p[0],p[1],I)}
  s+=stoPins((lo,la)=>{const p=gProj(V,lo,la);return p&&p[2]>.05?p:null},I);
  s+=measSVG(I)+ltagSVG(I)+'<g class="amp-measlive"></g>';
  return s}
@@ -11875,7 +11895,7 @@ function moveMap(sv){const r=ST.r0,v=sv.querySelector('.amp-mvec');if(!r||!v||pe
 function fastMap(sv){{const V0=MV();ST.r0={mc:ST.mc.slice(),s:V0.s,sy:V0.sy,t:performance.now()};const v0=sv.querySelector('.amp-mvec');if(v0)v0.removeAttribute('transform')}const c=chart(),L=drawnL(c&&!c.unknown?lines()||[]:[]),l=sv.querySelector('.amp-land'),v=sv.querySelector('.amp-mvec'),b=sv.querySelector('.amp-mlab'),zc=sv.querySelector('.amp-zw');clampMap();
  if(l){l.setAttribute('transform',landTf());l.style.display=noNE()?'none':''}const ra=sv.querySelector('.amp-rast');if(ra)ra.setAttribute('transform',landTf());const sea=sv.querySelector('.amp-sea');if(sea)sea.setAttribute('fill',noNE()?rgb(TH().land):'url(#amp-sea)');if(v)v.innerHTML=mapVec(c,L);if(b)b.innerHTML=mapLab(c,L);if(zc){const M=MAPR();zc.innerHTML=zoomCtl(M.x+M.w-44,M.y+M.h-118,TH())}const zg=sv.querySelector('.amp-zgs');if(zg)zg.outerHTML=zoneGlyphs(TH())||'<g class="amp-zgs"></g>';paintStreets(sv)}
 /* while the place is dragged: move its marker and refresh the pop-ups, without redrawing the whole map */
-function live(sv){const P=ST.place;if(!P)return;const I=TH();let g=sv.querySelector('.amp-place');const pt=ST.view==='map'?mapXY(P[0],P[1]):gProj(view(),P[0],P[1]);if(pt&&ST.view==='map'&&!inMap(pt)){if(g)g.style.display='none';return}
+function live(sv){const P=ST.place;if(!P)return;const I=TH();{const rs=sv.querySelector('.amp-reloc');if(rs)rs.style.display='none'}let g=sv.querySelector('.amp-place');const pt=ST.view==='map'?mapXY(P[0],P[1]):gProj(view(),P[0],P[1]);if(pt&&ST.view==='map'&&!inMap(pt)){if(g)g.style.display='none';return}
  if(pt){if(!g){const tmp=document.createElementNS('http://www.w3.org/2000/svg','g');tmp.innerHTML=placeMark(0,0,I);g=tmp.firstChild;const hit=sv.querySelector('.amp-mlab')||sv;hit.appendChild(g)}g.setAttribute('transform',`translate(${f1(pt[0])} ${f1(pt[1])})`);g.style.display=''}else if(g)g.style.display='none';
  for(const id of Object.keys(ST.pops)){if(!ST.pops[id]||id==='stories'||id==='story')continue;const b=STAGE&&STAGE.querySelector(`.amp-pop[data-pop="${id}"]`);if(b){b.querySelector('.amp-pb').innerHTML=popBody(id);b.querySelector('.amp-ph small').textContent=popSub()}}}
 
@@ -15732,9 +15752,14 @@ function plsMatch(C){const k=L=>PLANETS.filter(x=>L.includes(x)).join();return p
 const useAdd=(k,v)=>{if(!v)return;const o=qLS(k,{});o[v]=(o[v]||0)+1;qLSet(k,o)},useTop=k=>{const o=qLS(k,{}),L=Object.keys(o).filter(x=>o[x]>=2);return L.length>=2?L.sort((a,b)=>o[b]-o[a]).slice(0,4):[]};
 const qSW=()=>{paintFix();return S.paint.sw=S.paint.sw||{}},qSimple=()=>S.ws==='simple';
 function qmDef(id){const sec=t=>({k:'sec',t}),it=(t,a,ck)=>({t,a,ck}),W=(S.paint&&S.paint.sw)||{},th=W.theme||(window.EALook&&EALook.wheelOpts().theme)||'light';   /* the theme the wheel actually uses */
- if(id==='root'&&S.gv==='sky'&&window.EA_PLN)return {t:'Sky And Chart',L:[{t:'House System',sub:'hs'},{t:'Zodiac',sub:'zod'},{t:'Displayed Planets',sub:'pl',sub2:'pre'},{t:'Aspects',sub:'asp'},sec(''),it('Quick Info (Option+I)','plnhov:',!!(S.pln&&S.pln.hover)),it('Measure The Sky (Cmd+A)','plnmeas:',!!(S.pln&&S.pln.meas)),it('Selection Ring','plnselr:',!!(S.pln&&S.pln.selRing===true)),{t:'Pointer Coordinates',sub:'plnpc'},{t:'Pointer',sub:'plncur'},sec(''),{t:'Circles',sub:'plncirc'},{t:'Grids',sub:'plngrid'},sec(''),it('Wipe the Slate','open:wipe')]};   /* Wipe the Slate last, as in Main (Gemini, Dec 30) */
+ if(id==='root'&&S.gv==='sky'&&window.EA_PLN)return {t:'Sky And Chart',L:[{t:'House System',sub:'hs'},{t:'Zodiac',sub:'zod'},{t:'Displayed Planets',sub:'pl',sub2:'pre'},{t:'Aspects',sub:'asp'},sec(''),it('Quick Info (Option+I)','plnhov:',!!(S.pln&&S.pln.hover)),it('Measure The Sky (Cmd+A)','plnmeas:',!!(S.pln&&S.pln.meas)),it('Selection Ring','plnselr:',!!(S.pln&&S.pln.selRing===true)),{t:'Pointer Coordinates',sub:'plnpc'},{t:'Pointer',sub:'plncur'},sec(''),{t:'Circles',sub:'plncirc'},{t:'Grids',sub:'plngrid'},sec(''),...(window.EA_PLN_START?[{t:'Start Up',sub:'plnstart'}]:[]),it('Wipe the Slate','open:wipe')]};   /* Wipe the Slate last, as in Main (Gemini, Dec 30) */
  if((id==='plncirc'||id==='plngrid')&&S.pln){const L=id==='plncirc'?[['ecl','Ecliptic'],['eq','Celestial Equator'],['mer','Meridian'],['hor','Horizon'],['pv','Prime Vertical'],['geq','Galactic Equator']]:[['grid','Azimuthal Grid'],['egrid','Equatorial Grid'],['lgrid','Ecliptic Grid'],['ggrid','Galactic Grid']];return {t:id==='plncirc'?'Circles':'Grids',L:L.map(([k,n])=>Object.assign(it(n,'plntg:'+k,!!S.pln[k]),{col:k}))}}   /* Circles and Grids, each with its color tile (Gemini, Dec 29) */
  if(id==='plncur'&&window.EA_PLN_MENU){const M=EA_PLN_MENU();return {t:'Pointer',L:M.cur.map(([k,n])=>it(n,'plncur:'+k,M.cv===k))}}
+ if(id==='plnstart'&&window.EA_PLN_START){const o=EA_PLN_START(),r=(g,v,t)=>it(t,'plnst:'+g+'='+v,o[g]===v);   /* START UP (Gemini, Dec 30): how the Observatory opens */
+  return {t:'Start Up',L:[sec('View'),r('view','home','Home View'),r('view','last','Last View'),r('view','mine',o.hasView?'My View':'My View (none saved yet)'),
+   sec('Settings'),r('set','last','Last Settings'),r('set','mine',o.hasMine?'My Default':'My Default (none saved yet)'),r('set','ea','Earthstrology Defaults'),
+   sec('Date And Time'),r('time','now','Current Date And Time'),r('time','last','Last Date And Time'),r('time','set',o.time==='set'&&o.tLab?'Set: '+o.tLab:'Set To The Date And Time Showing'),
+   sec('Location'),r('loc','last','Last Location'),r('loc','here','Current Location'),r('loc','set',o.loc==='set'&&o.lLab?'Set: '+o.lLab:'Set To The Location Showing')]}}
  if(id==='plnpc'&&window.EA_PLN_MENU){const M=EA_PLN_MENU();return {t:'Pointer Coordinates (Option+U)',L:[it('Off','plnpc:',!M.pv)].concat(M.pcs.map(([k,n])=>it(n,'plnpc:'+k,M.pv===k)))}}   /* the Observatory's right-click: only what changes the sky and its chart wheel (Gemini, Dec 29) */
  if(id==='root')return {t:'Chart',L:[sec('View'),it('Wheel','open:wheel',S.open!=='agrid'),it('Grid','open:grid',S.open==='agrid'),sec('Chart'),{t:'Wheel Display',sub:'wd'},it('Charts On The Wheel','open:charts'),{t:'House System',sub:'hs'},{t:'Zodiac',sub:'zod'},{t:'Viewpoint',sub:'ctr',hint:{topo:'Topocentric',helio:'Heliocentric'}[ctrKey()]||''},{t:'Aspects',sub:'asp',hint:qSimple()?'Click center':''},Object.assign(it('Harmonics','open:harm',!!S.harm),{hint:S.harm?String(S.harm):'2 to 12'}),{t:'Displayed Planets',sub:'pl',sub2:'pre'},{t:'Guides',sub:'db'},   /* Harmonics (Gemini, Nov 25): opens a small picker beside the wheel instead of a cascade that would cover it */   /* order and the name Guides (was Decans And Bounds): Gemini, Nov 25 */
   sec('Views'),it('Aspect Grid','open:grid'),it('Dial View','open:dial'),it('Planet Info','open:pinfo'),it('Label Options','open:label'),sec('Board'),it('Wipe the Slate','open:wipe')]};   /* Gemini, Nov 30: last item; same as Clear Recents And Chart */
@@ -15813,6 +15838,7 @@ function qmAct(a){const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i
  else if(k==='hs'&&v==='none'){if(S.pln)S.pln.hs=false}   /* No Houses (Observatory, Dec 30) */
  else if(k==='hs'){if(v)S.wd.hsys=v;else delete S.wd.hsys;delete S.wd.natural;useAdd('ea-hsuse',v||'placidus');if(S.gv==='sky'&&S.pln){S.pln.hs=true;if(S.pln.znat)S.pln.hsysNat=v||'placidus'}}   /* in the Observatory, choosing a system shows the sky's houses (Dec 29) */
  else if((k==='plncur'||k==='plnpc'||k==='plnmeas')&&window.EA_PLN_MENUSET){EA_PLN_MENUSET(k==='plncur'?'cur':k==='plnpc'?'pc':'meas',v)}
+ else if(k==='plnst'&&window.EA_PLN_STARTSET){const q=String(v).split('=');EA_PLN_STARTSET(q[0],q[1])}
  else if(k==='plnselr'){if(S.pln)S.pln.selRing=S.pln.selRing!==true}else if(k==='plntg'){if(S.pln)S.pln[v]=!S.pln[v]}else if(k==='plnhov'){if(S.pln)S.pln.hover=!S.pln.hover}   /* right-click > Hover Info, Observatory (Gemini, Dec 29) */
  else if(k==='ctr'){if(v==='topo'||v==='helio')S.wd.ctr=v;else delete S.wd.ctr;ctrKey()}
  else if(k==='zod'){if(v==='drac'||(window.EAAyan&&EAAyan.isSidereal(v)))S.wd.zod=v;else delete S.wd.zod;useAdd('ea-zuse',v);if(window.EA_PLN_ZOD)EA_PLN_ZOD(v)}
@@ -16898,7 +16924,7 @@ document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='sqin'&&(e.ke
 document.addEventListener('click',e=>{if(S.gpOpen==='tstep'&&!e.target.closest('.stp')){S.gpOpen=null;renderAll()}});setInterval(()=>{if(!tmDocked()||S.game)return;if(DKM&&!plnOn()&&!ctbOn())DKM.tick();lunRefresh()},1000);   /* the dock's Date and Time windows and the lunation arrows keep up with the Clock and a running Time Machine */if(window.EAWheel&&EAWheel.attach)EAWheel.attach(document,{tap:swTap,dbl:swDbl});if(window.EA_JPL)EA_JPL.onLoad(()=>{clearTimeout(window.__jplT);window.__jplT=setTimeout(()=>{try{renderAll()}catch(e){}},60)});window.__app={wheelPlain:(loc,ctr)=>mainWheelSVG(loc,true,ctr),S,gridFull:()=>gridFull(),gridBare:()=>gridBare(),applyLook:()=>applyLook(),travelChart:()=>travelChart(),isSaved:r=>{try{return !!(r&&isSaved(r))}catch(e){return false}},saveRec:r=>{if(!r||isSaved(r))return r;const c=Object.assign({},unReloc(r),{id:'c'+Date.now()});S.charts.push(c);saveCharts();return c},setMain:r=>{try{applyTo(r,'nat')}catch(e){}},wheelOpts:l=>eawOpts(l),chartForm:(target,rec,mode)=>{S.bbOpen=null;if(rec)loadForm(rec);else S.form=defaultForm();S.form.listOpen=mode==='open';S.form.target=target;cpState('chartinfo').mode=mode;S.open='chart';renderAll()},nowRec:()=>{const p=parts(Date.now(),HOME.tz),z=n=>String(n).padStart(2,'0');return {name:'Transits',type:'Event',date:`${p.y}-${z(p.m)}-${z(p.d)}`,time:`${z(p.h)}:${z(p.mi)}`,cal:'a',unknown:false,place:{label:HOME.place,lat:HOME.lat,lon:HOME.lon,tz:HOME.tz}}},positions,nodes:{trueNode,trueNodeMeeus,meanNode},aspSet:{links:ASP_LINKS,open:(k,f)=>{openHarm(k,f);renderAll()},get list(){return ASP_SETS_F()},get:()=>asetId(),set:v=>{S.g.set=v;save();renderAll()},sets:()=>({def:ASET_DEF,user:S.asets||{},cur:aset()}),lines:aspLinesFor,pictures:symPicturesFor},BIRTH,snap,renderAll,buildChart,riseMs,cycle:CYCLE,synFrame,openGaze:o=>{stg().open(o);S.open='stargaze';renderAll()},ctb:t=>ctbVenusCalc(t),
  /* the Venus Tables phone app (worlds/cycles/phone) uses these; names only in every list (privacy rule) */
  tbl:{calc:ctbVenusCalc,pos:ctbPos,pa:ctbPA,date:ctbDate,title:ctbTitle,col:CTB_COL,notes:CTB_NOTES,text:ctbText,hel:CTB_HEL,
-  chart:()=>({name:BIRTH.name,ms:(BIRTH.jd-2440587.5)*864e5,unknown:!!BIRTH.unknown,cusps:BIRTH.unknown?null:BIRTH.cusps}),
+  chart:()=>({name:BIRTH.name,ms:(BIRTH.jd-2440587.5)*864e5,unknown:!!BIRTH.unknown,cusps:BIRTH.unknown?null:BIRTH.cusps,dateText:BIRTH.dateText,timeText:BIRTH.timeText,lat:BIRTH.lat,lon:BIRTH.lon,tz:BIRTH.tz,place:BIRTH.place}),   /* dateText..place: Planetary Tables' Find Your Day Sign (Kepler, Dec 30) */
   use:r=>{r=Object.assign({type:'Birth',cal:'a',unknown:false,ut:'noon',notes:''},r);setBase(r);addRecent(r);save()},   /* Nov 4: a chart the phone uses without saving it */
   lists:()=>({fav:S.favs.map(id=>S.charts.find(c=>c.id===id)).filter(Boolean).map(c=>({k:'s:'+c.id,name:c.name})),rec:S.recents.map((r,i)=>({k:'r:'+i,name:(savedOf(r)||r).name}))}),
   returns:()=>{const R=ctbRet();return R.err?R:{rows:R.rows.map(x=>({age:x.age,sr:x.sr,ms:x.ms,date:ctbDate(x.ms),cyc:x.cyc,star:x.star,range:`${ctbMDY((x.A-2440587.5)*864e5)} - ${ctbMDY((x.B-2440587.5)*864e5)}`,rangeFull:`${ctbDate((x.A-2440587.5)*864e5)} to ${ctbDate((x.B-2440587.5)*864e5)}`,pa:ctbRetPA(x),sh:x.st?x.st.sh:'',full:x.st?x.st.name:'',since:x.st?ctbDate(x.st.ms):'',k:x.st?x.st.k:'plain'})),birthCyc:R.birthCyc,birthSt:R.rows[0].st?R.rows[0].st.sh:'',text:ctbRetText(R)}},
@@ -18420,10 +18446,33 @@ document.addEventListener('click',()=>{setTimeout(sync,60);saveSky()});document.
 const SKYK='plnapp-sky';let skyT=0;
 function saveSky(){clearTimeout(skyT);skyT=setTimeout(()=>{const A=window.__app;if(!A||!A.S||!A.S.pln)return;try{localStorage.setItem(SKYK,JSON.stringify(A.S.pln))}catch(e){}},300)}
 addEventListener('pagehide',()=>{clearTimeout(skyT);const A=window.__app;if(A&&A.S&&A.S.pln)try{localStorage.setItem(SKYK,JSON.stringify(A.S.pln))}catch(e){}});
+/* START UP (Gemini, Dec 30): the right-click menu's Start Up choices: View (Home View, Last View, My View), Settings (Last Settings,
+   My Default, Earthstrology Defaults), Date And Time (Now, Last, Set), Location (Last, Current, Set). Defaults keep the old opening. */
+const STK='pln-start',STDEF={view:'home',set:'last',time:'now',loc:'last'};
+const stGet=()=>{let o={};try{o=JSON.parse(localStorage.getItem(STK)||'{}')||{}}catch(e){}return Object.assign({},STDEF,o)};
+const stPut=o=>{try{localStorage.setItem(STK,JSON.stringify(o))}catch(e){}};
+const stFmt=ms=>new Date(ms).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+addEventListener('pagehide',()=>{const A=window.__app;if(!A||!A.S||!window.EA_PLN)return;try{localStorage.setItem('pln-last-view',JSON.stringify(EA_PLN.view()));localStorage.setItem('pln-last-time',String(A.S.tm.active?A.S.tm.time:0))}catch(e){}});
+window.EA_PLN_START=()=>{const o=stGet();return Object.assign(o,{hasMine:!!(window.EA_PLN_HASMINE&&EA_PLN_HASMINE()),hasView:!!myView(),tLab:o.tSet?stFmt(o.tSet):'',lLab:o.lSet?o.lSet.label:''})};
+window.EA_PLN_STARTSET=(g,v)=>{const o=stGet(),A=window.__app,P=A&&A.S&&A.S.pln;if(!(g in STDEF))return;o[g]=v;
+ if(g==='time'&&v==='set'&&A)o.tSet=A.S.tm.active?A.S.tm.time:Date.now();   /* Set = the date and time on screen now */
+ if(g==='loc'&&v==='set'&&P&&P.loc)o.lSet=P.loc;                              /* Set = the place on screen now */
+ stPut(o);if(window.EA_PLN_NOTE)EA_PLN_NOTE('Start Up saved')};
+function startUp(){const o=stGet(),A=window.__app,ok=!!(A&&A.S&&window.EA_PLN);if(!ok){L().wide();return}
+ if(o.set==='mine'&&window.EA_PLN_HASMINE&&EA_PLN_HASMINE())EA_PLN_SETUP('mine');else if(o.set==='ea')EA_PLN_SETUP('factory');
+ if(L().get('lemn'))L().set({lemn:false});
+ let lv=null;try{lv=JSON.parse(localStorage.getItem('pln-last-view')||'null')}catch(e){}
+ if(o.view==='last'&&lv&&typeof lv.az==='number')EA_PLN.look(lv,true);else if(o.view==='mine'&&myView())EA_PLN.look(myView(),true);else L().wide();
+ const tm=A.S.tm;let lt=0;try{lt=+localStorage.getItem('pln-last-time')||0}catch(e){}
+ if(o.time==='last'&&lt>0){tm.active=true;tm.time=lt}else if(o.time==='set'&&o.tSet){tm.active=true;tm.time=o.tSet}else if(o.time==='now'){tm.active=false}
+ if(o.loc==='set'&&o.lSet)L().set({loc:o.lSet});
+ else if(o.loc==='here'&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{let tz='UTC';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){}
+  L().set({loc:{label:'My Location',lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4),tz}})},()=>{},{timeout:8000,maximumAge:6e5});
+ L().set({})}
 function first(){let saved=null;try{saved=JSON.parse(localStorage.getItem(SKYK)||'null')}catch(e){}
  if(saved&&typeof saved==='object'){const o=Object.assign({},saved);if(o.scene&&o.scene!=='none'&&!(window.EA_PLN_LANDS||{})[o.scene]&&/^[a-z]+$/.test(o.scene)&&!['default','plain','grass','none'].includes(o.scene))delete o.scene;L().set(o)}
  else L().set({snames:false,cnames:false});
- let seen=true;try{seen=localStorage.getItem('plnapp-v2')==='1';localStorage.setItem('plnapp-v2','1')}catch(e){}if(L().get('cw'))L().set({cw:false});let s3=!!saved;try{s3=localStorage.getItem('plnapp-land2')==='1'}catch(e){}if(!s3){const q=n=>{const k0=window.EA_PLN_LAND0||'kiara';if(window.EA_PLN_LANDS&&EA_PLN_LANDS[k0]){L().set({scene:k0,ground:true});try{localStorage.setItem('plnapp-land2','1')}catch(e){}}else if(n<60)setTimeout(()=>q(n+1),250)};q(0)}   /* wait for the landscapes to load: the first open showed a plain dark ground when they came late (Gemini, Dec 18 checklist) */setTimeout(()=>L().wide(),50)}
+ let seen=true;try{seen=localStorage.getItem('plnapp-v2')==='1';localStorage.setItem('plnapp-v2','1')}catch(e){}if(L().get('cw'))L().set({cw:false});if(L().get('lemn'))L().set({lemn:false});/* Gemini, Dec 30: the Lemniscate starts closed each time */let s3=!!saved;try{s3=localStorage.getItem('plnapp-land2')==='1'}catch(e){}if(!s3){const q=n=>{const k0=window.EA_PLN_LAND0||'kiara';if(window.EA_PLN_LANDS&&EA_PLN_LANDS[k0]){L().set({scene:k0,ground:true});try{localStorage.setItem('plnapp-land2','1')}catch(e){}}else if(n<60)setTimeout(()=>q(n+1),250)};q(0)}   /* wait for the landscapes to load: the first open showed a plain dark ground when they came late (Gemini, Dec 18 checklist) */setTimeout(startUp,50)}
 /* open the Planetarium full screen; the Device's own opening can override the first try, so keep at it until it holds */
 function go(n){const A=window.__app,st=document.getElementById('stage'),slot=document.querySelector('[data-slot="ground"]');
  if(A&&A.S&&st&&slot){document.documentElement.classList.add('plnapp');if(!bar&&window.EA_PLN){build();first()}
@@ -18847,7 +18896,7 @@ html.ea-void #pln-tcam .tc-g,html.ea-void #pln-tcam .tc-x,html.ea-void #pln-tcam
    pick Venus, Mercury, Mars, or the Moon, the Sun's depth for it, which great moments to mark, jump to any of them,
    and step (or play) dawn by dawn along the loop. Math: Kepler's shared EALemn (src/lemniscate.js) via planetarium.js plnLemn. */
 (function(){if(!window.EA_PLNAPP)return;
-const D=document,L=()=>window.EA_PLN,PK='pln-lemn-pos',PL=['Venus','Mercury','Mars','Moon'];
+const D=document,L=()=>window.EA_PLN,PK='pln-lemn-pos',PL=['Venus','Mercury','Mars'];   /* the Moon is gone: at dawn she only slides down an arc, no loop (Gemini, Dec 30) */
 let box=null;
 const val=k=>L()&&L().val?L().val(k):null,set=o=>{if(L()&&L().set)L().set(o)};
 const depth=k=>window.EALemn&&EALemn.depth?EALemn.depth(k):10;
@@ -18863,16 +18912,27 @@ function css(){if(D.getElementById('pln-lemn-css'))return;const st=D.createEleme
  +'.pln-lemn .lon{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;cursor:pointer}.pln-lemn input{accent-color:#d9dbe2}'
  +'.pln-lemn label.lck{display:flex;gap:7px;align-items:center;margin:3px 0;cursor:pointer}.pln-lemn select{width:100%;height:30px;border-radius:7px;font:inherit}'
  +'.pln-lemn .lgo{display:flex;justify-content:space-between;width:100%;margin:0 0 4px;text-align:left}.pln-lemn .lgo span:last-child{opacity:.85}'
+ +'.pln-lemn .lcol input{width:46px;height:30px;padding:0 2px;border:1px solid #9a9ca6;border-radius:7px;background:transparent;cursor:pointer}'
  +'.pln-lemn .lnote{margin:6px 0 0;font-size:12px;opacity:.8}.pln-lemn .loff{opacity:.45;pointer-events:none}';
  D.head.appendChild(st)}
+/* HELIACAL RISE = first day 10 deg from the Sun (Gemini's Tables rule); the arrows and Today land here (Gemini, Dec 30) */
+function hrIdx(r){const i=r.days.findIndex(x=>Math.abs(x.el||0)>=10);return i<0?0:i}
+/* LAND ON (Gemini, Dec 30): where the planet sits when the arrows or Today move to an apparition; default 3 degrees up */
+const LAND=[['up3','3\u00b0 Up'],['first','First Seen'],['hr','Heliacal Rise (10\u00b0)'],['br','Greatest Brightness'],['ge','Greatest Elongation'],['ga','Greatest Altitude'],['st','Station'],['last','Last Seen']];
+const landK=()=>{try{const v=localStorage.getItem('pln-lemn-land');return LAND.some(x=>x[0]===v)?v:'up3'}catch(e){return 'up3'}};
+/* STATION: the day the planet's motion turns (Station Direct in a morning loop, Station Retrograde in an evening one) */
+function stIdx(r){const d=r.days;for(let i=1;i<d.length-1;i++){const a=((d[i].vl-d[i-1].vl+540)%360)-180,b=((d[i+1].vl-d[i].vl+540)%360)-180;if(a*b<=0)return i}return -1}
+function up3Idx(r){const i=r.days.findIndex(x=>x.v[0]>=3);return i<0?0:i}
+function landIdx(r){const k=landK(),d=r.days;if(k==='up3')return up3Idx(r);if(k==='first')return 0;if(k==='last')return d.length-1;if(k==='hr')return hrIdx(r);if(k==='st'){const i=stIdx(r);return i<0?up3Idx(r):i}
+ const m=moments(r).find(x=>x[0]===({br:'Greatest Brightness',ge:'Greatest Elongation',ga:'Greatest Altitude'})[k]);return m?m[1]:0}
 function moments(r){if(!r||!r.days||!r.days.length)return [];const d=r.days,n=d.length,mx=(f)=>d.reduce((b,x,i)=>f(x)>f(d[b])?i:b,0);
  const ga=r.ga!=null?r.ga:mx(x=>x.v[0]),br=r.br!=null?r.br:mx(x=>-x.mag),ge=r.ge!=null?r.ge:mx(x=>Math.abs(x.el||0));
- const m=[['First Seen',0],['Greatest Brightness',br],['Greatest Altitude',ga],['Greatest Elongation',ge],['Last Seen',n-1]];
+ const m=[['First Seen',0],['3\u00b0 Up',up3Idx(r)],['Heliacal Rise (10\u00b0)',hrIdx(r)],['Greatest Brightness',br],['Greatest Altitude',ga],['Greatest Elongation',ge],['Last Seen',n-1]];{const si=stIdx(r);if(si>=0)m.push([(d[si+1].vl-d[si].vl+540)%360-180>0?'Station Direct':'Station Retrograde',si])}
  return m.sort((a,b)=>a[1]-b[1])}
 function nowIdx(r){const W=window.__app,ms=W&&W.S&&W.S.tm&&W.S.tm.active?W.S.tm.time:Date.now();return r.days.reduce((b,d,i)=>Math.abs(d.ms-ms)<Math.abs(r.days[b].ms-ms)?i:b,0)}
 /* face the loop: the middle of its azimuths, high enough to hold the top */
 function lookAt(r){const d=r.days,azs=d.map(x=>x.v[1]),alts=d.map(x=>x.v[0]);let sx=0,sy=0;azs.forEach(a=>{sx+=Math.cos(a*Math.PI/180);sy+=Math.sin(a*Math.PI/180)});
- const az=(Math.atan2(sy,sx)*180/Math.PI+360)%360,top=Math.max(...alts);return r.sky?null:{az,alt:Math.max(8,Math.min(40,top*.45)),fov:Math.max(90,Math.min(150,top*2.6))}}
+ const az=(Math.atan2(sy,sx)*180/Math.PI+360)%360,top=Math.max(...alts);const asp=Math.max(1,innerWidth/Math.max(1,innerHeight));return {az,alt:0,fov:Math.max(90,Math.min(240,4*Math.atan(asp*Math.tan(Math.min(85,top+6)*Math.PI/360))*180/Math.PI+6))}}   /* wide enough for the loop's top, so Mars and others show where they are now (Gemini, Dec 30) */   /* alt 0 = a flat horizon across the middle (Gemini, Dec 30) */
 function go(i,face){const r=window.EA_PLN_LEMNR&&EA_PLN_LEMNR();if(!r)return;i=Math.max(0,Math.min(r.days.length-1,i));window.EA_PLN_GOMS(r.days[i].ms,face?lookAt(r):null);setTimeout(paint,80)}
 /* ANIMATE, like Planetary Tables' Earth view (Gemini, Dec 20 12:32 PM): Play draws the loop as it goes, the planet gliding along it,
    the sky stepping dawn by dawn; Speed taps through Tables' own speeds (the whole period in Crawl 120 s ... Run 6 s, her custom
@@ -18888,21 +18948,35 @@ function stop(still){A.on=false;cancelAnimationFrame(A.raf);if(still){A.p=1;wind
 function play(){if(A.on){stop();return}const r=window.EA_PLN_LEMNR&&EA_PLN_LEMNR();if(!r)return;if(A.p>=1)A.p=0;A.on=true;A.i=-1;A.t0=performance.now()-A.p*dur();
  const run=t=>{if(!A.on)return;if(!val('lemn')){stop(true);return}const p=Math.min(1,(t-A.t0)/dur());if(p>=1){frameTo(.999999);stop(true);return}frameTo(p);A.raf=requestAnimationFrame(run)};
  paint();A.raf=requestAnimationFrame(run)}
-function html(){const on=!!val('lemn'),pl=val('lemnPl')||'Venus',sd=val('lemnSide')==='eve'?'eve':'morn',dp=depth(pl),r=on&&window.EA_PLN_LEMNR?EA_PLN_LEMNR():null;
+const ANA=['Sun','Moon'];   /* ANALEMMAS (Gemini, Dec 30): the Sun daily at one clock time for a year, the Moon every lunar day for a month */
+function anaFace(){setTimeout(()=>{const r=window.EA_PLN_LEMNR&&EA_PLN_LEMNR();if(!r||!r.days||!r.days.length){setTimeout(anaFace,300);return}const lk=lookAt(r);if(lk)window.EA_PLN_GOMS(window.__app&&__app.S.tm.active?__app.S.tm.time:Date.now(),lk);setTimeout(paint,80)},150)}
+function anaHtml(on,pl,r){const b=(attr,v,cur,t)=>`<button type="button" data-${attr}="${v}" aria-pressed="${v===cur}">${t}</button>`,T=window.EA_PLN_ANAT?EA_PLN_ANAT(pl):'';
+ let h=`<header><h2>Lemniscates</h2><button type="button" class="lx" aria-label="Close">&times;</button></header>
+ <label class="lon"><input type="checkbox" data-lon${on?' checked':''}> Show The ${pl==='Sun'?'Solar':'Lunar'} Analemma</label>
+ <div class="${on?'':'loff'}"><h3>Planet</h3><div class="lr">${PL.map(k=>b('lpl',k,pl,k)).join('')}</div><h3>Analemma</h3><div class="lr">${ANA.map(k=>b('lpl',k,pl,k)).join('')}</div>
+ <h3>${pl==='Sun'?'Clock Time Each Day':'First Time (Then Every 24 h 50 m)'}</h3><div class="lr"><input type="time" data-lana value="${T}" aria-label="Time" style="flex:1;height:30px;border-radius:7px;font:inherit"><button type="button" data-lanar>${pl==='Sun'?'Noon':'Moon On The Meridian'}</button></div>
+ <h3>Color</h3><div class="lr lcol"><input type="color" data-lcolor value="${window.EA_PLN_LEMNCOL?EA_PLN_LEMNCOL(pl):'#f3dc9a'}" aria-label="${pl} analemma color"><button type="button" data-lcolr>${pl==='Sun'?'Sun':'Moon'} Color</button></div>
+ <div class="lr" style="margin-top:8px"><button type="button" data-lanaf>Face The Analemma</button></div>`;
+ if(r)h+=`<p class="lnote">${pl==='Sun'?`The Sun at ${T||'12:00'} standard time every day of ${new Date(r.days[0].ms).getUTCFullYear()}, from here. Its height follows the seasons; its side-to-side swing is the equation of time.`:`The Moon every 24 hours 50 minutes for a month from ${fmt(r.days[0].ms,r.tz)}, from here: the same lunar hour each day. Her tilted, oval orbit draws the loop, and it changes month to month as the nodes move.`}</p>`;
+ return h+'</div>'}
+function html(){const pa=val('lemnPl');if(ANA.includes(pa)){const on=!!val('lemn');return anaHtml(on,pa,on&&window.EA_PLN_LEMNR?EA_PLN_LEMNR():null)}
+ const on=!!val('lemn'),pl=PL.includes(pa)?pa:'Venus',sd=val('lemnSide')==='eve'?'eve':'morn',dp=depth(pl),r=on&&window.EA_PLN_LEMNR?EA_PLN_LEMNR():null;
  const b=(attr,v,cur,t)=>`<button type="button" data-${attr}="${v}" aria-pressed="${v===cur}">${t}</button>`;
  let h=`<header><h2>Lemniscates</h2><button type="button" class="lx" aria-label="Close">&times;</button></header>
- <label class="lon"><input type="checkbox" data-lon${on?' checked':''}> Show The Lemniscate</label>
- <div class="${on?'':'loff'}"><h3>Planet</h3><div class="lr">${PL.map(k=>b('lpl',k,pl,k)).join('')}</div>
+ <label class="lon"><input type="checkbox" data-lon${on?' checked':''}> Show ${pl==='Mars'?(sd==='eve'?"Mars' Dusk Path":"Mars' Dawn Path"):'The Lemniscate'}</label>
+ <div class="${on?'':'loff'}"><h3>Planet</h3><div class="lr">${PL.map(k=>b('lpl',k,pl,k)).join('')}</div><h3>Analemma</h3><div class="lr">${ANA.map(k=>b('lpl',k,pl,k)).join('')}</div>
  <h3>Side Of The Sun</h3><div class="lr">${b('lsd','morn',sd,'Morning')}${b('lsd','eve',sd,'Evening')}</div>
  <div class="lr"><button type="button" data-lcy="-1" aria-label="Previous lemniscate">&#9664;</button><button type="button" data-ltoday aria-label="Today's lemniscate">Today</button><button type="button" data-lcy="1" aria-label="Next lemniscate">&#9654;</button></div>
+ <h3>Land On</h3><select data-lland aria-label="Where the planet sits when you move to a lemniscate">${LAND.map(([k,t])=>`<option value="${k}"${k===landK()?' selected':''}>${t}</option>`).join('')}</select>
+ <h3>Color</h3><div class="lr lcol"><input type="color" data-lcolor value="${window.EA_PLN_LEMNCOL?EA_PLN_LEMNCOL(pl):'#f3dc9a'}" aria-label="${pl} lemniscate color"><button type="button" data-lcolr>Planet Color</button></div>
  <h3>Sun Below For ${pl}</h3><select data-ldep aria-label="Sun below the horizon for ${pl}">${[6,7,8,9,10,11,12].map(n=>`<option value="${n}"${n===dp?' selected':''}>${n}°</option>`).join('')}</select>
  <h3>Mark</h3>${[['lemnGE','Greatest Elongation'],['lemnGA','Greatest Altitude'],['lemnBR','Greatest Brightness']].map(([k,t])=>`<label class="lck"><input type="checkbox" data-lmk="${k}"${val(k)!==false?' checked':''}> ${t}</label>`).join('')}`;
- if(r){h+=`<h3>Go To</h3>`+moments(r).map(([t,i])=>`<button type="button" class="lgo" data-lgo="${i}"><span>${t}</span><span>${fmt(r.days[i].ms,r.tz)}</span></button>`).join('');
+ if(r){h+=`<div class="lr" style="margin-top:8px"><button type="button" data-lptab aria-pressed="${!!ptw}">Planetary Tables</button></div><h3>Go To</h3>`+moments(r).map(([t,i])=>`<button type="button" class="lgo" data-lgo="${i}"><span>${t}</span><span>${fmt(r.days[i].ms,r.tz)}</span></button>`).join('');
   const dn=sd==='morn'?'dawn':'dusk';
   h+=`<h3>Animate</h3><div class="lr"><button type="button" data-lplay aria-label="${A.on?'Pause':'Play'}">${A.on?'&#10074;&#10074; Pause':'&#9654; Play'}</button><button type="button" data-lspd aria-label="Speed ${SPD[A.sp][0]}, tap to change">Speed: <b>${SPD[A.sp][0]}</b></button></div>
   <input type="range" data-lscr min="0" max="1000" step="1" value="${Math.round((A.p<1?A.p:1)*1000)}" aria-label="Scrub through the period" style="width:100%;margin:8px 0 2px">
   <div class="lr"><button type="button" data-lst="-1" aria-label="Previous ${dn}">&#9664; Previous ${sd==='morn'?'Dawn':'Dusk'}</button><button type="button" data-lst="1" aria-label="Next ${dn}">Next ${sd==='morn'?'Dawn':'Dusk'} &#9654;</button></div>
-  <p class="lnote">${pl} with the Sun ${dp}° below the horizon, ${fmt(r.days[0].ms,r.tz)} to ${fmt(r.days[r.days.length-1].ms,r.tz)}, from here.</p>`}
+  <p class="lnote">${pl==='Mars'?(sd==='eve'?'Mars does not loop like Venus and Mercury: at each dusk it sits a little lower and farther west, from opposition until it sinks into the Sun\'s light. ':'Mars does not loop like Venus and Mercury: after conjunction it rises in the east at dawn, climbs higher and farther west each morning, crosses the meridian near its square to the Sun, and sets in the west at dawn near opposition. '):''}${pl} with the Sun ${dp}° below the horizon, ${fmt(r.days[0].ms,r.tz)} to ${fmt(r.days[r.days.length-1].ms,r.tz)}, from here.</p>`}
  else if(on)h+=`<p class="lnote">Finding ${pl}'s ${sd==='morn'?'morning':'evening'} period…</p>`;
  return h+'</div>'}
 function paint(){if(!box)return;const f=D.activeElement,sel=f&&box.contains(f)?[...box.querySelectorAll('button,input,select')].indexOf(f):-1;box.innerHTML=html();
@@ -18911,32 +18985,45 @@ function place(){let p=null;try{p=JSON.parse(localStorage.getItem(PK)||'null')}c
  let x=p?p.x:innerWidth-w-24,y=p?p.y:Math.max(12,innerHeight-h-90);box.style.left=Math.max(8,Math.min(innerWidth-w-8,x))+'px';box.style.top=Math.max(8,Math.min(innerHeight-60,y))+'px'}
 /* TODAY (Gemini, Dec 30): opening, or choosing a planet or a side of the Sun, sets the clock to the nearest dawn (morning) or dusk (evening) on the lemniscate,
    so the planet sits on today's dot, and faces East for a morning star or West for an evening star, wide enough to fit the loop */
-function today(){setTimeout(()=>{const r=window.EA_PLN_LEMNR&&EA_PLN_LEMNR();if(!r||!r.days||!r.days.length)return;const i=nowIdx(r),W=window.__app,ms=W&&W.S&&W.S.tm&&W.S.tm.active?W.S.tm.time:Date.now(),eve=val('lemnSide')==='eve';let t=r.days[i].ms;
- if(Math.abs(t-ms)>36*3600e3)t=r.days[0].ms>ms?r.days[0].ms:r.days[r.days.length-1].ms;   /* not in this apparition today: move to its First Seen, the heliacal rise (or its Last Seen if it has passed) (Gemini, Dec 30) */
- const az=eve?270:90,dev=Math.max(...r.days.map(x=>Math.abs(((x.v[1]-az+540)%360)-180))),lk=lookAt(r)||{alt:20,fov:120};window.EA_PLN_GOMS(t,Object.assign(lk,{az,fov:Math.min(180,Math.max(lk.fov,2*dev+30))}));setTimeout(paint,80)},150)}
+function today(){if(ANA.includes(val('lemnPl'))){anaFace();return}setTimeout(()=>{const r=window.EA_PLN_LEMNR&&EA_PLN_LEMNR();if(!r||!r.days||!r.days.length)return;const i=nowIdx(r),W=window.__app,ms=W&&W.S&&W.S.tm&&W.S.tm.active?W.S.tm.time:Date.now(),eve=val('lemnSide')==='eve';let t=r.days[i].ms;
+ if(Math.abs(t-ms)>36*3600e3){const h=r.days[landIdx(r)].ms;t=h>ms?h:r.days[r.days.length-1].ms}   /* not in this apparition today: move to its First Seen, the heliacal rise (or its Last Seen if it has passed) (Gemini, Dec 30) */
+ const az=val('lemnPl')==='Mars'?Math.round((r.days[0].v[1]+r.days[r.days.length-1].v[1])/2):eve?270:90,dev=Math.max(...r.days.map(x=>Math.abs(((x.v[1]-az+540)%360)-180))),lk=lookAt(r)||{alt:0,fov:150};window.EA_PLN_GOMS(t,Object.assign(lk,{az,alt:0,fov:Math.min(240,Math.max(lk.fov,2*dev+30))}));setTimeout(paint,80)},150)}
 /* PREVIOUS / NEXT LEMNISCATE (Gemini, Dec 30): one synodic period back or ahead, landing on that apparition's First Seen (the heliacal rise) */
 const SYN={Venus:583.92,Mercury:115.88,Mars:779.94,Moon:29.53};
 function cycle(dir){const r=window.EA_PLN_LEMNR&&EA_PLN_LEMNR();if(!r||!r.days||!r.days.length)return;const P=SYN[val('lemnPl')||'Venus']||583.92,eve=val('lemnSide')==='eve';
  window.EA_PLN_GOMS(r.days[0].ms+dir*P*864e5+5*864e5);
- setTimeout(()=>{const q=window.EA_PLN_LEMNR&&EA_PLN_LEMNR();if(!q||!q.days||!q.days.length)return;const az=eve?270:90,dev=Math.max(...q.days.map(x=>Math.abs(((x.v[1]-az+540)%360)-180))),lk=lookAt(q)||{alt:20,fov:120};
-  window.EA_PLN_GOMS(q.days[0].ms,Object.assign(lk,{az,fov:Math.min(180,Math.max(lk.fov,2*dev+30))}));setTimeout(paint,80)},200)}
+ setTimeout(()=>{const q=window.EA_PLN_LEMNR&&EA_PLN_LEMNR();if(!q||!q.days||!q.days.length)return;const az=val('lemnPl')==='Mars'?Math.round((q.days[0].v[1]+q.days[q.days.length-1].v[1])/2):eve?270:90,dev=Math.max(...q.days.map(x=>Math.abs(((x.v[1]-az+540)%360)-180))),lk=lookAt(q)||{alt:0,fov:150};
+  window.EA_PLN_GOMS(q.days[landIdx(q)].ms,Object.assign(lk,{az,alt:0,fov:Math.min(240,Math.max(lk.fov,2*dev+30))}));setTimeout(paint,80)},200)}
 function open(){css();if(box){close();return}box=D.createElement('section');box.className='pln-lemn';box.setAttribute('role','dialog');box.setAttribute('aria-label','Lemniscates');D.body.appendChild(box);
  if(!val('lemn'))set({lemn:true});paint();place();
  /* opening it steps back to today's dawn (or dusk), so the planet sits on its lemniscate (Gemini, Dec 30) */
  today();
- box.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
+ /* HOLD TO REPEAT (Gemini, Dec 30): click-and-hold Previous/Next Dawn (or Dusk) and the lemniscate arrows to keep stepping */
+ let hold=null,held=false;const unhold=()=>{if(hold){clearTimeout(hold.t);clearInterval(hold.i);hold=null}};
+ box.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-lst],[data-lcy]');if(!t||e.button!==0)return;unhold();held=false;const lst=t.dataset.lst,lcy=t.dataset.lcy;
+  const once=()=>{held=true;stop(true);if(lst){const r=EA_PLN_LEMNR&&EA_PLN_LEMNR();if(r)go(nowIdx(r)+(+lst))}else cycle(+lcy)};
+  hold={t:setTimeout(()=>{once();hold.i=setInterval(once,lst?110:650)},380)}});
+ addEventListener('pointerup',unhold);addEventListener('pointercancel',unhold);addEventListener('blur',unhold);
+ box.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();if(held&&t.matches('[data-lst],[data-lcy]')){held=false;return}
   if(t.classList.contains('lx'))return close();
-  if(t.dataset.lpl){stop(true);set({lemnPl:t.dataset.lpl});today()}
+  if(t.dataset.lpl){stop(true);set({lemnPl:t.dataset.lpl});ptPost({pt:'planet',p:t.dataset.lpl.toLowerCase()});if(ANA.includes(t.dataset.lpl)){paint();anaFace()}else today()}
+  else if(t.hasAttribute('data-lanaf')){anaFace();return}
+  else if(t.hasAttribute('data-lanar')){const pl=val('lemnPl'),m=Object.assign({},val('anaT')||{});delete m[pl];set({anaT:m});paint();anaFace();return}
   else if(t.dataset.lsd){stop(true);set({lemnSide:t.dataset.lsd});today()}
   else if(t.dataset.lcy){stop(true);cycle(+t.dataset.lcy);return}
+  else if(t.hasAttribute('data-lcolr')){const pl=val('lemnPl')||'Venus',m=Object.assign({},val('lemnCol')||{});delete m[pl];set({lemnCol:m});paint();return}
   else if(t.hasAttribute('data-ltoday')){stop(true);window.EA_PLN_GOMS(Date.now());today();return}   /* Today (Gemini, Dec 30): back to the real date, on today's dot */
-  else if(t.dataset.lgo!=null){stop(true);go(+t.dataset.lgo,true);return}
+  else if(t.dataset.lgo!=null){stop(true);go(+t.dataset.lgo,true);{const r=window.EA_PLN_LEMNR&&EA_PLN_LEMNR();if(r&&r.days[+t.dataset.lgo])ptPost({pt:'hl',ms:r.days[+t.dataset.lgo].ms})}return}
+  else if(t.hasAttribute('data-lptab')){ptOpen();return}
   else if(t.dataset.lst){stop(true);const r=EA_PLN_LEMNR&&EA_PLN_LEMNR();if(r)go(nowIdx(r)+(+t.dataset.lst));return}
   else if(t.hasAttribute('data-lplay')){play();return}
   else if(t.hasAttribute('data-lspd')){A.sp=(A.sp+1)%SPD.length;try{localStorage.setItem('pln-lemn-sp',A.sp)}catch(x){}if(A.on)A.t0=performance.now()-A.p*dur();paint();return}
   setTimeout(paint,60)});
  box.addEventListener('change',e=>{const t=e.target;if(t.hasAttribute('data-lon')){if(!t.checked)stop(true);set({lemn:t.checked})}
   else if(t.dataset.lmk)set({[t.dataset.lmk]:t.checked});
+  else if(t.hasAttribute('data-lana')){const pl=val('lemnPl'),m=Object.assign({},val('anaT')||{});if(t.value)m[pl]=t.value;else delete m[pl];set({anaT:m});paint();anaFace();return}
+  else if(t.hasAttribute('data-lcolor')){const pl=val('lemnPl')||'Venus',m=Object.assign({},val('lemnCol')||{});m[pl]=t.value;set({lemnCol:m});return}
+  else if(t.hasAttribute('data-lland')){try{localStorage.setItem('pln-lemn-land',t.value)}catch(x){}stop(true);const r=window.EA_PLN_LEMNR&&EA_PLN_LEMNR();if(r&&r.days&&r.days.length)go(landIdx(r));return}
   else if(t.hasAttribute('data-ldep')){const pl=val('lemnPl')||'Venus';if(window.EALemn&&EALemn.setDepth)EALemn.setDepth(pl,t.value);set({})}
   setTimeout(paint,60);sync()});
  box.addEventListener('input',e=>{if(!e.target.hasAttribute('data-lscr'))return;const p=Math.min(.999999,+e.target.value/1000);if(A.on)A.t0=performance.now()-p*dur();else frameTo(p)});
@@ -18949,6 +19036,36 @@ function open(){css();if(box){close();return}box=D.createElement('section');box.
 function close(){stop(true);if(box){box.remove();box=null}sync()}
 function sync(){const b=D.querySelector('#pa-bar [data-pa="lemn"]');if(b){const on=!!box||!!val('lemn');b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}}
 addEventListener('keydown',e=>{if(box&&e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();close()}},true);
+/* PLANETARY TABLES IN THE OBSERVATORY (Gemini, Dec 30: an upgrade): Kepler's planetary-tables.html in a movable window (PR 628 messages).
+   Tables -> sky: {pt:'go',ms,planet}: the sky moves to that moment, on the right side of the Sun, facing the planet with its Lemniscate.
+   Sky -> tables: {pt:'planet',p} on open and planet change, {pt:'hl',ms} when a Go To moment is picked. */
+const PT_LOCKED=false;   /* upgrade gate: set true when the Observatory sells the tables as an upgrade; the button then shows a note */
+let ptw=null;
+function ptPost(m){const f=ptw&&ptw.querySelector('iframe');if(f&&f.contentWindow)try{f.contentWindow.postMessage(m,'*')}catch(e){}}
+function ptOpen(){if(ptw){ptw.remove();ptw=null;paint();return}
+ if(PT_LOCKED){window.EA_PLN_NOTE&&EA_PLN_NOTE('Planetary Tables are part of the Observatory upgrade');return}
+ ptw=D.createElement('section');ptw.className='pln-ptab';ptw.setAttribute('role','dialog');ptw.setAttribute('aria-label','Planetary Tables');
+ let pos=null;try{pos=JSON.parse(localStorage.getItem('pln-ptab-pos')||'null')}catch(e){}
+ const w=pos&&pos.w||Math.min(760,innerWidth-360),h=pos&&pos.h||Math.min(620,innerHeight-120);
+ ptw.style.cssText=`position:fixed;z-index:2147482290;left:${pos?pos.x:24}px;top:${pos?pos.y:24}px;width:${w}px;height:${h}px;display:flex;flex-direction:column;border-radius:12px;border:1.5px solid #9a9ca6;background:#3d3e44;box-shadow:0 8px 28px rgba(0,0,0,.5);resize:both;overflow:hidden;min-width:320px;min-height:240px`;
+ ptw.innerHTML=`<header style="display:flex;align-items:center;justify-content:space-between;padding:8px 8px 6px 14px;cursor:move;color:#d9dbe2;font:700 11px/1.4 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.12)"><span>Planetary Tables</span><button type="button" aria-label="Close" style="background:none;border:0;color:#eef0f5;font-size:18px;cursor:pointer">&times;</button></header><iframe src="planetary-tables.html#v=table" title="Planetary Tables" style="flex:1;border:0;width:100%;background:#fff"></iframe>`;
+ D.body.appendChild(ptw);paint();
+ const f=ptw.querySelector('iframe');f.addEventListener('load',()=>{ptPost({pt:'planet',p:(val('lemnPl')||'Venus').toLowerCase()});ptPost({pt:'view',v:'table'})});
+ ptw.querySelector('header button').addEventListener('click',()=>{ptw.remove();ptw=null;paint()});
+ const keep=()=>{if(!ptw)return;const r=ptw.getBoundingClientRect();try{localStorage.setItem('pln-ptab-pos',JSON.stringify({x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)}))}catch(e){}};
+ ptw.querySelector('header').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=ptw.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;f.style.pointerEvents='none';
+  const mv=ev=>{ptw.style.left=Math.max(0,Math.min(innerWidth-80,ev.clientX-dx))+'px';ptw.style.top=Math.max(0,Math.min(innerHeight-40,ev.clientY-dy))+'px'},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);f.style.pointerEvents='';keep()};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+ new ResizeObserver(()=>keep()).observe(ptw);
+ ptw.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();ptw.remove();ptw=null;paint()}})}
+addEventListener('message',e=>{const m=e.data;if(!m||m.pt!=='go'||!isFinite(m.ms)||!ptw||!ptw.querySelector('iframe')||e.source!==ptw.querySelector('iframe').contentWindow)return;
+ const pn=String(m.planet||val('lemnPl')||'Venus'),P=pn.charAt(0).toUpperCase()+pn.slice(1).toLowerCase(),A=window.__app;
+ let side=val('lemnSide')||'morn';try{const jd=m.ms/864e5+2440587.5,ps=A.positions(jd);if(ps&&ps[P]!=null){const d=((ps[P]-ps.Sun+540)%360)-180;side=d>0?'eve':'morn'}}catch(x){}   /* east of the Sun = evening side */
+ stop(true);set({lemn:true,lemnPl:PL.includes(P)?P:val('lemnPl'),lemnSide:side});window.EA_PLN_GOMS(m.ms);
+ const face=n=>setTimeout(()=>{const r=window.EA_PLN_LEMNR&&EA_PLN_LEMNR();if(!r||!r.days||!r.days.length){if(n<15)face(n+1);return}
+  const lk=lookAt(r),az=val('lemnPl')==='Mars'?Math.round((r.days[0].v[1]+r.days[r.days.length-1].v[1])/2):side==='eve'?270:90;const ni=r.days.reduce((b,d,i)=>Math.abs(d.ms-m.ms)<Math.abs(r.days[b].ms-m.ms)?i:b,0),at=Math.abs(r.days[ni].ms-m.ms)<36*3600e3?r.days[ni].ms:m.ms;   /* that day's dawn or dusk, when the row falls inside the period */
+  window.EA_PLN_GOMS(at,Object.assign(lk,{az,alt:0}));paint()},200);
+ face(0)});
 window.EA_PLN_LEMNUI=open;window.EA_PLN_LEMNON=()=>!!box||!!val('lemn');window.EA_PLN_LEMNPAINT=()=>{if(box&&!A.on)paint()};
 })();
 </script><script>/* INSTALL THIS APP (Gemini, Dec 20 2026: "I'm worried we'll be doing a lot of tech support when we start selling").
