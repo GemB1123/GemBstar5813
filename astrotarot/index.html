@@ -1004,8 +1004,13 @@ window.EAPopMem = window.EAPopMem || (function () {
  addEventListener('keydown',e=>{if(e.key==='Escape')disarm()},true);
  /* DOUBLE-CLICK A CHART TITLE CLEARS THAT CHART (Gemini, Dec 30, every World): mark the title data-ea-clear-chart="<chart id>" and set
     EAWipe.onClearChart = id => {...}. Main's rule: an added wheel is erased, a lone chart goes back to Transits, lone Transits back to now. */
- addEventListener('dblclick',e=>{const el=e.target.closest&&e.target.closest('[data-ea-clear-chart]');if(!el||typeof W.onClearChart!=='function')return;
-  e.preventDefault();e.stopImmediatePropagation();if(window.getSelection)getSelection().removeAllRanges();W.onClearChart(el.getAttribute('data-ea-clear-chart'))},true);
+ /* iOS Safari doesn't reliably send dblclick on touch (Po, Dec 30), so two taps within 380 ms on the same title count too; a 700 ms guard
+    keeps the two paths from clearing twice */
+ let lastTap=null,lastFire=0,lastEl=null;const fireClear=(el,e)=>{const now=Date.now(),id=el.getAttribute('data-ea-clear-chart');if(id===lastEl&&now-lastFire<700)return;lastFire=now;lastEl=id;e.preventDefault();e.stopImmediatePropagation();
+  if(window.getSelection)getSelection().removeAllRanges();W.onClearChart(el.getAttribute('data-ea-clear-chart'))};
+ addEventListener('dblclick',e=>{const el=e.target.closest&&e.target.closest('[data-ea-clear-chart]');if(!el||typeof W.onClearChart!=='function')return;fireClear(el,e)},true);
+ addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const el=e.target.closest&&e.target.closest('[data-ea-clear-chart]');if(!el||typeof W.onClearChart!=='function'){lastTap=null;return}
+  const now=Date.now();if(lastTap&&lastTap.el===el&&now-lastTap.t<380){lastTap=null;fireClear(el,e)}else lastTap={el,t:now}},true);
 })();
 </script>
 <script>window.AT_PLG={
@@ -5629,7 +5634,7 @@ window.AT_HOUSES={cuspsFor,houseSystem,HOUSE_SYS,meanNode};})();</script>
       + '<form id="mn-chf" class="mn-chf" autocomplete="off"><label>Name<input id="mn-chn" required value="' + esc(c.name) + '"></label>'
       + '<label>Birth Date<input id="mn-chd" type="date" required min="1294-01-01" max="2505-12-31" value="' + esc(c.date) + '"></label>'
       + '<div class="mn-chtime"><label>Birth Time<input id="mn-cht" type="time" value="' + esc(c.time) + '"' + (c.unknown ? ' disabled' : '') + '></label>'
-      + '<label class="mn-chtick"><input id="mn-chu" type="checkbox"' + (c.unknown ? ' checked' : '') + '> Time Unknown</label></div>'
+      + '<label class="mn-chtick"><input id="mn-chu" type="checkbox" tabindex="-1"' + (c.unknown ? ' checked' : '') + '> Time Unknown</label></div>'
       + '<label>Birth Place<input id="mn-chp" placeholder="Start typing a city" value="' + esc(c.place ? c.place.label : '') + '" aria-autocomplete="list" aria-controls="mn-chpl"></label><div id="mn-chpl" class="mn-chpl" role="listbox"></div>'
       + (forPartner ? '<label class="mn-chtick"><input id="mn-chsv" type="checkbox"> Save To My Charts</label>' : '')
       + '<p id="mn-chmsg" class="mn-chmsg" role="status"></p>'
