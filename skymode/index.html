@@ -767,6 +767,28 @@ window.EA_CHARTS=API})();
   window.EACharts = { KEY: KEY, RKEY: RKEY, FORMAT: FORMAT, read: read, recents: recents, save: save, normalize: normalize, fileText: fileText, importText: importText, download: download, pickFile: pickFile };
 })();
 </script>
+<script>/* WIPE THE SLATE, TWO CLICKS (Gemini, Dec 30, every World and app that uses chart data). The first click turns the button into a red
+   "Wipe the Slate?"; the second click wipes. It disarms by itself after 5 seconds, on Escape, or on a click anywhere else.
+   How to use it, in any World:
+     - mark the button (or menu row) with data-ea-wipe, e.g. <button data-ea-wipe data-act="...">Wipe the Slate</button>;
+       its own click handler runs only on the SECOND click, so the World keeps its own wipe code;
+     - or give it no handler and set EAWipe.onWipe = () => { ...clear this World's charts, Recents and relocation... }.
+   In the Device, Main sets EAWipe.onWipe to its one shared slate (clearAll), so every World inside the Device wipes the same slate.
+   EAWipe.sel lists extra selectors that count as Wipe the Slate buttons (Main adds its own). Stand-alone apps include this file and
+   set their own onWipe. window.EAWipe = {sel, onWipe, armed(el), disarm()} */
+(function(){if(window.EAWipe)return;
+ const W=window.EAWipe={sel:['[data-ea-wipe]'],onWipe:null,armed:el=>!!(el&&el.classList.contains('ea-wipe-armed')),disarm};let cur=null,tm=0;
+ const st=document.createElement('style');st.textContent='.ea-wipe-armed,.ea-wipe-armed *{color:#ff5a4f!important}.ea-wipe-armed{border-color:#ff5a4f!important;box-shadow:0 0 0 1px #ff5a4f55 inset}';(document.head||document.documentElement).appendChild(st);
+ const swap=(el,q)=>{const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))if(/Wipe the Slate/i.test(n.nodeValue)){n.nodeValue=q?n.nodeValue.replace(/(Wipe the Slate)(?!\?)/i,'$1?'):n.nodeValue.replace(/(Wipe the Slate)\?/i,'$1');return}};
+ function disarm(){if(cur){cur.classList.remove('ea-wipe-armed');swap(cur,false);cur.removeAttribute('aria-live')}cur=null;clearTimeout(tm)}
+ function arm(el){disarm();cur=el;el.classList.add('ea-wipe-armed');swap(el,true);el.setAttribute('title','Click again to wipe the slate: every chart and Recents are cleared');tm=setTimeout(disarm,5000)}
+ addEventListener('click',e=>{const el=e.target.closest&&e.target.closest(W.sel.join(','));
+  if(!el){disarm();return}
+  if(el!==cur||!document.contains(el)){e.preventDefault();e.stopImmediatePropagation();arm(el);return}
+  disarm();if(typeof W.onWipe==='function'&&el.hasAttribute('data-ea-wipe')&&!el.dataset.act&&!el.dataset.qm){e.preventDefault();e.stopImmediatePropagation();W.onWipe()}},true);
+ addEventListener('keydown',e=>{if(e.key==='Escape')disarm()},true);
+})();
+</script>
 <script>/* Simple Wheel (Painter World, Gemini, Nov 13 2026): one easy-to-read chart wheel that every World and app can use,
    on a phone or a desktop. Our own look (Gemini asked that it not resemble other apps): a zodiac ring of alternating
    silver and titanium segments with Ana's glyphs (the ring Kepler made for Planetary Tables), house cusp degrees just
@@ -3567,7 +3589,7 @@ if(CHS)CHS.onChange(chList);
 document.addEventListener('click',e=>{if(!e.target.closest('#charts,#chform,#chpk,#chpick'))return;const o=e.target.closest('[data-cho]'),f=e.target.closest('[data-chf]');
  if(o){const t=o.dataset.cho,L={r:CHL.rec,f:CHL.fav,s:CHL.sav}[t[0]];chOpen(L&&L[+t.slice(1)]);return}
  if(f){CHS.toggleFav(f.dataset.chf);return}
- if(e.target.id==='chclr'){CHS.clearRecents();CHREC=null;homeBack();TOFF=0;SKY=null;K=null;barText();chList();say('Recent charts cleared. Back to now.',3000)}
+ if(e.target.id==='chclr'){CHS.clearRecents();try{chClear()}catch(x){}CHREC=null;homeBack();TOFF=0;SKY=null;K=null;barText();chList();say('Slate wiped: charts and Recents cleared, back home and now.',3000)}   /* WIPE THE SLATE, two taps via shared EAWipe (Gemini Dec 30) */
  if(e.target.id==='chnew')chForm(null);if(e.target.id==='chsvnow'){chForm(Object.assign(chNowRec(),{name:''}));setTimeout(()=>{$('cfmsg').textContent='Name this moment, then tap Save.';$('cfn').focus()},50)}
  if(e.target.id==='chexp'&&window.EACharts){const d=new Date(),i=x=>String(x).padStart(2,'0');EACharts.download(`Earthstrology-Charts-${d.getFullYear()}-${i(d.getMonth()+1)}-${i(d.getDate())}.json`,EACharts.fileText('Earthstrology Sky')).then(()=>say('Charts exported.',2500),()=>{})}
  if(e.target.id==='chimp'&&window.EACharts){EACharts.pickFile().then(t=>{if(t==null)return;const r=EACharts.importText(t);if(r.error){say(r.error,4000);return}say(`${r.added} chart${r.added===1?'':'s'} added`+(r.skipped?`, ${r.skipped} already here`:'')+'.',4000);chList()})}if(e.target.id==='chnow'){CHREC=null;homeBack();TOFF=0;SKY=null;K=null;barText();closeSheets()}});
@@ -4352,7 +4374,7 @@ const pkSvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;str
 /* the sheet */
 {const s=document.createElement('div');s.id='chpk';s.className='sheet';s.hidden=true;s.setAttribute('role','dialog');s.setAttribute('aria-label','Chart');
  s.innerHTML=`<button class="x" data-close aria-label="Close">×</button><h3>Chart</h3><p class="pkcur">Showing: <b id="pkname"></b></p>
- <div class="pkact" id="pkact">${[['new','New','chnew'],['open','Open',''],['save','Save','chsvnow'],['now','Now','chnow'],['clear','Clear','chclr']].map(([k,n,t])=>`<button data-pk="${k}" data-pkt="${t}" aria-label="${n}">${pkSvg(k)}<span>${n}</span></button>`).join('')}</div>
+ <div class="pkact" id="pkact">${[['new','New','chnew'],['open','Open',''],['save','Save','chsvnow'],['now','Now','chnow'],['clear','Wipe','chclr']].map(([k,n,t])=>`<button data-pk="${k}" data-pkt="${t}" aria-label="${k==='clear'?'Wipe the Slate (tap twice)':n}"${k==='clear'?' data-ea-wipe':''}>${pkSvg(k)}<span>${n}</span></button>`).join('')}</div>
  <div id="pkbody"></div>`;
  $('charts').insertAdjacentElement('afterend',s);SHEETS.push('chpk')}
 /* the wheel icon on the strip */
@@ -5182,7 +5204,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='ecc88a7adc';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='e69f98d7cf';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
