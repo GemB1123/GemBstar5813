@@ -3132,6 +3132,28 @@ document.addEventListener('click',e=>{const c=chipOf(e);if(c&&CHIP&&c.dataset.ac
 window.EAChartIcons={ICON,CODE,COLOR,button,chips,onMove,onChip};
 })();
 </script>
+<script>/* WIPE THE SLATE, TWO CLICKS (Gemini, Dec 30, every World and app that uses chart data). The first click turns the button into a red
+   "Wipe the Slate?"; the second click wipes. It disarms by itself after 5 seconds, on Escape, or on a click anywhere else.
+   How to use it, in any World:
+     - mark the button (or menu row) with data-ea-wipe, e.g. <button data-ea-wipe data-act="...">Wipe the Slate</button>;
+       its own click handler runs only on the SECOND click, so the World keeps its own wipe code;
+     - or give it no handler and set EAWipe.onWipe = () => { ...clear this World's charts, Recents and relocation... }.
+   In the Device, Main sets EAWipe.onWipe to its one shared slate (clearAll), so every World inside the Device wipes the same slate.
+   EAWipe.sel lists extra selectors that count as Wipe the Slate buttons (Main adds its own). Stand-alone apps include this file and
+   set their own onWipe. window.EAWipe = {sel, onWipe, armed(el), disarm()} */
+(function(){if(window.EAWipe)return;
+ const W=window.EAWipe={sel:['[data-ea-wipe]'],onWipe:null,armed:el=>!!(el&&el.classList.contains('ea-wipe-armed')),disarm};let cur=null,tm=0;
+ const st=document.createElement('style');st.textContent='.ea-wipe-armed,.ea-wipe-armed *{color:#ff5a4f!important}.ea-wipe-armed{border-color:#ff5a4f!important;box-shadow:0 0 0 1px #ff5a4f55 inset}';(document.head||document.documentElement).appendChild(st);
+ const swap=(el,q)=>{const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))if(/Wipe the Slate/i.test(n.nodeValue)){n.nodeValue=q?n.nodeValue.replace(/(Wipe the Slate)(?!\?)/i,'$1?'):n.nodeValue.replace(/(Wipe the Slate)\?/i,'$1');return}};
+ function disarm(){if(cur){cur.classList.remove('ea-wipe-armed');swap(cur,false);cur.removeAttribute('aria-live')}cur=null;clearTimeout(tm)}
+ function arm(el){disarm();cur=el;el.classList.add('ea-wipe-armed');swap(el,true);el.setAttribute('title','Click again to wipe the slate: every chart and Recents are cleared');tm=setTimeout(disarm,5000)}
+ addEventListener('click',e=>{const el=e.target.closest&&e.target.closest(W.sel.join(','));
+  if(!el){disarm();return}
+  if(el!==cur||!document.contains(el)){e.preventDefault();e.stopImmediatePropagation();arm(el);return}
+  disarm();if(typeof W.onWipe==='function'&&el.hasAttribute('data-ea-wipe')&&!el.dataset.act&&!el.dataset.qm){e.preventDefault();e.stopImmediatePropagation();W.onWipe()}},true);
+ addEventListener('keydown',e=>{if(e.key==='Escape')disarm()},true);
+})();
+</script>
 <script>/* ---------- AstroDice (Games World, round 1) ----------
    Three twelve-sided dice rolled on a green felt casino table, drawn on one canvas.
    Self-contained so it can also become a standalone phone, tablet or web app: it needs no part of the Device.
@@ -12989,6 +13011,7 @@ function rlrList(){try{const L=JSON.parse(localStorage.getItem(RLR_KEY)||'[]');r
 function rlrAdd(p){if(!p||!p.label)return;const q={label:p.label,lat:+p.lat,lon:+p.lon,tz:p.tz||p.timezone||null},L=[q].concat(rlrList().filter(x=>x.label!==q.label)).slice(0,8);try{localStorage.setItem(RLR_KEY,JSON.stringify(L))}catch(e){}}
 function rlrClear(){try{localStorage.removeItem(RLR_KEY)}catch(e){}}
 window.EARelocRecent={list:rlrList,add:rlrAdd,clear:rlrClear};
+if(window.EAWipe){EAWipe.sel.push('[data-act="bwipe"]','[data-qm="open:wipe"]');EAWipe.onWipe=()=>{clearAll();renderAll()}}   /* the Device's one slate; Wipe the Slate is two clicks everywhere (Dec 30) */
 function relocGo(){const k=S.form.relocMode;if(!S.form.reloc){S.form.msg='Choose a place to relocate to, then press Find.'}else{const r=recFromForm();if(r){r.reloc=S.form.reloc;rlrAdd(r.reloc);if(k==='trn'){const q=S.form.reloc;Object.assign(HOME,{place:q.label,lat:q.lat,lon:q.lon,tz:q.tz||q.timezone||HOME.tz});S.homeReloc=true;save();S.form.relocMode=null;S.open=null;S.form.msg='The Clock and Transits now use '+q.label+'.'}else{applyTo(r,k);S.form.relocMode=null;S.open=null;S.form.msg='Relocated to '+r.reloc.label+'. Your saved chart keeps its own place.'}}}}
 function relocOff(){if(S.form.relocMode==='trn'){Object.assign(HOME,HOME0);S.homeReloc=false;save();S.form.relocMode=null;S.form.reloc=null;S.form.msg='The Clock and Transits are back at '+HOME0.place+'.'}else{const k=S.form.relocMode,r=recFromForm();if(r){r.reloc=null;applyTo(r,k);S.form.relocMode=null;S.form.reloc=null;S.form.msg='Relocation removed.'}}}
 function rlrChips(f){const T=f.relocMode==='trn',on=T?!!S.homeReloc:!!f.reloc,home=T?HOME0.place:(f.place&&f.place.label),cur=f.reloc&&f.reloc.label;
@@ -15758,7 +15781,7 @@ function qmDraw(focus){const els=[...document.querySelectorAll('.qml')];if(!QM.o
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.qmcol&&window.EA_PLN_LC)EA_PLN_LC.set(t.dataset.qmcol,'c',t.value)});
 window.__qmCtx=(x,y)=>{qmOpen(x,y,'ctx')};window.__qmAct=a=>qmAct(a);
 /* ASTROLOGY MENU in AstroTarot (Gemini, Dec 16: Houses, Zodiac, Planets): the ring asks Main for one of its own Chart menu actions; Main's wheel and the ring change together */
-window.addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='ea-at-astro'||typeof d.a!=='string')return;const f=document.querySelector('#appv-astrotarot iframe');if(!f||e.source!==f.contentWindow)return;const a=d.a;
+window.addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='ea-at-astro'||typeof d.a!=='string')return;const f=document.querySelector('#appv-astrotarot iframe');if(!f||e.source!==f.contentWindow)return;const a=d.a;if(a==='wipe'){clearAll();renderAll();return}   /* AstroTarot's Wipe the Slate tile wipes Main's one slate (Dec 30) */
  if(a.startsWith('plset:')){plSet(a.slice(6).split(',').filter(x=>PLANETS.includes(x)));save();renderAll();return}if(/^(zod|dnode|hs|pl):/.test(a))qmAct(a)});   /* the AstroTarot ring (a frame) hands its background right-click here: the same chart menu (Gemini, Dec 16) */
 function qmOpen(x,y,from){if(window.EA_PHONE)return;QM.open=true;QM.stack=['root'];QM.x=x;QM.y=y;QM.from=from;QM.saving=false;qmDraw(true)}
 function qmClose(focus){QM.open=false;QM.stack=[];QM.saving=false;clearTimeout(QM.ht);qmDraw();if(focus){const g=document.querySelector('.qmg');if(g)g.focus()}}
@@ -18871,6 +18894,7 @@ function html(){const on=!!val('lemn'),pl=val('lemnPl')||'Venus',sd=val('lemnSid
  <label class="lon"><input type="checkbox" data-lon${on?' checked':''}> Show The Lemniscate</label>
  <div class="${on?'':'loff'}"><h3>Planet</h3><div class="lr">${PL.map(k=>b('lpl',k,pl,k)).join('')}</div>
  <h3>Side Of The Sun</h3><div class="lr">${b('lsd','morn',sd,'Morning')}${b('lsd','eve',sd,'Evening')}</div>
+ <div class="lr"><button type="button" data-lcy="-1" aria-label="Previous lemniscate">&#9664;</button><button type="button" data-ltoday aria-label="Today's lemniscate">Today</button><button type="button" data-lcy="1" aria-label="Next lemniscate">&#9654;</button></div>
  <h3>Sun Below For ${pl}</h3><select data-ldep aria-label="Sun below the horizon for ${pl}">${[6,7,8,9,10,11,12].map(n=>`<option value="${n}"${n===dp?' selected':''}>${n}°</option>`).join('')}</select>
  <h3>Mark</h3>${[['lemnGE','Greatest Elongation'],['lemnGA','Greatest Altitude'],['lemnBR','Greatest Brightness']].map(([k,t])=>`<label class="lck"><input type="checkbox" data-lmk="${k}"${val(k)!==false?' checked':''}> ${t}</label>`).join('')}`;
  if(r){h+=`<h3>Go To</h3>`+moments(r).map(([t,i])=>`<button type="button" class="lgo" data-lgo="${i}"><span>${t}</span><span>${fmt(r.days[i].ms,r.tz)}</span></button>`).join('');
@@ -18885,14 +18909,27 @@ function paint(){if(!box)return;const f=D.activeElement,sel=f&&box.contains(f)?[
  if(sel>=0){const e=box.querySelectorAll('button,input,select')[sel];if(e)e.focus()}if(val('lemn')&&!(window.EA_PLN_LEMNR&&EA_PLN_LEMNR()))setTimeout(paint,400)}
 function place(){let p=null;try{p=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}const w=box.offsetWidth,h=box.offsetHeight;
  let x=p?p.x:innerWidth-w-24,y=p?p.y:Math.max(12,innerHeight-h-90);box.style.left=Math.max(8,Math.min(innerWidth-w-8,x))+'px';box.style.top=Math.max(8,Math.min(innerHeight-60,y))+'px'}
+/* TODAY (Gemini, Dec 30): opening, or choosing a planet or a side of the Sun, sets the clock to the nearest dawn (morning) or dusk (evening) on the lemniscate,
+   so the planet sits on today's dot, and faces East for a morning star or West for an evening star, wide enough to fit the loop */
+function today(){setTimeout(()=>{const r=window.EA_PLN_LEMNR&&EA_PLN_LEMNR();if(!r||!r.days||!r.days.length)return;const i=nowIdx(r),W=window.__app,ms=W&&W.S&&W.S.tm&&W.S.tm.active?W.S.tm.time:Date.now(),eve=val('lemnSide')==='eve';let t=r.days[i].ms;
+ if(Math.abs(t-ms)>36*3600e3)t=r.days[0].ms>ms?r.days[0].ms:r.days[r.days.length-1].ms;   /* not in this apparition today: move to its First Seen, the heliacal rise (or its Last Seen if it has passed) (Gemini, Dec 30) */
+ const az=eve?270:90,dev=Math.max(...r.days.map(x=>Math.abs(((x.v[1]-az+540)%360)-180))),lk=lookAt(r)||{alt:20,fov:120};window.EA_PLN_GOMS(t,Object.assign(lk,{az,fov:Math.min(180,Math.max(lk.fov,2*dev+30))}));setTimeout(paint,80)},150)}
+/* PREVIOUS / NEXT LEMNISCATE (Gemini, Dec 30): one synodic period back or ahead, landing on that apparition's First Seen (the heliacal rise) */
+const SYN={Venus:583.92,Mercury:115.88,Mars:779.94,Moon:29.53};
+function cycle(dir){const r=window.EA_PLN_LEMNR&&EA_PLN_LEMNR();if(!r||!r.days||!r.days.length)return;const P=SYN[val('lemnPl')||'Venus']||583.92,eve=val('lemnSide')==='eve';
+ window.EA_PLN_GOMS(r.days[0].ms+dir*P*864e5+5*864e5);
+ setTimeout(()=>{const q=window.EA_PLN_LEMNR&&EA_PLN_LEMNR();if(!q||!q.days||!q.days.length)return;const az=eve?270:90,dev=Math.max(...q.days.map(x=>Math.abs(((x.v[1]-az+540)%360)-180))),lk=lookAt(q)||{alt:20,fov:120};
+  window.EA_PLN_GOMS(q.days[0].ms,Object.assign(lk,{az,fov:Math.min(180,Math.max(lk.fov,2*dev+30))}));setTimeout(paint,80)},200)}
 function open(){css();if(box){close();return}box=D.createElement('section');box.className='pln-lemn';box.setAttribute('role','dialog');box.setAttribute('aria-label','Lemniscates');D.body.appendChild(box);
  if(!val('lemn'))set({lemn:true});paint();place();
  /* opening it steps back to today's dawn (or dusk), so the planet sits on its lemniscate (Gemini, Dec 30) */
- setTimeout(()=>{const r=window.EA_PLN_LEMNR&&EA_PLN_LEMNR();if(!r||!r.days||!r.days.length)return;const W=window.__app,ms=W&&W.S&&W.S.tm&&W.S.tm.active?W.S.tm.time:Date.now();let i=-1;r.days.forEach((d,j)=>{if(d.ms<=ms)i=j});if(i<0)i=0;if(ms-r.days[i].ms<36*3600e3||i===0){const az=val('lemnSide')==='eve'?270:90,dev=Math.max(...r.days.map(d=>Math.abs(((d.v[1]-az+540)%360)-180))),lk=lookAt(r)||{alt:20,fov:120};window.EA_PLN_GOMS(r.days[i].ms,Object.assign(lk,{az,fov:Math.min(180,Math.max(lk.fov,2*dev+30))}));setTimeout(paint,80)}},150);   /* the planet sits on today's dot; face East for a morning star, West for an evening star */
+ today();
  box.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
   if(t.classList.contains('lx'))return close();
-  if(t.dataset.lpl){stop(true);set({lemnPl:t.dataset.lpl})}
-  else if(t.dataset.lsd){stop(true);set({lemnSide:t.dataset.lsd})}
+  if(t.dataset.lpl){stop(true);set({lemnPl:t.dataset.lpl});today()}
+  else if(t.dataset.lsd){stop(true);set({lemnSide:t.dataset.lsd});today()}
+  else if(t.dataset.lcy){stop(true);cycle(+t.dataset.lcy);return}
+  else if(t.hasAttribute('data-ltoday')){stop(true);window.EA_PLN_GOMS(Date.now());today();return}   /* Today (Gemini, Dec 30): back to the real date, on today's dot */
   else if(t.dataset.lgo!=null){stop(true);go(+t.dataset.lgo,true);return}
   else if(t.dataset.lst){stop(true);const r=EA_PLN_LEMNR&&EA_PLN_LEMNR();if(r)go(nowIdx(r)+(+t.dataset.lst));return}
   else if(t.hasAttribute('data-lplay')){play();return}
