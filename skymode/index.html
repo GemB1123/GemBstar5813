@@ -133,7 +133,7 @@ body.chartview #globe{display:none}body.globeon #snapchip{max-width:calc(100% - 
 body.camon #globe{top:calc(env(safe-area-inset-top) + 112px)}
 @media (orientation:landscape) and (max-height:520px){#globe{width:min(30vh,170px);right:auto;left:62px;top:calc(env(safe-area-inset-top) + 58px)!important}}
 #chhead{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 6px);text-align:center;z-index:2;color:#d1ab74;pointer-events:none}#chhead{transition:opacity .2s}body.chartview.eawz #chhead{opacity:1}
-#chhead[hidden]{display:none}#chhead button{pointer-events:auto}
+#chhead[hidden]{display:none}#chhead button,#chhead .cht b{pointer-events:auto}#chhead .cht b{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #chhead .cht{display:flex;align-items:center;justify-content:center;gap:4px;font-size:17px}#chhead .cht b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chhead .chstar{min-height:32px;width:32px;padding:0;border:0;background:none;font-size:21px;color:var(--gold)}#chhead .chstar[aria-pressed="true"]{color:#ffd24a;text-shadow:0 0 8px rgba(255,210,74,.6)}
 #chhead .chl{font-size:12.5px;color:#a99f8a;line-height:1.35}#chhead .chb{display:flex;justify-content:center;gap:8px;margin-top:4px}#chhead .chb button{min-height:26px;padding:1px 10px;font-size:11.5px;border-radius:8px}
@@ -775,9 +775,9 @@ window.EA_CHARTS=API})();
      - or give it no handler and set EAWipe.onWipe = () => { ...clear this World's charts, Recents and relocation... }.
    In the Device, Main sets EAWipe.onWipe to its one shared slate (clearAll), so every World inside the Device wipes the same slate.
    EAWipe.sel lists extra selectors that count as Wipe the Slate buttons (Main adds its own). Stand-alone apps include this file and
-   set their own onWipe. window.EAWipe = {sel, onWipe, armed(el), disarm()} */
+   set their own onWipe. window.EAWipe = {sel, onWipe, onClearChart, armed(el), disarm()} */
 (function(){if(window.EAWipe)return;
- const W=window.EAWipe={sel:['[data-ea-wipe]'],onWipe:null,armed:el=>!!(el&&el.classList.contains('ea-wipe-armed')),disarm};let cur=null,tm=0;
+ const W=window.EAWipe={sel:['[data-ea-wipe]'],onWipe:null,onClearChart:null,armed:el=>!!(el&&el.classList.contains('ea-wipe-armed')),disarm};let cur=null,tm=0;
  const st=document.createElement('style');st.textContent='.ea-wipe-armed,.ea-wipe-armed *{color:#ff5a4f!important}.ea-wipe-armed{border-color:#ff5a4f!important;box-shadow:0 0 0 1px #ff5a4f55 inset}';(document.head||document.documentElement).appendChild(st);
  const swap=(el,q)=>{const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))if(/Wipe the Slate/i.test(n.nodeValue)){n.nodeValue=q?n.nodeValue.replace(/(Wipe the Slate)(?!\?)/i,'$1?'):n.nodeValue.replace(/(Wipe the Slate)\?/i,'$1');return}};
  function disarm(){if(cur){cur.classList.remove('ea-wipe-armed');swap(cur,false);cur.removeAttribute('aria-live')}cur=null;clearTimeout(tm)}
@@ -787,6 +787,10 @@ window.EA_CHARTS=API})();
   if(el!==cur||!document.contains(el)){e.preventDefault();e.stopImmediatePropagation();arm(el);return}
   disarm();if(typeof W.onWipe==='function'&&el.hasAttribute('data-ea-wipe')&&!el.dataset.act&&!el.dataset.qm){e.preventDefault();e.stopImmediatePropagation();W.onWipe()}},true);
  addEventListener('keydown',e=>{if(e.key==='Escape')disarm()},true);
+ /* DOUBLE-CLICK A CHART TITLE CLEARS THAT CHART (Gemini, Dec 30, every World): mark the title data-ea-clear-chart="<chart id>" and set
+    EAWipe.onClearChart = id => {...}. Main's rule: an added wheel is erased, a lone chart goes back to Transits, lone Transits back to now. */
+ addEventListener('dblclick',e=>{const el=e.target.closest&&e.target.closest('[data-ea-clear-chart]');if(!el||typeof W.onClearChart!=='function')return;
+  e.preventDefault();e.stopImmediatePropagation();if(window.getSelection)getSelection().removeAllRanges();W.onClearChart(el.getAttribute('data-ea-clear-chart'))},true);
 })();
 </script>
 <script>/* Simple Wheel (Painter World, Gemini, Nov 13 2026): one easy-to-read chart wheel that every World and app can use,
@@ -3880,7 +3884,7 @@ function chHead(){const el=$('chhead');if(!el)return;if(el.hidden){el.hidden=fal
   fav=!!(cur&&cur.id&&CHS&&CHS.isFav(cur.id)),title=ev?ev:B&&CHR.mode&&CHR.partner?`${CHR.mode==='davison'?'Davison':'Composite'}: ${B.name||'Chart'} and ${CHR.partner.name||'Chart'}`:cur?(cur.name||'Untitled chart'):now?'Current Transits':'Time Machine',
   plc=B?((B.place&&B.place.label)||''):ST.place,lg=chLegend(),key=[title,t,plc,fav,now,CHO.theme,lg].join('|');if(key===CHHK)return;CHHK=key;
  el.className=CHO.theme==='light'&&CHO.style==='basic'?'light':'';
- el.innerHTML=`<div class="cht"><b>${ev?evHTML(ev,false):chEsc(title)}</b></div><div class="chl">${t}</div><div class="chl">${chEsc(plc)}</div>${lg?`<div class="chlg">${lg}</div>`:''}<div class="chact"><button class="chstar" data-chh="fav" aria-pressed="${fav}" aria-label="${fav?'Remove from favorites':'Add to favorites'}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="${fav?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12.00,3.86 14.23,9.79 20.56,10.08 15.61,14.03 17.29,20.14 12.00,16.66 6.71,20.14 8.39,14.03 3.44,10.08 9.77,9.79"/></svg></button></div><div class="chb"><button data-chh="edit">Edit</button><button data-chh="new">New</button>${now?'':'<button data-chh="clear">Clear</button>'}</div>`;
+ el.innerHTML=`<div class="cht" data-ea-clear-chart="base" title="Double-tap to clear this chart"><b>${ev?evHTML(ev,false):chEsc(title)}</b></div><div class="chl">${t}</div><div class="chl">${chEsc(plc)}</div>${lg?`<div class="chlg">${lg}</div>`:''}<div class="chact"><button class="chstar" data-chh="fav" aria-pressed="${fav}" aria-label="${fav?'Remove from favorites':'Add to favorites'}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="${fav?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12.00,3.86 14.23,9.79 20.56,10.08 15.61,14.03 17.29,20.14 12.00,16.66 6.71,20.14 8.39,14.03 3.44,10.08 9.77,9.79"/></svg></button></div><div class="chb"><button data-chh="edit">Edit</button><button data-chh="new">New</button>${now?'':'<button data-chh="clear">Clear</button>'}</div>`;
  if(ev){const b=el.querySelector('.cht b');if(b&&b.scrollWidth>b.clientWidth+1)b.innerHTML=evHTML(ev,true)}}
 /* EVENT TITLES (Gemini, Dec 23): a chart reached through Star Target takes the event's name ("Full Moon";
    "Saturn [square glyph] Jupiter", or "Sat [glyph] Jup" when there is no room), until time moves again. */
@@ -3951,6 +3955,16 @@ $('chtnow').onclick=()=>{if(PLAY.dir){playSet(0);return}if(CHREC){CHREC=null;hom
 document.querySelectorAll('[data-chp]').forEach(b=>b.onclick=()=>playStep(+b.dataset.chp));
 window.__sky&&(window.__sky.chcc=()=>CHCC,window.__sky.cho=CHO);
 if(window.__sky)window.__sky.chhit=()=>CHHIT;
+
+/* DOUBLE-TAP A CHART TITLE CLEARS THAT CHART (Gemini Dec 30, every app; shared EAWipe.onClearChart): an added wheel is erased,
+   a lone chart goes back to Transits, Transits moved in time come back to now. Phones get their own double-tap (iOS may not send dblclick). */
+let CLRT=0;if(window.EAWipe)EAWipe.onClearChart=id=>{const tn=performance.now();if(tn-CLRT<700)return;CLRT=tn;if(PLAY.dir)playSet(0);
+ if(CHR.base&&CHR.rings&&CHR.rings.length){CHR.rings.pop();CHRK='';CHHK='';say('Wheel cleared.',2000);return}
+ if(CHR.base||CHREC){chClear();return}
+ if(TOFF!==0){TOFF=0;SKY=null;K=null;CHHK='';barText();say('Back to now.',2000)}};
+{let lt=0,lx=null,lastFire=0;document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')return;const el=e.target.closest&&e.target.closest('[data-ea-clear-chart]');if(!el){lx=null;return}
+ const t=performance.now();if(lx===el&&t-lt<380&&t-lastFire>600){lastFire=t;lx=null;e.preventDefault();if(window.EAWipe&&EAWipe.onClearChart)EAWipe.onClearChart(el.getAttribute('data-ea-clear-chart'))}else{lx=el;lt=t}},true);
+}
 
 /* Stargazer's star lists (Brightest, Constellations, Behenian, Ecliptic) show ONE at a time on the phone, not piled up (Gemini, Dec 23) */
 window.EA_STG_ONE=true;
@@ -5204,7 +5218,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='e69f98d7cf';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='eb88b45ea9';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
