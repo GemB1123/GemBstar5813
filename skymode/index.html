@@ -3261,9 +3261,14 @@ function infoShow(sel){if(sel)ISEL=sel;if(!ISEL||!K)return;const el=$('info');le
  const gi=ISEL.t==='p'?pglyph(ISEL.k):null;   /* the Device's own planet glyphs (Gemini, Nov 13) */
  el.innerHTML=d?`<div class="ih"><b>${gi?`<img src="${gi.src}" alt="" style="width:22px;height:22px;vertical-align:-5px;margin-right:4px">`:''}${iEsc(d.title)}</b><span>${iEsc(d.sub)}</span><button class="x" id="infox" aria-label="Close information">×</button></div>${iBtns()}<dl>${d.rows.map(r=>`<dt>${iEsc(r[0])}</dt><dd>${r[2]?iRTSBtns(r[1],r[2]):iEsc(r[1])}</dd>`).join('')}</dl>${ISEL.t==='p'?'<p class="jcred">Positions: NASA JPL DE441 ephemeris</p>':''}<div class="remf"><button class="reml" data-rem="txt"></button></div>`
   :`<div class="ih"><b>${iEsc(ISEL.k||'Star')}</b><button class="x" id="infox" aria-label="Close information">×</button></div><p class="sub">Loading NASA data…</p>`;
- el.hidden=false;$('infox').onclick=infoClose;if(typeof txUI==='function')txUI();iAim()}
+ el.hidden=false;infoPlace();$('infox').onclick=infoClose;if(typeof txUI==='function')txUI();iAim()}
+/* the card sits above the date line and the Time Machine, so the date stays in view (Gemini Dec 30) */
+function infoPlace(){const el=$('info');if(!el||el.hidden)return;el.style.bottom='';if(el.getBoundingClientRect().width<innerWidth*.6)return;   /* side card (landscape) stays put */
+ let top=innerHeight;['tmdock','ptd'].forEach(id=>{let e=$(id);if(id==='ptd'&&e)e=e.parentElement;if(!e||e.hidden||getComputedStyle(e).display==='none')return;const r=e.getBoundingClientRect();if(r.height>0&&r.top<top&&r.top>innerHeight*.5)top=r.top});
+ if(top<innerHeight)el.style.bottom=Math.round(innerHeight-top+6)+'px'}
+addEventListener('resize',()=>setTimeout(infoPlace,50));
 function infoClose(){let v=null;try{v=ISEL&&iSelV()}catch(e){}ISEL=null;$('info').hidden=true;iUnaim(v)}
-function infoTick(){if(ISEL&&K&&Math.abs(K.jd-IJD)>1/1440)infoShow()}
+function infoTick(){if(ISELfunction infoTick(){if(ISEL&&K&&Math.abs(K.jd-IJD)>1/1440)infoShow()}function infoTick(){if(ISEL&&K&&Math.abs(K.jd-IJD)>1/1440)infoShow()}Kfunction infoTick(){if(ISEL&&K&&Math.abs(K.jd-IJD)>1/1440)infoShow()}function infoTick(){if(ISEL&&K&&Math.abs(K.jd-IJD)>1/1440)infoShow()}Math.abs(K.jd-IJD)>1/1440)infoShow();else if(ISEL&&(++ITK%30===0))infoPlace()}let ITK=0;
 /* a gold ring around what is selected */
 function infoRing(g){if(!ISEL||!K)return;const v=ISEL.t==='n'?iSelV():ISEL.t==='p'?(K.bodies.find(b=>b.k===ISEL.k)||{}).v:K.stars[ISEL.i];if(!v)return;const p=proj(v);if(!p)return;
  const r=ISEL.t==='n'?8:ISEL.t==='p'?bodyR(K.bodies.find(b=>b.k===ISEL.k))+7:9;g.strokeStyle='rgba(209,171,116,.9)';g.lineWidth=1.5;g.beginPath();g.arc(p[0],p[1],r,0,7);g.stroke()}
@@ -5168,7 +5173,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='5261e3e3d3';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='3a0e966b11';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
