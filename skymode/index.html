@@ -2956,22 +2956,30 @@ function stepBy(n,u){const now=Date.now()+TOFF,f=UNIT[u];if(typeof f==='number')
 document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const [n,u]=b.dataset.st.split(' ');stepBy(+n,u)});
 for(const [id,sg] of [['cminus',-1],['cplus',1]])$(id).onclick=()=>{const n=Math.max(0,Math.round(+$('camt').value||0));if(n)stepBy(sg*n,$('cunit').value);try{localStorage.setItem('skymode-step',$('camt').value+' '+$('cunit').value)}catch(e){}};
 /* Play and Pause (Gemini, Nov 12): time runs forward or back at the chosen speed; "By The Step" moves by the row above, four times a second */
-const PLAY={dir:0,last:0,acc:0,lv:0,mul:1};   /* SPEED LADDER (Gemini, Dec 29): each tap of a play button moves one rung, -5..5; 0 = stopped; rung n runs 2^(n-1) times the set pace */
+const PLAY={dir:0,last:0,acc:0,lv:0,mul:1,rate:0};   /* lv = signed rung of PLAD (glide ladder below); 0 = stopped */
 const SPEEDS=[['rt','Real Time',1],['m1','1 Minute A Second',60],['m10','10 Minutes A Second',600],['h1','1 Hour A Second',3600],['d1','1 Day A Second',86400],['w1','1 Week A Second',604800],['step','By The Step',0]];
 $('pspd').innerHTML=SPEEDS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');$('pspd').value='m10';
-function playSet(d){PLAY.lv=PLAY.dir===d?0:d;playLv()}
-function playStep(d){const was=PLAY.lv;PLAY.lv=Math.max(-5,Math.min(5,PLAY.lv+d));playLv();say(PLAY.lv===was&&was?'Fastest speed':PLAY.lv?`${PLAY.lv>0?'Forward':'Backward'} ${PLAY.mul}×`:'Stopped',1200)}
-function playLv(){const lv=PLAY.lv,d=Math.sign(lv);PLAY.mul=lv?2**(Math.abs(lv)-1):1;const was=PLAY.dir;PLAY.dir=d;if(d!==was){PLAY.last=performance.now();PLAY.acc=0}
- document.querySelectorAll('#tmdock [data-chp]').forEach(b=>b.dataset.x=d&&+b.dataset.chp===d&&PLAY.mul>1?PLAY.mul+'×':'');$('pback').setAttribute('aria-pressed',PLAY.dir<0);$('pfwd').setAttribute('aria-pressed',PLAY.dir>0);$('ppause').setAttribute('aria-pressed',PLAY.dir===0);
+function playSet(d){if(PLAY.dir===d||!d){PLAY.lv=0;playLv()}else{PLAY.lv=0;playStep(d)}}
+/* GLIDE LADDER (Gemini Dec 29, same as Galileo's Observatory J/L): each tap one rung up; the other button steps down, through Stop, into reverse.
+   The step box shows the pace (one screen second = that much sky); a gold badge shows it short. */
+const PLAD=[[1,'sec'],[15,'sec'],[30,'sec'],[1,'min'],[5,'min'],[15,'min'],[30,'min'],[1,'hour'],[6,'hour'],[12,'hour'],[1,'day'],[1,'week']],PUS={sec:1,min:60,hour:3600,day:86400,week:604800,month:2629800,year:31557600,century:3155760000,millennium:31557600000};
+const plTop=()=>VW==='nat'?PLAD.length:PLAD.length-1;
+function plNear(){const v=Math.max(1,Math.round(+$('camt').value||1))*(PUS[$('cunit').value]||3600);let b=0;PLAD.forEach((r,k)=>{if(k<plTop()&&Math.abs(Math.log(r[0]*PUS[r[1]]/v))<Math.abs(Math.log(PLAD[b][0]*PUS[PLAD[b][1]]/v)))b=k});return b+1}
+function playStep(d){const was=PLAY.lv;if(!was)PLAY.lv=d*plNear();else if(Math.sign(was)===d)PLAY.lv=d*Math.min(plTop(),Math.abs(was)+1);else PLAY.lv=was-Math.sign(was);
+ if(PLAY.lv){const r=PLAD[Math.abs(PLAY.lv)-1];$('camt').value=r[0];$('cunit').value=r[1];tmStepFill()}
+ playLv();say(PLAY.lv===was&&was?'Fastest speed':PLAY.lv?`${PLAY.lv>0?'Forward':'Backward'}: ${plShort()==='1×'?'real time':$('tmstep').textContent+' a second'}`:'Stopped',1200)}
+const plShort=()=>{if(!PLAY.lv)return'';const r=PLAD[Math.abs(PLAY.lv)-1];return r[0]===1&&r[1]==='sec'?'1×':r[0]+({sec:'s',min:'m',hour:'h',day:'d',week:'w'})[r[1]]+'/s'};
+function playLv(){const lv=PLAY.lv,d=Math.sign(lv);const r=lv?PLAD[Math.min(PLAD.length,Math.abs(lv))-1]:null;PLAY.rate=r?r[0]*PUS[r[1]]:0;PLAY.mul=1;const was=PLAY.dir;PLAY.dir=d;if(d!==was){PLAY.last=performance.now();PLAY.acc=0}
+ document.querySelectorAll('#tmdock [data-chp]').forEach(b=>b.dataset.x=d&&+b.dataset.chp===d?plShort():'');
  $('kbtn').classList.toggle('play',PLAY.dir!==0);
  /* docked Time Machine (Gemini, Dec 21): the lit play button shows it's running; Now becomes Stop, and Stop becomes Now once tapped */
  document.querySelectorAll('#tmdock [data-chp]').forEach(b=>b.setAttribute('aria-pressed',PLAY.dir!==0&&+b.dataset.chp===PLAY.dir));
  const nb=$('chtnow');if(nb){nb.textContent=PLAY.dir?'Stop':'Now';nb.classList.toggle('stop',!!PLAY.dir);nb.setAttribute('aria-label',PLAY.dir?'Stop':'Now')}}
 $('pfwd').onclick=()=>playStep(1);$('pback').onclick=()=>playStep(-1);$('ppause').onclick=()=>playSet(0);
 function playTick(){if(!PLAY.dir)return;const t=performance.now(),dt=Math.min(.25,(t-PLAY.last)/1000);PLAY.last=t;const sp=SPEEDS.find(x=>x[0]===$('pspd').value)||SPEEDS[0];
- if(sp[0]==='step'){PLAY.acc+=dt;const iv=.25/PLAY.mul;let k=0;while(PLAY.acc>=iv&&k<8){PLAY.acc-=iv;k++;const n=Math.max(1,Math.round(+$('camt').value||1));stepBy(PLAY.dir*n,$('cunit').value)}if(k===8)PLAY.acc=0;return}
- const ms=Date.now()+TOFF+PLAY.dir*PLAY.mul*sp[2]*dt*1000,y=new Date(ms).getUTCFullYear();if(y<LIM[0]||y>LIM[1]){playSet(0);return}
- TOFF=ms-Date.now();if(sp[2]>1)K=null}
+ if(sp[0]==='step'&&!PLAY.rate){PLAY.acc+=dt;const iv=.25/PLAY.mul;let k=0;while(PLAY.acc>=iv&&k<8){PLAY.acc-=iv;k++;const n=Math.max(1,Math.round(+$('camt').value||1));stepBy(PLAY.dir*n,$('cunit').value)}if(k===8)PLAY.acc=0;return}
+ const ms=Date.now()+TOFF+PLAY.dir*(PLAY.rate||sp[2])*dt*1000,y=new Date(ms).getUTCFullYear();if(y<LIM[0]||y>LIM[1]){playSet(0);return}
+ TOFF=ms-Date.now();if((PLAY.rate||sp[2])>1)K=null}
 /* STEP SIZE on the docked Time Machine (Gemini, Dec 21): step size, play back, step back, Now, step forward, play forward.
    It shares the Clock menu's custom step (amount + unit), so both always agree. */
 /* STEP SIZE (Gemini, Dec 21): tapping it opens two fields above it: any number, then the unit (Minutes, Hours, Days, Weeks...) */
@@ -4029,7 +4037,7 @@ const TSTEPS=[
  {s:'#obtn',t:'Aspects',p:'Lines between the planets for the major aspects: blue for trines and sextiles, red for squares and oppositions, and gold for conjunctions. Each line starts at its planet’s point on the ecliptic (in Zodiaco), and closer aspects are thicker. Hold Orion, then hold Aspects, for the Aspect Grid: tap a square to pin an aspect, or a parallel to see both planets’ arcs. Holding Chart in the sky, or the Aspects tab in Stargazer, opens it too.',on:['asp']},
  {s:'#obtn',t:'Aspectarian',p:'An aspectarian is the old ephemeris name for a dated list of aspects. Tap Aspectarian in the Aspect Grid or on the Moon card. It lists the Moon’s aspects and the planets’ exact aspects, with ingresses and stations if you like, and minor aspects too. Tap any row to jump the sky to that moment.'},
  {s:'#hbtn',t:'Houses',p:'Lays the houses across the sky. Hold it to choose the house system.',tap:'Tap it now to see them.',after:()=>{if(!ST.houses){ST.houses=true;K=null}}},
- {s:'#kbtn',t:'Clock',p:'Your place, date, and time show just above the bar. Tap the Clock to hide or show them, and the Time Machine that runs the sky forward or back. Tap a play button again to go faster, up to 16×, and tap the other one to slow down and reverse. Tap the place or the date to change them; hold the Clock to go straight to Date And Time.'},
+ {s:'#kbtn',t:'Clock',p:'Your place, date, and time show just above the bar. Tap the Clock to hide or show them, and the Time Machine that runs the sky forward or back. Tap a play button again to glide faster, up to a day a second, and tap the other one to slow down and reverse. Tap the place or the date to change them; hold the Clock to go straight to Date And Time.'},
  {s:'#sgzbtn',t:'Stargazer',p:'What to see tonight: rising and setting times, the Moon, parallels, aspects, and the events coming up.'},
  {s:'#cbtn',open:true,t:'Camera',p:'Tap for the real sky behind the stars. Hold for photos and video, Selfie and Teacher modes, Illuminate, and Calibrate.'},
  {s:'#chbtn',t:'Chart',p:'Tap to turn the sky into a chart wheel. The chart has its own tour: tap the logo, then this tour button, while you’re in the chart.'},
@@ -4039,7 +4047,7 @@ const CSTEPS=[
  {t:'Welcome to the Chart',p:'This is the same sky, for the same place and moment, drawn as a chart wheel. Leave anytime with the ×, and the tour picks up where you stopped.'},
  {s:'#chhead .chpk',t:'The Chart Button',p:'Everything about chart data lives behind this golden Earth: New, Open, Save, Now, and Clear, plus your saved charts and favorites. The star beside it makes this chart a favorite.'},
  {t:'The Wheel',p:'Tap a planet or a house line for its details. Tap the Earth in the center to step through Major aspects, Minor aspects, and Symmetry. Pinch to zoom in on a crowded part of the wheel.'},
- {s:'#tmdock',t:'The Time Machine',p:'Step back or forward by the step size, play time backward or forward, and come back with Now. Tap a play button again to go faster: 2×, 4×, 8×, and 16×. Tap the other play button to slow down, stop, and then run the other way. Tap the step size to change it, down to seconds.'},
+ {s:'#tmdock',t:'The Time Machine',p:'Step back or forward by the step size, play time backward or forward, and come back with Now. Tap a play button again to glide faster, from real time up to a day a second, and the step size shows the pace. Tap the other play button to slow down, stop, and then run the other way. Tap the step size to change it, down to seconds.'},
  {s:'#tmstar',t:'Warp To Event',p:'Find the next Full Moon, an aspect, a station, or a planet entering a sign. The chart jumps there and takes the event’s name.'},
  {s:'#kbtn',t:'Clock',p:'Tap to show or hide the Time Machine and the place and date lines. Hold it to go straight to Date And Time.'},
  {s:'#hbtn',t:'Houses',p:'Choose the house system for the wheel.'},
@@ -5156,7 +5164,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='fcab3b41a1';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='e816f22e70';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
