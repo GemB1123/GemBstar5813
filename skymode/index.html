@@ -3194,15 +3194,19 @@ function iAlt(ra,de,jd){const lst=n360((JPL&&JPL.gast?JPL.gast(jd):E.gmst(jd))+S
 const iClock=t=>{const q=zparts(t);return `${iPad(q.h%12||12,2)}:${String(q.mi).padStart(2,'0')}${q.h<12?'am':'pm'}`};
 /* rises, culminates, and sets on the local day of the moment shown; radec(jd) gives the position of date */
 let IRT=null;   /* the last Rise/Reach/Rest/Root times found, so the info card can make them buttons */
-function iRTS(radec,h0){const ms=Date.now()+TOFF,q=zparts(ms),day0=ms-((q.h*60+q.mi)*60000)-(ms%60000),j0=day0/864e5+2440587.5;
- const node=[];for(let i=0;i<=24;i++){const p=radec(j0+i/24);if(!p)return '';node.push(p)}
- const at=f=>{const x=f*24,i=Math.min(23,Math.floor(x)),t=x-i,a=node[i],b=node[i+1];return [a[0]+(((b[0]-a[0]+540)%360)-180)*t,a[1]+(b[1]-a[1])*t]};
- let rise=null,set=null,cul=null,low=null,pa=null,ph=null,up=0;
- for(let i=0;i<=288;i++){const f=i/288,jd=j0+f,p=at(f),[al,H]=iAlt(p[0],p[1],jd),a=al-h0;if(a>0)up++;
-  if(pa!=null){const fr=pa/(pa-a),t=day0+(f-1/288+fr/288)*864e5;if(pa<0&&a>=0&&rise==null)rise=t;if(pa>0&&a<=0&&set==null)set=t}
-  if(ph!=null&&ph>90&&H<-90&&low==null){const H2=H+360;low=day0+(f-1/288+((180-ph)/(H2-ph))/288)*864e5}
-  if(ph!=null&&ph<0&&H>=0&&cul==null)cul=day0+(f-1/288+(-ph/(H-ph))/288)*864e5;pa=a;ph=H}
- const tf=t=>t==null?'—':iClock(t);IRT={Rise:rise,Reach:cul,Rest:set,Root:low};
+function iRTS(radec,h0){const ms=Date.now()+TOFF,q=zparts(ms),day0=ms-((q.h*60+q.mi)*60000)-(ms%60000),j0=day0/864e5+2440587.5,d1=day0+864e5;
+ /* scan yesterday, today, and tomorrow: an R missing today (the Moon skips a rise about once a month) shows the nearest one, dated (Gemini Dec 30) */
+ const node=[];for(let i=0;i<=72;i++){const p=radec(j0-1+i/24);if(!p)return '';node.push(p)}
+ const at=f=>{const x=f*24,i=Math.min(71,Math.floor(x)),t=x-i,a=node[i],b=node[i+1];return [a[0]+(((b[0]-a[0]+540)%360)-180)*t,a[1]+(b[1]-a[1])*t]};
+ const E={rise:[],set:[],cul:[],low:[]},base=day0-864e5,N=864;let pa=null,ph=null,up=0;
+ for(let i=0;i<=N;i++){const f=i/288,jd=j0-1+f,p=at(f),[al,H]=iAlt(p[0],p[1],jd),a=al-h0,tn=base+f*864e5;if(tn>=day0&&tn<d1&&a>0)up++;
+  if(pa!=null){const fr=pa/(pa-a),t=base+(f-1/288+fr/288)*864e5;if(pa<0&&a>=0)E.rise.push(t);if(pa>0&&a<=0)E.set.push(t)}
+  if(ph!=null&&ph>90&&H<-90){const H2=H+360;E.low.push(base+(f-1/288+((180-ph)/(H2-ph))/288)*864e5)}
+  if(ph!=null&&ph<0&&H>=0)E.cul.push(base+(f-1/288+(-ph/(H-ph))/288)*864e5);pa=a;ph=H}
+ const pick=a=>{const t=a.find(x=>x>=day0&&x<d1);if(t!=null)return t;let b=null;a.forEach(x=>{const dx=Math.min(Math.abs(x-day0),Math.abs(x-d1));if(b==null||dx<Math.min(Math.abs(b-day0),Math.abs(b-d1)))b=x});return b};
+ const rise=pick(E.rise),set=pick(E.set),cul=pick(E.cul),low=pick(E.low);
+ const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const tf=t=>{if(t==null)return '—';const s=iClock(t);if(t>=day0&&t<d1)return s;const z=zparts(t);return s+' '+MO[z.mo-1]+' '+z.d};IRT={Rise:rise,Reach:cul,Rest:set,Root:low};
  if(rise==null&&set==null)return (up?'Up all day (never rests)':'Below the horizon all day')+(cul!=null||low!=null?` · Reach ${tf(cul)} · Root ${tf(low)}`:'');
  return `Rise ${tf(rise)} · Reach ${tf(cul)} · Rest ${tf(set)} · Root ${tf(low)}`}   /* the four Rs (Gemini, Dec 20): Root = lowest point, under our feet */
 /* the house a longitude falls in, by the chosen system */
@@ -3354,8 +3358,8 @@ if(window.__sky)window.__sky.pathhit=()=>PATHHIT;
 /* FOUR Rs AS BUTTONS (Gemini, Dec 23: "what if the Rise, Reach, Rest, and Root were also buttons wherever they appear?"):
    in the info card each time is a button that takes the Time Machine there, keeping the sky on the object */
 function iRTSBtns(txt,T){return iRTSBtn1(txt,T).split(' · ').join('<br>')}   /* each R on its own line (Gemini Dec 30) */
-function iRTSBtn1(txt,T){return iEsc(txt).replace(/\b(Rise|Reach|Rest|Root) ([^·]+?)(?= ·|$)/g,(m,w,t)=>T[w]!=null?`${w} <button class="irt" data-irt="${Math.round(T[w])}" aria-label="Go to ${w}, ${t.trim()}">${t.trim()}</button>`:m)}
-{const st=document.createElement('style');st.textContent='#info button.irt{display:inline;min-height:0;height:auto;padding:1px 7px;margin:1px 0;border-radius:8px;font:inherit;font-weight:700;color:#f3d08a;background:rgba(209,171,116,.12);border:1px solid rgba(209,171,116,.55)}';document.head.appendChild(st)
+function iRTSBtn1(txt,T){return iEsc(txt).replace(/\b(Rise|Reach|Rest|Root) ([^·]+?)(?= ·|$)/g,(m,w,t)=>T[w]!=null?`${w} <button class="irt${T[w]<Date.now()+TOFF?' past':''}" data-irt="${Math.round(T[w])}" aria-label="Go to ${w}, ${t.trim()}">${t.trim()}</button>`:m)}
+{const st=document.createElement('style');st.textContent='#info button.irt{display:inline;min-height:0;height:auto;padding:1px 7px;margin:1px 0;border-radius:8px;font:inherit;font-weight:700;color:#f3d08a;background:rgba(209,171,116,.12);border:1px solid rgba(209,171,116,.55)}#info button.irt.past{color:#cfd6e4;background:rgba(200,210,228,.08);border-color:rgba(200,210,228,.4)}';document.head.appendChild(st)
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#info button.irt');if(!b)return;e.stopPropagation();const sel=ISEL;if(PLAY.dir)playSet(0);jump(+b.dataset.irt);
   if(sel&&sel.t==='p')try{ctrSet(sel.k)}catch(x){}setTimeout(()=>{try{infoShow(sel)}catch(x){}},60)},true)}
 
@@ -5165,7 +5169,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='34b4a36064';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='2570d5c3fe';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
