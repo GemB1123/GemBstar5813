@@ -1508,6 +1508,9 @@ body.sqinfo #stage .lb.ul>:not(.bb){visibility:hidden}body.sqinfo #stage .lb.ul:
 /* play speed badge (Dec 29): small gold count on the running play button */
 .tr button{position:relative}
 .tmspd{position:absolute;top:-7px;right:-6px;min-width:16px;padding:0 3px;border-radius:8px;background:#e9c46a;color:#1b1a14;font:800 9.5px/14px Inter,system-ui,sans-serif;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+
+/* double-click a chart title to clear that chart (Dec 30): the title takes the pointer, the rest of the label stays click-through */
+.lb:not(.redact) .ttl[data-ea-clear-chart]{pointer-events:auto}
 </style>
 <div id="bg"></div>
 <div id="stage"><div id="wheel"></div><div id="scene"></div><div id="lUL" class="lb ul"><div class="lbt"></div><div class="bb"></div><div class="lbt2"></div></div><div id="lUR" class="lb ur"><div class="lbt"></div><div class="bb"></div><div class="lbt2"></div></div><div id="lLR" class="lb lr"><div class="lbt"></div><div class="bb"></div><div class="lbt2"></div></div><div id="lLL" class="lb ll"><div class="lbt"></div><div class="bb"></div><div class="lbt2"></div></div><div id="dock" hidden></div><div id="dropzone" hidden>Drop Here To Dock Below The Chart</div><div id="box" hidden></div>
@@ -3080,9 +3083,9 @@ window.EAChartIcons={ICON,CODE,COLOR,button,chips,onMove,onChip};
      - or give it no handler and set EAWipe.onWipe = () => { ...clear this World's charts, Recents and relocation... }.
    In the Device, Main sets EAWipe.onWipe to its one shared slate (clearAll), so every World inside the Device wipes the same slate.
    EAWipe.sel lists extra selectors that count as Wipe the Slate buttons (Main adds its own). Stand-alone apps include this file and
-   set their own onWipe. window.EAWipe = {sel, onWipe, armed(el), disarm()} */
+   set their own onWipe. window.EAWipe = {sel, onWipe, onClearChart, armed(el), disarm()} */
 (function(){if(window.EAWipe)return;
- const W=window.EAWipe={sel:['[data-ea-wipe]'],onWipe:null,armed:el=>!!(el&&el.classList.contains('ea-wipe-armed')),disarm};let cur=null,tm=0;
+ const W=window.EAWipe={sel:['[data-ea-wipe]'],onWipe:null,onClearChart:null,armed:el=>!!(el&&el.classList.contains('ea-wipe-armed')),disarm};let cur=null,tm=0;
  const st=document.createElement('style');st.textContent='.ea-wipe-armed,.ea-wipe-armed *{color:#ff5a4f!important}.ea-wipe-armed{border-color:#ff5a4f!important;box-shadow:0 0 0 1px #ff5a4f55 inset}';(document.head||document.documentElement).appendChild(st);
  const swap=(el,q)=>{const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))if(/Wipe the Slate/i.test(n.nodeValue)){n.nodeValue=q?n.nodeValue.replace(/(Wipe the Slate)(?!\?)/i,'$1?'):n.nodeValue.replace(/(Wipe the Slate)\?/i,'$1');return}};
  function disarm(){if(cur){cur.classList.remove('ea-wipe-armed');swap(cur,false);cur.removeAttribute('aria-live')}cur=null;clearTimeout(tm)}
@@ -3092,6 +3095,10 @@ window.EAChartIcons={ICON,CODE,COLOR,button,chips,onMove,onChip};
   if(el!==cur||!document.contains(el)){e.preventDefault();e.stopImmediatePropagation();arm(el);return}
   disarm();if(typeof W.onWipe==='function'&&el.hasAttribute('data-ea-wipe')&&!el.dataset.act&&!el.dataset.qm){e.preventDefault();e.stopImmediatePropagation();W.onWipe()}},true);
  addEventListener('keydown',e=>{if(e.key==='Escape')disarm()},true);
+ /* DOUBLE-CLICK A CHART TITLE CLEARS THAT CHART (Gemini, Dec 30, every World): mark the title data-ea-clear-chart="<chart id>" and set
+    EAWipe.onClearChart = id => {...}. Main's rule: an added wheel is erased, a lone chart goes back to Transits, lone Transits back to now. */
+ addEventListener('dblclick',e=>{const el=e.target.closest&&e.target.closest('[data-ea-clear-chart]');if(!el||typeof W.onClearChart!=='function')return;
+  e.preventDefault();e.stopImmediatePropagation();if(window.getSelection)getSelection().removeAllRanges();W.onClearChart(el.getAttribute('data-ea-clear-chart'))},true);
 })();
 </script>
 <script>/* ---------- AstroDice (Games World, round 1) ----------
@@ -5629,7 +5636,7 @@ function plnInfoRows(K){const P=plnS(),sel=P.sel;if(!sel)return null;const rows=
   const a=rad(s[0]),d=rad(s[1]),e0=rad(23.4392911),x=Math.cos(d)*Math.cos(a),y=Math.cos(d)*Math.sin(a),z=Math.sin(d);
   const l=n360(deg(Math.atan2(y*Math.cos(e0)+z*Math.sin(e0),x))+plnPre(K.jd)),b=deg(Math.asin(-y*Math.sin(e0)+z*Math.cos(e0)));
   add('Catalog',des.filter(t=>t!==name).join(' · ')||'—');add('Constellation',cn?plnCN(cn):'—');place(l,b,false);
-  const E=elong(l,b);add('Elongation',`${plnDMS(E.e)} ${E.east?'east':'west'} of the Sun`);
+  const E=elong(l,b);add('Elongation',`${plnDMS(E.e)} ${E.east?'Evening':'Morning'}`);
   add('Morning/Evening',E.e<15?'Too close to the Sun to see':E.east?'Evening star':'Morning star');
   add('Magnitude',`${s[2].toFixed(2)}${vr?' (variable; catalog)':' (steady)'}`);
   add('Distance',window.EA_STARINFO?EA_STARINFO.dist(plx):plx>0?`About ${Math.round(3.2616/plx).toLocaleString('en-US')} light-years`:'Not known');
@@ -5641,7 +5648,7 @@ function plnInfoRows(K){const P=plnS(),sel=P.sel;if(!sel)return null;const rows=
  if(sel.t==='d'){const m=(window.EA_PLN_MESSIER||[]).find(q=>q[0]===sel.m);if(!m)return null;const [n,ra,de,kd,mg,sz,ngc,cm]=m;
   const KIND={g:'Globular Cluster',o:'Open Cluster',n:'Nebula',p:'Planetary Nebula',x:'Galaxy'}[kd]||'Deep Sky Object';
   const lb=plnStarLB([ra,de],K.jd),cn=plnConAt(ra,de);add('Catalog',ngc||'—');add('Constellation',cn?plnCN(cn):'—');place(lb[0],lb[1],false);
-  const E=elong(lb[0],lb[1]);add('Elongation',`${plnDMS(E.e)} ${E.east?'east':'west'} of the Sun`);add('Morning/Evening',E.e<20?'Too close to the Sun to see':E.east?'Evening sky':'Morning sky');
+  const E=elong(lb[0],lb[1]);add('Elongation',`${plnDMS(E.e)} ${E.east?'Evening':'Morning'}`);add('Morning/Evening',E.e<20?'Too close to the Sun to see':E.east?'Evening sky':'Morning sky');
   add('Magnitude',`${mg}${mg<=6?' (naked eye under dark skies)':mg<=9?' (binoculars)':' (telescope)'}`);
   add('Size',(()=>{const a=String(sz).split('x').map(Number);return a.length>1?`${a[0]}′ × ${a[1]}′`:`${a[0]}′ across`})()+((()=>{const a=+String(sz).split('x')[0];return a>=31?` (wider than the full Moon)`:''})()));
   return {title:`M${n}${cm?' · '+cm:''}`,sub:KIND,rows}}
@@ -5664,7 +5671,7 @@ function plnInfoRows(K){const P=plnS(),sel=P.sel;if(!sel)return null;const rows=
  else add('Motion',`Direct · ${plnDMS(Math.abs(((positions(jd+.5)[k]-positions(jd-.5)[k]+540)%360)-180))} a day`);
  if(!phys){add('Note',`${ringName} positions are symbolic, so there is no magnitude or distance.`);return {title:`${ringName} ${k}`,sub:'Planet',rows}}
  if(k!=='Sun'){const E=elong(lon,lat);let pa,lit;if(k==='Moon'){pa=180-E.e}else{const ci=(g.r*g.r+D*D-g.R*g.R)/(2*g.r*D);pa=deg(Math.acos(Math.max(-1,Math.min(1,ci))))}lit=Math.round((1+Math.cos(rad(pa)))/2*100);
-  add('Elongation',`${plnDMS(E.e)} ${E.east?'east':'west'} of the Sun`);add('Phase',`Phase angle ${Math.round(pa)}° · ${lit}% lit`);
+  add('Elongation',`${plnDMS(E.e)} ${E.east?'Evening':'Morning'}`);add('Phase',`Phase angle ${Math.round(pa)}° · ${lit}% lit`);
   add('Morning/Evening',E.e<(k==='Moon'?8:12)?'Too close to the Sun to see':k==='Moon'?(E.east?'Waxing, evening sky':'Waning, morning sky'):E.east?'Evening star':'Morning star');
   if(k==='Moon'){const tl=plnTOL(jd);if(tl)add('Translation of Light',tl)}}
  const av=plnAvg(k);add('Magnitude',`${plnMag(k,g,jd).toFixed(2)} now · ${av.m.toFixed(2)} on average`);
@@ -11022,10 +11029,10 @@ const AMP_CFG={
   night:{name:'Night',bg:'#0a0d17',ocean:[14,30,58],ocean2:[6,14,30],land:[38,74,50],land2:[58,98,64],ice:[206,220,226],coast:[150,196,160],border:'#ffffff26',landStroke:'#9cc4a4',grat:'#ffffff1c',gratStrong:'#ffffff38',tropic:'#e0a52666',ecl:'#f2c650',text:'#efe6d2',dim:'#a99b80',night:'#0b1446',nightOp:.5,
    /* GLOBE DAY AND NIGHT (Gemini, Dec 16): day side blue seas and brighter continents; night side a black globe with dimmed continents and city lights */
    gOcean:[46,112,200],gOcean2:[26,72,146],gLand:[74,140,86],gLand2:[102,162,106],gNight:'#000000',gNightLand:[40,50,44],gNightOp:.94,place:'#ffd166',birth:'#ffd166',city:'#f3e7c4',geoOp:.42},
-  antique:{name:'Antique',bg:'#efe6cf',ocean:[200,190,160],ocean2:[170,158,124],land:[240,228,196],land2:[226,208,166],coast:[120,92,56],border:'#7a5f3a55',landStroke:'#7a5f3a',grat:'#7a5f3a22',gratStrong:'#7a5f3a55',tropic:'#a86f0088',ecl:'#9a6200',text:'#2b2116',dim:'#6b5a3a',night:'#2b2160',nightOp:.24,place:'#a8321e',birth:'#a86f00',city:'#3b2c18',geoOp:.22,
+  antique:{name:'Antique',bg:'#efe6cf',relocStar:'#7a6a50',ocean:[200,190,160],ocean2:[170,158,124],land:[240,228,196],land2:[226,208,166],coast:[120,92,56],border:'#7a5f3a55',landStroke:'#7a5f3a',grat:'#7a5f3a22',gratStrong:'#7a5f3a55',tropic:'#a86f0088',ecl:'#9a6200',text:'#2b2116',dim:'#6b5a3a',night:'#2b2160',nightOp:.24,place:'#a8321e',birth:'#a86f00',city:'#3b2c18',geoOp:.22,
    color:{Sun:'#b07c00',Moon:'#6c7480',Mercury:'#2186cc',Venus:'#1f8f45',Mars:'#d0201a',Jupiter:'#d96a00',Saturn:'#6f747c',Uranus:'#1f4fd8',Neptune:'#0d9488',Pluto:'#3f434a',Node:'#7b4fc4',SNode:'#5e3fa0'}},
   /* Light mode (Gemini, Nov 11): the Device's silver Earth (Wheel Display > Earth Look: Silver), land in silver white, seas in slate */
-  light:{name:'Light',bg:'#eef0f4',ocean:[170,180,198],ocean2:[146,156,177],land:[244,246,249],land2:[220,224,232],coast:[88,96,116],border:'#4a526870',landStroke:'#7c8496',grat:'#2a304226',gratStrong:'#2a304266',tropic:'#a87a08a0',ecl:'#9c7000',text:'#1b1f2b',dim:'#4f566a',night:'#1d2a6c',nightOp:.3,gNight:'#262a34',gNightLand:[92,96,106],gNightOp:.6,place:'#c0392b',birth:'#9a6b00',city:'#262b3a',geoOp:.24,
+  light:{name:'Light',bg:'#eef0f4',relocStar:'#7c8496',ocean:[170,180,198],ocean2:[146,156,177],land:[244,246,249],land2:[220,224,232],coast:[88,96,116],border:'#4a526870',landStroke:'#7c8496',grat:'#2a304226',gratStrong:'#2a304266',tropic:'#a87a08a0',ecl:'#9c7000',text:'#1b1f2b',dim:'#4f566a',night:'#1d2a6c',nightOp:.3,gNight:'#262a34',gNightLand:[92,96,106],gNightOp:.6,place:'#c0392b',birth:'#9a6b00',city:'#262b3a',geoOp:.24,
    color:{Sun:'#b07c00',Moon:'#6c7480',Mercury:'#2186cc',Venus:'#1f8f45',Mars:'#d0201a',Jupiter:'#d96a00',Saturn:'#6f747c',Uranus:'#1f4fd8',Neptune:'#0d9488',Pluto:'#3f434a',Node:'#7b4fc4',SNode:'#5e3fa0'}}},
  show:{labels:['Planet Glyphs On The Lines',true],daynight:['Day And Night',true],lights:['City Lights On The Night Side (Globe)',true],cities:['Cities And Towns',true],birth:['Birthplace',true],borders:['Country Borders',true],grat:['Grid',true],equator:['The Equator',true],tropics:['Tropics And Polar Circles',true],ecliptic:['The Ecliptic',true],houses:['House Cusp Lines',false],cusps:['Sign Cusp Lines',true],gores:['MC Sign Zones (Zodiac Gores)',false],asGores:['Rising Sign Zones (Sign On The AS)',false],signDec:['Sign Declination Bands',false],zenith:['Zenith Circles On The MC Lines',true],nadir:['Anti-Zenith Circles On The IC Lines',true],localSpace:['Local Space Lines From The Chosen Place',false]},
  defaults:{view:'globe',theme:'night',units:'mi',orb:700,on:['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto','Node','SNode'],ang:['AS','DS','MC','IC']}
@@ -11189,7 +11196,7 @@ function lineStyle0(l,second){if(l.par!=null){const m=AMP_CFG.par,dim=ST.focus&&
 const TAG=l=>l.midpt?'/'+AMP_CFG.mid.ab[l.k2]+' '+l.a:l.asp?AMP_CFG.aspects[l.asp][2]+l.a:l.a==='LS'?'':l.a;
 function glyphAt(k,x,y,tag,I,left){const col=colOf(k);return `<g class="amp-lab">${ST.oob.has(k)?`<circle cx="${f1(x)}" cy="${f1(y)}" r="14" fill="${AMP_CFG.zod.oobGlow}" opacity=".55" filter="url(#amp-blur)"/>`:''}<circle cx="${f1(x)}" cy="${f1(y)}" r="10.5" fill="${I.bg}" stroke="${col}" stroke-width="1.3"/>${PGW(k,f1(x),f1(y),.5,col)}${tag?`<text x="${f1(left?x-13:x+13)}" y="${f1(y+4)}"${left?' text-anchor="end"':''} font-size="10.5" font-weight="700" fill="${col}" stroke="${I.bg}" stroke-width="3" paint-order="stroke">${tag}</text>`:''}</g>`}
 /* labels: MC across the top, IC across the bottom, AS and DS at the first free latitude along the curve */
-function labels(L,proj,vis,onMap){const I=TH(),placed=[],out=[],c=chart();if(SH('birth')&&c&&c.lat!=null){const b=proj(c.lon,c.lat);if(b)for(let dx=0;dx<=110;dx+=22)placed.push([b[0]+dx,b[1]-6])}const free=(x,y)=>placed.every(p=>Math.hypot(p[0]-x,p[1]-y)>30);
+function labels(L,proj,vis,onMap){const I=TH(),placed=[],out=[],c=chart();if(SH('birth')&&c&&c.lat!=null){const b=proj(c.lon,c.lat);if(b)for(let dx=0;dx<=110;dx+=22)placed.push([b[0]+dx,b[1]-6])}if(ST.place){const b=proj(ST.place[0],ST.place[1]);if(b)for(let dx=0;dx<=110;dx+=22)placed.push([b[0]+dx,b[1]-6])}const free=(x,y)=>placed.every(p=>Math.hypot(p[0]-x,p[1]-y)>30);
  for(const l of L){if(l.par!=null||l.back||ST.focus&&ST.focus!==l.k)continue;let spot=null;
   if(onMap&&(l.a==='MC'||l.a==='IC')){const M=MAPR(),x=mapXY(l.mer,0)[0];if(x<M.x+10||x>M.x+M.w-10)continue;const rows=l.a==='MC'?[M.y-14,M.y+16,M.y+44]:[M.y+M.h+38,M.y+M.h+64,M.y+M.h-16];for(const y of rows)if(free(x,y)){spot=[x,y];break}}
   else if(l.a==='MC'||l.a==='IC'){const tries=l.a==='MC'?[72,64,56,48,40]:[-60,-52,-44,-36,-28];for(const la of tries){const p=proj(l.pts[0][0],la);if(p&&vis(p)&&free(p[0],p[1])){spot=p;break}}}
@@ -11265,7 +11272,7 @@ let CITY_SEEN=[];
 /* proj(lon, lat) gives a point or null; ok(p) says whether it shows; z is how far in we are (map zoom, or globe zoom x 1.8) */
 function citiesLayer(I,proj,ok,z){CITY_SEEN=[];const G=window.GemBPlaces,rows=G&&G.rows?G.rows():null;if(!rows||!rows.length||!SH('cities'))return '';const C=AMP_CFG.cities,F=FR();
  const lim=Math.min(rows.length,C.rank(z)),maxN=C.max(z),maxL=C.labels(z),cell=C.cell,occ=new Set(),labs=[],out=[],txt=[],right=ST.view==='map'?MAPR().x+MAPR().w-4:F.w-70;
- const ch=chart();for(const P of [SH('birth')&&ch&&ch.lat!=null?[ch.lon,ch.lat,(ch.place||'Birthplace').length*7+20]:null,ST.place?[ST.place[0],ST.place[1],10]:null]){if(!P)continue;const q=proj(P[0],P[1]);if(q)labs.push([q[0]-16,q[1]-20,q[0]+P[2]+14,q[1]+16])}   /* keep city names off the birthplace and the chosen place */
+ const ch=chart();for(const P of [SH('birth')&&ch&&ch.lat!=null?[ch.lon,ch.lat,(ch.place||'Birthplace').length*7+20]:null,ST.place?[ST.place[0],ST.place[1],String(relocTxt(ch)||'').length*7+20]:null]){if(!P)continue;const q=proj(P[0],P[1]);if(q)labs.push([q[0]-16,q[1]-20,q[0]+P[2]+14,q[1]+16])}   /* keep city names off the birthplace and the chosen place */
  for(let i=0;i<lim&&out.length<maxN;i++){const r=rows[i],q=proj(r.lo,r.la);if(!q||!ok(q))continue;const x=q[0],y=q[1],key=Math.floor(x/cell)+','+Math.floor(y/cell);if(occ.has(key))continue;occ.add(key);
   out.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${i<30?2.8:2.1}" fill="${I.city}" stroke="${I.bg}" stroke-width="1"/>`);CITY_SEEN.push({x,y,r});
   if(labs.length<maxL){const w=r.n.length*5.9+6,bx=[x+4,y-12,x+4+w,y+1];if(bx[2]<right&&labs.every(b=>bx[0]>b[2]||bx[2]<b[0]||bx[1]>b[3]||bx[3]<b[1])){labs.push(bx);txt.push(`<text x="${f1(x+5)}" y="${f1(y-3)}" font-size="${i<30?11:10}" font-weight="${i<30?600:500}" fill="${I.city}" stroke="${I.bg}" stroke-width="2.6" paint-order="stroke" opacity=".9">${esc(r.n)}</text>`)}}}
@@ -11273,6 +11280,8 @@ function citiesLayer(I,proj,ok,z){CITY_SEEN=[];const G=window.GemBPlaces,rows=G&
 function citiesMap(I){const V=MV(),hx=MAPR().w/2/V.s+.5,hy=MAPR().h/2/V.sy+.5,c0=ST.mc[0],c1=ST.mc[1];
  return citiesLayer(I,(lo,la)=>Math.abs(la-c1)>hy||Math.abs(w180(lo-c0))>hx?null:mapXY(lo,la),p=>inMap(p,3),ST.mz)}
 function birthMark(c,x,y,I){return `<g class="amp-birth"><path d="M${f1(x)} ${f1(y-11)}l3.2 7 7.6.8-5.7 5.1 1.6 7.5-6.7-3.9-6.7 3.9 1.6-7.5-5.7-5.1 7.6-.8z" fill="${I.birth}" stroke="${I.bg}" stroke-width="1.6"/><text x="${f1(x+13)}" y="${f1(y-6)}" font-size="12" font-weight="700" fill="${I.text}" stroke="${I.bg}" stroke-width="3.5" paint-order="stroke">${esc(c.place||'Birthplace')}</text></g>`}
+/* THE RELOCATION STAR (Gemini, Dec 30): a second star, silver, with the place's name, where the chart is relocated to, beside the gold birthplace star */
+function relocMark(x,y,I){const nm=relocTxt(chart())||'';return `<g class="amp-reloc"><path d="M${f1(x)} ${f1(y-11)}l3.2 7 7.6.8-5.7 5.1 1.6 7.5-6.7-3.9-6.7 3.9 1.6-7.5-5.7-5.1 7.6-.8z" fill="${I.relocStar||'#e4e9f0'}" stroke="${I.bg}" stroke-width="1.6"/><text x="${f1(x+13)}" y="${f1(y-6)}" font-size="12" font-weight="700" fill="${I.text}" stroke="${I.bg}" stroke-width="3.5" paint-order="stroke">${esc(nm)}</text></g>`}
 function placeMark(x,y,I){return `<g class="amp-place" transform="translate(${f1(x)} ${f1(y)})"><circle r="15" fill="${I.place}" opacity=".18"/><circle r="9" fill="none" stroke="${I.place}" stroke-width="2.2"/><circle r="2.2" fill="${I.place}"/><line x1="-16" y1="0" x2="-10" y2="0" stroke="${I.place}" stroke-width="2"/><line x1="10" y1="0" x2="16" y2="0" stroke="${I.place}" stroke-width="2"/><line x1="0" y1="-16" x2="0" y2="-10" stroke="${I.place}" stroke-width="2"/><line x1="0" y1="10" x2="0" y2="16" stroke="${I.place}" stroke-width="2"/></g>`}
 /* green land with white snow and ice toward the poles (Gemini, Nov 23: the old land was too close to the Sun's gold) */
 function landGrad(I){if(!I.ice)return '';const g=rgb(I.land),w=rgb(I.ice),o=l=>((90-l)/180).toFixed(4),st=(l,c)=>`<stop offset="${o(l)}" stop-color="${c}"/>`;
@@ -11511,7 +11520,7 @@ function parLabels(L,I){const M=MAPR(),ab=AMP_CFG.mid.ab,used=[];let s='';for(co
 function mapLab(c,L){const M=MAPR(),I=TH();let s=(SH('grat')?gratLabels(I):'')+creditSVG();
  if(SH('labels'))s+=mapLabels(L,I)+parLabels(L,I);s+=skyLabels(I)+eclLabels(I);
  if(SH('birth')&&c&&c.lat!=null){const p=mapXY(c.lon,c.lat);if(inMap(p))s+=birthMark(c,p[0],p[1],I)}
- if(ST.place){const p=mapXY(ST.place[0],ST.place[1]);if(inMap(p))s+=placeMark(p[0],p[1],I)}
+ if(ST.place){const p=mapXY(ST.place[0],ST.place[1]);if(inMap(p))s+=relocMark(p[0],p[1],I)}
  s+=stoPins((lo,la)=>{const p=mapXY(lo,la);return inMap(p,4)?p:null},I);
  s+=measSVG(I)+ltagSVG(I)+'<g class="amp-measlive"></g>';
  return s}
@@ -11648,7 +11657,7 @@ function globeVector(V,c,L){const I=TH(),F=FR();let s='';
  const vis=p=>p[2]>.25&&p[0]>12&&p[0]<F.w-12&&p[1]>80&&p[1]<F.h-12;
  if(SH('labels'))s+=labels(L,(lo,la)=>gProj(V,lo,la),vis);
  if(SH('birth')&&c.lat!=null){const p=gProj(V,c.lon,c.lat);if(p&&p[2]>.05)s+=birthMark(c,p[0],p[1],I)}
- if(ST.place){const p=gProj(V,ST.place[0],ST.place[1]);if(p&&p[2]>.02)s+=placeMark(p[0],p[1],I)}
+ if(ST.place){const p=gProj(V,ST.place[0],ST.place[1]);if(p&&p[2]>.02)s+=relocMark(p[0],p[1],I)}
  s+=stoPins((lo,la)=>{const p=gProj(V,lo,la);return p&&p[2]>.05?p:null},I);
  s+=measSVG(I)+ltagSVG(I)+'<g class="amp-measlive"></g>';
  return s}
@@ -11833,7 +11842,7 @@ function moveMap(sv){const r=ST.r0,v=sv.querySelector('.amp-mvec');if(!r||!v||pe
 function fastMap(sv){{const V0=MV();ST.r0={mc:ST.mc.slice(),s:V0.s,sy:V0.sy,t:performance.now()};const v0=sv.querySelector('.amp-mvec');if(v0)v0.removeAttribute('transform')}const c=chart(),L=drawnL(c&&!c.unknown?lines()||[]:[]),l=sv.querySelector('.amp-land'),v=sv.querySelector('.amp-mvec'),b=sv.querySelector('.amp-mlab'),zc=sv.querySelector('.amp-zw');clampMap();
  if(l){l.setAttribute('transform',landTf());l.style.display=noNE()?'none':''}const ra=sv.querySelector('.amp-rast');if(ra)ra.setAttribute('transform',landTf());const sea=sv.querySelector('.amp-sea');if(sea)sea.setAttribute('fill',noNE()?rgb(TH().land):'url(#amp-sea)');if(v)v.innerHTML=mapVec(c,L);if(b)b.innerHTML=mapLab(c,L);if(zc){const M=MAPR();zc.innerHTML=zoomCtl(M.x+M.w-44,M.y+M.h-118,TH())}const zg=sv.querySelector('.amp-zgs');if(zg)zg.outerHTML=zoneGlyphs(TH())||'<g class="amp-zgs"></g>';paintStreets(sv)}
 /* while the place is dragged: move its marker and refresh the pop-ups, without redrawing the whole map */
-function live(sv){const P=ST.place;if(!P)return;const I=TH();let g=sv.querySelector('.amp-place');const pt=ST.view==='map'?mapXY(P[0],P[1]):gProj(view(),P[0],P[1]);if(pt&&ST.view==='map'&&!inMap(pt)){if(g)g.style.display='none';return}
+function live(sv){const P=ST.place;if(!P)return;const I=TH();{const rs=sv.querySelector('.amp-reloc');if(rs)rs.style.display='none'}let g=sv.querySelector('.amp-place');const pt=ST.view==='map'?mapXY(P[0],P[1]):gProj(view(),P[0],P[1]);if(pt&&ST.view==='map'&&!inMap(pt)){if(g)g.style.display='none';return}
  if(pt){if(!g){const tmp=document.createElementNS('http://www.w3.org/2000/svg','g');tmp.innerHTML=placeMark(0,0,I);g=tmp.firstChild;const hit=sv.querySelector('.amp-mlab')||sv;hit.appendChild(g)}g.setAttribute('transform',`translate(${f1(pt[0])} ${f1(pt[1])})`);g.style.display=''}else if(g)g.style.display='none';
  for(const id of Object.keys(ST.pops)){if(!ST.pops[id]||id==='stories'||id==='story')continue;const b=STAGE&&STAGE.querySelector(`.amp-pop[data-pop="${id}"]`);if(b){b.querySelector('.amp-pb').innerHTML=popBody(id);b.querySelector('.amp-ph small').textContent=popSub()}}}
 
@@ -12969,7 +12978,7 @@ function rlrList(){try{const L=JSON.parse(localStorage.getItem(RLR_KEY)||'[]');r
 function rlrAdd(p){if(!p||!p.label)return;const q={label:p.label,lat:+p.lat,lon:+p.lon,tz:p.tz||p.timezone||null},L=[q].concat(rlrList().filter(x=>x.label!==q.label)).slice(0,8);try{localStorage.setItem(RLR_KEY,JSON.stringify(L))}catch(e){}}
 function rlrClear(){try{localStorage.removeItem(RLR_KEY)}catch(e){}}
 window.EARelocRecent={list:rlrList,add:rlrAdd,clear:rlrClear};
-if(window.EAWipe){EAWipe.sel.push('[data-act="bwipe"]','[data-qm="open:wipe"]');EAWipe.onWipe=()=>{clearAll();renderAll()}}   /* the Device's one slate; Wipe the Slate is two clicks everywhere (Dec 30) */
+if(window.EAWipe){EAWipe.onClearChart=k=>{clearLayer(k);renderAll()};EAWipe.sel.push('[data-act="bwipe"]','[data-qm="open:wipe"]');EAWipe.onWipe=()=>{clearAll();renderAll()}}   /* the Device's one slate; Wipe the Slate is two clicks everywhere (Dec 30) */
 function relocGo(){const k=S.form.relocMode;if(!S.form.reloc){S.form.msg='Choose a place to relocate to, then press Find.'}else{const r=recFromForm();if(r){r.reloc=S.form.reloc;rlrAdd(r.reloc);if(k==='trn'){const q=S.form.reloc;Object.assign(HOME,{place:q.label,lat:q.lat,lon:q.lon,tz:q.tz||q.timezone||HOME.tz});S.homeReloc=true;save();S.form.relocMode=null;S.open=null;S.form.msg='The Clock and Transits now use '+q.label+'.'}else{applyTo(r,k);S.form.relocMode=null;S.open=null;S.form.msg='Relocated to '+r.reloc.label+'. Your saved chart keeps its own place.'}}}}
 function relocOff(){if(S.form.relocMode==='trn'){Object.assign(HOME,HOME0);S.homeReloc=false;save();S.form.relocMode=null;S.form.reloc=null;S.form.msg='The Clock and Transits are back at '+HOME0.place+'.'}else{const k=S.form.relocMode,r=recFromForm();if(r){r.reloc=null;applyTo(r,k);S.form.relocMode=null;S.form.reloc=null;S.form.msg='Relocation removed.'}}}
 function rlrChips(f){const T=f.relocMode==='trn',on=T?!!S.homeReloc:!!f.reloc,home=T?HOME0.place:(f.place&&f.place.label),cur=f.reloc&&f.reloc.label;
@@ -15110,7 +15119,11 @@ function evTitle(k,def){const e=S.tm.ev;if(!e||!S.tm.active||e.L!==k||e.ms!==S.t
  const A=ASPG.find(q=>q.k===EV_ASPK[a.x]),PRE={T:['',''],P:['Progressed ','Prog '],S:['Solar Arc ','SA '],R:['Natal ','N ']},full=`${PRE[a.ka][0]}${a.a} ${PRE[a.kb][0]}${a.b}`.length<=17,
   nm=(k2,p)=>(full?PRE[k2][0]:PRE[k2][1])+(full?p:p.slice(0,3)),g=A?`<svg viewBox="-9 -9 18 18" width=".78em" height=".78em" style="vertical-align:-.04em;margin:0 .18em" role="img" aria-label="${a.x}">${aspSvg(A,0,0,14,'currentColor').replace('stroke-width="1.7"','stroke-width="2.6"')}</svg>`:` ${a.x} `;
  return `${esc(nm(a.ka,a.a))}${g}${esc(nm(a.kb,a.b))}`}
-function ttlStar(k,title){const on=layerFav(k);return `<div class="ttlw"><div class="ttl">${title}</div><button type="button" class="fav${on?' on':''}" data-act="bfav" data-id="${k}" aria-pressed="${on}" aria-label="${on?'Remove from Favorites':'Add to Favorites'}" title="${on?'In Favorites. Click To Remove':'Add To Favorites'}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12.00,3.86 14.23,9.79 20.56,10.08 15.61,14.03 17.29,20.14 12.00,16.66 6.71,20.14 8.39,14.03 3.44,10.08 9.77,9.79"/></svg></button></div>`}   /* Gemini, Dec 17: the favorite star matches the Earth and Biwheel icons: a hollow silver star, filled silver when it is a favorite, centered, no gold */
+/* Clear one chart (the label menu's Clear): an added wheel is erased; a lone chart goes back to Transits; lone Transits moved in time
+   come back to now. DOUBLE-CLICK A CHART TITLE = Clear that chart (Gemini, Dec 30, every World; shared hook in src/wipeslate.js). */
+function clearLayer(k){S.bbOpen=null;if(shownIds().length===1&&k==='trn'){if(S.tm.active){setPlay(false);S.tm.active=false;S.tm.msg=''}return}
+ const only=shownIds().length===1;S.layers[k]=false;if(k[0]==='x')S.xchart[k]=null;if(only)S.layers.trn=true;save();saveCharts()}
+function ttlStar(k,title){const on=layerFav(k);return `<div class="ttlw"><div class="ttl" data-ea-clear-chart="${k}" title="Double-click to clear this chart">${title}</div><button type="button" class="fav${on?' on':''}" data-act="bfav" data-id="${k}" aria-pressed="${on}" aria-label="${on?'Remove from Favorites':'Add to Favorites'}" title="${on?'In Favorites. Click To Remove':'Add To Favorites'}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12.00,3.86 14.23,9.79 20.56,10.08 15.61,14.03 17.29,20.14 12.00,16.66 6.71,20.14 8.39,14.03 3.44,10.08 9.77,9.79"/></svg></button></div>`}   /* Gemini, Dec 17: the favorite star matches the Earth and Biwheel icons: a hollow silver star, filled silver when it is a favorite, centered, no gold */
 function favLayer(k){let r=recForLayer(k);if(!r)return;let c=isSaved(r)?savedOf(r):null;
  if(!c){r=Object.assign({},r,{id:'c'+Date.now()});S.charts.push(r);c=r;if(k==='nat'||k==='prog'||k==='arc')S.baseRec=r;else if(k[0]==='x')S.xchart[k]=r}
  const was=isFav(c.id);S.favs=was?S.favs.filter(x=>x!==c.id):S.favs.concat(c.id);saveCharts();save();toast(was?`${esc(c.name)} is no longer a Favorite.`:`${esc(c.name)} is in Favorites${k==='trn'&&!S.tm.active?' (this moment)':''}.`)}
@@ -16663,7 +16676,7 @@ if(id==='chart'){S.synView=false;S.gv=''}S.open=(S.open===id)?null:id;renderAll(
   else if(a==='magtool'){magToggle();renderLabel();return}
   else if(a==='bmenu'){S.bbOpen=S.bbOpen===id?null:id;if(S.hv)renderAll();else renderLabel();return}
   else if(a==='bunreloc'){const k=id;S.bbOpen=null;if(k==='trn'){Object.assign(HOME,HOME0);S.homeReloc=false;save();toast('The Clock and Transits are back at '+HOME0.place+'.')}else{const r=recForLayer(k);if(r){applyTo(unReloc(r),k);toast('Relocation cleared. The chart is back at '+(r.place&&r.place.label||'its own place')+'.')}}}
-  else if(a==='bclear'){const k=id;S.bbOpen=null;if(shownIds().length===1&&k==='trn'){}else{const only=shownIds().length===1;S.layers[k]=false;if(k[0]==='x')S.xchart[k]=null;if(only)S.layers.trn=true;save();saveCharts()}}
+  else if(a==='bclear'){S.bbOpen=null;clearLayer(id)}
   else if(a==='brelocate'){S.bbOpen=null;const k=id,r=recForLayer(k);if(r){loadForm(r);S.form.target=null;S.form.relocMode=k;if(k==='trn'){S.form.reloc=S.homeReloc?{label:HOME.place,lat:HOME.lat,lon:HOME.lon,tz:HOME.tz}:null;S.form.rq=S.homeReloc?HOME.place:''}cpState('chartinfo').mode='enter';S.open='chart';   /* RELOCATE (Gemini, Dec 18): the chart data window opens scrolled to the Relocate To field, ready to type */
    setTimeout(()=>{const i=document.getElementById('cf-place');if(i){i.scrollIntoView({block:'center',behavior:'smooth'});try{i.focus({preventScroll:true});i.select()}catch(e){}}},120)}}
   else if(a==='frlr'){const p=rlrList()[+id];if(p){S.form.reloc=p;S.form.rq=p.label;relocGo()}}
@@ -16800,8 +16813,12 @@ document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.d
 const WHEELS={1:{nat:false,prog:false,arc:false,trn:true},2:{nat:true,prog:false,arc:false,trn:true},3:{nat:true,prog:true,arc:false,trn:true},4:{nat:true,prog:true,arc:true,trn:true}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.open){S.open=null;renderAll();return}if(e.key==='Escape'&&S.game){S.game='';renderAll();return}if(e.key==='Escape'&&S.synView){S.synView=false;S.synA.on=false;renderAll();return}if(e.key==='Escape'&&S.gv){S.gv='';renderAll();return}
  const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(e.target&&e.target.isContentEditable))return;
- if(!(e.altKey&&(e.ctrlKey||e.metaKey))||e.shiftKey)return;
- const k=e.code&&e.code.startsWith('Digit')?+e.code.slice(5):0;
+ const dg=e.code&&e.code.startsWith('Digit')?+e.code.slice(5):0;
+ /* Gemini, Dec 30: just Option+1..6 (Alt+1..6 on a PC) for the wheels; Option+Command still works. In the Observatory and Space,
+    Option+digits stay their views, so the short keys work only on Main's chart. */
+ const shortK=e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&dg>=1&&dg<=6&&!S.gv&&!S.hv&&!S.synView&&!S.game&&!(typeof plnOn==='function'&&plnOn());
+ if(!shortK&&(!(e.altKey&&(e.ctrlKey||e.metaKey))||e.shiftKey))return;
+ const k=dg;if(shortK&&!k)return;
  if(k>=1&&k<=4){e.preventDefault();S.layers=Object.assign({},WHEELS[k]);renderAll()}
  else if(k===5||e.code==='ArrowRight'){e.preventDefault();if(shownIds().length>2){wBlink();return}swapEnds();renderAll()}   /* Gemini, Nov 23: with 3 or 4 wheels there are too many orders to step through, so the shortcut opens Wheels with the chips blinking */
  else if(k===6||e.code==='ArrowDown'){e.preventDefault();cycleCount();renderAll()}
@@ -18371,6 +18388,11 @@ function sync(){if(!bar||!L()||!ON())return;
  const fn=bar.querySelector('[data-pa="fn"]');if(fn){const s=!!document.querySelector('.plnqb .plnfn');fn.hidden=!s;if(s){const on=document.querySelector('.plnqb .plnfn.on');fn.classList.toggle('on',!!on);fn.setAttribute('aria-pressed',String(!!on))}}}
 /* Gemini, Dec 15: a step from a cast chart shows its distance in the Chart box's small top line ("Chart + 3 Hours"),
    so the name keeps its room; the box keeps one width and a long name ends in "…" (the whole name shows on hover) */
+/* DOUBLE-CLICK THE CHART TITLE CLEARS IT (Gemini, Dec 30, every World; Leo's EAWipe.onClearChart, PR 632): in the Observatory the
+   Chart window's title goes back to Transits now, at the Location box place (the Now button) */
+setInterval(()=>{if(!ON())return;const n=document.querySelector('#dock [data-id="name"]');if(n&&n.getAttribute('data-ea-clear-chart')!=='pln')n.setAttribute('data-ea-clear-chart','pln');
+ const W=window.EAWipe;if(W&&!(W.onClearChart&&W.onClearChart.__pln)){const prev=W.onClearChart,f=id=>{if(id==='pln'){if(window.EA_PLN&&EA_PLN.nowHere)EA_PLN.nowHere();setTimeout(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})),30);return}if(typeof prev==='function')prev(id)};f.__pln=1;W.onClearChart=f}},400);
+document.addEventListener('dblclick',e=>{if(!ON())return;const tg=e.target.closest?e.target:null,ph=tg&&tg.closest('.plph'),n=tg&&(tg.closest('#dock [data-id="name"]')||(ph&&ph.textContent.trim()==='Chart'?ph:null));if(!n||n.hasAttribute('data-ea-clear-chart'))return;   /* the first click opens the Chart window under the pointer, so its title counts too */e.preventDefault();if(window.EAWipe&&typeof EAWipe.onClearChart==='function')EAWipe.onClearChart('pln')},true);   /* the dock redraws its windows on a click, so the second click can land on a fresh, unmarked title */
 setInterval(()=>{if(!ON())return;const e=document.querySelector('#dock [data-id="name"] small');if(!e||!L()||!L().offText)return;const o=L().offText(),t=o?'Chart '+o:'Chart';if(e.textContent!==t)e.textContent=t},250);
 /* right-click = hold; caught first so the Device's own right-click menu stays shut */
 window.addEventListener('contextmenu',e=>{const b=e.target.closest&&e.target.closest('[data-pa]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();hold(b.dataset.pa,b)},true);
