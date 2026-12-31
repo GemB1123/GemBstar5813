@@ -4726,16 +4726,16 @@ function plnGroundSVG(){{const P=plnS();if(!!P.zcirc!==PLN_ZL){PLN_ZL=!!P.zcirc;
  PLN_DIVHIT=[];
  if(P.div==='mul'){const pz=plnPrec(K.jd);for(const [l,b,nm] of PLN_MUL){const m=pr(...ecp(l+pz,b));if(m[2]<plnBk(-.3)||m[0]<0||m[0]>W||m[1]<0||m[1]>H)continue;
    h+=`<circle cx="${plnF(m[0])}" cy="${plnF(m[1])}" r="2.4" fill="#efe6d2" fill-opacity=".8"/><text x="${plnF(m[0])}" y="${plnF(m[1]-6)}" text-anchor="middle" font-size="10.5" fill="#efe6d2" fill-opacity=".9">${esc(nm)}</text>`}}
-  else if(P.div!=='none'&&(PLN_DSET(P.div).length<2||PLN_DTOP(P.div))){const stk=PLN_DSET(P.div).length>1,dv=plnDivs(K,stk?PLN_DTOP(P.div):0),bw=P.band?10:stk?4:3,lo=stk?0:-bw,hi=stk?bw/2:bw;let tk='',lb='';   /* stacked: Nakshatras or Mansions in a strip 0-5 deg N, clear of the sign glyphs (Gemini, Dec 30) */
-  if(stk){const cp=[];for(let l=0;l<=360;l+=2)cp.push(ecp(l,hi));tk+=plnLine(pr,cp)}const fine=P.fov<=140;
-  dv.forEach((x,i)=>{const nx=dv[(i+1)%dv.length];let b=nx[0];if(b<=x[0])b+=360;tk+=plnLine(pr,[ecp(x[0],lo),ecp(x[0],(lo+hi)/2),ecp(x[0],hi)]);
+  else if(P.div!=='none'&&(PLN_DSET(P.div).length<2||PLN_DTOP(P.div))){const DS0=PLN_DSET(P.div),stk=DS0.length>1;for(const tkey of stk?DS0.filter(k=>k==='nak'||k==='mans'):[0]){const sg=stk&&tkey==='mans'&&DS0.includes('nak')?-1:1,dv=plnDivs(K,tkey||0),bw=P.band?10:stk?4:3,lo=stk?0:-bw,hi=stk?bw/2:bw;let tk='',lb='';   /* stacked: Nakshatras or Mansions in a strip 0-5 deg N, clear of the sign glyphs (Gemini, Dec 30) */
+  if(stk){const cp=[];for(let l=0;l<=360;l+=2)cp.push(ecp(l,sg*hi));tk+=plnLine(pr,cp)}const fine=P.fov<=140;
+  dv.forEach((x,i)=>{const nx=dv[(i+1)%dv.length];let b=nx[0];if(b<=x[0])b+=360;tk+=plnLine(pr,[ecp(x[0],sg*lo),ecp(x[0],sg*(lo+hi)/2),ecp(x[0],sg*hi)]);
    const m=pr(...ecp((x[0]+b)/2,stk?bw*.55:-bw*.55));if(m[2]<plnBk(-.3)||m[0]<0||m[0]>W||m[1]<0||m[1]>H)return;
-   if(x[3]){const md=(x[0]+b)/2,q=pr(...ecp(stk&&x[4]?md-3:md,stk?bw*.25:bw*.42)),g=pr(...ecp(stk?md+3.2:md,stk?bw*.25:-bw*.2)),t=pr(...ecp(md,-bw*.62)),sc=stk?(P.band?.6:.5):P.band?.85:.7;   /* each nakshatra's symbol and Vimshottari guide, each mansion's Picatrix image (Gemini, Dec 30) */
+   if(x[3]){const md=(x[0]+b)/2,q=pr(...ecp(stk&&x[4]?md-3:md,stk?sg*bw*.25:bw*.42)),g=pr(...ecp(stk?md+3.2:md,stk?sg*bw*.25:-bw*.2)),t=pr(...ecp(md,-bw*.62)),sc=stk?(P.band?.6:.5):P.band?.85:.7;   /* each nakshatra's symbol and Vimshottari guide, each mansion's Picatrix image (Gemini, Dec 30) */
     if(q[2]>plnBk(-.3))PLN_DIVHIT.push([q[0],q[1],x[1],x[4]||'']);if(q[2]>plnBk(-.3))lb+=`<g transform="translate(${plnF(q[0]-12*sc)} ${plnF(q[1]-12*sc)}) scale(${sc})" fill="none" stroke="#efe6d2" stroke-opacity=".92" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><title>${esc(x[1])}</title><path d="${x[3]}"/></g>`;
     if(x[4]&&g[2]>plnBk(-.3))lb+=PGW(x[4],plnF(g[0]),plnF(g[1]),.42,'#efe6d2');
     if(fine&&!stk&&t[2]>plnBk(-.3))lb+=`<text x="${plnF(t[0])}" y="${plnF(t[1]+4)}" text-anchor="middle" font-size="9.5" fill="#efe6d2" fill-opacity=".85">${esc(x[1])}</text>`;return}
    if(x[2])lb+=PGW(x[2],plnF(m[0]),plnF(m[1]),.55,'#efe6d2');else if(fine||i%3===0)lb+=`<text x="${plnF(m[0])}" y="${plnF(m[1]+4)}" text-anchor="middle" font-size="9.5" fill="#efe6d2" fill-opacity=".85">${esc(fine?x[1]:x[1].split(' ')[0])}</text>`});
-  h+=`<path d="${tk}" fill="none" stroke="#efe6d2" stroke-opacity=".45" stroke-width=".8"/>`+lb}
+  h+=`<path d="${tk}" fill="none" stroke="#efe6d2" stroke-opacity=".45" stroke-width=".8"/>`+lb}}   /* Nakshatras north and Mansions south when Decans and Bounds are off (Gemini, Dec 30) */
  /* DECANS AND BOUNDS FROM THE CHART MENU (Gemini, Dec 22): right-click > Guides turns them on in the sky too, as lines across the zodiac band
     with each one's planet guide; with both on, the decans sit below the ecliptic and the bounds above it. Same systems as the wheels (EAWheel). */
  const DS=PLN_DSET(P.div),DM=DS.length>1;
@@ -18501,7 +18501,7 @@ function sheetClick(e){e.stopPropagation();const t=e.target.closest('button');if
  else if(t.dataset.dsys)L().set({decSys:t.dataset.dsys});
  else if(t.dataset.dv){const id=t.dataset.dv,cur=L().val('div')||'none';let v;
   let st=DSET(cur);   /* Decans + Bounds (south) and Nakshatras or Mansions (north) can all be on; Path Of The Moon stands alone */
-  if(st.includes(id))st=st.filter(x=>x!==id);else{st=id==='mul'?[]:st.filter(x=>x!=='mul'&&!((id==='nak'&&x==='mans')||(id==='mans'&&x==='nak')));st.push(id)}
+  if(st.includes(id))st=st.filter(x=>x!==id);else{const db=x=>x==='decans'||x==='bounds';st=id==='mul'?[]:st.filter(x=>x!=='mul');st.push(id);if(st.some(db)&&st.includes('nak')&&st.includes('mans'))st=st.filter(x=>x!==(id==='mans'?'nak':'mans'))}   /* Nakshatras (north) and Mansions (south) together only while Decans and Bounds are off */
   st=['decans','bounds','nak','mans','mul'].filter(x=>st.includes(x));v=st.length?st.join('+'):'none';
   if(v!=='none'){mem.div=v;keep()}L().set({div:v})}
  else if(t.hasAttribute('data-rd')){const o={};(b.row?b.row.map(j=>B[j]):[b]).forEach(x=>{if(x.div)o.div='none';else x.opts.forEach(id=>o[id]=tdef(id));(x.sl||[]).forEach(([id,,d])=>o[id]=d)});
