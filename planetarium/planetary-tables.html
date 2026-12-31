@@ -4725,18 +4725,18 @@ function plnGroundSVG(){{const P=plnS();if(!!P.zcirc!==PLN_ZL){PLN_ZL=!!P.zcirc;
  /* band divisions: decans, bounds, nakshatras, lunar mansions */
  if(P.div==='mul'){const pz=plnPrec(K.jd);for(const [l,b,nm] of PLN_MUL){const m=pr(...ecp(l+pz,b));if(m[2]<plnBk(-.3)||m[0]<0||m[0]>W||m[1]<0||m[1]>H)continue;
    h+=`<circle cx="${plnF(m[0])}" cy="${plnF(m[1])}" r="2.4" fill="#efe6d2" fill-opacity=".8"/><text x="${plnF(m[0])}" y="${plnF(m[1]-6)}" text-anchor="middle" font-size="10.5" fill="#efe6d2" fill-opacity=".9">${esc(nm)}</text>`}}
- else if(P.div!=='none'&&P.div!=='db'){const dv=plnDivs(K),bw=P.band?10:3;let tk='',lb='';const fine=P.fov<=140;
-  dv.forEach((x,i)=>{const nx=dv[(i+1)%dv.length];let b=nx[0];if(b<=x[0])b+=360;tk+=plnLine(pr,[ecp(x[0],-bw),ecp(x[0],0),ecp(x[0],bw)]);
-   const m=pr(...ecp((x[0]+b)/2,-bw*.55));if(m[2]<plnBk(-.3)||m[0]<0||m[0]>W||m[1]<0||m[1]>H)return;
-   if(x[3]){const md=(x[0]+b)/2,q=pr(...ecp(md,bw*.42)),g=pr(...ecp(md,-bw*.2)),t=pr(...ecp(md,-bw*.62)),sc=P.band?.85:.7;   /* each nakshatra's symbol and Vimshottari guide, each mansion's Picatrix image (Gemini, Dec 30) */
+ else if(P.div!=='none'&&P.div!=='db'){const dv=plnDivs(K),stk=!!PLN_STK[P.div],bw=P.band?10:stk?4:3,lo=stk?0:-bw;let tk='',lb='';const fine=P.fov<=140;
+  dv.forEach((x,i)=>{const nx=dv[(i+1)%dv.length];let b=nx[0];if(b<=x[0])b+=360;tk+=plnLine(pr,[ecp(x[0],lo),ecp(x[0],(lo+bw)/2),ecp(x[0],bw)]);
+   const m=pr(...ecp((x[0]+b)/2,stk?bw*.55:-bw*.55));if(m[2]<plnBk(-.3)||m[0]<0||m[0]>W||m[1]<0||m[1]>H)return;
+   if(x[3]){const md=(x[0]+b)/2,q=pr(...ecp(md,stk?bw*.68:bw*.42)),g=pr(...ecp(md,stk?bw*.22:-bw*.2)),t=pr(...ecp(md,-bw*.62)),sc=stk?(P.band?.6:.5):P.band?.85:.7;   /* each nakshatra's symbol and Vimshottari guide, each mansion's Picatrix image (Gemini, Dec 30) */
     if(q[2]>plnBk(-.3))lb+=`<g transform="translate(${plnF(q[0]-12*sc)} ${plnF(q[1]-12*sc)}) scale(${sc})" fill="none" stroke="#efe6d2" stroke-opacity=".92" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><title>${esc(x[1])}</title><path d="${x[3]}"/></g>`;
     if(x[4]&&g[2]>plnBk(-.3))lb+=PGW(x[4],plnF(g[0]),plnF(g[1]),.42,'#efe6d2');
-    if(fine&&t[2]>plnBk(-.3))lb+=`<text x="${plnF(t[0])}" y="${plnF(t[1]+4)}" text-anchor="middle" font-size="9.5" fill="#efe6d2" fill-opacity=".85">${esc(x[1])}</text>`;return}
+    if(fine&&!stk&&t[2]>plnBk(-.3))lb+=`<text x="${plnF(t[0])}" y="${plnF(t[1]+4)}" text-anchor="middle" font-size="9.5" fill="#efe6d2" fill-opacity=".85">${esc(x[1])}</text>`;return}
    if(x[2])lb+=PGW(x[2],plnF(m[0]),plnF(m[1]),.55,'#efe6d2');else if(fine||i%3===0)lb+=`<text x="${plnF(m[0])}" y="${plnF(m[1]+4)}" text-anchor="middle" font-size="9.5" fill="#efe6d2" fill-opacity=".85">${esc(fine?x[1]:x[1].split(' ')[0])}</text>`});
   h+=`<path d="${tk}" fill="none" stroke="#efe6d2" stroke-opacity=".45" stroke-width=".8"/>`+lb}
  /* DECANS AND BOUNDS FROM THE CHART MENU (Gemini, Dec 22): right-click > Guides turns them on in the sky too, as lines across the zodiac band
     with each one's planet guide; with both on, the decans sit below the ecliptic and the bounds above it. Same systems as the wheels (EAWheel). */
- if(P.div==='none'||P.div==='db'){const G=P.div==='db'?{dec:'chaldean',bnd:'egyptian'}:window.EA_DB&&EA_DB(),W8=window.EAWheel;   /* Divisions > Decans And Bounds: both at once (Gemini, Dec 30) */if(G&&W8&&(G.dec||G.bnd)){const z=P.zod==='sid'?plnAyan(P.ayan,K.jd):0,bw=P.band?10:4,two=G.dec&&G.bnd;
+ if(P.div==='none'||PLN_STK[P.div]){const G=P.div==='db'?{dec:'chaldean',bnd:'egyptian'}:PLN_STK[P.div]?{bnd:'egyptian'}:window.EA_DB&&EA_DB(),W8=window.EAWheel;   /* Divisions > Decans And Bounds: both at once (Gemini, Dec 30) */if(G&&W8&&(G.dec||G.bnd)){const z=P.zod==='sid'?plnAyan(P.ayan,K.jd):0,bw=P.band?10:4,two=(G.dec&&G.bnd)||!!PLN_STK[P.div];
   const pass=(L,lo,hi,lab)=>{let tk='',lb='';L.forEach(([pl,a,b])=>{tk+=plnLine(pr,[ecp(a+z,lo),ecp(a+z,(lo+hi)/2),ecp(a+z,hi)]);const m=pr(...ecp((a+b)/2+z,lab));if(m[2]<plnBk(-.3)||m[0]<0||m[0]>W||m[1]<0||m[1]>H)return;lb+=PGW(pl,plnF(m[0]),plnF(m[1]),.5,'#efe6d2')});
    return `<path d="${tk}" fill="none" stroke="#efe6d2" stroke-opacity=".55" stroke-width=".9"/>`+lb};
   if(G.dec)h+=pass(W8.decans[G.dec]||W8.decans.chaldean,two?0:-bw,bw,two?bw*.55:-bw*.55);   /* both on: bounds along the bottom, decans just above (Gemini, Dec 30) */
@@ -5212,11 +5212,13 @@ const PLN_MUL=[[60,4,'The Stars (Pleiades)'],[69,-6,'Bull Of Heaven'],[83,-22,'T
 /* anchor stars for the zodiac classes, J2000 ecliptic [lon, lat, name] */
 const PLN_ANCH=[[203.84,-2.05,'Spica'],[69.79,-5.47,'Aldebaran'],[249.76,-4.57,'Antares'],[149.83,.47,'Regulus'],[60.0,4.05,'Pleiades']];
 /* [start longitude of date, label, planet glyph id or null] */
-function plnDivs(K){const P=plnS(),z=P.zod==='sid'?plnAyan(P.ayan,K.jd):0,out=[];
- if(P.div==='decans')for(let i=0;i<36;i++)out.push([i*10+z,null,PLN_CHALD[i%7]]);
- else if(P.div==='bounds')for(let s=0;s<12;s++){let a=s*30;for(const [pl,w] of PLN_BOUNDS[s]){out.push([a+z,null,pl]);a+=w}}
- else if(P.div==='nak'){const zn=P.zod==='sid'?z:plnAyan('lahiri',K.jd);for(let i=0;i<27;i++)out.push([i*360/27+zn,(i+1)+' '+PLN_NAK[i],null,(window.PLN_NAKIC||[])[i],(window.PLN_NAKGD||[])[i%9]])}
- else if(P.div==='mans')for(let i=0;i<28;i++)out.push([i*360/28,(i+1)+' '+PLN_MANS[i],null,(window.PLN_MANSIC||[])[i],null]);
+/* Divisions stacked with Bounds: Bounds below the ecliptic, one of Decans, Nakshatras, or Mansions above it (Gemini, Dec 30) */
+const PLN_STK={db:'decans',bn:'nak',bm:'mans'};
+function plnDivs(K,dk){const P=plnS(),D=dk||PLN_STK[P.div]||P.div,z=P.zod==='sid'?plnAyan(P.ayan,K.jd):0,out=[];
+ if(D==='decans')for(let i=0;i<36;i++)out.push([i*10+z,null,PLN_CHALD[i%7]]);
+ else if(D==='bounds')for(let s=0;s<12;s++){let a=s*30;for(const [pl,w] of PLN_BOUNDS[s]){out.push([a+z,null,pl]);a+=w}}
+ else if(D==='nak'){const zn=P.zod==='sid'?z:plnAyan('lahiri',K.jd);for(let i=0;i<27;i++)out.push([i*360/27+zn,(i+1)+' '+PLN_NAK[i],null,(window.PLN_NAKIC||[])[i],(window.PLN_NAKGD||[])[i%9]])}
+ else if(D==='mans')for(let i=0;i<28;i++)out.push([i*360/28,(i+1)+' '+PLN_MANS[i],null,(window.PLN_MANSIC||[])[i],null]);
  return out}
 /* galactic coordinates to a J2000 unit vector (IAU 1958 frame) */
 const PLN_GAL=[[-0.0548755604,0.4941094279,-0.8676661490],[-0.8734370902,-0.4448296300,-0.1980763734],[-0.4838350155,0.7469822445,0.4559837762]];
@@ -5484,7 +5486,7 @@ function plnBox(){const P=plnS(),K=plnSky(),row=(k,t,s)=>cb(k,k==='zn'?plnZnShow
  if(sec==='zodiac')extra=sld('bandOp','Band Opacity',P.bandOp)+sld('ballOp','Sphere Opacity',P.ballOp)
   +sel('plnzod',[['trop','Tropical'],['sid','Sidereal']],P.zod,'Zodiac')   /* IAU 13 removed (Gemini, Dec 6: no IAU boundary divisions) */
   +(P.zod==='sid'?sel('plnayan',PLN_AYAN.map(a=>[a[0],a[1]]),P.ayan,'Ayanamsa'):'')
-  +sel('plndiv',[['none','None'],['decans','Decans (Chaldean Faces)'],['bounds','Egyptian Bounds'],['db','Decans And Bounds'],['nak','Nakshatras (27)'],['mans','Arabic Lunar Mansions (28)'],['mul','Path Of The Moon (MUL.APIN, 18)']],P.div,'Band Divisions')
+  +sel('plndiv',[['none','None'],['decans','Decans (Chaldean Faces)'],['bounds','Egyptian Bounds'],['db','Decans And Bounds'],['bn','Nakshatras And Bounds'],['bm','Lunar Mansions And Bounds'],['nak','Nakshatras (27)'],['mans','Arabic Lunar Mansions (28)'],['mul','Path Of The Moon (MUL.APIN, 18)']],P.div,'Band Divisions')
   +`<small class="note">${P.zod==='sid'?'Sidereal: the signs begin '+fmtDM(plnAyan(P.ayan,K.jd))+' along from the tropical signs, and the zodiac constellations take the sign names (Aries, Taurus...). ':P.zod==='iau13'?'IAU 13: the ecliptic cut by the official constellation borders, Ophiuchus included. ':''}${P.div==='nak'?'Nakshatras use '+(P.zod==='sid'?'this ayanamsa':'Lahiri')+'. ':''}${P.div==='mans'?'Lunar Mansions count from 0 Aries, tropical. ':''}${P.div==='mul'?'Path of the Moon: the 18 Babylonian constellations of the MUL.APIN tablets, placed at their stars (approximate). ':''}${P.zod==='sid'&&/^(tchitra|trevati|tpushya|aldeb15)$/.test(P.ayan)?'Star-anchored ayanamsa: the star is held at its point (proper motion left out). ':''}</small>`;
  if(sec==='bi'){const A=plnBiA(),B=P.chartB;extra=sel('plnbi',[['off','Off'],['trn','Transits'],['prog','Secondary Progressions'],['arc','Solar Arc'],['syn','Synastry (Chart B)']],P.bi,'Second Ring')
   +`<p>The sky, houses, and solid planets are ${esc((P.bi==='syn'&&P.biFrom==='b'&&B?B:A)?.name||'the chart')}'s, at their own place and moment. The second ring's planets are see-through, so you can see how far apart in latitude two "conjunct" bodies really are.</p>`
@@ -18316,7 +18318,7 @@ window.EA_PLNAPP_IC=IC;
    Armillary opens Circles, Horizon, Zodiac, Divisions, Declination, Grids; Constellations opens Figures, Star Names, Planets, Milky Way, Sky.
    On a computer (Gemini, Dec 14) a click on Armillary or Constellations opens its row; a click on a small icon turns it on or off;
    right-click or hold opens its short panel. def = what a tap turns on when nothing was remembered (Sky's SUBDEF). */
-const divOn=(v,id)=>v===id||(v==='db'&&(id==='decans'||id==='bounds'));   /* click on, click off; Decans and Bounds can be on together (Gemini, Dec 30) */
+const DSTK={db:'decans',bn:'nak',bm:'mans'},DTOP={decans:'db',nak:'bn',mans:'bm'},divOn=(v,id)=>v===id||(!!DSTK[v]&&(id==='bounds'||id===DSTK[v]));   /* Bounds below the ecliptic + Decans, Nakshatras, or Mansions above (Gemini, Dec 30) */   /* click on, click off; Decans and Bounds can be on together (Gemini, Dec 30) */
 const DIVS=[['decans','Decans (Chaldean Faces)'],['bounds','Egyptian Bounds'],['nak','Nakshatras (27)'],['mans','Arabic Lunar Mansions (28)'],['mul','Path Of The Moon (MUL.APIN, 18)']];
 /* Gemini, Dec 15: "Heaven" (the sky's circles, zodiac, and grids) and "Earth" (ground, every horizon setting, and the atmosphere) */
 const B={
@@ -18482,9 +18484,11 @@ function sheetClick(e){e.stopPropagation();const t=e.target.closest('button');if
  if(t.hasAttribute('data-cmine')){if(window.EA_PLN_CMINE)window.EA_PLN_CMINE();return}
  if(t.dataset.cs){const v=t.dataset.cs;L().set(v==='off'?{lines:false}:{lines:true,cset:v});if(v==='mine'&&!(L().val('cmine')||[]).length&&window.EA_PLN_CMINE)window.EA_PLN_CMINE()}
  else if(t.dataset.o){const id=t.dataset.o;L().set({[id]:!L().get(id)})}
- else if(t.dataset.dv){const id=t.dataset.dv,cur=L().val('div')||'none',DB=['decans','bounds'];let v;
-  if(divOn(cur,id))v=cur==='db'?DB.find(x=>x!==id):'none';
-  else v=DB.includes(id)&&DB.includes(cur)?'db':id;
+ else if(t.dataset.dv){const id=t.dataset.dv,cur=L().val('div')||'none';let v;
+  if(divOn(cur,id))v=DSTK[cur]?(id==='bounds'?DSTK[cur]:'bounds'):'none';
+  else if(DTOP[id]&&(cur==='bounds'||DSTK[cur]))v=DTOP[id];
+  else if(id==='bounds'&&DTOP[cur])v=DTOP[cur];
+  else v=id;
   if(v!=='none'){mem.div=v;keep()}L().set({div:v})}
  else if(t.hasAttribute('data-rd')){const o={};(b.row?b.row.map(j=>B[j]):[b]).forEach(x=>{if(x.div)o.div='none';else x.opts.forEach(id=>o[id]=tdef(id));(x.sl||[]).forEach(([id,,d])=>o[id]=d)});
   if(window.EA_PLN_LC){const lc=Object.assign({},L().val('lc')||{});Object.keys(o).forEach(id=>delete lc[id]);o.lc=lc}if('snames' in o)o.snames=false;if('cnames' in o)o.cnames=false;(b.row||[sheetFor]).forEach(j=>delete mem[j]);keep();L().set(o)}
