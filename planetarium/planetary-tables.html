@@ -4365,10 +4365,10 @@ function plnDomeSVG(){const C=PLN_CFG,P=plnS(),K=plnSky(),{cx,cy,R}=C,sun=K.bodi
  const sky=sun.alt>0?C.sky.day:sun.alt>-12?C.sky.twilight:C.sky.night;
  let h=`<svg class="plnsvg" viewBox="0 0 800 800" style="position:absolute;left:350px;top:20px;width:740px;height:740px;overflow:visible"><defs><radialGradient id="plnG"><stop offset="0" stop-color="${sky}"/><stop offset="1" stop-color="${sun.alt>-12?'#0b1226':C.sky.night}"/></radialGradient><clipPath id="plnClip"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs>`;
  h+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#plnG)"/><g clip-path="url(#plnClip)">`;
- if(P.grid){for(const a of [30,60])h+=`<circle cx="${cx}" cy="${cy}" r="${plnF(R*(90-a)/90)}" fill="none" stroke="${C.sky.grid}" stroke-opacity=".12" stroke-dasharray="2 6"/>`;
+ if(P.grid){for(const a of [30,60])h+=`<circle cx="${cx}" cy="${cy}" r="${plnF(R*(90-a)/90)}" fill="none" stroke="${C.sky.grid}" stroke-opacity=".12"/>`;
   for(let az=0;az<360;az+=45){const p=plnXY(0,az);h+=`<path d="M${cx} ${cy}L${plnF(p[0])} ${plnF(p[1])}" stroke="${C.sky.grid}" stroke-opacity=".08"/>`}}
  /* celestial equator */
- if(P.eq){const pts=[];for(let ra=0;ra<=360;ra+=3){const q=K.aa(ra,0);pts.push(q[0]>=-1?plnXY(q[0],q[1]):null)}h+=`<path d="${plnPath(pts)}" fill="none" stroke="${C.eqCol}" stroke-opacity=".5" stroke-dasharray="6 5"/>`}
+ if(P.eq){const pts=[];for(let ra=0;ra<=360;ra+=3){const q=K.aa(ra,0);pts.push(q[0]>=-1?plnXY(q[0],q[1]):null)}h+=`<path d="${plnPath(pts)}" fill="none" stroke="${C.eqCol}" stroke-opacity=".5"/>`}
  /* zodiac band: the ecliptic in element colors, with Ana's sign glyphs */
  if(P.ecl){for(let s=0;s<12;s++){const pts=[];for(let l=s*30;l<=s*30+30;l+=2){const q=plnEq(l,0,K.eps),aa=K.aa(q[0],q[1]);pts.push(aa[0]>=-1?plnXY(aa[0],aa[1]):null)}
    h+=`<path d="${plnPath(pts)}" fill="none" stroke="${ELC[s%4]}" stroke-width="3" stroke-opacity=".75"/>`;
@@ -4433,14 +4433,14 @@ function plnStarsSVG(K,pr,P){const C=PLN_CFG,W=C.gw,H=C.gh,D=plnSkyData();if(!D)
  const seg=(a,b)=>a[2]>plnBk(-.4)&&b[2]>plnBk(-.4)&&Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])<SEGMAX&&!((a[0]<0&&b[0]<0)||(a[0]>W&&b[0]>W)||(a[1]<0&&b[1]<0)||(a[1]>H&&b[1]>H));
  /* constellation boundaries (dotted), figures and names */
  if(P.bounds){const g=[];for(const ring of D.bnd){let prev=fp(ring[ring.length-1]);for(const v of ring){const q=fp(v);if(seg(prev,q))g.push('M'+F(prev[0])+' '+F(prev[1])+'L'+F(q[0])+' '+F(q[1]));prev=q}}
-  h+=`<path d="${g.join('')}" fill="none" stroke="${C.bndCol}" stroke-opacity=".45" stroke-width=".8" stroke-dasharray="2 4"/>`}
+  h+=`<path d="${g.join('')}" fill="none" stroke="${C.bndCol}" stroke-opacity=".45" stroke-width=".8"/>`}
  /* WHICH CONSTELLATIONS (Gemini, Dec 15 1:27 PM): C cycles All, Zodiac (the 12), Mine (her own pick, hold C), and Off; the Zodiac views start on Zodiac */
  const cs=P.cset||'all',ZK=cs==='zod'?PLN_ZCONS:cs==='mine'?new Set(P.cmine||[]):null,zOnly=!!ZK;
  if(P.lines){const g=[];for(const k in D.figs){if(zOnly&&!ZK.has(k))continue;const f=D.figs[k];for(let i=0;i<f.length;i+=2){const a=pts[f[i]],b=pts[f[i+1]];if(seg(a,b))g.push('M'+F(a[0])+' '+F(a[1])+'L'+F(b[0])+' '+F(b[1]))}}
   h+=`<path class="plnfig" d="${g.join('')}" fill="none" stroke="${C.figCol}" stroke-opacity=".7" stroke-width="1"/>`}
  /* while My Constellations is open, the others show faintly so their stars can be clicked in */
  if(zOnly&&window.EA_PLN_CHOOSING){const g=[];for(const k in D.figs){if(ZK.has(k))continue;const f=D.figs[k];for(let i=0;i<f.length;i+=2){const a=pts[f[i]],b=pts[f[i+1]];if(seg(a,b))g.push('M'+F(a[0])+' '+F(a[1])+'L'+F(b[0])+' '+F(b[1]))}}
-  h+=`<path d="${g.join('')}" fill="none" stroke="${C.figCol}" stroke-opacity=".22" stroke-width="1" stroke-dasharray="3 3"/>`}
+  h+=`<path d="${g.join('')}" fill="none" stroke="${C.figCol}" stroke-opacity=".22" stroke-width="1"/>`}
  /* Draw Lines: the constellation being drawn in gold, its stars ringed, the pen's star marked */
  const DR=window.PLN_DRAW;if(DR&&DR.k){const f=D.figs[DR.k]||[],g=[],rs=new Set(f);for(let i=0;i<f.length;i+=2){const a=pts[f[i]],b=pts[f[i+1]];if(seg(a,b))g.push('M'+F(a[0])+' '+F(a[1])+'L'+F(b[0])+' '+F(b[1]))}
   h+=`<path d="${g.join('')}" fill="none" stroke="#f0cf7a" stroke-opacity=".95" stroke-width="2.2" stroke-linecap="round"/>`;
@@ -4656,9 +4656,10 @@ function plnGroundSVG(){{const P=plnS();if(!!P.zcirc!==PLN_ZL){PLN_ZL=!!P.zcirc;
  if(P.drain||P.dsol||P.dcusp||P.dlun){const e=K.eps,dl=l=>deg(Math.asin(Math.sin(rad(e))*Math.sin(rad(l)))),E=[e,dl(60),dl(30),0,-dl(30),-dl(60),-e],
    cols=plnDCols(),prs=[[2,3],[1,4],[0,5],[11,6],[10,7],[9,8]],circ=de=>{const pts=[];for(let ra=0;ra<=360;ra+=2)pts.push(eqp(ra,de));return plnLine(pr,pts)};
   if(P.drain&&P.drOp>0)for(let i=0;i<6;i++){let d='';for(let ra=0;ra<360;ra+=8)d+=plnDecPatch(K,pr,ra,ra+8,E[i+1],E[i]);h+=`<path d="${d}" fill="${cols[i]}" stroke="${cols[i]}" stroke-width=".9" stroke-linejoin="round" opacity="${P.drOp}"/>`}
-  if(P.dsol)for(const de of [e,-e])h+=`<path d="${circ(de)}" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1" stroke-dasharray="6 5"/>`;
+/* SOLID LINES (Gemini, Dec 31): dashes stand out more than solid lines, so sky lines are solid; hidden parts (below the horizon, far side in Space) are fainter instead */
+  if(P.dsol)for(const de of [e,-e])h+=`<path d="${circ(de)}" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"/>`;
   if(P.dcusp)for(const de of [E[1],E[2],E[4],E[5]])h+=`<path d="${circ(de)}" fill="none" stroke="#ffffff" stroke-opacity=".42" stroke-width=".9"/>`;
-  if(P.dlun)for(const de of [e+5.145,-(e+5.145),e-5.145,-(e-5.145)]){const maj=Math.abs(de)>e;h+=`<path d="${circ(de)}" fill="none" stroke="#d9def5" stroke-opacity="${maj?.7:.5}" stroke-width="${maj?1.1:.9}" stroke-dasharray="${maj?'2 4':'1.5 5'}" stroke-linecap="round"/>`}
+  if(P.dlun)for(const de of [e+5.145,-(e+5.145),e-5.145,-(e-5.145)]){const maj=Math.abs(de)>e;h+=`<path d="${circ(de)}" fill="none" stroke="#d9def5" stroke-opacity="${maj?.7:.5}" stroke-width="${maj?1.1:.9}" stroke-linecap="round"/>`}
   if(P.dgly&&(P.drain||P.dcusp))for(let i=0;i<6;i++){const m=pr(...eqp(K.lst,(E[i]+E[i+1])/2));if(m[2]<plnBk(-.3)||m[0]<-30||m[0]>W+30||m[1]<-30||m[1]>H+30)continue;const [a,b]=prs[i];
    h+=plnAg(a,m[0]-11,m[1],16)+plnAg(b,m[0]+11,m[1],16)}
   if(P.dlun)for(const [de,t] of [[e+5.145,'Major Standstill'],[e-5.145,'Minor Standstill'],[-(e-5.145),'Minor Standstill'],[-(e+5.145),'Major Standstill']]){const m=pr(...eqp(K.lst+12,de));if(m[2]<plnBk(-.3)||m[0]<0||m[0]>W||m[1]<0||m[1]>H)continue;
@@ -4703,7 +4704,7 @@ function plnGroundSVG(){{const P=plnS();if(!!P.zcirc!==PLN_ZL){PLN_ZL=!!P.zcirc;
   else{const b=K.bodies.find(x=>x.k===key);if(!b)continue;q=plnEq(b.lon,b.lat||0,K.eps);col=PLN_ORBCOL[key]?plnPC(key):'#d9d2c0'}let up='',dn='',run=[],was=null;
   const flush=()=>{if(run.length>1){const d=plnLine(pr,run);if(was)up+=d;else dn+=d}run=[]};
   for(let hh=-180;hh<=180;hh+=1.5){const a=plnAltAz(q[0],q[1],q[0]+hh,K.w.lat),u=a[0]>=0;if(was!==null&&u!==was){run.push(a);flush()}was=u;run.push(a)}flush();
-  h+=`<path d="${dn}" fill="none" stroke="${col}" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="3 4"/><path d="${up}" fill="none" stroke="${col}" stroke-opacity=".85" stroke-width="1.6"/><path d="${up}${dn}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="12" pointer-events="stroke" style="cursor:pointer" data-offarc="${esc(key)}"><title>Click to turn this path off</title></path>`
+  h+=`<path d="${dn}" fill="none" stroke="${col}" stroke-opacity=".35" stroke-width="1.2"/><path d="${up}" fill="none" stroke="${col}" stroke-opacity=".85" stroke-width="1.6"/><path d="${up}${dn}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="12" pointer-events="stroke" style="cursor:pointer" data-offarc="${esc(key)}"><title>Click to turn this path off</title></path>`
   /* the four turning points marked on the arc: Rise and Rest on the horizon, Reach at the top, Root at the bottom */
   const ct=-Math.tan(rad(K.w.lat))*Math.tan(rad(q[1])),H0=Math.abs(ct)<=1?deg(Math.acos(ct)):null,mk=[[0,'Reach'],[180,'Root']].concat(H0!=null?[[-H0,'Rise'],[H0,'Rest']]:[]);
   for(const [hh,nm] of mk){const a=plnAltAz(q[0],q[1],q[0]+hh,K.w.lat),pp=pr(a[0],a[1]);if(pp[2]<plnBk(-.3)||pp[0]<0||pp[0]>W||pp[1]<0||pp[1]>H)continue;
@@ -4726,7 +4727,7 @@ function plnGroundSVG(){{const P=plnS();if(!!P.zcirc!==PLN_ZL){PLN_ZL=!!P.zcirc;
     +paths.map((d,v)=>d?`<path d="${d}" fill-opacity="${(v*.026).toFixed(3)}" stroke-opacity="${(v*.026).toFixed(3)}"/>`:'').join('')+'</g>'}}}
  if(P.geq){const v=[];for(let l=0;l<=360;l+=2)v.push(plnGalV(l,0));h+=`<path d="${vline(v)}" fill="none" stroke="${plnLC(P,'geq')[0]}" stroke-opacity="${plnLC(P,'geq')[1]}" stroke-width="1.2"/>`}   /* solid, not dashed (Gemini, Dec 31) */
  if(P.pv){const pts=[],r0=plnSkyline(90),r1=plnSkyline(270),lo=r0==null?-90:r0,l1=r1==null?-90:r1;for(let al=lo;al<90;al+=2)pts.push([al,90]);pts.push([90,90]);for(let al=90;al>=l1;al-=2)pts.push([al,270]);if(r1!=null)pts.push([l1,270]);   /* Gemini, Dec 15: stops at the horizon over a photo landscape, like the Meridian */
- h+=`<path d="${plnLine(pr,pts)}" fill="none" stroke="${plnLC(P,'pv')[0]}" stroke-opacity="${plnLC(P,'pv')[1]}" stroke-width="1" stroke-dasharray="7 5"/>`}
+ h+=`<path d="${plnLine(pr,pts)}" fill="none" stroke="${plnLC(P,'pv')[0]}" stroke-opacity="${plnLC(P,'pv')[1]}" stroke-width="1"/>`}
  /* celestial equator (Earth, blue-green) */
  if(P.eq){const pts=[];for(let ra=0;ra<=360;ra+=2)pts.push(eqp(ra,0));h+=`<path d="${plnLine(pr,pts)}" fill="none" stroke="${plnLC(P,'eq')[0]}" stroke-opacity="${plnLC(P,'eq')[1]}" stroke-width="1.6"/>`}
  /* ecliptic (Sun, gold), sign glyphs at each sign's middle and ticks at the cusps */
@@ -6385,7 +6386,7 @@ function plnCSSVG(){const CS=plnCS(),P=plnS(),K=plnSky(),lsn=CS.sys||plnHsys(),c
   :a=>{const x=((a[1]-180+540)%360)-180;return [W/2+x*W/360*.98,H/2-a[0]*(H-20)/180,true]};
  const line=(pts,col,wd,op,dash)=>{let f='',b='',last=null;for(const a of pts){if(!a){last=null;continue}const p=proj(a);
    if(last&&(sp?true:Math.abs(p[0]-last[0])<W/4)){const s=`M${F(last[0])} ${F(last[1])}L${F(p[0])} ${F(p[1])}`;if(p[2]&&last[2])f+=s;else b+=s}last=p}
-  return (f?`<path d="${f}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-opacity="${op}"${dash?` stroke-dasharray="${dash}"`:''}/>`:'')+(b?`<path d="${b}" fill="none" stroke="${col}" stroke-width="${wd*.8}" stroke-opacity="${op*.4}" stroke-dasharray="3 4"/>`:'')};
+  return (f?`<path d="${f}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-opacity="${op}"/>`:'')+(b?`<path d="${b}" fill="none" stroke="${col}" stroke-width="${wd*.8}" stroke-opacity="${op*.4}"/>`:'')};
  const dot=(a,r,col,lab,lc)=>{const p=proj(a);return `<circle cx="${F(p[0])}" cy="${F(p[1])}" r="${r}" fill="${col}" fill-opacity="${p[2]?1:.35}"/>`+(lab?`<text x="${F(p[0]+r+3)}" y="${F(p[1]+4)}" font-size="${sp?12:17}" fill="${lc||col}" fill-opacity="${p[2]?1:.5}">${lab}</text>`:'')};
  const ecp=(l,b)=>{const q=plnEq(l,b||0,K.eps);return K.aa(q[0],q[1])};
  let h=`<svg class="plncssvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Celestial sphere, ${sp?'from space':'from Earth'}, ${esc(cls?cls.name:(PLN_HSYS.find(x=>x[0]===sys)||[0,sys])[1]+' houses')}">`;
