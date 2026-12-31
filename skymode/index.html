@@ -4390,12 +4390,19 @@ function srWhere(v){const [az,alt]=azAlt(v);return {az,alt,txt:`${DIR8[Math.roun
 /* MESSIER PHOTO CARD (Gemini, Dec 30: "Photo card from Find"): Find centers a Messier object and opens a small card with its
    Hubble photo (dso/mN.jpg, from the Observatory's set, Device PR 657), kind, NGC number, magnitude, where it is, and the credit
    exactly as NASA lists it (ESA/Hubble photos are CC BY 4.0, so the credit always shows with the photo). Planets and stars still open no card from Find. */
+/* the Pleiades' ZODIAC RANGE (Gemini, Dec 31, from the Observatory): the west and east ends of the nine named Pleiades in zodiac
+   degrees for the sky's moment, with the star at each end, following the Sidereal setting */
+const SR_PLEI=[['Alcyone',56.871,24.105],['Atlas',57.290,24.053],['Electra',56.219,24.113],['Maia',56.457,24.368],['Merope',56.581,23.948],['Taygeta',56.302,24.467],['Pleione',57.297,24.137],['Celaeno',56.201,24.289],['Asterope',56.477,24.555]];   /* J2000 RA, Dec, the Observatory's list (PLN_DSO_SPAN) */
+function srPleiSpan(){try{const jd=K.jd,pr=50.29/3600*(jd-2451545)/365.25,off=ST.zod==='trop'?0:zoff(jd),P=SR_PLEI.map(([n,r,d])=>[n360(eqToEcl(r,d,23.4393)[0]+pr-off),n]);
+ const ref=P[0][0],dd=x=>((x-ref+540)%360)-180;P.sort((a,b)=>dd(a[0])-dd(b[0]));
+ const z=l=>{const t=Math.round(n360(l)*60)%21600,si=Math.floor(t/1800),r=t-si*1800;return `${Math.floor(r/60)}°${String(r%60).padStart(2,'0')}′ ${SIGNS[si]}`};
+ return `${z(P[0][0])} (${P[0][1]}) to ${z(P[P.length-1][0])} (${P[P.length-1][1]})`}catch(x){return ''}}
 function srDsoCard(e,v){const M=MESS[e.mn-1]||[],[m,alt,ngc,kind,ra,de,mag]=M,cr=(window.EA_PLN_DSOPIC||{})[e.mn],w=srWhere(v),el=$('info');ISEL=null;
  const c0=window.plnConAt?window.plnConAt(ra,de):'',con=c0?iCN(c0):'',row=(a,b)=>b?`<dt>${iEsc(a)}</dt><dd>${iEsc(b)}</dd>`:'';
  el.innerHTML=`<div class="ih"><b>${iEsc(alt?m+' '+alt:m)}</b><span>${iEsc(kind||'')}</span><button class="x" id="infox" aria-label="Close information">×</button></div>`+
-  (cr?`<img class="ipic dso" src="dso/m${e.mn}.jpg" alt="${iEsc(m)}, photographed by Hubble" onerror="this.remove();var c=document.getElementById('dsocr');if(c)c.remove()">`:'')+
-  `<dl>${row('Catalog',ngc)}${row('Constellation',con)}${row('Magnitude',mag!=null?String(mag):'')}${row('RA, Dec',`${iHMS(ra)} · ${iDMS(de,1)}`)}${row('Where',w.alt<0?`Below the horizon, ${Math.abs(Math.round(w.alt))}° down toward the ${DIR8[Math.round(w.az/45)%8]}`:w.txt[0].toUpperCase()+w.txt.slice(1))}</dl>`+
-  (cr?`<p class="jcred" id="dsocr">Photo: Hubble · ${iEsc(cr)}</p>`:'');
+  (cr?`<img class="ipic dso" src="dso/m${e.mn}.jpg" alt="${iEsc(m)}, photographed ${/^From Earth/.test(cr)?'from Earth':'by Hubble'}" onerror="this.remove();var c=document.getElementById('dsocr');if(c)c.remove()">`:'')+
+  `<dl>${row('Catalog',ngc)}${e.mn===45?row('Zodiac Range',srPleiSpan()):''}${row('Constellation',con)}${row('Magnitude',mag!=null?String(mag):'')}${row('RA, Dec',`${iHMS(ra)} · ${iDMS(de,1)}`)}${row('Where',w.alt<0?`Below the horizon, ${Math.abs(Math.round(w.alt))}° down toward the ${DIR8[Math.round(w.az/45)%8]}`:w.txt[0].toUpperCase()+w.txt.slice(1))}</dl>`+
+  (cr?`<p class="jcred" id="dsocr">Photo: ${/^From Earth/.test(cr)?'':'Hubble · '}${iEsc(cr)}</p>`:'');
  el.hidden=false;infoPlace();$('infox').onclick=infoClose}
 {const st=document.createElement('style');st.textContent='#info img.ipic.dso{display:block;width:100%;max-height:120px;object-fit:cover;border-radius:8px;margin:4px 0 6px}';document.head.appendChild(st)}
 function srGo(e){closeSheets();if(!K){say('The sky is still loading. Try again in a moment.',3000);return}
@@ -5386,7 +5393,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='c5ebb32da6';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='c9aa9d7b05';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
