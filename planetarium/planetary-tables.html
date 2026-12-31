@@ -5225,7 +5225,7 @@ function plnZodSegs(K){const P=plnS();
  const z=P.zod==='sid'?plnAyan(P.ayan,K.jd):0;return Array.from({length:12},(_,s)=>[s*30+z,s*30+30+z,s,null])}
 /* sign colors: element by sign, Fixed darkest, Cardinal medium, Mutable lightest (COLOR RULE); Painter can change them later */
 /* SKY SIGN GLYPHS: Light weight (stroke 3) in champagne #ddd1ad, like the node gates (Gemini, Dec 30 "Light/Champagne"; was stroke 9 in element colors) */
-const plnAg=(i,x,y,sz)=>agSvg(i,x,y,sz,'#ddd1ad',1.5);   /* lighter outline 1.5, was 3 (Gemini, Dec 31: too puffy) */
+const plnAg=(i,x,y,sz)=>agSvg(i,x,y,sz,'#ddd1ad',3);
 const plnSignCol=s=>s<0?PLN_CFG.ophCol:PLN_CFG.zodCols[s%4][[0,1,2][s%3]];
 /* subdivisions on the band: Decans (Chaldean faces), Egyptian Bounds, Nakshatras (sidereal), Arabic Lunar Mansions (tropical) */
 const PLN_CHALD=['Mars','Sun','Venus','Mercury','Moon','Saturn','Jupiter'];
