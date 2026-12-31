@@ -5758,6 +5758,8 @@ function plnLemn(K,P){const ak=window.EA_PLN_LEMNK&&EA_PLN_LEMNK();if(ak==='Sun'
  PLN_LEMC={key,v};return v}
 /* for the Lemniscates menu (plnlemn.js): the Lemniscate now drawn, and a jump to one of its days */
 window.EA_PLN_LEMNR=()=>{const v=PLN_LEMC.v;return v&&v.k===window.EA_PLN_LEMNK()?v.r:null};
+window.EA_PLN_SNAP=()=>{const P=plnS(),pl=plnPlace(),sel=P.sel&&typeof P.sel.k==='string'?P.sel.k:'';return {ms:S.tm.active?S.tm.time:Date.now(),place:{label:pl.label,lat:pl.lat,lon:pl.lon,tz:pl.tz||'UTC'},view:P.view||'ground',az:P.az,alt:P.alt,fov:P.fov,sel,chart:P.chart&&P.chart.name||''}};   /* STAR LOG (Gemini, Dec 31): what a log entry keeps, and the way back to it */
+window.EA_PLN_UNSNAP=o=>{if(!o)return;const P=plnS();setPlay(false);if(o.place)P.loc=Object.assign({},o.place);const gnd=(o.view||'ground')==='ground';if(!gnd)P.view=o.view;window.EA_PLN_GOMS(o.ms,gnd?{az:o.az,alt:o.alt,fov:o.fov}:null)};
 window.EA_PLN_GOMS=(ms,look,quiet)=>{const L=S.layers,P=plnS();if(P.chart&&window.EA_PLN.thaw)window.EA_PLN.thaw();   /* from a cast chart, a jump (a Four Rs time, a table row) moves that chart's sky in time like the step buttons: same place, named "Natal + 4h 40m" (Gemini, Dec 30) */
  else if(Object.keys(L).some(k=>k!=='trn'&&L[k])){for(const k in L)L[k]=false;L.trn=true}S.tm.active=true;S.tm.time=ms;S.tm.msg='';
  if(look){P.view='ground';for(const k of ['az','alt','fov'])if(look[k]!=null)P[k]=look[k]}if(!quiet)try{save();persistLast()}catch(e){}renderAll()};   /* quiet: Animate's dawn-by-dawn steps skip saving each one */
@@ -15954,7 +15956,7 @@ function plsMatch(C){const k=L=>PLANETS.filter(x=>L.includes(x)).join();return p
 const useAdd=(k,v)=>{if(!v)return;const o=qLS(k,{});o[v]=(o[v]||0)+1;qLSet(k,o)},useTop=k=>{const o=qLS(k,{}),L=Object.keys(o).filter(x=>o[x]>=2);return L.length>=2?L.sort((a,b)=>o[b]-o[a]).slice(0,4):[]};
 const qSW=()=>{paintFix();return S.paint.sw=S.paint.sw||{}},qSimple=()=>S.ws==='simple';
 function qmDef(id){const sec=t=>({k:'sec',t}),it=(t,a,ck)=>({t,a,ck}),W=(S.paint&&S.paint.sw)||{},th=W.theme||(window.EALook&&EALook.wheelOpts().theme)||'light';   /* the theme the wheel actually uses */
- if(id==='root'&&S.gv==='sky'&&window.EA_PLN)return {t:'Sky And Chart',L:[{t:'House System',sub:'hs'},{t:'Zodiac',sub:'zod'},{t:'Displayed Planets',sub:'pl',sub2:'pre'},{t:'Aspects',sub:'asp'},sec(''),it('Quick Info (Option+I)','plnhov:',!!(S.pln&&S.pln.hover)),it('Measure The Sky (Cmd+A)','plnmeas:',!!(S.pln&&S.pln.meas)),it('Selection Ring','plnselr:',!!(S.pln&&S.pln.selRing===true)),{t:'Pointer Coordinates',sub:'plnpc'},{t:'Pointer',sub:'plncur'},{t:'Distance',sub:'plnunits'},sec(''),{t:'Circles',sub:'plncirc'},{t:'Grids',sub:'plngrid'},sec(''),...(window.EA_PLN_START?[{t:'Start Up',sub:'plnstart'}]:[]),it('Credits And Thanks','plncred:'),it('Wipe the Slate','open:wipe')]};   /* Wipe the Slate last, as in Main (Gemini, Dec 30) */
+ if(id==='root'&&S.gv==='sky'&&window.EA_PLN)return {t:'Sky And Chart',L:[{t:'House System',sub:'hs'},{t:'Zodiac',sub:'zod'},{t:'Displayed Planets',sub:'pl',sub2:'pre'},{t:'Aspects',sub:'asp'},sec(''),it('Quick Info (Option+I)','plnhov:',!!(S.pln&&S.pln.hover)),it('Measure The Sky (Cmd+A)','plnmeas:',!!(S.pln&&S.pln.meas)),it('Selection Ring','plnselr:',!!(S.pln&&S.pln.selRing===true)),{t:'Pointer Coordinates',sub:'plnpc'},{t:'Pointer',sub:'plncur'},{t:'Distance',sub:'plnunits'},sec(''),{t:'Circles',sub:'plncirc'},{t:'Grids',sub:'plngrid'},sec(''),...(window.EA_PLN_START?[{t:'Start Up',sub:'plnstart'}]:[]),...(window.EA_PLN_LOG?[it('Add To Star Log','plnlog:')]:[]),it('Credits And Thanks','plncred:'),it('Wipe the Slate','open:wipe')]};   /* Wipe the Slate last, as in Main (Gemini, Dec 30) */
  if(id==='plnunits'&&S.pln){const u=S.pln.units==='km'?'km':'mi';return {t:'Distance',L:[it('Miles','plnunits:mi',u==='mi'),it('Kilometers','plnunits:km',u==='km')]}}   /* info card distances (Gemini, Dec 30: Miles by default) */
  if((id==='plncirc'||id==='plngrid')&&S.pln){const L=id==='plncirc'?[['ecl','Ecliptic'],['eq','Celestial Equator'],['mer','Meridian'],['hor','Horizon'],['pv','Prime Vertical'],['geq','Galactic Equator']]:[['grid','Azimuthal Grid'],['egrid','Equatorial Grid'],['lgrid','Ecliptic Grid'],['ggrid','Galactic Grid']];return {t:id==='plncirc'?'Circles':'Grids',L:L.map(([k,n])=>Object.assign(it(n,'plntg:'+k,!!S.pln[k]),{col:k})).concat(id==='plngrid'?(()=>{const g=S.pln.glab||(S.pln.gnolab?'off':'zoom');return [sec('Grid Labels'),it('Labels On','plnglab:on',g==='on'),it('Labels On Zoom','plnglab:zoom',g==='zoom'),it('Labels Off','plnglab:off',g==='off')]})():[])   /* Gemini, Dec 30: On Zoom labels from the 5 degree lines in (field under 100) */}}   /* Circles and Grids, each with its color tile (Gemini, Dec 29) */
  if(id==='plncur'&&window.EA_PLN_MENU){const M=EA_PLN_MENU();return {t:'Pointer',L:M.cur.map(([k,n])=>it(n,'plncur:'+k,M.cv===k))}}
@@ -16044,7 +16046,7 @@ function qmAct(a){const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i
  else if(k==='hs'){if(v)S.wd.hsys=v;else delete S.wd.hsys;delete S.wd.natural;useAdd('ea-hsuse',v||'placidus');if(S.gv==='sky'&&S.pln){S.pln.hs=true;if(S.pln.znat)S.pln.hsysNat=v||'placidus'}}   /* in the Observatory, choosing a system shows the sky's houses (Dec 29) */
  else if((k==='plncur'||k==='plnpc'||k==='plnmeas')&&window.EA_PLN_MENUSET){EA_PLN_MENUSET(k==='plncur'?'cur':k==='plnpc'?'pc':'meas',v)}
  else if(k==='plnst'&&window.EA_PLN_STARTSET){const q=String(v).split('=');EA_PLN_STARTSET(q[0],q[1])}
- else if(k==='plnselr'){if(S.pln)S.pln.selRing=S.pln.selRing!==true}else if(k==='plntg'){if(S.pln)S.pln[v]=!S.pln[v]}else if(k==='plnglab'){if(S.pln){S.pln.glab=v;S.pln.gnolab=v==='off'}}else if(k==='plnhov'){if(S.pln)S.pln.hover=!S.pln.hover}else if(k==='plncred'){const x=document.createElement('button');x.dataset.act='plncredits';x.dataset.id='';x.hidden=true;document.body.appendChild(x);x.click();x.remove()}   /* Credits in the right-click menu, easier to find (Gemini, Dec 30) */else if(k==='plnunits'){if(S.pln){S.pln.units=v;if(window.EA_PLN_INFOKEY)EA_PLN_INFOKEY()}}   /* right-click > Hover Info, Observatory (Gemini, Dec 29) */
+ else if(k==='plnselr'){if(S.pln)S.pln.selRing=S.pln.selRing!==true}else if(k==='plntg'){if(S.pln)S.pln[v]=!S.pln[v]}else if(k==='plnglab'){if(S.pln){S.pln.glab=v;S.pln.gnolab=v==='off'}}else if(k==='plnhov'){if(S.pln)S.pln.hover=!S.pln.hover}else if(k==='plnlog'){setTimeout(()=>window.EA_PLN_LOG&&window.EA_PLN_LOG.add(),0)}else if(k==='plncred'){const x=document.createElement('button');x.dataset.act='plncredits';x.dataset.id='';x.hidden=true;document.body.appendChild(x);x.click();x.remove()}   /* Credits in the right-click menu, easier to find (Gemini, Dec 30) */else if(k==='plnunits'){if(S.pln){S.pln.units=v;if(window.EA_PLN_INFOKEY)EA_PLN_INFOKEY()}}   /* right-click > Hover Info, Observatory (Gemini, Dec 29) */
  else if(k==='ctr'){if(v==='topo'||v==='helio')S.wd.ctr=v;else delete S.wd.ctr;ctrKey()}
  else if(k==='zod'){if(v==='drac'||(window.EAAyan&&EAAyan.isSidereal(v)))S.wd.zod=v;else delete S.wd.zod;useAdd('ea-zuse',v);if(window.EA_PLN_ZOD)EA_PLN_ZOD(v)}
  else if(k==='dnode'){if(v==='mean')S.wd.dnode='mean';else delete S.wd.dnode}
@@ -18347,7 +18349,7 @@ const B={
  solar:{ic:'solar',nm:'Space: Solar System',act:'plnsolar'},   /* Gemini, Dec 19 2026: the Sun-centered Solar System, on the sky's moment */   /* Gemini, Dec 18: bring Stargazer into the Planetarium; same icon as Sky Phone (two stargazers), called Stargazer everywhere */
  agrid:{ic:'agrid',nm:'Aspect Grid',fn:'EA_PLN_GRID',on:'EA_PLN_GRIDON'},
  lemn:{ic:'lemn',nm:'Lemniscates',fn:'EA_PLN_LEMNUI',on:'EA_PLN_LEMNON'},
- tours:{ic:'tours',nm:'Tours And Tools',opts:[],on:'EA_PLN_LEMNON',menu:[['Tours',[['xact','archopen','ArcheoAstronomy','Sacred sites aligned with the sky, on a globe'],['xact','plnfam','Occultation Families','The Moon\'s families of stars, with the Tour that travels with her'],['trip','','Star Trip','Fly out to Sirius, Aldebaran, Polaris, Betelgeuse, or Deneb (opens Space)']]],['Specialty Tools',[['fn','EA_PLN_LEMNUI','Lemniscates','Venus and Mercury at dawn and dusk, Planetary Tables, and Analemmas (Hold L)'],['soon','','BiWheel','Two charts at once. Coming in an upgrade']]]]},   /* one button for tours and specialty tools, to save room in the column (Gemini, Dec 30 6:43 PM) */   /* Gemini, Dec 20 12:20 PM: a Lemniscates menu (plnlemn.js) */   /* Gemini, Dec 19: opens the Aspect Grid window; lifted aspects glow in the sky */
+ tours:{ic:'tours',nm:'Tours And Tools',opts:[],on:'EA_PLN_LEMNON',menu:[['Tours',[['xact','archopen','ArcheoAstronomy','Sacred sites aligned with the sky, on a globe'],['xact','plnfam','Occultation Families','The Moon\'s families of stars, with the Tour that travels with her'],['trip','','Star Trip','Fly out to Sirius, Aldebaran, Polaris, Betelgeuse, or Deneb (opens Space)']]],['Specialty Tools',[['fn','EA_PLN_LEMNUI','Lemniscates','Venus and Mercury at dawn and dusk, Planetary Tables, and Analemmas (Hold L)'],['fn','EA_PLN_LOGUI','Star Log','Your notes on what you find, each one a way back to that sky'],['soon','','BiWheel','Two charts at once. Coming in an upgrade']]]]},   /* one button for tours and specialty tools, to save room in the column (Gemini, Dec 30 6:43 PM) */   /* Gemini, Dec 20 12:20 PM: a Lemniscates menu (plnlemn.js) */   /* Gemini, Dec 19: opens the Aspect Grid window; lifted aspects glow in the sky */
  moon:{ic:'moon',nm:'Moon App',act:'moonapp'},
  stencil:{ic:'stencil',nm:'Sky Stencil',act:'skystencil'},
  fn:{ic:'compass',nm:'Facing North',act:'plnfn',south:1},
@@ -19306,6 +19308,84 @@ addEventListener('message',e=>{const m=e.data;if(!m||m.pt!=='go'||!isFinite(m.ms
   window.EA_PLN_GOMS(at,Object.assign(lk,{az,alt:0}));paint()},200);
  face(0)});
 window.EA_PLN_LEMNUI=open;window.EA_PLN_LEMNON=()=>!!box||!!val('lemn');window.EA_PLN_LEMNPAINT=()=>{if(box&&!A.on)paint()};
+})();
+</script><script>/* STAR LOG (Gemini, Dec 31 2026): a stargazer's notebook in the Observatory. Each entry keeps the sky it was written under
+   (date, time, place, view, and the selected body) with a title and notes, so a click on an entry returns to that sky.
+   Opens from Tours And Tools > Specialty Tools > Star Log; right-click the sky > Add To Star Log starts a new entry.
+   Saved in this browser (localStorage pln-starlog); Export = readable text file; Back Up / Restore = JSON file the log loads again (Gemini). Window place: pln-starlog-pos. */
+(function(){if(!document.documentElement.classList.contains('plnapp')&&!/planetarium-app/.test(location.pathname))return;
+ const K='pln-starlog',KP='pln-starlog-pos';let L=[],ed=null,pos={x:null,y:90,w:360,h:460};
+ try{L=JSON.parse(localStorage.getItem(K)||'[]')||[]}catch(e){L=[]}try{Object.assign(pos,JSON.parse(localStorage.getItem(KP)||'{}'))}catch(e){}
+ const save=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}},saveP=()=>{try{localStorage.setItem(KP,JSON.stringify(pos))}catch(e){}};
+ const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+ const css=document.createElement('style');css.textContent=`
+#pln-log{position:fixed;z-index:8600;display:flex;flex-direction:column;min-width:280px;min-height:240px;background:rgba(12,16,26,.94);border:1px solid #9aa3b5;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.6);color:#e6e9ef;font:13px Inter,system-ui,sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#pln-log[hidden]{display:none}
+#pln-log .lg-t{display:flex;align-items:center;gap:8px;padding:9px 10px 7px 14px;cursor:grab;user-select:none;border-bottom:1px solid rgba(154,163,181,.35)}
+#pln-log .lg-t b{flex:1;font-weight:600;letter-spacing:.04em;color:#dfe4ee}
+#pln-log button{font:600 12px Inter,system-ui,sans-serif;color:#e6e9ef;background:#1b2130;border:1px solid #4a5468;border-radius:14px;padding:4px 11px;cursor:pointer}
+#pln-log button:hover,#pln-log button:focus-visible{border-color:#cfd6e4;outline:none}
+#pln-log .lg-x{width:26px;height:26px;padding:0;border-radius:50%;font-size:16px;line-height:22px}
+#pln-log .lg-b{flex:1;overflow:auto;padding:8px 10px 10px}
+#pln-log .lg-e{border:1px solid rgba(154,163,181,.3);border-radius:9px;padding:8px 10px;margin:0 0 8px;cursor:pointer;background:rgba(255,255,255,.02)}
+#pln-log .lg-e:hover,#pln-log .lg-e:focus-visible{border-color:#cfd6e4;outline:none;background:rgba(255,255,255,.05)}
+#pln-log .lg-e h5{margin:0 0 3px;font-size:13px;font-weight:600;color:#f1f3f7}
+#pln-log .lg-m{font-size:11px;opacity:.72;line-height:1.4}
+#pln-log .lg-n{margin-top:5px;white-space:pre-wrap;line-height:1.4;font-size:12px;opacity:.92}
+#pln-log .lg-a{display:flex;gap:6px;margin-top:7px}#pln-log .lg-a button{padding:2px 9px;font-size:11px}
+#pln-log .lg-0{opacity:.7;line-height:1.5;padding:14px 4px}
+#pln-log label{display:block;font-size:11px;opacity:.75;margin:8px 0 3px}
+#pln-log input,#pln-log textarea{width:100%;box-sizing:border-box;font:13px Inter,system-ui,sans-serif;color:#e6e9ef;background:#151a26;border:1px solid #4a5468;border-radius:7px;padding:6px 8px}
+#pln-log textarea{min-height:130px;resize:vertical;line-height:1.4}
+#pln-log input:focus,#pln-log textarea:focus{border-color:#cfd6e4;outline:none}
+#pln-log .lg-f{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+#pln-log .lg-g{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize}
+#pln-log .lg-g::before{content:'';position:absolute;right:4px;bottom:4px;width:8px;height:8px;border-right:2px solid #9aa3b5;border-bottom:2px solid #9aa3b5}
+html.plnapp-void #pln-log,html.ea-void #pln-log{display:none}`;
+ document.head.appendChild(css);
+ const W=document.createElement('div');W.id='pln-log';W.hidden=true;W.setAttribute('role','dialog');W.setAttribute('aria-label','Star Log');
+ W.innerHTML='<div class="lg-t"><b>Star Log</b><button type="button" data-lg="new">New Entry</button><button type="button" class="lg-x" data-lg="x" aria-label="Close Star Log">×</button></div><div class="lg-b"></div><div class="lg-g" aria-hidden="true"></div>';
+ document.body.appendChild(W);const B=W.querySelector('.lg-b');
+ function place(){const vw=innerWidth,vh=innerHeight;pos.w=Math.max(280,Math.min(pos.w,vw-16));pos.h=Math.max(240,Math.min(pos.h,vh-16));
+  if(pos.x==null)pos.x=vw-pos.w-24;pos.x=Math.max(8,Math.min(pos.x,vw-pos.w-8));pos.y=Math.max(8,Math.min(pos.y,vh-pos.h-8));
+  Object.assign(W.style,{left:pos.x+'px',top:pos.y+'px',width:pos.w+'px',height:pos.h+'px'})}
+ function when(o){const tz=o.place&&o.place.tz||undefined;let d;try{d=new Date(o.ms).toLocaleString('en-US',{timeZone:tz,weekday:'short',year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){d=new Date(o.ms).toLocaleString('en-US')}return d}
+ function facing(o){if(o.view&&o.view!=='ground')return o.view==='space'?'Space view':'';if(o.az==null)return '';const dirs=['North','North Northeast','Northeast','East Northeast','East','East Southeast','Southeast','South Southeast','South','South Southwest','Southwest','West Southwest','West','West Northwest','Northwest','North Northwest'];
+  const a=((o.az%360)+360)%360;return 'Facing '+dirs[Math.round(a/22.5)%16]+(o.alt!=null?', '+Math.round(o.alt)+'° up':'')}
+ function meta(o){return [when(o),o.place&&o.place.label,facing(o),o.sel?'Selected: '+o.sel:'',o.chart?'Chart: '+o.chart:''].filter(Boolean).map(esc).join('<br>')}
+ function list(){ed=null;
+  if(!L.length){B.innerHTML='<div class="lg-0">Your Star Log is empty.<br><br>Press <b>New Entry</b> to write about what you see. Each entry keeps this sky: the date, time, place, and where you are facing. Click an entry later to return to it.<br><br>You can also right-click the sky and choose <b>Add To Star Log</b>.</div>'+foot();return}
+  B.innerHTML=L.slice().sort((a,b)=>b.made-a.made).map(o=>`<div class="lg-e" tabindex="0" role="button" data-id="${o.id}" title="Return to this sky"><h5>${esc(o.title||'Untitled')}</h5><div class="lg-m">${meta(o)}</div>${o.note?`<div class="lg-n">${esc(o.note)}</div>`:''}<div class="lg-a"><button type="button" data-lg="go" data-id="${o.id}">Return To This Sky</button><button type="button" data-lg="edit" data-id="${o.id}">Edit</button><button type="button" data-lg="del" data-id="${o.id}">Delete</button></div></div>`).join('')
+   +foot()}
+ const foot=()=>'<div class="lg-f"><button type="button" data-lg="exp" title="Save every entry as a text file you can read">Export</button><button type="button" data-lg="bak" title="Save a file the Star Log can load again, on this or another computer">Back Up</button><button type="button" data-lg="res" title="Load entries from a Back Up file">Restore</button></div><small style="display:block;opacity:.6;font-size:11px;margin-top:8px;line-height:1.35">Your Star Log is kept in this browser on this computer. Back Up now and then to keep it safe.</small>';
+ function form(o){ed=o;B.innerHTML=`<div class="lg-m">${meta(o)}</div><label for="lg-ti">Title</label><input id="lg-ti" maxlength="120" value="${esc(o.title)}" placeholder="What did you find?"><label for="lg-no">Notes</label><textarea id="lg-no" placeholder="What you saw, how it felt, what to look for next time">${esc(o.note)}</textarea><div class="lg-f"><button type="button" data-lg="cancel">Cancel</button><button type="button" data-lg="save">Save Entry</button></div>`;
+  setTimeout(()=>{const t=B.querySelector('#lg-ti');if(t)t.focus()},0)}
+ function open(){W.hidden=false;place();if(!ed)list()}
+ function add(){const s=window.EA_PLN_SNAP?window.EA_PLN_SNAP():{ms:Date.now()};open();form(Object.assign({id:'',title:'',note:''},s))}
+ function commit(){if(!ed)return;const t=B.querySelector('#lg-ti'),n=B.querySelector('#lg-no');ed.title=t.value.trim();ed.note=n.value.trim();
+  if(ed.id){const i=L.findIndex(x=>x.id===ed.id);if(i>=0)L[i]=ed}else{ed.id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);ed.made=Date.now();L.push(ed)}save();list()}
+ function exp(){const rows=L.slice().sort((a,b)=>a.ms-b.ms).map(o=>`${o.title||'Untitled'}\n${[when(o),o.place&&o.place.label,facing(o),o.sel?'Selected: '+o.sel:'',o.chart?'Chart: '+o.chart:''].filter(Boolean).join('\n')}\n\n${o.note||''}\n`).join('\n----------\n\n');
+  dl(new Blob(['Star Log\n\n'+rows],{type:'text/plain'}),'Star Log.txt')}
+ function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+ function bak(){const d=new Date(),n=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');dl(new Blob([JSON.stringify({starlog:1,entries:L},null,1)],{type:'application/json'}),'Star Log Backup '+n+'.json')}
+ function res(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{let n=0;try{const j=JSON.parse(r.result),E=Array.isArray(j)?j:j.entries;if(!Array.isArray(E))throw 0;
+   for(const o of E){if(!o||typeof o.ms!=='number')continue;if(!o.id)o.id='e'+Math.random().toString(36).slice(2,10);if(L.some(x=>x.id===o.id))continue;if(!o.made)o.made=o.ms;L.push(o);n++}save();list();note(n?'Restored '+n+(n===1?' entry':' entries'):'Those entries are already in your Star Log')}catch(e){note('That file is not a Star Log Back Up')}};r.readAsText(f.files[0])};f.click()}
+ function note(m){if(window.EA_PLN_NOTE)window.EA_PLN_NOTE(m)}
+ function go(id){const o=L.find(x=>x.id===id);if(o&&window.EA_PLN_UNSNAP)window.EA_PLN_UNSNAP(o)}
+ W.addEventListener('click',e=>{const b=e.target.closest('[data-lg]'),c=e.target.closest('.lg-e');
+  if(b){const k=b.dataset.lg,id=b.dataset.id;e.stopPropagation();
+   if(k==='x'){W.hidden=true}else if(k==='new')add();else if(k==='save')commit();else if(k==='cancel')list();else if(k==='exp')exp();else if(k==='bak')bak();else if(k==='res')res();else if(k==='go')go(id);
+   else if(k==='edit'){const o=L.find(x=>x.id===id);if(o)form(Object.assign({},o))}
+   else if(k==='del'){if(b.dataset.sure){L=L.filter(x=>x.id!==id);save();list()}else{b.dataset.sure='1';b.textContent='Delete For Good?'}}return}
+  if(c&&!ed)go(c.dataset.id)});
+ W.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){if(ed)list();else W.hidden=true}else if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('lg-e'))go(e.target.dataset.id);else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&ed)commit()});
+ ['keyup','keypress'].forEach(t=>W.addEventListener(t,e=>e.stopPropagation()));W.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
+ function drag(e,rs){if(e.button!==0)return;e.preventDefault();const x0=e.clientX,y0=e.clientY,p0=Object.assign({},pos);
+  const mv=ev=>{if(rs){pos.w=p0.w+ev.clientX-x0;pos.h=p0.h+ev.clientY-y0}else{pos.x=p0.x+ev.clientX-x0;pos.y=p0.y+ev.clientY-y0}place()},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);saveP()};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up)}
+ W.querySelector('.lg-t').addEventListener('pointerdown',e=>{if(!e.target.closest('button'))drag(e,false)});W.querySelector('.lg-g').addEventListener('pointerdown',e=>drag(e,true));
+ addEventListener('resize',()=>{if(!W.hidden)place()});
+ window.EA_PLN_LOG={open,add,list:()=>L.slice()};window.EA_PLN_LOGUI=()=>{if(W.hidden)open();else W.hidden=true};
 })();
 </script><script>/* INSTALL THIS APP (Gemini, Dec 20 2026: "I'm worried we'll be doing a lot of tech support when we start selling").
    One shared helper for every Earthstrology web app (Observatory, Sky Phone, ...): a button opens a small window that
