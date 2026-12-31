@@ -20,6 +20,7 @@
        cusps.hideAS / cusps.hideMC  leave out that angle: no axis, arrow or aspects to it (the house cusps stay) (Gemini, Dec 1)
        cuspRing false drops the house cusp ring (it is dropped by itself for Whole Sign, Natural Zodiac and other houses on 0° of each sign: cusps.even)
        signBold 0 (default) | px: extra thickness for sign glyphs
+       houseColor / houseOpacity: color and opacity (0..1) of the house cusp lines (not the axes)
        aspectAngles false leaves AS and MC out of the aspects
        earth    false (default) | 'small' | 'large': an Earth over the center of the aspect circle; earthSVG(r) draws it (centered at 0,0, radius r), else a plain blue disc
        pictures p => [{a,b,c,color}]  midpoint pictures, drawn instead of aspects (Symmetry)
@@ -223,7 +224,8 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
   for(let i=1;i<=12;i++){const g=Math.min(n360(cu[i%12+1]-cu[i]),n360(cu[i]-cu[(i+10)%12+1]));const ft=(g-3)/(2*ext);if(ft<1&&opts.cuspDropMin){NOMIN[i]=1;CFIT[i]=Math.max(.5,Math.min(1,(g-3)/(2*ext*.62)))}else CFIT[i]=Math.max(.5,Math.min(1,ft))}   /* opts.cuspDropMin (Gemini, Dec 20): a crowded cusp drops its arc minutes (degree rounded) and keeps its size */const one=Math.min(...Object.values(CFIT));for(const k in CFIT)CFIT[k]=one}   /* ONE SIZE (Gemini, Dec 20): when close cusps need smaller labels, every cusp label on the chart takes that same size */
  if(cu){for(let i=1;i<=12;i++){const ax=(i===1||i===4||i===7||i===10)?(angles&&!cu.even&&!((i===1||i===7)&&cu.hideAS)&&!((i===4||i===10)&&cu.hideMC))||onAx(cu[i]):false,a=xy(cu[i],RP),b=xy(cu[i],RI),a0=xy(cu[i],R1);
    const lx=ax||opts.cuspsLikeAxes;   /* opts.cuspsLikeAxes (Simple, Gemini Dec 9): every house cusp drawn like the angles */
-   CUSPL[i]={a,b,ax,st:`stroke="${lx?T.axis:T.line}" stroke-width="${ax?AXW:lx?.5:.7}"`};h+=`\u0001C${i}\u0001<line x1="${f(a0[0])}" y1="${f(a0[1])}" x2="${f(a[0])}" y2="${f(a[1])}" stroke="${lx?T.axis:T.line}" stroke-width="${ax?AXW:lx?.5:.7}" opacity=".35"/>`;
+   const hc=ax?(lx?T.axis:T.line):(opts.houseColor||(lx?T.axis:T.line)),ho=ax?1:(opts.houseOpacity??1);   /* House Color and House Opacity (Gemini, Dec 31, global, from the Observatory): the house cusps only; the AS-DS and MC-IC axes keep their own look */
+   CUSPL[i]={a,b,ax,st:`stroke="${hc}" stroke-width="${ax?AXW:lx?.5:.7}"${ho!==1?` opacity="${ho}"`:''}`};h+=`\u0001C${i}\u0001<line x1="${f(a0[0])}" y1="${f(a0[1])}" x2="${f(a[0])}" y2="${f(a[1])}" stroke="${hc}" stroke-width="${ax?AXW:lx?.5:.7}" opacity="${(.35*ho).toFixed(3)}"/>`;
    /* cusp labels (Gemini, Nov 23: "Always deg on left, minutes on right"): Degree, Sign, Minutes read left to right on every cusp, as in
        AstroGold, whichever way the wheel turns (Facing North too). The 1st and 7th cusps (AS and DS) stack degree above, minutes below
        ("1st and 7th... degrees above, minutes below") */
@@ -436,7 +438,7 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
      raw=r=>{if(!x.bk)return xy(x.d,r);const p0=xy(x.bk.c,r-x.bk.sh);return [p0[0]+x.bk.v[0]*x.bk.o,p0[1]+x.bk.v[1]*x.bk.o]};
     if(DO)SD=rc-R.g;   /* degree only: the degree rides just under its glyph, so no lift is needed; no pointer lines to the ticks either (Gemini, Nov 24: degree and order make it obvious) */
     g=raw(rc);if(opts.latDots&&DO){const tr=Math.min(SKO-2,TRR),d=xy(x.l,tr),bc=String(c).startsWith('url')?T.gold:c;lift+=TBALL(x.k,ri||0,d,T.gold,`${x.k}: true place among the stars`)||(`<circle cx="${f(d[0])}" cy="${f(d[1])}" r="5.2" fill="${bc}" opacity=".22"/><circle cx="${f(d[0])}" cy="${f(d[1])}" r="3.4" fill="${bc}" opacity=".35"/><circle cx="${f(d[0])}" cy="${f(d[1])}" r="2.2" fill="${bc}"><title>${x.k}: true place among the stars</title></circle>`)}   /* Latitude balls (Gemini, Nov 24, mockup): a glowing ball at the true place among the stars, the glyph just inside it, no pointer lines */
-    if(x.k==='Pluto'&&rc===rr&&!opts.latDots&&opts.plutoAnchor!==false)g=[g[0],g[1]+gs*.28];   /* Pluto's circle (the top of the glyph) marks the true spot (Gemini, Nov 24) */if(!DO&&rc-gs*.6-top>2){const a=raw(rc-gs*.6),b=raw(top);lift=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${c}" stroke-width=".6" stroke-dasharray="1.6 1.4" opacity=".7"/>`}
+    if(x.k==='Pluto'&&rc===rr&&!opts.latDots&&opts.plutoAnchor!==false)g=[g[0],g[1]+gs*.28];   /* Pluto's circle (the top of the glyph) marks the true spot (Gemini, Nov 24) */if(!DO&&rc-gs*.6-top>2){const a=raw(rc-gs*.6),b=raw(top);lift=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${c}" stroke-width=".5" opacity=".4"/>`}   /* solid and faint, never dashed (Gemini, Dec 31, global, from the Observatory) */
     x._top=raw(rc+gs*.6);
     if(rr>hi+.5||rr<RH){const o=rr>hi?1:-1,t0=raw(rc+o*gs*.62),t1=raw(rc+o*gs*1.02),L=Math.hypot(t1[0]-t0[0],t1[1]-t0[1])||1,ux=(t1[0]-t0[0])/L,uy=(t1[1]-t0[1])/L,w=gs*.22;
      lift+=`<path d="M${f(t1[0])} ${f(t1[1])}L${f(t0[0]-uy*w)} ${f(t0[1]+ux*w)}L${f(t0[0]+uy*w)} ${f(t0[1]-ux*w)}Z" fill="${String(c).startsWith('url')?T.gold:c}" opacity=".9"><title>${x.k} is farther ${rr>hi?'north':'south'} of the ecliptic than the wheel shows</title></path>`}}
