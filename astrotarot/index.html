@@ -1010,7 +1010,7 @@ window.EAPopMem = window.EAPopMem || (function () {
   if(window.getSelection)getSelection().removeAllRanges();W.onClearChart(el.getAttribute('data-ea-clear-chart'))};
  addEventListener('dblclick',e=>{const el=e.target.closest&&e.target.closest('[data-ea-clear-chart]');if(!el||typeof W.onClearChart!=='function')return;fireClear(el,e)},true);
  addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const el=e.target.closest&&e.target.closest('[data-ea-clear-chart]');if(!el||typeof W.onClearChart!=='function'){lastTap=null;return}
-  const now=Date.now();if(lastTap&&lastTap.el===el&&now-lastTap.t<380){lastTap=null;fireClear(el,e)}else lastTap={el,t:now}},true);
+  const now=Date.now(),id=el.getAttribute('data-ea-clear-chart');if(lastTap&&lastTap.id===id&&now-lastTap.t<380){lastTap=null;fireClear(el,e)}else lastTap={id,t:now}},true);   /* by chart id, so a redraw between taps (a Time Machine button opening its window) still counts */
 })();
 </script>
 <script>window.AT_PLG={
@@ -5085,6 +5085,17 @@ function houseSystem(h,sys,sun,moon){if(!sys||sys==='placidus')return h;if(sys==
   n[4]=n360(n[10]+180);n[7]=n360(n[1]+180);n[5]=n360(n[11]+180);n[6]=n360(n[12]+180);n[8]=n360(n[2]+180);n[9]=n360(n[3]+180)}
  if(lab){n.angleLabels=true;n.realAS=asc;n.realMC=mc;n.asc=asc;n.mc=mc}if(sys==='whole')n.even=true;return n}
 window.AT_HOUSES={cuspsFor,houseSystem,HOUSE_SYS,meanNode};})();</script>
+<script>(function(){
+const iniWords=n=>String(n||'').replace(/\([^)]*\)/g,' ').trim().split(/[\s\-_]+/).filter(Boolean);
+function iniLab(n,step){const w=iniWords(n),L=w.filter(x=>!/^\d/.test(x)&&/\p{L}/u.test(x)).map(x=>x.replace(/[^\p{L}]/gu,'')),nums=w.filter(x=>/^\d/.test(x));if(!L.length)return nums.join(' ')||'?';
+ const a=1+Math.ceil(step/2),b=1+Math.floor(step/2),cut=(x,k)=>x.charAt(0).toUpperCase()+x.slice(1,k).toLowerCase();
+ const parts=L.length===1?[cut(L[0],1+step)]:L.map((x,i)=>i===0?cut(x,a):i===L.length-1?cut(x,b):cut(x,1));return parts.concat(nums).join(' ')}
+function initials(n){return iniLab(n,0)}
+function initialsList(ns){const key=n=>iniWords(n).join(' ').toLowerCase(),st=ns.map(()=>0);let out=ns.map(n=>iniLab(n,0));
+ for(let pass=0;pass<24;pass++){const g={};out.forEach((o,i)=>(g[o]=g[o]||[]).push(i));let moved=false;
+  Object.values(g).forEach(ix=>{if(ix.length<2||new Set(ix.map(i=>key(ns[i]))).size<2)return;ix.forEach(i=>{const nx=iniLab(ns[i],st[i]+1);st[i]++;if(nx!==out[i]){out[i]=nx;moved=true}})});if(!moved)break}
+ const seen={};return out.map(o=>{seen[o]=(seen[o]||0)+1;return seen[o]>1?o+' '+seen[o]:o})}
+window.EAInitials=initials;window.EAInitialsList=initialsList;})();</script>
 <script>/* AstroTarot SOLO (Gemini, Dec 4): the stand-alone and phone app. Without the Device around it, the ring casts its own
    charts: a Charts sheet (saved charts, Now, New Chart with Time Unknown and every GeoNames place), and the same
    'ea-chart' message the Device sends, so every spread reads the chart exactly as it does inside the Device.
@@ -5602,19 +5613,22 @@ window.AT_HOUSES={cuspsFor,houseSystem,HOUSE_SYS,meanNode};})();</script>
       + (p ? '<div class="mn-chw2" role="radiogroup" aria-label="Relationship chart">' + REL.map(([k, t, n]) => '<button type="button" role="radio" data-w2="' + k + '" aria-checked="' + (getW2() === k) + '"><b>' + t + '</b><small>' + esc(k === 'syn' ? p.name + '\u2019s chart around ' + curRec.name + '\u2019s' : n) + '</small></button>').join('') + '</div>' : '<p class="mn-chmsg">Choose the second person to see Synastry, Composite, and Davison.</p>')
       : '') + '<button type="button" class="mn-chrow" id="mn-relnew"><b>Someone New</b><small>Type in their birth data; saving is up to you</small></button>';
   }
+  /* PRIVACY (Gemini via Leo, Dec 30, global): Favorites and Recents show initials, not full names (Main's EAInitialsList, lifted
+     from src/app.js); Saved Charts and the chart title keep the full name. */
+  const ini = ns => window.EAInitialsList ? EAInitialsList(ns) : ns;
   function render(view) {
     const L = load(), last = getLast(), F = favs().filter(id => L.some(c => c.id === id)), saved = new Set(L.map(c => c.id));
     const Rx = recents().filter(r => !saved.has(r.id) && !L.some(c => sameRec(c, r))).slice(0, 6);
-    const line = c => '<div class="mn-chline"><button type="button" class="mn-chstar' + (F.includes(c.id) ? ' on' : '') + '" data-fav="' + esc(c.id) + '" aria-pressed="' + F.includes(c.id) + '" aria-label="Favorite ' + esc(c.name) + '">' + (F.includes(c.id) ? '★' : '☆') + '</button>'
-      + '<button type="button" class="mn-chrow' + (last === c.id ? ' on' : '') + '" data-ch="' + esc(c.id) + '"><b>' + esc(c.name) + '</b><small>' + esc(when(c)) + ' · ' + esc(c.place.label) + '</small></button>'
-      + '<button type="button" class="mn-chmini" data-edit="' + esc(c.id) + '" aria-label="Edit ' + esc(c.name) + '">Edit</button></div>';
+    const line = (c, nm = c.name) => '<div class="mn-chline"><button type="button" class="mn-chstar' + (F.includes(c.id) ? ' on' : '') + '" data-fav="' + esc(c.id) + '" aria-pressed="' + F.includes(c.id) + '" aria-label="Favorite ' + esc(nm) + '">' + (F.includes(c.id) ? '★' : '☆') + '</button>'
+      + '<button type="button" class="mn-chrow' + (last === c.id ? ' on' : '') + '" data-ch="' + esc(c.id) + '"><b>' + esc(nm) + '</b><small>' + esc(when(c)) + ' · ' + esc(c.place.label) + '</small></button>'
+      + '<button type="button" class="mn-chmini" data-edit="' + esc(c.id) + '" aria-label="Edit ' + esc(nm) + '">Edit</button></div>';
     if (view !== 'form') {
       sheet.innerHTML = '<div class="mn-chin"><button type="button" class="mn-x" id="mn-chx" aria-label="Close Charts">&times;</button><h2 id="mn-ch-h">Charts</h2>'
         + '<button type="button" class="mn-chrow' + (last === 'now' || !last ? ' on' : '') + '" data-ch="now"><b>Present</b><small>The sky right now</small></button>'
         + '<button type="button" class="mn-chrow' + (last === 'at' ? ' on' : '') + '" data-ch="at"><b>AstroTarot</b><small>The cards alone, no planets</small></button>'
-        + (F.length ? '<h3 class="mn-chcap">Favorites</h3>' : '') + L.filter(c => F.includes(c.id)).map(line).join('')
-        + (F.length && L.length > F.length ? '<h3 class="mn-chcap">Saved Charts</h3>' : '') + L.filter(c => !F.includes(c.id)).map(line).join('')
-        + (Rx.length ? '<h3 class="mn-chcap">Recents</h3>' + Rx.map((c, i) => '<button type="button" class="mn-chrow" data-rec="' + i + '"><b>' + esc(c.name) + '</b><small>' + esc(when(c)) + ' · ' + esc(c.place.label) + '</small></button>').join('') : '')
+        + (F.length ? '<h3 class="mn-chcap">Favorites</h3>' : '') + ((A, N) => A.map((c, i) => line(c, N[i])).join(''))(L.filter(c => F.includes(c.id)), ini(L.filter(c => F.includes(c.id)).map(c => c.name)))
+        + (F.length && L.length > F.length ? '<h3 class="mn-chcap">Saved Charts</h3>' : '') + L.filter(c => !F.includes(c.id)).map(c => line(c)).join('')
+        + (Rx.length ? '<h3 class="mn-chcap">Recents</h3>' + ((N) => Rx.map((c, i) => '<button type="button" class="mn-chrow" data-rec="' + i + '"><b>' + esc(N[i]) + '</b><small>' + esc(when(c)) + ' · ' + esc(c.place.label) + '</small></button>').join(''))(ini(Rx.map(c => c.name))) : '')
         + '<button type="button" class="mn-chnew" id="mn-chnew">New Chart</button>'
         + (curRec ? '<h3 class="mn-chcap">Add A Wheel To ' + esc(curRec.name) + '</h3><div class="mn-chw2" role="radiogroup" aria-label="Add a wheel">' + W2.map(([k, t, n]) => '<button type="button" role="radio" data-w2="' + k + '" aria-checked="' + (getW2() === k) + '"><b>' + t + '</b><small>' + n + '</small></button>').join('') + '</div>'
           + '<div class="mn-pang"' + (getW2() === 'pr' ? '' : ' hidden') + '><h3 class="mn-chcap">Progressed Angles <button type="button" class="mn-pai" data-pai="1" aria-label="About the progressed angle methods" aria-expanded="false">i</button></h3><div class="mn-chw2" role="radiogroup" aria-label="Progressed angles">' + PA.map(([k, n]) => '<button type="button" role="radio" data-pa="' + k + '" aria-checked="' + (getPA() === k) + '"><b>' + n + '</b>' + (k === 'sal' ? '<small>Default</small>' : '') + '</button>').join('') + '</div><div class="mn-painfo" hidden></div></div>' + relHtml() : '<p class="mn-chmsg">Open a saved chart to add a second wheel (Transits, Solar Return, Lunar Return, Progressions, or Solar Arc).</p>')
