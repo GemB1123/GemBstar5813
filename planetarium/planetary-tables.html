@@ -4875,7 +4875,7 @@ function plnGroundSVG(){{const P=plnS();if(!!P.zcirc!==PLN_ZL){PLN_ZL=!!P.zcirc;
    /* Gemini, Nov 11: each house line runs through its cusp's zodiac degree and the ecliptic poles (the In Mundo option was removed) */
    /* Gemini, Dec 15 1:33 PM: with a photo landscape the house lines stop at the horizon, as the Meridian does */
    {let pts=[];for(let b=-90;b<=90;b+=1){const q=ecp(cu[n],b);if(lph&&q[0]<(plnSkyline(q[1])??0)){if(pts.length>1)d+=plnLine(pr,pts);pts=[];continue}pts.push(q)}if(pts.length>1)d+=plnLine(pr,pts)}
-   if(!(lph&&(()=>{const q=ecp(cu[n]);return q[0]<(plnSkyline(q[1])??0)})())&&cp[2]>plnBk(-.3)&&cp[0]>0&&cp[0]<W&&cp[1]>0&&cp[1]<H)t+=`<circle cx="${plnF(cp[0])}" cy="${plnF(cp[1])}" r="3" fill="${C.houseCol}"/>`;{const lp=pr(...ecp(cu[n],hLat));if(lp[2]>plnBk(-.3)&&lp[0]>0&&lp[0]<W&&lp[1]>0&&lp[1]<H&&!(lph&&ecp(cu[n],hLat)[0]<(plnSkyline(ecp(cu[n],hLat)[1])??0)))t+=`<text x="${plnF(lp[0])}" y="${plnF(lp[1]+4)}" text-anchor="middle" font-size="12" font-weight="700" fill="${C.houseCol}">${n}</text>`}}
+   if(!(lph&&(()=>{const q=ecp(cu[n]);return q[0]<(plnSkyline(q[1])??0)})())&&cp[2]>plnBk(-.3)&&cp[0]>0&&cp[0]<W&&cp[1]>0&&cp[1]<H)t+=`<g data-pcusp="${n}" style="cursor:pointer;pointer-events:all"><circle cx="${plnF(cp[0])}" cy="${plnF(cp[1])}" r="9" fill="transparent"/><circle cx="${plnF(cp[0])}" cy="${plnF(cp[1])}" r="3" fill="${C.houseCol}"/></g>`;{const lp=pr(...ecp(cu[n],hLat));if(lp[2]>plnBk(-.3)&&lp[0]>0&&lp[0]<W&&lp[1]>0&&lp[1]<H&&!(lph&&ecp(cu[n],hLat)[0]<(plnSkyline(ecp(cu[n],hLat)[1])??0)))t+=`<text data-pcusp="${n}" style="pointer-events:all" x="${plnF(lp[0])}" y="${plnF(lp[1]+4)}" text-anchor="middle" font-size="12" font-weight="700" fill="${C.houseCol}">${n}</text>`}}
   h+=`<path d="${d}" fill="none" stroke="${C.houseCol}" stroke-opacity=".55" stroke-width=".85"/>`+t}
  /* the angles: AS, MC, DS, IC where the ecliptic meets the horizon and the meridian (hidden when Birth Time Unknown) */
  if(!(P.chart&&P.chart.unknown))for(const [n,l] of plnAngles(K)){if(n==='IC'&&plnSkyline(0)!=null)continue;   /* Gemini, Dec 15 2:28 PM: no IC under a photo landscape */
@@ -6166,7 +6166,7 @@ let PLN_DIVHIT=[];
 {let el=null,on=-1,raf=0,ev=null;const SG=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'],
   fm=(v,w)=>{const a=Math.abs(v),t=Math.round(a*3600),d=Math.floor(t/3600),m=Math.floor(t/60)%60,sc=t%60,z=n=>String(n).padStart(2,'0');return (w?(v<0?'−':'+'):'')+d+'°'+z(m)+'′'+z(sc)+'″'},
   hide=()=>{if(el&&on>=0)el.hidden=true;on=-1};
- const look=()=>{raf=0;const e=ev;if(!e)return;if(!plnS().hover){hide();return}const sv=e.target.closest&&e.target.closest('svg.plnground');if(!sv||e.target.closest('[data-pl],[data-pang],[data-pnode]')||S.tm.playing||window.EA_PLN_RUN){hide();return}
+ const look=()=>{raf=0;const e=ev;if(!e)return;if(!plnS().hover){hide();return}const sv=e.target.closest&&e.target.closest('svg.plnground');if(!sv||e.target.closest('[data-pl],[data-pang],[data-pnode],[data-pcusp]')||S.tm.playing||window.EA_PLN_RUN){hide();return}
   const P=plnS(),D=plnSkyData(),SK=window.EA_PLN_SKY;if(!D||!SK)return;const rc=sv.getBoundingClientRect(),C=PLN_CFG,x=(e.clientX-rc.left)*C.gw/rc.width,y=(e.clientY-rc.top)*C.gh/rc.height;
   const K=plnSky(),fp=plnFast(K),lim=Math.min(6.6,5.2+1.4*Math.log2(180/P.fov+1)/1.6,plnStarMag(P));let best=-1,bd=8*8;
   for(let i=0;i<D.st.length;i++){const s=D.st[i];if(s.m>lim)continue;const p=fp(s.v);if(p[2]<plnBk(-.5))continue;const dd=(p[0]-x)**2+(p[1]-y)**2;if(dd<bd){bd=dd;best=i}}
@@ -6204,7 +6204,14 @@ function plnPick(e){const sv=e.target.closest&&e.target.closest('svg.plnground')
  {let el=null,on=null;const hide=()=>{if(el)el.hidden=true;on=null};
   const plhFmt=(v,w)=>{const a=Math.abs(v),t=Math.round(a*3600),d=Math.floor(t/3600),m=Math.floor(t/60)%60,sc=t%60,z=n=>String(n).padStart(2,'0');return (w?(v<0?'−':'+'):'')+d+'°'+z(m)+'′'+z(sc)+'″'},SIGN_NAMES=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
   const mv=e=>{if(!el||el.hidden)return;const w=el.offsetWidth,hh=el.offsetHeight;let x=e.clientX+16,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-16;if(y+hh>innerHeight-8)y=e.clientY-hh-16;el.style.left=x+'px';el.style.top=y+'px'};
-  document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const g=e.target.closest&&e.target.closest('svg.plnground [data-pang]');if(!g){if(on)hide();return}const k=g.dataset.pang;if(on===k)return;
+  document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;
+   /* HOVER A HOUSE CUSP (Gemini, Dec 31): its longitude and the diurnal arc of that zodiac degree (time above the horizon) */
+   {const hc=e.target.closest&&e.target.closest('svg.plnground [data-pcusp]');if(hc){const n=+hc.dataset.pcusp,ck='H'+n;if(on===ck)return;const K=plnSky(),cu=plnCusps(K);if(!cu||cu[n]==null)return;
+    const v=n360(cu[n]),t=Math.round(v*3600)%1296000,sg=Math.floor(t/108000),q=plnEq(v,0,K.eps),x=-Math.tan(rad(K.w.lat))*Math.tan(rad(q[1]));
+    const da=x<=-1?'Always above the horizon':x>=1?'Never rises':(()=>{const a=2*deg(Math.acos(x)),m=Math.round(a*4);return `${plhFmt(a).replace(/′\d+″$/,'′')} (${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m)`})();
+    el=document.getElementById('plhov');if(!el){el=document.createElement('div');el.id='plhov';document.body.appendChild(el)}
+    el.innerHTML=`<b>House ${n} Cusp</b><div><span>Longitude</span>${plhFmt(t%108000/3600)} ${SIGN_NAMES[sg]}</div><div><span>Diurnal Arc</span>${da}</div>`;el.hidden=false;on=ck;mv(e);return}}
+   const g=e.target.closest&&e.target.closest('svg.plnground [data-pang]');if(!g){if(on)hide();return}const k=g.dataset.pang;if(on===k)return;
    const K=plnSky(),an=plnAngles(K).find(x=>x[0]===k);if(!an)return;const v=n360(an[1]),t=Math.round(v*3600)%1296000,sg=Math.floor(t/108000),q=plnEq(v,0,K.eps);
    el=document.getElementById('plhov');if(!el){el=document.createElement('div');el.id='plhov';document.body.appendChild(el)}
    el.innerHTML=`<b>${{AS:'Ascendant',MC:'Midheaven',DS:'Descendant',IC:'Imum Coeli'}[k]}</b><div><span>Longitude</span>${plhFmt(t%108000/3600)} ${SIGN_NAMES[sg]}</div><div><span>Declination</span>${plhFmt(q[1],true)}</div>`;el.hidden=false;on=k;mv(e)});
