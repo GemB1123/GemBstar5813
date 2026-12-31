@@ -5930,6 +5930,8 @@ function plnInfoPic(sel,K){try{if(!sel)return '';let u='',al='';
  if(sel.t==='p'&&!sel.ring&&planetTex){const k=sel.k+'|'+Math.floor(K.jd*24);if(PLN_IPIC.k!==k){const t=planetTex(sel.k,K.jd,200);if(PLN_IPIC.u&&PLN_IPIC.u.startsWith('blob:'))URL.revokeObjectURL(PLN_IPIC.u);PLN_IPIC={k,u:t?plnBlob(t).url:''}}u=PLN_IPIC.u;al=sel.k}
  else if(sel.t==='d'&&PLN_DSO_IMG[sel.m]){u=PLN_DSO_IMG[sel.m];al='Hubble photo of M'+sel.m}
  return u?`<img class="plnipic${sel.t==='d'?' dso':''}" src="${u}" alt="${esc(al)}" onerror="this.remove()">`:''}catch(e){return ''}}
+/* Traditional names the IAU list leaves out (Gemini, Dec 31: lambda Aquarii is Hydor), keyed by HR number; fills info[7] so cards and Find use them */
+(function(){const T={8698:'Hydor'},D=window.EA_PLN_SKY;if(!D||!D.info)return;D.info.forEach(f=>{if(f&&!f[7]&&T[f[0]])f[7]=T[f[0]]})})();
 const PLN_DSO_SPAN={45:[['Alcyone',56.871,24.105],['Atlas',57.290,24.053],['Electra',56.219,24.113],['Maia',56.457,24.368],['Merope',56.581,23.948],['Taygeta',56.302,24.467],['Pleione',57.297,24.137],['Celaeno',56.201,24.289],['Asterope',56.477,24.555]]};   /* J2000 RA, Dec of the nine named Pleiades */
 function plnInfoRows(K){const P=plnS(),sel=P.sel;if(!sel)return null;const rows=[],add=(a,b)=>rows.push([a,b]),sl=K.bodies[0].lon;
  const elong=(l,b)=>{const dl=((l-sl+540)%360)-180,e=deg(Math.acos(Math.max(-1,Math.min(1,Math.cos(rad(b))*Math.cos(rad(dl))))));return {e,east:dl>0}};
@@ -5945,7 +5947,7 @@ function plnInfoRows(K){const P=plnS(),sel=P.sel;if(!sel)return null;const rows=
   const l=n360(deg(Math.atan2(y*Math.cos(e0)+z*Math.sin(e0),x))+plnPre(K.jd)),b=deg(Math.asin(-y*Math.sin(e0)+z*Math.cos(e0)));
   add('Catalog',des.filter(t=>t!==name).join(' · ')||'—');add('Constellation',cn?plnCN(cn):'—');place(l,b,false,s);
   const E=elong(l,b);add('Elongation',`${plnDMS(E.e)} ${E.east?'Evening':'Morning'}`);
-  add('Morning/Evening',E.e<15?'Too close to the Sun to see':E.east?'Evening star':'Morning star');
+  add('Morning/Evening',E.e<15?'Too close to the Sun to see':E.east?'In the evening sky':'In the morning sky');   /* "Evening/Morning Star" is only for planets (style rule) */
   add('Magnitude',`${s[2].toFixed(2)}${vr?' (variable; catalog)':' (steady)'}`);
   add('Distance',window.EA_STARINFO?EA_STARINFO.dist(plx):plx>0?`About ${Math.round(3.2616/plx).toLocaleString('en-US')} light-years`:'Not known');
   if(sp)add('Spectral Type',sp);
