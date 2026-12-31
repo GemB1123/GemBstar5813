@@ -19333,6 +19333,8 @@ window.EA_PLN_LEMNUI=open;window.EA_PLN_LEMNON=()=>!!box||!!val('lemn');window.E
 #pln-log .lg-m{font-size:11px;opacity:.72;line-height:1.4}
 #pln-log .lg-n{margin-top:5px;white-space:pre-wrap;line-height:1.4;font-size:12px;opacity:.92}
 #pln-log .lg-a{display:flex;gap:6px;margin-top:7px}#pln-log .lg-a button{padding:2px 9px;font-size:11px}
+#pln-log .lg-s{display:flex;gap:6px;margin-bottom:4px}#pln-log .lg-s input{flex:1}#pln-log select{font:12px Inter,system-ui,sans-serif;color:#e6e9ef;background:#151a26;border:1px solid #4a5468;border-radius:7px;padding:4px}
+#pln-log .lg-c{font-size:11px;opacity:.6;margin:2px 2px 8px}
 #pln-log .lg-0{opacity:.7;line-height:1.5;padding:14px 4px}
 #pln-log label{display:block;font-size:11px;opacity:.75;margin:8px 0 3px}
 #pln-log input,#pln-log textarea{width:100%;box-sizing:border-box;font:13px Inter,system-ui,sans-serif;color:#e6e9ef;background:#151a26;border:1px solid #4a5468;border-radius:7px;padding:6px 8px}
@@ -19355,8 +19357,14 @@ html.plnapp-void #pln-log,html.ea-void #pln-log{display:none}`;
  function meta(o){return [when(o),o.place&&o.place.label,facing(o),o.sel?'Selected: '+o.sel:'',o.chart?'Chart: '+o.chart:''].filter(Boolean).map(esc).join('<br>')}
  function list(){ed=null;
   if(!L.length){B.innerHTML='<div class="lg-0">Your Star Log is empty.<br><br>Press <b>New Entry</b> to write about what you see. Each entry keeps this sky: the date, time, place, and where you are facing. Click an entry later to return to it.<br><br>You can also right-click the sky and choose <b>Add To Star Log</b>.</div>'+foot();return}
-  B.innerHTML=L.slice().sort((a,b)=>b.made-a.made).map(o=>`<div class="lg-e" tabindex="0" role="button" data-id="${o.id}" title="Return to this sky"><h5>${esc(o.title||'Untitled')}</h5><div class="lg-m">${meta(o)}</div>${o.note?`<div class="lg-n">${esc(o.note)}</div>`:''}<div class="lg-a"><button type="button" data-lg="go" data-id="${o.id}">Return To This Sky</button><button type="button" data-lg="edit" data-id="${o.id}">Edit</button><button type="button" data-lg="del" data-id="${o.id}">Delete</button></div></div>`).join('')
-   +foot()}
+  B.innerHTML=`<div class="lg-s"><input type="search" class="lg-q" placeholder="Search titles, notes, places, dates" aria-label="Search the Star Log" value="${esc(Q)}"><select class="lg-o" aria-label="Order"><option value="made">Newest Written</option><option value="sky">By Sky Date</option><option value="az">By Title</option></select></div><div class="lg-c"></div><div class="lg-r"></div>`+foot();
+  B.querySelector('.lg-o').value=ORD;rows()}
+ let Q='',ORD='made';
+ const hay=o=>[o.title,o.note,o.place&&o.place.label,when(o),facing(o),o.sel,o.chart,new Date(o.ms).toISOString().slice(0,10)].join(' ').toLowerCase();
+ function rows(){const R=B.querySelector('.lg-r');if(!R)return;const w=Q.toLowerCase().split(/\s+/).filter(Boolean),hits=L.filter(o=>{const h=hay(o);return w.every(x=>h.includes(x))});
+  hits.sort(ORD==='sky'?(a,b)=>b.ms-a.ms:ORD==='az'?(a,b)=>(a.title||'').localeCompare(b.title||''):(a,b)=>b.made-a.made);
+  B.querySelector('.lg-c').textContent=w.length?hits.length+' of '+L.length+(L.length===1?' entry':' entries'):L.length+(L.length===1?' entry':' entries');
+  R.innerHTML=hits.length?hits.map(o=>`<div class="lg-e" tabindex="0" role="button" data-id="${o.id}" title="Return to this sky"><h5>${esc(o.title||'Untitled')}</h5><div class="lg-m">${meta(o)}</div>${o.note?`<div class="lg-n">${esc(o.note)}</div>`:''}<div class="lg-a"><button type="button" data-lg="go" data-id="${o.id}">Return To This Sky</button><button type="button" data-lg="edit" data-id="${o.id}">Edit</button><button type="button" data-lg="del" data-id="${o.id}">Delete</button></div></div>`).join(''):'<div class="lg-0">No entries match.</div>'}
  const foot=()=>'<div class="lg-f"><button type="button" data-lg="exp" title="Save every entry as a text file you can read">Export</button><button type="button" data-lg="bak" title="Save a file the Star Log can load again, on this or another computer">Back Up</button><button type="button" data-lg="res" title="Load entries from a Back Up file">Restore</button></div><small style="display:block;opacity:.6;font-size:11px;margin-top:8px;line-height:1.35">Your Star Log is kept in this browser on this computer. Back Up now and then to keep it safe.</small>';
  function form(o){ed=o;B.innerHTML=`<div class="lg-m">${meta(o)}</div><label for="lg-ti">Title</label><input id="lg-ti" maxlength="120" value="${esc(o.title)}" placeholder="What did you find?"><label for="lg-no">Notes</label><textarea id="lg-no" placeholder="What you saw, how it felt, what to look for next time">${esc(o.note)}</textarea><div class="lg-f"><button type="button" data-lg="cancel">Cancel</button><button type="button" data-lg="save">Save Entry</button></div>`;
   setTimeout(()=>{const t=B.querySelector('#lg-ti');if(t)t.focus()},0)}
@@ -19378,7 +19386,8 @@ html.plnapp-void #pln-log,html.ea-void #pln-log{display:none}`;
    else if(k==='edit'){const o=L.find(x=>x.id===id);if(o)form(Object.assign({},o))}
    else if(k==='del'){if(b.dataset.sure){L=L.filter(x=>x.id!==id);save();list()}else{b.dataset.sure='1';b.textContent='Delete For Good?'}}return}
   if(c&&!ed)go(c.dataset.id)});
- W.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){if(ed)list();else W.hidden=true}else if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('lg-e'))go(e.target.dataset.id);else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&ed)commit()});
+ W.addEventListener('input',e=>{if(e.target.classList.contains('lg-q')){Q=e.target.value;rows()}});W.addEventListener('change',e=>{if(e.target.classList.contains('lg-o')){ORD=e.target.value;rows()}});
+ W.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){if(e.target.classList&&e.target.classList.contains('lg-q')&&Q){Q='';e.target.value='';rows()}else if(ed)list();else W.hidden=true}else if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('lg-e'))go(e.target.dataset.id);else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&ed)commit()});
  ['keyup','keypress'].forEach(t=>W.addEventListener(t,e=>e.stopPropagation()));W.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
  function drag(e,rs){if(e.button!==0)return;e.preventDefault();const x0=e.clientX,y0=e.clientY,p0=Object.assign({},pos);
   const mv=ev=>{if(rs){pos.w=p0.w+ev.clientX-x0;pos.h=p0.h+ev.clientY-y0}else{pos.x=p0.x+ev.clientX-x0;pos.y=p0.y+ev.clientY-y0}place()},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);saveP()};
