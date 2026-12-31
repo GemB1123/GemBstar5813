@@ -3604,12 +3604,25 @@ function chOpen(rec){if(!rec||!CHS)return;if(typeof CHR!=='undefined'&&CHR.base)
 function chCur(){if(!CHREC)return null;const p=CHREC.place||{};return Math.abs(Date.now()+TOFF-CHMS)<60000&&Math.abs(p.lat-ST.lat)<1e-6&&Math.abs(p.lon-ST.lon)<1e-6?CHREC:null}
 const chEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* lists show names only (the Device's privacy rule) */
-function chRow(c,tag){return `<div class="chrow"><button class="chn" data-cho="${tag}">${chEsc(c.name||'Untitled')}</button>${c.id?`<button class="chfav" data-chf="${chEsc(c.id)}" aria-pressed="${CHS.isFav(c.id)}" aria-label="Favorite ${chEsc(c.name)}">${CHS.isFav(c.id)?'★':'☆'}</button>`:''}</div>`}
+function chRow(c,tag,lab){const n=lab||c.name||'Untitled';return `<div class="chrow"><button class="chn" data-cho="${tag}">${chEsc(n)}</button>${c.id?`<button class="chfav" data-chf="${chEsc(c.id)}" aria-pressed="${CHS.isFav(c.id)}" aria-label="Favorite ${chEsc(n)}">${CHS.isFav(c.id)?'★':'☆'}</button>`:''}</div>`}
+/* INITIALS IN RECENTS AND FAVORITES (Gemini, Dec 30, privacy, every World): "Gemini Brett" shows "G B". A word that starts with a digit
+   stays whole ("Moon Landing 1969" = "M L 1969"); words in parentheses are left out. Open Saved Chart and the chart title keep the full name.
+   SAME INITIALS in one list (Gemini, Dec 30): add letters until they differ, first name first: G B, Ge B, Ge Br, Gem Br, Gem Bre...
+   (middle words keep one letter); the very same name twice gets a number (G B 2). initialsList(names) -> labels in order. */
+const iniWords=n=>String(n||'').replace(/\([^)]*\)/g,' ').trim().split(/[\s\-_]+/).filter(Boolean);
+function iniLab(n,step){const w=iniWords(n),L=w.filter(x=>!/^\d/.test(x)&&/\p{L}/u.test(x)).map(x=>x.replace(/[^\p{L}]/gu,'')),nums=w.filter(x=>/^\d/.test(x));if(!L.length)return nums.join(' ')||'?';
+ const a=1+Math.ceil(step/2),b=1+Math.floor(step/2),cut=(x,k)=>x.charAt(0).toUpperCase()+x.slice(1,k).toLowerCase();
+ const parts=L.length===1?[cut(L[0],1+step)]:L.map((x,i)=>i===0?cut(x,a):i===L.length-1?cut(x,b):cut(x,1));return parts.concat(nums).join(' ')}
+function initialsList(ns){const key=n=>iniWords(n).join(' ').toLowerCase(),st=ns.map(()=>0);let out=ns.map(n=>iniLab(n,0));
+ for(let pass=0;pass<24;pass++){const g={};out.forEach((o,i)=>(g[o]=g[o]||[]).push(i));let moved=false;
+  Object.values(g).forEach(ix=>{if(ix.length<2||new Set(ix.map(i=>key(ns[i]))).size<2)return;ix.forEach(i=>{const nx=iniLab(ns[i],st[i]+1);st[i]++;if(nx!==out[i]){out[i]=nx;moved=true}})});if(!moved)break}
+ const seen={};return out.map(o=>{seen[o]=(seen[o]||0)+1;return seen[o]>1?o+' '+seen[o]:o})}
 let CHL={rec:[],fav:[],sav:[]};
 function chList(){if(!CHS||!$('chlists'))return;const q=$('chq').value;CHL={rec:CHS.recents(),fav:CHS.favorites(),sav:CHS.search(q)};const cur=chCur();
  $('chcur').textContent=cur?cur.name:(TOFF===0?'Now: the sky over '+ST.place:'The sky at the Time Machine\'s moment');
- $('chrec').innerHTML=CHL.rec.length?CHL.rec.map((c,i)=>chRow(c,'r'+i)).join(''):'<p class="sub">No recent charts.</p>';
- $('chfavs').innerHTML=CHL.fav.length?CHL.fav.map((c,i)=>chRow(c,'f'+i)).join(''):'<p class="sub">No favorites yet. Tap the star beside a chart.</p>';
+ const IR=initialsList(CHL.rec.map(c=>c.name||'Untitled')),IF=initialsList(CHL.fav.map(c=>c.name||'Untitled'));   /* Recents and Favorites show initials (Gemini, Dec 30, privacy); Open Saved keeps full names */
+ $('chrec').innerHTML=CHL.rec.length?CHL.rec.map((c,i)=>chRow(c,'r'+i,IR[i])).join(''):'<p class="sub">No recent charts.</p>';
+ $('chfavs').innerHTML=CHL.fav.length?CHL.fav.map((c,i)=>chRow(c,'f'+i,IF[i])).join(''):'<p class="sub">No favorites yet. Tap the star beside a chart.</p>';
  $('chsav').innerHTML=CHL.sav.length?CHL.sav.map((c,i)=>chRow(c,'s'+i)).join(''):'<p class="sub">No match.</p>'}
 if(CHS)CHS.onChange(chList);
 document.addEventListener('click',e=>{if(!e.target.closest('#charts,#chform,#chpk,#chpick'))return;const o=e.target.closest('[data-cho]'),f=e.target.closest('[data-chf]');
@@ -5240,7 +5253,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='52f5d4483e';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='aee8bad3de';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
