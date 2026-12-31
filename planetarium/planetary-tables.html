@@ -4663,18 +4663,18 @@ function plnGroundSVG(){{const P=plnS();if(!!P.zcirc!==PLN_ZL){PLN_ZL=!!P.zcirc;
  /* band divisions: decans, bounds, nakshatras, lunar mansions */
  if(P.div==='mul'){const pz=plnPrec(K.jd);for(const [l,b,nm] of PLN_MUL){const m=pr(...ecp(l+pz,b));if(m[2]<plnBk(-.3)||m[0]<0||m[0]>W||m[1]<0||m[1]>H)continue;
    h+=`<circle cx="${plnF(m[0])}" cy="${plnF(m[1])}" r="2.4" fill="#efe6d2" fill-opacity=".8"/><text x="${plnF(m[0])}" y="${plnF(m[1]-6)}" text-anchor="middle" font-size="10.5" fill="#efe6d2" fill-opacity=".9">${esc(nm)}</text>`}}
- else if(P.div!=='none'){const dv=plnDivs(K),bw=P.band?10:3;let tk='',lb='';const fine=P.fov<=140;
+ else if(P.div!=='none'&&P.div!=='db'){const dv=plnDivs(K),bw=P.band?10:3;let tk='',lb='';const fine=P.fov<=140;
   dv.forEach((x,i)=>{const nx=dv[(i+1)%dv.length];let b=nx[0];if(b<=x[0])b+=360;tk+=plnLine(pr,[ecp(x[0],-bw),ecp(x[0],0),ecp(x[0],bw)]);
    const m=pr(...ecp((x[0]+b)/2,-bw*.55));if(m[2]<plnBk(-.3)||m[0]<0||m[0]>W||m[1]<0||m[1]>H)return;
    if(x[2])lb+=PGW(x[2],plnF(m[0]),plnF(m[1]),.55,'#efe6d2');else if(fine||i%3===0)lb+=`<text x="${plnF(m[0])}" y="${plnF(m[1]+4)}" text-anchor="middle" font-size="9.5" fill="#efe6d2" fill-opacity=".85">${esc(fine?x[1]:x[1].split(' ')[0])}</text>`});
   h+=`<path d="${tk}" fill="none" stroke="#efe6d2" stroke-opacity=".45" stroke-width=".8"/>`+lb}
  /* DECANS AND BOUNDS FROM THE CHART MENU (Gemini, Dec 22): right-click > Guides turns them on in the sky too, as lines across the zodiac band
     with each one's planet guide; with both on, the decans sit below the ecliptic and the bounds above it. Same systems as the wheels (EAWheel). */
- if(P.div==='none'){const G=window.EA_DB&&EA_DB(),W8=window.EAWheel;if(G&&W8&&(G.dec||G.bnd)){const z=P.zod==='sid'?plnAyan(P.ayan,K.jd):0,bw=P.band?10:4,two=G.dec&&G.bnd;
+ if(P.div==='none'||P.div==='db'){const G=P.div==='db'?{dec:'chaldean',bnd:'egyptian'}:window.EA_DB&&EA_DB(),W8=window.EAWheel;   /* Divisions > Decans And Bounds: both at once (Gemini, Dec 30) */if(G&&W8&&(G.dec||G.bnd)){const z=P.zod==='sid'?plnAyan(P.ayan,K.jd):0,bw=P.band?10:4,two=G.dec&&G.bnd;
   const pass=(L,lo,hi,lab)=>{let tk='',lb='';L.forEach(([pl,a,b])=>{tk+=plnLine(pr,[ecp(a+z,lo),ecp(a+z,(lo+hi)/2),ecp(a+z,hi)]);const m=pr(...ecp((a+b)/2+z,lab));if(m[2]<plnBk(-.3)||m[0]<0||m[0]>W||m[1]<0||m[1]>H)return;lb+=PGW(pl,plnF(m[0]),plnF(m[1]),.5,'#efe6d2')});
    return `<path d="${tk}" fill="none" stroke="#efe6d2" stroke-opacity=".55" stroke-width=".9"/>`+lb};
-  if(G.dec)h+=pass(W8.decans[G.dec]||W8.decans.chaldean,-bw,two?0:bw,-bw*.55);
-  if(G.bnd)h+=pass(W8.bounds[G.bnd]||W8.bounds.egyptian,two?0:-bw,bw,bw*.55)}}
+  if(G.dec)h+=pass(W8.decans[G.dec]||W8.decans.chaldean,two?0:-bw,bw,two?bw*.55:-bw*.55);   /* both on: bounds along the bottom, decans just above (Gemini, Dec 30) */
+  if(G.bnd)h+=pass(W8.bounds[G.bnd]||W8.bounds.egyptian,-bw,two?0:bw,two?-bw*.55:bw*.55)}}
  /* stars, constellation figures, boundaries, and names (below the horizon they stay faintly visible under the ground) */
  if(plnSkyData())h+=`<g opacity="${day}">`+plnStarsSVG(K,pr,P)+`</g>`;else{
  /* stars and patterns (stars below the horizon stay faintly visible under the ground) */
@@ -5416,7 +5416,7 @@ function plnBox(){const P=plnS(),K=plnSky(),row=(k,t,s)=>cb(k,k==='zn'?plnZnShow
  if(sec==='zodiac')extra=sld('bandOp','Band Opacity',P.bandOp)+sld('ballOp','Sphere Opacity',P.ballOp)
   +sel('plnzod',[['trop','Tropical'],['sid','Sidereal']],P.zod,'Zodiac')   /* IAU 13 removed (Gemini, Dec 6: no IAU boundary divisions) */
   +(P.zod==='sid'?sel('plnayan',PLN_AYAN.map(a=>[a[0],a[1]]),P.ayan,'Ayanamsa'):'')
-  +sel('plndiv',[['none','None'],['decans','Decans (Chaldean Faces)'],['bounds','Egyptian Bounds'],['nak','Nakshatras (27)'],['mans','Arabic Lunar Mansions (28)'],['mul','Path Of The Moon (MUL.APIN, 18)']],P.div,'Band Divisions')
+  +sel('plndiv',[['none','None'],['decans','Decans (Chaldean Faces)'],['bounds','Egyptian Bounds'],['db','Decans And Bounds'],['nak','Nakshatras (27)'],['mans','Arabic Lunar Mansions (28)'],['mul','Path Of The Moon (MUL.APIN, 18)']],P.div,'Band Divisions')
   +`<small class="note">${P.zod==='sid'?'Sidereal: the signs begin '+fmtDM(plnAyan(P.ayan,K.jd))+' along from the tropical signs, and the zodiac constellations take the sign names (Aries, Taurus...). ':P.zod==='iau13'?'IAU 13: the ecliptic cut by the official constellation borders, Ophiuchus included. ':''}${P.div==='nak'?'Nakshatras use '+(P.zod==='sid'?'this ayanamsa':'Lahiri')+'. ':''}${P.div==='mans'?'Lunar Mansions count from 0 Aries, tropical. ':''}${P.div==='mul'?'Path of the Moon: the 18 Babylonian constellations of the MUL.APIN tablets, placed at their stars (approximate). ':''}${P.zod==='sid'&&/^(tchitra|trevati|tpushya|aldeb15)$/.test(P.ayan)?'Star-anchored ayanamsa: the star is held at its point (proper motion left out). ':''}</small>`;
  if(sec==='bi'){const A=plnBiA(),B=P.chartB;extra=sel('plnbi',[['off','Off'],['trn','Transits'],['prog','Secondary Progressions'],['arc','Solar Arc'],['syn','Synastry (Chart B)']],P.bi,'Second Ring')
   +`<p>The sky, houses, and solid planets are ${esc((P.bi==='syn'&&P.biFrom==='b'&&B?B:A)?.name||'the chart')}'s, at their own place and moment. The second ring's planets are see-through, so you can see how far apart in latitude two "conjunct" bodies really are.</p>`
@@ -15871,7 +15871,7 @@ function plsMatch(C){const k=L=>PLANETS.filter(x=>L.includes(x)).join();return p
 const useAdd=(k,v)=>{if(!v)return;const o=qLS(k,{});o[v]=(o[v]||0)+1;qLSet(k,o)},useTop=k=>{const o=qLS(k,{}),L=Object.keys(o).filter(x=>o[x]>=2);return L.length>=2?L.sort((a,b)=>o[b]-o[a]).slice(0,4):[]};
 const qSW=()=>{paintFix();return S.paint.sw=S.paint.sw||{}},qSimple=()=>S.ws==='simple';
 function qmDef(id){const sec=t=>({k:'sec',t}),it=(t,a,ck)=>({t,a,ck}),W=(S.paint&&S.paint.sw)||{},th=W.theme||(window.EALook&&EALook.wheelOpts().theme)||'light';   /* the theme the wheel actually uses */
- if(id==='root'&&S.gv==='sky'&&window.EA_PLN)return {t:'Sky And Chart',L:[{t:'House System',sub:'hs'},{t:'Zodiac',sub:'zod'},{t:'Displayed Planets',sub:'pl',sub2:'pre'},{t:'Aspects',sub:'asp'},sec(''),it('Quick Info (Option+I)','plnhov:',!!(S.pln&&S.pln.hover)),it('Measure The Sky (Cmd+A)','plnmeas:',!!(S.pln&&S.pln.meas)),it('Selection Ring','plnselr:',!!(S.pln&&S.pln.selRing===true)),{t:'Pointer Coordinates',sub:'plnpc'},{t:'Pointer',sub:'plncur'},{t:'Distance',sub:'plnunits'},sec(''),{t:'Circles',sub:'plncirc'},{t:'Grids',sub:'plngrid'},sec(''),...(window.EA_PLN_START?[{t:'Start Up',sub:'plnstart'}]:[]),it('Credits And Thanks','plncred:'),it('Wipe the Slate','open:wipe')]};   /* Wipe the Slate last, as in Main (Gemini, Dec 30) */
+ if(id==='root'&&S.gv==='sky'&&window.EA_PLN)return {t:'Sky And Chart',L:[{t:'House System',sub:'hs'},{t:'Zodiac',sub:'zod'},{t:'Displayed Planets',sub:'pl',sub2:'pre'},{t:'Aspects',sub:'asp'},sec(''),it('Quick Info (Option+I)','plnhov:',!!(S.pln&&S.pln.hover)),it('Measure The Sky (Cmd+A)','plnmeas:',!!(S.pln&&S.pln.meas)),it('Selection Ring','plnselr:',!!(S.pln&&S.pln.selRing===true)),{t:'Pointer Coordinates',sub:'plnpc'},{t:'Pointer',sub:'plncur'},{t:'Distance',sub:'plnunits'},sec(''),{t:'Circles',sub:'plncirc'},{t:'Grids',sub:'plngrid'},sec(''),...(window.EA_PLN_START?[{t:'Start Up',sub:'plnstart'}]:[]),it('Wipe the Slate','open:wipe')]};   /* Wipe the Slate last, as in Main (Gemini, Dec 30) */
  if(id==='plnunits'&&S.pln){const u=S.pln.units==='km'?'km':'mi';return {t:'Distance',L:[it('Miles','plnunits:mi',u==='mi'),it('Kilometers','plnunits:km',u==='km')]}}   /* info card distances (Gemini, Dec 30: Miles by default) */
  if((id==='plncirc'||id==='plngrid')&&S.pln){const L=id==='plncirc'?[['ecl','Ecliptic'],['eq','Celestial Equator'],['mer','Meridian'],['hor','Horizon'],['pv','Prime Vertical'],['geq','Galactic Equator']]:[['grid','Azimuthal Grid'],['egrid','Equatorial Grid'],['lgrid','Ecliptic Grid'],['ggrid','Galactic Grid']];return {t:id==='plncirc'?'Circles':'Grids',L:L.map(([k,n])=>Object.assign(it(n,'plntg:'+k,!!S.pln[k]),{col:k})).concat(id==='plngrid'?(()=>{const g=S.pln.glab||(S.pln.gnolab?'off':'zoom');return [sec('Grid Labels'),it('Labels On','plnglab:on',g==='on'),it('Labels On Zoom','plnglab:zoom',g==='zoom'),it('Labels Off','plnglab:off',g==='off')]})():[])   /* Gemini, Dec 30: On Zoom labels from the 5 degree lines in (field under 100) */}}   /* Circles and Grids, each with its color tile (Gemini, Dec 29) */
  if(id==='plncur'&&window.EA_PLN_MENU){const M=EA_PLN_MENU();return {t:'Pointer',L:M.cur.map(([k,n])=>it(n,'plncur:'+k,M.cv===k))}}
@@ -15961,7 +15961,7 @@ function qmAct(a){const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i
  else if(k==='hs'){if(v)S.wd.hsys=v;else delete S.wd.hsys;delete S.wd.natural;useAdd('ea-hsuse',v||'placidus');if(S.gv==='sky'&&S.pln){S.pln.hs=true;if(S.pln.znat)S.pln.hsysNat=v||'placidus'}}   /* in the Observatory, choosing a system shows the sky's houses (Dec 29) */
  else if((k==='plncur'||k==='plnpc'||k==='plnmeas')&&window.EA_PLN_MENUSET){EA_PLN_MENUSET(k==='plncur'?'cur':k==='plnpc'?'pc':'meas',v)}
  else if(k==='plnst'&&window.EA_PLN_STARTSET){const q=String(v).split('=');EA_PLN_STARTSET(q[0],q[1])}
- else if(k==='plnselr'){if(S.pln)S.pln.selRing=S.pln.selRing!==true}else if(k==='plntg'){if(S.pln)S.pln[v]=!S.pln[v]}else if(k==='plnglab'){if(S.pln){S.pln.glab=v;S.pln.gnolab=v==='off'}}else if(k==='plnhov'){if(S.pln)S.pln.hover=!S.pln.hover}else if(k==='plncred'){const x=document.createElement('button');x.dataset.act='plncredits';x.dataset.id='';x.hidden=true;document.body.appendChild(x);x.click();x.remove()}   /* Credits in the right-click menu, easier to find (Gemini, Dec 30) */else if(k==='plnunits'){if(S.pln){S.pln.units=v;if(window.EA_PLN_INFOKEY)EA_PLN_INFOKEY()}}   /* right-click > Hover Info, Observatory (Gemini, Dec 29) */
+ else if(k==='plnselr'){if(S.pln)S.pln.selRing=S.pln.selRing!==true}else if(k==='plntg'){if(S.pln)S.pln[v]=!S.pln[v]}else if(k==='plnglab'){if(S.pln){S.pln.glab=v;S.pln.gnolab=v==='off'}}else if(k==='plnhov'){if(S.pln)S.pln.hover=!S.pln.hover}else if(k==='plnunits'){if(S.pln){S.pln.units=v;if(window.EA_PLN_INFOKEY)EA_PLN_INFOKEY()}}   /* right-click > Hover Info, Observatory (Gemini, Dec 29) */
  else if(k==='ctr'){if(v==='topo'||v==='helio')S.wd.ctr=v;else delete S.wd.ctr;ctrKey()}
  else if(k==='zod'){if(v==='drac'||(window.EAAyan&&EAAyan.isSidereal(v)))S.wd.zod=v;else delete S.wd.zod;useAdd('ea-zuse',v);if(window.EA_PLN_ZOD)EA_PLN_ZOD(v)}
  else if(k==='dnode'){if(v==='mean')S.wd.dnode='mean';else delete S.wd.dnode}
@@ -18201,7 +18201,6 @@ html.plnapp #box .stgfam tr.cur td{background:rgba(220,224,232,.08)!important}
 #pa-sheet .plncurs button:focus-visible{outline:2px solid #dfe3ea;outline-offset:2px}
 html.plnapp .qml .qmcolw{display:flex;align-items:center;padding:0 8px 0 4px}html.plnapp .qml .qmcolw input{width:30px;height:24px;padding:0;border:1px solid #9a9ca6;border-radius:6px;background:none;cursor:pointer}
 #pa-sheet .plncurs .plncp>*{position:static!important;margin:0!important;flex:none!important;float:none!important}
-#pa-sheet .ps-tt[disabled]{opacity:.55;cursor:default}#pa-sheet .ps-tt{padding:8px 10px}
 </style><script>/* Stand-alone Planetarium (Gemini, Dec 12 2026): opens straight into the sky, full screen, and carries the
    Earthstrology Sky app's menu bar along the bottom (Gemini chose the bottom, like Sky).
    Sky's pattern (Po's map, /mnt/project-files/skymode/sky-menus-for-galileo.md): tap an icon to turn its layers on or
@@ -18236,7 +18235,6 @@ const IC={  /* line art, 24 x 24, stroke = currentColor */
  grids:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.5 7.5h15M4.5 16.5h15"/>',
  decl:'<path d="M3 6h18M3 10h18M3 14h18M3 18h18" opacity=".9"/>',
  zod:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21"/>',
- tours:'<path d="M12 21V3"/><path d="M12 5h6.5l2 2-2 2H12"/><path d="M12 11H5.5l-2 2 2 2H12"/><path d="M8.5 21h7"/>',   /* signpost: Tours And Tools (Gemini, Dec 30) */
  stars:'<path d="M12 3l2.3 6.2L21 9.6l-5.3 4.1L17.6 21 12 17l-5.6 4 1.9-7.3L3 9.6l6.7-.4Z"/>',
  planets:'<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3" transform="rotate(-20 12 12)"/>',
  lemn:'<path d="M12 12C9.6 8.6 7.8 7.2 5.8 7.2a4.8 4.8 0 0 0 0 9.6c2 0 3.8-1.4 6.2-4.8s4.2-4.8 6.2-4.8a4.8 4.8 0 0 1 0 9.6c-2 0-3.8-1.4-6.2-4.8z"/><circle cx="18.2" cy="7.2" r="1.3" fill="currentColor" stroke="none"/>',
@@ -18248,6 +18246,7 @@ window.EA_PLNAPP_IC=IC;
    Armillary opens Circles, Horizon, Zodiac, Divisions, Declination, Grids; Constellations opens Figures, Star Names, Planets, Milky Way, Sky.
    On a computer (Gemini, Dec 14) a click on Armillary or Constellations opens its row; a click on a small icon turns it on or off;
    right-click or hold opens its short panel. def = what a tap turns on when nothing was remembered (Sky's SUBDEF). */
+const divOn=(v,id)=>v===id||(v==='db'&&(id==='decans'||id==='bounds'));   /* click on, click off; Decans and Bounds can be on together (Gemini, Dec 30) */
 const DIVS=[['decans','Decans (Chaldean Faces)'],['bounds','Egyptian Bounds'],['nak','Nakshatras (27)'],['mans','Arabic Lunar Mansions (28)'],['mul','Path Of The Moon (MUL.APIN, 18)']];
 /* Gemini, Dec 15: "Heaven" (the sky's circles, zodiac, and grids) and "Earth" (ground, every horizon setting, and the atmosphere) */
 const B={
@@ -18261,8 +18260,7 @@ const B={
  gaze:{ic:'gaze',nm:'Stargazer',act:'plngaze'},
  solar:{ic:'solar',nm:'Space: Solar System',act:'plnsolar'},   /* Gemini, Dec 19 2026: the Sun-centered Solar System, on the sky's moment */   /* Gemini, Dec 18: bring Stargazer into the Planetarium; same icon as Sky Phone (two stargazers), called Stargazer everywhere */
  agrid:{ic:'agrid',nm:'Aspect Grid',fn:'EA_PLN_GRID',on:'EA_PLN_GRIDON'},
- lemn:{ic:'lemn',nm:'Lemniscates',fn:'EA_PLN_LEMNUI',on:'EA_PLN_LEMNON'},
- tours:{ic:'tours',nm:'Tours And Tools',opts:[],on:'EA_PLN_LEMNON',menu:[['Tours',[['xact','archopen','ArcheoAstronomy','Sacred sites aligned with the sky, on a globe'],['xact','plnfam','Occultation Families','The Moon\'s families of stars, with the Tour that travels with her'],['trip','','Star Trip','Fly out to Sirius, Aldebaran, Polaris, Betelgeuse, or Deneb (opens Space)']]],['Specialty Tools',[['fn','EA_PLN_LEMNUI','Lemniscates','Venus and Mercury at dawn and dusk, Planetary Tables, and Analemmas (Hold L)'],['soon','','BiWheel','Two charts at once. Coming in an upgrade']]]]},   /* one button for tours and specialty tools, to save room in the column (Gemini, Dec 30 6:43 PM) */   /* Gemini, Dec 20 12:20 PM: a Lemniscates menu (plnlemn.js) */   /* Gemini, Dec 19: opens the Aspect Grid window; lifted aspects glow in the sky */
+ lemn:{ic:'lemn',nm:'Lemniscates',fn:'EA_PLN_LEMNUI',on:'EA_PLN_LEMNON'},   /* Gemini, Dec 20 12:20 PM: a Lemniscates menu (plnlemn.js) */   /* Gemini, Dec 19: opens the Aspect Grid window; lifted aspects glow in the sky */
  moon:{ic:'moon',nm:'Moon App',act:'moonapp'},
  stencil:{ic:'stencil',nm:'Sky Stencil',act:'skystencil'},
  fn:{ic:'compass',nm:'Facing North',act:'plnfn',south:1},
@@ -18278,7 +18276,7 @@ const B={
  mw:{ic:'mw',nm:'Milky Way',set:['mw'],opts:['mw','gc','dso'],sl:[['mwBr','Milky Way Brightness',.6],['mwSat','Milky Way Saturation',.75]]},
  sky:{ic:'sky',nm:'Atmosphere',set:['atm'],opts:['atm'],sl:[['dayl','Daylight',.5,100]]}};
 /* Gemini, Dec 15: no Time Machine (clock) button; the bar always shows the Time Machine */
-const BAR=['chart','agrid','cons','land','arm','houses','tours','gaze','solar']   /* Dec 30: Lemniscates moved into Tours And Tools */   /* Gemini, Dec 19: Aspect Grid between Chart Wheel and Heaven; the Moon App leaves the bar (it will be its own thing) */   /* Dec 18 (Leo, Gemini): Facing North moved onto the pop-up wheel */   /* Gemini, Dec 15 1:36 PM: Stencil and the Draw Lines pencil off the bar for now (code kept; reminder Dec 22) */   /* Gemini, Dec 15 4:11 AM: Chart, Heaven, Earth, Signs, Houses, Moon, Stencil */;
+const BAR=['chart','agrid','cons','land','arm','houses','lemn','gaze','solar']   /* Gemini, Dec 19: Aspect Grid between Chart Wheel and Heaven; the Moon App leaves the bar (it will be its own thing) */   /* Dec 18 (Leo, Gemini): Facing North moved onto the pop-up wheel */   /* Gemini, Dec 15 1:36 PM: Stencil and the Draw Lines pencil off the bar for now (code kept; reminder Dec 22) */   /* Gemini, Dec 15 4:11 AM: Chart, Heaven, Earth, Signs, Houses, Moon, Stencil */;
 const L=()=>window.EA_PLN;
 let mem={};try{mem=JSON.parse(localStorage.getItem(MEMK)||'{}')||{}}catch(e){}
 const keep=()=>{try{localStorage.setItem(MEMK,JSON.stringify(mem))}catch(e){}};
@@ -18343,7 +18341,7 @@ let rsz=0;function watchSize(){if(!window.ResizeObserver)return;new ResizeObserv
 function closeSheet(){lcClose();if(!sheet||sheet.hidden)return;sheet.hidden=true;sheetFor='';sheetEl=null}
 /* Show: All, Zodiac, Mine, Off (the C key's cycle), and the chooser for Mine (Gemini, Dec 15 1:27 PM) */
 const csRows=b=>{if(!b.cs)return '';const P=L(),v=P.get('lines')?(P.val('cset')||'all'):'off';return '<div class="ps-cs" role="radiogroup" aria-label="Show"><small>Show ( C )</small>'+[['all','All'],['zod','Zodiac'],['mine','Mine'],['off','Off']].map(([id,nm])=>`<button type="button" class="ps-r ps-rad" role="radio" data-cs="${id}" aria-checked="${v===id}"><i></i><span><b>${nm}</b></span></button>`).join('')+'<button type="button" class="ps-m" data-cmine>Choose My Constellations</button></div>'};
-const rowsOf=b=>b.div?(()=>{const v=L().val('div')||'none';return [['none','Off'],...DIVS].map(([id,nm])=>`<button type="button" class="ps-r ps-rad" role="radio" data-dv="${id}" aria-checked="${v===id}"><i></i><span><b>${nm}</b></span></button>`).join('')})()
+const rowsOf=b=>b.div?(()=>{const v=L().val('div')||'none';return DIVS.map(([id,nm])=>`<button type="button" class="ps-r" role="switch" data-dv="${id}" aria-checked="${divOn(v,id)}"><i></i><span><b>${nm}</b></span></button>`).join('')})()
  :b.opts.filter(hOK).map(optRow).join('')+landsHTML(b)+sliders(b)+(b.x&&window.EA_PLN_SHEETX?EA_PLN_SHEETX(b.x):'')+earthExtras(b)+(b.lands&&window.EA_PLN_SHEETX?EA_PLN_SHEETX('credits'):'')+csRows(b);
 /* LINE COLOR TILES (Gemini, Dec 19 9 AM): a small tile beside each line's switch opens its color and opacity */
 const lcOf=id=>window.EA_PLN_LC&&EA_PLN_LC.ids.includes(id)?EA_PLN_LC.get(id):null;
@@ -18382,7 +18380,7 @@ function landCyc(){let v=null;try{v=JSON.parse(localStorage.getItem('pln-landcyc
 function landSet(k){L().set(k==='none'?{ground:false}:k==='plain'?{scene:'plain',ground:true}:{scene:k,ground:true})}
 window.EA_PLN_LANDCYCLE=()=>{const ks=landKeys(),cyc=landCyc().filter(k=>ks.includes(k));if(!cyc.length)return null;const cur=landCur();let i=ks.indexOf(cur);for(let n=1;n<=ks.length;n++){const k=ks[(i+n)%ks.length];if(cyc.includes(k)){landSet(k);try{fillSheet();sync()}catch(e){}const Ls=window.EA_PLN_LANDS||{};return k==='none'?'No Ground':k==='plain'?'Plain Ground':Ls[k].name}}return null};
 /* Dec 28: the last two things only the Landscapes And More page had */
-const earthExtras=b=>!b.lands?'':`<button type="button" class="ps-r" role="switch" data-o="rzoom" aria-checked="${L().get('rzoom')}"><i></i><span><b>Reverse Scroll Zoom</b><small>Scrolling zooms like a map: up zooms in, down zooms out, following your trackpad setting. Turn this on to flip it.</small></span></button>`;   /* ArcheoAstronomy moved to Tours And Tools (Dec 30) */
+const earthExtras=b=>!b.lands?'':`<button type="button" class="ps-r" role="switch" data-o="rzoom" aria-checked="${L().get('rzoom')}"><i></i><span><b>Reverse Scroll Zoom</b><small>Scrolling zooms like a map: up zooms in, down zooms out, following your trackpad setting. Turn this on to flip it.</small></span></button><button type="button" class="ps-m ps-arch" data-xact="archopen">Open ArcheoAstronomy Tour</button>`;
 const sliders=b=>(b.sl||[]).map(([id,lab,d,mx])=>{const v=L().val(id),p=Math.round((v!=null?v:d)*100),tx=id==='starLim'&&window.EA_PLN_STARLIM?EA_PLN_STARLIM(p/100):p+'%';return `<label class="ps-sl"><span>${lab} <b id="plnsl-${id}">${tx}</b></span><input type="range" min="0" max="${mx||200}" step="5" value="${p}" data-plnsl="${id}" aria-label="${lab}"></label>`}).join('');
 function fillSheet(){const b=B[sheetFor];if(!b)return;
  if(b.row){const fo=document.activeElement&&sheet.contains(document.activeElement)?(document.activeElement.dataset.o||document.activeElement.dataset.dv||''):'';
@@ -18394,26 +18392,23 @@ function fillSheet(){const b=B[sheetFor];if(!b)return;
   if(fo){const f=sheet.querySelector(`[data-o="${fo}"],[data-dv="${fo}"]`);f&&f.focus()}return}
  sheet.classList.remove('ps-wide');const fo=document.activeElement&&sheet.contains(document.activeElement)?(document.activeElement.dataset.o||document.activeElement.dataset.dv||''):'';
  let h=`<div class="ps-h"><b>${b.nm}</b><button type="button" class="ps-x" data-sx aria-label="Close" title="Close (Escape)">×</button></div><div class="ps-b">`;
- if(b.div){const v=L().val('div')||'none';h+=[['none','Off'],...DIVS].map(([id,nm])=>`<button type="button" class="ps-r ps-rad" role="radio" data-dv="${id}" aria-checked="${v===id}"><i></i><span><b>${nm}</b></span></button>`).join('')}
- else if(b.menu)h+=b.menu.map(([g,its])=>`<section class="ps-g"><h4>${g}</h4>`+its.map(([k,a,n,d])=>`<button type="button" class="ps-r ps-tt"${k==='soon'?' disabled aria-disabled="true"':` data-tt="${k}" data-ta="${a}"`}><span><b>${n}</b><small>${d}</small></span></button>`).join('')+'</section>').join('')
+ if(b.div){const v=L().val('div')||'none';h+=DIVS.map(([id,nm])=>`<button type="button" class="ps-r" role="switch" data-dv="${id}" aria-checked="${divOn(v,id)}"><i></i><span><b>${nm}</b></span></button>`).join('')}
  else h+=b.opts.filter(hOK).map(optRow).join('')+sliders(b)+(b.x&&window.EA_PLN_SHEETX?EA_PLN_SHEETX(b.x):'')+csRows(b);
- h+='</div><div class="ps-f">'+(b.more?`<button type="button" class="ps-m" data-more="${b.more}">${b.moreNm||'More'}</button>`:'')+(b.menu?'':'<button type="button" class="ps-q" data-rd>Restore Defaults</button>')+'<button type="button" class="ps-x ps-x2" data-sx aria-label="Close" title="Close (Escape)" hidden>×</button></div>';
+ h+='</div><div class="ps-f">'+(b.more?`<button type="button" class="ps-m" data-more="${b.more}">${b.moreNm||'More'}</button>`:'')+'<button type="button" class="ps-q" data-rd>Restore Defaults</button><button type="button" class="ps-x ps-x2" data-sx aria-label="Close" title="Close (Escape)" hidden>×</button></div>';
  sheet.innerHTML=h;if(fo){const f=sheet.querySelector(`[data-o="${fo}"],[data-dv="${fo}"]`);f&&f.focus()}}
 function sheetClick(e){e.stopPropagation();const t=e.target.closest('button');if(!t)return;const b=B[sheetFor];
  if(t.hasAttribute('data-sx')){lcClose();return closeSheet()}
  if(t.dataset.lcol){lcOpen(t.dataset.lcol,t);return}
- if(t.dataset.tt){const k=t.dataset.tt,a=t.dataset.ta;closeSheet();closeRow();
-  if(k==='fn'){if(window[a])window[a]()}
-  else if(k==='xact'){const x=document.createElement('button');x.dataset.act=a;x.dataset.id='';x.hidden=true;document.body.appendChild(x);x.click();x.remove()}
-  else if(k==='trip'){const go=()=>{const tb=document.querySelector('#ss-tripb');if(tb){tb.click();return true}return false};if(!(window.EA_PLN_SPACE&&EA_PLN_SPACE.on())){const x=document.createElement('button');x.dataset.act='plnsolar';x.hidden=true;document.body.appendChild(x);x.click();x.remove();let n=0;const iv=setInterval(()=>{if(go()||++n>40)clearInterval(iv)},150)}else go()}
-  return sync()}
  if(t.dataset.xact){const x=document.createElement('button');x.dataset.act=t.dataset.xact;x.dataset.id='';x.hidden=true;document.body.appendChild(x);closeSheet();closeRow();x.click();x.remove();return}
  if(t.dataset.act&&/^pln/.test(t.dataset.act)){/* planetarium.js's capture listener already ran it */if(t.dataset.act==='plncredits'){closeSheet();closeRow();return}setTimeout(()=>{fillSheet();sync()},60);return}   /* the old page's buttons, now in these menus (Dec 29) */
  if(t.dataset.more){const m=t.dataset.more;closeSheet();closeRow();L().sec(m);return}
  if(t.hasAttribute('data-cmine')){if(window.EA_PLN_CMINE)window.EA_PLN_CMINE();return}
  if(t.dataset.cs){const v=t.dataset.cs;L().set(v==='off'?{lines:false}:{lines:true,cset:v});if(v==='mine'&&!(L().val('cmine')||[]).length&&window.EA_PLN_CMINE)window.EA_PLN_CMINE()}
  else if(t.dataset.o){const id=t.dataset.o;L().set({[id]:!L().get(id)})}
- else if(t.dataset.dv){const v=t.dataset.dv;if(v!=='none'){mem.div=v;keep()}L().set({div:v})}
+ else if(t.dataset.dv){const id=t.dataset.dv,cur=L().val('div')||'none',DB=['decans','bounds'];let v;
+  if(divOn(cur,id))v=cur==='db'?DB.find(x=>x!==id):'none';
+  else v=DB.includes(id)&&DB.includes(cur)?'db':id;
+  if(v!=='none'){mem.div=v;keep()}L().set({div:v})}
  else if(t.hasAttribute('data-rd')){const o={};(b.row?b.row.map(j=>B[j]):[b]).forEach(x=>{if(x.div)o.div='none';else x.opts.forEach(id=>o[id]=tdef(id));(x.sl||[]).forEach(([id,,d])=>o[id]=d)});
   if(window.EA_PLN_LC){const lc=Object.assign({},L().val('lc')||{});Object.keys(o).forEach(id=>delete lc[id]);o.lc=lc}if('snames' in o)o.snames=false;if('cnames' in o)o.cnames=false;(b.row||[sheetFor]).forEach(j=>delete mem[j]);keep();L().set(o)}
  fillSheet();scrollX2();sync()}
@@ -19183,7 +19178,7 @@ function open(){css();if(box){close();return}box=D.createElement('section');box.
   addEventListener('pointermove',m);addEventListener('pointerup',u)});
  sync();const f=box.querySelector('input');if(f)f.focus()}
 function close(){stop(true);if(box){box.remove();box=null}sync()}
-function sync(){const b=D.querySelector('#pa-bar [data-pa="lemn"],#pa-bar [data-pa="tours"]');if(b){const on=!!box||!!val('lemn');b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}}
+function sync(){const b=D.querySelector('#pa-bar [data-pa="lemn"]');if(b){const on=!!box||!!val('lemn');b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}}
 addEventListener('keydown',e=>{if(box&&e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();close()}},true);
 /* PLANETARY TABLES IN THE OBSERVATORY (Gemini, Dec 30: an upgrade): Kepler's planetary-tables.html in a movable window (PR 628 messages).
    Tables -> sky: {pt:'go',ms,planet}: the sky moves to that moment, on the right side of the Sun, facing the planet with its Lemniscate.
