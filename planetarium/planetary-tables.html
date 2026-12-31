@@ -5457,7 +5457,7 @@ const DK=EADock.make({key:'pln',store:PLN_LS,fields:PLW_F,values:plwVals,getPlac
  setMoment:(ms,why,txt)=>{const P=plnS();setPlay(false);S.tm.active=true;S.tm.time=ms;S.tm.msg='';plnSug=(P.chart?P.chart.name+' ':'Sky ')+txt;DK.close()},
  redraw:()=>renderAll(),active:()=>S.gv==='sky'&&!S.synView&&!S.game,
  extraPop:k=>plwPop(k),popAnchor:k=>k==='ask'?'.plnfav':k==='grid'||k==='asptab'?'#dock [data-id="name"]':null,popLabel:k=>({name:'Chart',ask:'Save This Chart',snap:'Snap',grid:'Aspect Grid',asptab:'Aspectarian'})[k],
- keep:'#imgx,.plwsn,.gpl,.gp,.plnfav,[data-pa="agrid"],[data-act="snapgo"],[data-act="now"]',enter:{'plw-sname':'[data-act=plnsave]'},toast:m=>toast(m)});
+ keep:'#imgx,[data-pa="chart"],.plwsn,.gpl,.gp,.plnfav,[data-pa="agrid"],[data-act="snapgo"],[data-act="now"]',enter:{'plw-sname':'[data-act=plnsave]'},toast:m=>toast(m)});
 const PLW=DK;   /* PLW.hide: the privacy choices */
 function plnDock(tr){   /* the Moon bar order (Gemini, Nov 23: the Moon Time Machine is standard): Now, the windows, the transport with the lunation arrows,
    step, Star Target (Snap lives in its Aspect tab), then the eye */
@@ -6482,7 +6482,7 @@ async function mvSave(){if(!MV.blob)return;const d=new Date(),p=x=>String(x).pad
  async function all(){const c=await sky(),x=c.getContext('2d'),base=document.querySelector('svg.plnground').getBoundingClientRect(),k=c.width/Math.max(1,base.width);
   const wins=[...[...document.querySelectorAll('.plnwheel')].map(e=>e.querySelector('svg')),document.querySelector('#plwpop svg.plngrid')].filter(Boolean).filter(e=>{const r=e.getBoundingClientRect();return r.width>20&&r.height>20&&getComputedStyle(e).visibility!=='hidden'});
   for(const w of wins){const r=w.getBoundingClientRect();let p;try{p=await svgPic(w,k,null)}catch(e){continue}const X=(r.left-base.left)*k,Y=(r.top-base.top)*k,pad=6*k;
-   x.save();x.fillStyle='rgba(8,11,20,.88)';x.beginPath();if(x.roundRect)x.roundRect(X-pad,Y-pad,r.width*k+2*pad,r.height*k+2*pad,12*k);else x.rect(X-pad,Y-pad,r.width*k+2*pad,r.height*k+2*pad);x.fill();x.restore();x.drawImage(p,X,Y,r.width*k,r.height*k)}
+   x.save();x.fillStyle=w.classList.contains('plngrid')?'#0e1326':'rgba(8,11,20,.88)';   /* the Aspect Grid sits on a solid dark card, as in Grid Only (Gemini, Dec 30) */x.beginPath();if(x.roundRect)x.roundRect(X-pad,Y-pad,r.width*k+2*pad,r.height*k+2*pad,12*k);else x.rect(X-pad,Y-pad,r.width*k+2*pad,r.height*k+2*pad);x.fill();x.restore();x.drawImage(p,X,Y,r.width*k,r.height*k)}
   return c}
  const pic=()=>W==='wheel'?wheel():W==='grid'?grid():W==='all'?all():sky();
  function hook(){const X=window.__imgx;if(!X||X.__pln)return !!X;X.__pln=true;let ow=X.world,on=X.worldName;
