@@ -256,9 +256,9 @@ body.ptoff.chartview #chhead .chl{display:none}body.chartview #ptstrip,body.ptof
  <label class="sl">Ground <input type="range" id="gst" min="0" max="100" step="5" aria-label="Ground opacity"><b id="gstv"></b></label><p class="sub">How solid the ground is. Lower lets the stars below the horizon show through.</p>
  <label class="sl">Landscape <select id="landsel" aria-label="Landscape"></select></label>
  <div id="gcwrap"><div class="row gcr"><label class="gcl">Ground Color <input type="color" id="gcol" aria-label="Ground color"></label><button id="gcolr">Reset Color</button></div><p class="sub">Darker at night on its own.</p></div></div>
-<div id="s-div" class="sheet" hidden role="dialog" aria-label="Divisions"><button class="x" data-close aria-label="Close">×</button><h3>Divisions</h3><p class="sub">Marks on the zodiac band (or along the ecliptic when the band is off), in the chosen zodiac.</p><div class="row"><button data-sw="decd">Decan Dashes</button><button data-sw="decl">Decan Lines</button><button data-sw="dwad">Dwad Dashes</button></div><div class="cap">DECAN GUIDES</div><div class="row"><button data-sw="decg">Decan Guides</button></div><div class="row"><button data-dgm="trad">Traditional</button><button data-dgm="elem">Traditional By Element</button><button data-dgm="mod">Modern</button></div><div class="cap">BOUNDS</div><div class="row"><button data-sw="egb">Egyptian Bounds</button><button data-sw="ptb">Ptolemaic Bounds</button></div><p class="sub">Decan Guides sit on the band's bottom edge. Each bound shows its Guide's glyph: Ptolemaic on the top edge, Egyptian on the bottom edge (one row in when the Decan Guides are on).</p></div>
+<div id="s-div" class="sheet" hidden role="dialog" aria-label="Divisions"><button class="x" data-close aria-label="Close">×</button><h3>Divisions</h3><p class="sub">Marks on the zodiac band (or along the ecliptic when the band is off), in the chosen zodiac.</p><div class="row"><button data-sw="decd">Decan Dashes</button><button data-sw="decl">Decan Lines</button><button data-sw="dwad">Dwad Dashes</button></div><div class="cap">DECAN GUIDES</div><div class="row"><button data-sw="decg">Decan Guides</button></div><div class="row"><button data-dgm="mod">Modern</button><button data-dgm="trad">Chaldean Order</button></div><div class="cap">BOUNDS</div><div class="row"><button data-sw="egb">Egyptian Bounds</button><button data-sw="ptb">Ptolemaic Bounds</button></div><p class="sub">Decan Guides sit on the band's bottom edge. Each bound shows its Guide's glyph: Ptolemaic on the top edge, Egyptian on the bottom edge (one row in when the Decan Guides are on).</p></div>
 <div id="s-decn" class="sheet" hidden role="dialog" aria-label="Declination"><button class="x" data-close aria-label="Close">×</button><h3>Declination</h3><div class="row"><button data-sw="sol">Solstice Lines</button><button data-sw="lsl">Lunar Standstills</button><button data-sw="scp">Sign Cusp Parallels</button><button data-sw="rbw">Declination Rainbow</button></div><label class="sl">Rainbow Brightness <input type="range" id="rbr" min="5" max="60" step="1" aria-label="Declination rainbow brightness"><b id="rbrv"></b></label><p class="sub">Each rainbow band is shared by the two signs that reach the same declinations. The zodiac band's colors step aside while the rainbow is on.</p></div>
-<div id="s-zod" class="sheet" hidden role="dialog" aria-label="Zodiac"><button class="x" data-close aria-label="Close">×</button><h3>Zodiac</h3><div class="row"><button data-sw="band">Zodiac Band</button><button data-sw="glyphs">Sign Glyphs</button></div><label class="sl">Band Brightness <input type="range" id="zbr" min="5" max="80" step="5" aria-label="Zodiac band brightness"><b id="zbrv"></b></label><div class="cap">ZODIAC</div><select id="zsel" aria-label="Zodiac"></select></div>
+<div id="s-zod" class="sheet" hidden role="dialog" aria-label="Zodiac"><button class="x" data-close aria-label="Close">×</button><h3>Zodiac</h3><div class="row"><button data-sw="zsg">Zodiac</button><button data-sw="band">Zodiac Band</button></div><label class="sl">Band Brightness <input type="range" id="zbr" min="5" max="80" step="5" aria-label="Zodiac band brightness"><b id="zbrv"></b></label><div class="cap">ZODIAC</div><select id="zsel" aria-label="Zodiac"></select></div>
 <div id="s-grids" class="sheet" hidden role="dialog" aria-label="Grids"><button class="x" data-close aria-label="Close">×</button><h3>Grids</h3><p class="sub">Any of them together.</p><div class="row"><button data-sw="lgrid">Ecliptic Grid</button><button data-sw="egrid">Equatorial Grid</button><button data-sw="ggrid">Galactic Grid</button><button data-sw="agrid">Horizon Grid</button></div></div>
 <div id="hou" class="sheet" hidden role="dialog" aria-label="Houses"><button class="x" data-close aria-label="Close">×</button><h3>Houses</h3><p class="sub">Tap the Houses icon to step through lines, degrees, degree sign minute, and off. Each house line runs through its cusp's zodiac degree and the poles of the ecliptic (In Zodiaco).</p><div class="row">
  <button data-sw="houses">Show Houses</button></div><div class="cap">HOUSE LABELS</div><div class="row"><button data-hn="all">Numbers And Angles</button><button data-hn="ang">Angles Only</button><button data-hn="none">None</button></div><div class="cap">CUSP DEGREES</div><div class="row"><button data-hl="0">None</button><button data-hl="1">Degrees</button><button data-hl="2">Degree Sign Minute</button></div><label class="sl">Line Thickness <input type="range" id="hwr" min="3" max="40" step="1" aria-label="House line thickness"><b id="hwv"></b></label><label class="sl">Label Size <input type="range" id="hszr" min="60" max="250" step="10" aria-label="House label size"><b id="hszv"></b></label><div class="row"><button data-sw="nong">Nonagesimals</button></div><p class="sub">Small gold circles on the ecliptic, 90° from the Ascendant: the highest point of the ecliptic, and its lowest, below the horizon.</p>
@@ -791,6 +791,62 @@ window.EA_CHARTS=API})();
     EAWipe.onClearChart = id => {...}. Main's rule: an added wheel is erased, a lone chart goes back to Transits, lone Transits back to now. */
  addEventListener('dblclick',e=>{const el=e.target.closest&&e.target.closest('[data-ea-clear-chart]');if(!el||typeof W.onClearChart!=='function')return;
   e.preventDefault();e.stopImmediatePropagation();if(window.getSelection)getSelection().removeAllRanges();W.onClearChart(el.getAttribute('data-ea-clear-chart'))},true);
+})();
+</script>
+<script>/* ---------- EAAyan: the sidereal zodiacs, one ayanamsa for every World and every app ----------
+   Gemini (Dec 16): Zodiac = Tropical, Fagan-Bradley, Lahiri, Krishnamurti (KP, her pick) and Draconic, in the Device's
+   Settings > Astrology and in the AstroTarot app. Leo (Painter) owns Main's menu; the keys and names below are the same everywhere.
+   Each ayanamsa is fixed at its own epoch, as the Swiss Ephemeris defines it (swephlib.c, ayanamsa[] table), then carried
+   forward by the general precession in longitude (IAU 2006, Capitaine et al. 2003). value() is the TRUE ayanamsa, the mean one
+   plus the nutation in longitude, so it can be taken straight off apparent tropical positions (EA_JPL, Main's positions()):
+   sidereal = tropical - EAAyan.value(jd, key), for planets, angles, and cusps alike.
+     Fagan-Bradley   SVP 335°57'28.64" at 1950.0 (Fagan/Bradley), ayanamsa 24.042044444° at JD 2433282.42346
+     Lahiri          23.250182778° - 0.004658035° at JD 2435553.5 (Indian Astronomical Ephemeris, 1956 Mar 21)
+     Krishnamurti    22.363889° (360° - 337.636111°) at J1900 (K. S. Krishnamurti, Reader 1)
+   CHECK VALUES against the Swiss Ephemeris 2.10.03 (swe_get_ayanamsa_ex, true ayanamsa), degrees:
+                     J1900 (2415020.0)   1950 Jan 1 (2433282.5)   J2000 (2451545.0)   2026 Jan 1 (2461406.5)   1600 Jan 1 (2305447.5)
+     Fagan-Bradley   23.348537           24.041015                24.736430           25.120404                19.161950
+     Lahiri          22.465330           23.157808                23.853222           24.237197                18.278743
+     Krishnamurti    22.368477           23.060955                23.756370           24.140344                18.181890
+   This file agrees with every value above, and with 1 CE (about -3.06°), to within 1 arcsecond, even with the short nutation
+   series below (node check, Dec 16 2026).
+   Draconic is listed so menus share one list; its math lives in EAWheel.draconic (the chart's own Node at 0° Aries). */
+(function () {
+  const AY = {   /* key: [epoch JD (TT), ayanamsa at that epoch in degrees] */
+    fagan: [2433282.42346, 24.042044444],
+    lahiri: [2435553.5, 23.250182778 - 0.004658035],
+    kp: [2415020.0, 360 - 337.636111],
+    /* the Observatory's other sidereal zodiacs (Gemini, Dec 31: one zodiac for the sky and every chart), each given by its
+       mean ayanamsa at J2000 as the Swiss Ephemeris 2.10 lists it (audited Dec 31 2026); the star-anchored ones are the star's
+       own J2000 ecliptic longitude (Hipparcos, Sgr A* for the Galactic Center), proper motion left out */
+    raman: [2451545, 22.410791], yukt: [2451545, 22.478803], bhasin: [2451545, 22.762137], deluce: [2451545, 27.815753],
+    djk: [2451545, 28.359679], sassan: [2451545, 19.992959], ushas: [2451545, 20.057541], gc0sag: [2451545, 26.851728],
+    tchitra: [2451545, 23.841356], trevati: [2451545, 20.044188], tpushya: [2451545, 22.721994], aldeb15: [2451545, 24.789192],
+    giamario: [2451545, 0.023217]
+  };
+  const MORE = [['raman', 'Raman'], ['yukt', 'Sri Yukteshwar'], ['bhasin', 'J.N. Bhasin'], ['deluce', 'De Luce'], ['djk', 'Djwhal Khul'], ['sassan', 'Sassanian'], ['ushas', 'Ushashashi'], ['gc0sag', 'Galactic Center At 0 Sagittarius'], ['tchitra', 'True Chitrapaksha'], ['trevati', 'True Revati'], ['tpushya', 'True Pushya'], ['aldeb15', 'Aldebaran At 15 Taurus'], ['giamario', 'Giamario (Golden Gate)']];
+  /* general precession in longitude since J2000, in degrees (IAU 2006 p_A) */
+  const pA = jd => { const T = (jd - 2451545) / 36525; return (5028.796195 * T + 1.1054348 * T * T + 0.00007964 * T ** 3 - 0.000023857 * T ** 4 - 0.0000000383 * T ** 5) / 3600; };
+  /* nutation in longitude, degrees: EA_JPL's full series when that century is loaded, else the four largest terms (Meeus ch. 22) */
+  function dpsi(jd) {
+    try { const f = window.EA_JPL && EA_JPL.frame && EA_JPL.frame(jd); if (f && isFinite(f.dpsi)) return f.dpsi * 180 / Math.PI; } catch (e) { }
+    const T = (jd - 2451545) / 36525, r = Math.PI / 180, O = (125.04452 - 1934.136261 * T) * r, L = (280.4665 + 36000.7698 * T) * r, Lm = (218.3165 + 481267.8813 * T) * r;
+    return (-17.20 * Math.sin(O) - 1.32 * Math.sin(2 * L) - 0.23 * Math.sin(2 * Lm) + 0.21 * Math.sin(2 * O)) / 3600;
+  }
+  function mean(jd, key) { const a = AY[key]; return a ? a[1] + pA(jd) - pA(a[0]) : 0; }
+  window.EAAyan = {
+    LIST: [['trop', 'Tropical'], ['fagan', 'Fagan-Bradley'], ['lahiri', 'Lahiri'], ['kp', 'Krishnamurti (KP)'], ['drac', 'Draconic']],
+    SIDEREAL: ['fagan', 'lahiri', 'kp'],
+    isSidereal: key => !!AY[key],
+    MORE,
+    name: key => { const x = window.EAAyan.LIST.concat(MORE).find(l => l[0] === key); return x ? x[1] : 'Tropical'; },
+    /* Main's Zodiac menu: its usual list, plus the one the Observatory chose when it is another */
+    menu: cur => { const L = window.EAAyan.LIST, m = MORE.find(l => l[0] === cur); return m ? L.slice(0, 4).concat([m], L.slice(4)) : L; },
+    mean,
+    value: (jd, key) => AY[key] ? mean(jd, key) + dpsi(jd) : 0,   /* 0 for Tropical and Draconic */
+    /* a longitude moved into the chosen sidereal zodiac */
+    lon: (l, jd, key) => { if (l == null || !AY[key]) return l; const v = l - window.EAAyan.value(jd, key); return ((v % 360) + 360) % 360; }
+  };
 })();
 </script>
 <script>/* Simple Wheel (Painter World, Gemini, Nov 13 2026): one easy-to-read chart wheel that every World and app can use,
@@ -2614,7 +2670,7 @@ const ADDONS={
  video:{pack:'creator',what:'Record Video'},live:{pack:'creator',what:'Go Live streaming (native app only)'}};
 const OWNED=new Set(Object.keys(PACKS));   /* every pack is open while testing; a purchase check fills this later */
 const addonOn=k=>{const x=ADDONS[k];return !x||!x.pack||OWNED.has(x.pack)};
-const SW=[['hline','Horizon Line',true,'hor'],['ground','Ground',true,'hor'],['ecl','Ecliptic',true,'arm'],['equ','Celestial Equator',true,'arm'],['mer','Meridian',true,'arm'],['mpath','Moon’s Path',false,'arm'],['agrid','Horizon Grid',true,'arm'],['band','Zodiac Band',true,'arm'],['glyphs','Sign Glyphs',true,'arm'],['lgrid','Ecliptic Grid',false,'arm'],['egrid','Equatorial Grid',false,'arm'],['ggrid','Galactic Grid',false,'arm'],
+const SW=[['hline','Horizon Line',true,'hor'],['ground','Ground',true,'hor'],['ecl','Ecliptic',true,'arm'],['equ','Celestial Equator',true,'arm'],['mer','Meridian',true,'arm'],['mpath','Moon’s Path',false,'arm'],['agrid','Horizon Grid',true,'arm'],['band','Zodiac Band',true,'arm'],['zsg','Zodiac',false,'arm'],['lgrid','Ecliptic Grid',false,'arm'],['egrid','Equatorial Grid',false,'arm'],['ggrid','Galactic Grid',false,'arm'],
  ['decl','Decan Lines',false,'arm'],['decd','Decan Dashes',true,'arm'],['dwad','Dwad Dashes',false,'arm'],['egb','Egyptian Bounds',false,'arm'],['ptb','Ptolemaic Bounds',false,'arm'],['decg','Decan Guides',false,'arm'],
  ['sol','Solstice Lines',false,'arm'],['lsl','Lunar Standstills',false,'arm'],['scp','Sign Cusp Parallels',false,'arm'],['rbw','Declination Rainbow',false,'arm'],
  ['cons','Constellation Lines',true,'sky'],['art','Constellation Art',false,'sky'],['cnames','Constellation Names',false,'sky'],['snames','Star Names',false,'sky'],['planets','Planets',true,'sky'],['asp','Major Aspects',false,'sky'],['atm','Atmosphere',true,'sky'],['daystars','Daytime Stars',true,'sky'],['mw','Milky Way',true,'sky'],
@@ -2626,7 +2682,7 @@ for(const s of SW)ST[s[0]]=s[2];
 const REMEMBER=(()=>{try{return localStorage.getItem('skymode-remember')!=='0'}catch(e){return true}})();
 try{let s=JSON.parse(localStorage.getItem('skymode')||'{}');if(!REMEMBER)s={off:s.off,lat:s.lat,lon:s.lon,place:s.place,tz:s.tz,camFov:s.camFov,magdec:s.magdec};if(typeof s.off==='number')ST.off=s.off;if(s.magdec===false)ST.magdec=false;if(s.night)ST.night=true;ST.dock=s.dock!==false;if(s.ptoff)ST.ptoff=true;if(s.chring===false)ST.chring=false;if(s.place&&typeof s.lat==='number'){ST.lat=s.lat;ST.lon=s.lon;ST.place=s.place;ST.tz=s.tz||null}
  if(s.sw)for(const x of SW)if(typeof s.sw[x[0]]==='boolean')ST[x[0]]=s.sw[x[0]];
- if(typeof s.camMix==='number')ST.camMix=s.camMix;if(s.mic===false)ST.mic=false;if(s.units==='km')ST.units='km';if(s.hsys&&CFG.houses.some(h=>h[0]===s.hsys))ST.hsys=s.hsys;if(s.psize==='real'||s.psize==='small')ST.psize=s.psize;if(typeof s.mwBr==='number')ST.mwBr=s.mwBr;if(s.topo===false)ST.topo=false;if(typeof s.dayl==='number')ST.dayl=s.dayl;if(typeof s.land==='string'&&/^(fouriesburg|kiara|klippad)?$/.test(s.land))ST.land=s.land;if(s.proj==='gnomo'||s.proj==='stereo')ST.proj=s.proj;if(typeof s.seeThru4==='number')ST.seeThru=s.seeThru4;if(typeof s.gcol==='string'&&/^#[0-9a-f]{6}$/i.test(s.gcol))ST.gcol=s.gcol;if(typeof s.cw==='number')ST.cw=s.cw;for(const k of ['ssz','sbr','cbr'])if(typeof s[k]==='number')ST[k]=s[k];if(typeof s.hsz==='number')ST.hsz=s.hsz;if(typeof s.bandOp==='number')ST.bandOp=s.bandOp;if(typeof s.rbOp==='number')ST.rbOp=s.rbOp;if(/^(trad|elem|mod)$/.test(s.decgm))ST.decgm=s.decgm;if(typeof s.hw==='number')ST.hw=s.hw;if(/^(all|ang|none)$/.test(s.hnum))ST.hnum=s.hnum;if(s.zod==='trop'||PLN_AYAN.some(a=>a[0]===s.zod))ST.zod=s.zod;if(s.hlab>=0&&s.hlab<=2)ST.hlab=s.hlab;if(/^(gly|name|none)$/.test(s.plab))ST.plab=s.plab;if(typeof s.camFov==='number')ST.camFov=s.camFov;ST.armMem=s.armMem||null}catch(e){}
+ if(typeof s.camMix==='number')ST.camMix=s.camMix;if(s.mic===false)ST.mic=false;if(s.units==='km')ST.units='km';if(s.hsys&&CFG.houses.some(h=>h[0]===s.hsys))ST.hsys=s.hsys;if(s.psize==='real'||s.psize==='small')ST.psize=s.psize;if(typeof s.mwBr==='number')ST.mwBr=s.mwBr;if(s.topo===false)ST.topo=false;if(typeof s.dayl==='number')ST.dayl=s.dayl;if(typeof s.land==='string'&&/^(fouriesburg|kiara|klippad)?$/.test(s.land))ST.land=s.land;if(s.proj==='gnomo'||s.proj==='stereo')ST.proj=s.proj;if(typeof s.seeThru4==='number')ST.seeThru=s.seeThru4;if(typeof s.gcol==='string'&&/^#[0-9a-f]{6}$/i.test(s.gcol))ST.gcol=s.gcol;if(typeof s.cw==='number')ST.cw=s.cw;for(const k of ['ssz','sbr','cbr'])if(typeof s[k]==='number')ST[k]=s[k];if(typeof s.hsz==='number')ST.hsz=s.hsz;if(typeof s.bandOp==='number')ST.bandOp=s.bandOp;if(typeof s.rbOp==='number')ST.rbOp=s.rbOp;if(/^(trad|elem|mod)$/.test(s.decgm))ST.decgm=s.decgm==='elem'?'mod':s.decgm;if(typeof s.hw==='number')ST.hw=s.hw;if(/^(all|ang|none)$/.test(s.hnum))ST.hnum=s.hnum;if(s.zod==='trop'||PLN_AYAN.some(a=>a[0]===s.zod))ST.zod=s.zod;if(s.hlab>=0&&s.hlab<=2)ST.hlab=s.hlab;if(/^(gly|name|none)$/.test(s.plab))ST.plab=s.plab;if(typeof s.camFov==='number')ST.camFov=s.camFov;ST.armMem=s.armMem||null}catch(e){}
 /* HOME (Gemini, Nov 17): the user's own place. Opening a chart moves the sky to the chart's place for as long as the chart is up,
    but only HOME is saved, and going back to Current Transits returns to it, so a birth chart never becomes where you live. */
 const HOME={lat:ST.lat,lon:ST.lon,place:ST.place,tz:ST.tz};
@@ -2696,7 +2752,7 @@ function sky(){const jd=jdNow(),eps=obl(jd),gm=E.gmst(jd),lst=n360(gm+ST.lon),ph
  const t=rad(lst),ct=Math.cos(t),st=Math.sin(t),cp=Math.cos(phi),sp=Math.sin(phi);
  const Q=[[-st,ct,0],[-sp*ct,-sp*st,cp],[cp*ct,cp*st,sp]];
  return {jd,z,stars,bodies,ecl,band,glyphV,grids,equ,hs,non,sunAlt,v,ev,Q,lst,eps,phi}}
-function zoff(jd){return ST.zod==='trop'?0:plnAyan(ST.zod,jd)}
+function zoff(jd){if(ST.zod==='trop')return 0;const k=ST.zod==='krishna'?'kp':ST.zod;return window.EAAyan&&EAAyan.isSidereal(k)?EAAyan.value(jd,k):plnAyan(ST.zod,jd)}   /* the shared ayanamsas (src/ayanamsa.js), one zodiac with the Observatory and the charts (Dec 31; Galactic Center from Sgr A*) */
 const FIGSTARS=new Set();for(const ab in D.figs)for(const i of D.figs[ab])FIGSTARS.add(i);
 const NAMED=[];D.info.forEach((f,i)=>{if(f&&f[7]&&D.stars[i][2]<=1.6)NAMED.push([i,f[7]])});
 /* ---- the phone's orientation: W3C device orientation, Z-X'-Y'' angles to a rotation matrix (device frame to east, north, up) ---- */
@@ -2969,7 +3025,8 @@ function draw(){playTick();if(typeof vwTick==='function')vwTick();const now=Date
  if(ST.snames){g.globalAlpha=fade;g.fillStyle='rgba(255,255,255,.75)';g.font=`${11*tiny}px -apple-system,Inter,sans-serif`;g.textAlign='left';for(const [i,n] of NAMED){const v=K.stars[i];if(!v||D.stars[i][2]>lim)continue;const p=proj(v);if(p)g.fillText(n,p[0]+5,p[1]-4)}g.globalAlpha=1}
  /* the ecliptic (gold) and Ana's sign glyphs in the band */
  if(ST.ecl){g.strokeStyle=CFG.eclCol;g.lineWidth=1.5;g.globalAlpha=.9;g.beginPath();poly(g,K.ecl.map(e=>e.v));g.stroke();g.globalAlpha=1}
- if(ST.glyphs){const gs=Math.max(14,Math.min(80,26*Math.pow(zsc(.5,8),.6)));for(let s=0;s<12;s++){const p=proj(K.glyphV[s]);if(!p)continue;const im=glyph(s);
+ if(ST.zsg){g.strokeStyle=CFG.eclCol;g.lineWidth=1.2;g.globalAlpha=.85;g.beginPath();for(let s2=0;s2<12;s2++)poly(g,[K.ev(s2*30+K.z,-1.6),K.ev(s2*30+K.z,1.6)]);g.stroke();g.globalAlpha=1}   /* ZODIAC (Gemini, Dec 31, from the Observatory): the thin style, sign glyphs and cusp ticks on the Ecliptic line; one or the other with the Zodiac Band */
+ if(ST.band||ST.zsg){const gs=Math.max(14,Math.min(80,26*Math.pow(zsc(.5,8),.6)));for(let s=0;s<12;s++){const p=proj(K.glyphV[s]);if(!p)continue;const im=glyph(s);
    if(im)g.drawImage(im,p[0]-gs/2,p[1]-gs/2,gs,gs);else{g.fillStyle=CFG.glyCols[s%4];g.font=`${gs*.8}px 'Apple Symbols','Segoe UI Symbol',sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'][s]+'︎',p[0],p[1]);g.textBaseline='alphabetic'}}}
  /* the ground (none over the camera: the real ground shows), laid over the stars and figures below the horizon so they show
     dimly through it; darker at night (Gemini, Nov 13: about half shows through at night by default), then the horizon and the directions */
@@ -3066,7 +3123,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-row]');if(
  const b=e.target.closest('[data-pl],[data-sw],[data-hs],[data-hl],[data-ps],[data-cm],[data-open]');if(!b)return;
  if(b.dataset.pl){ST.plab=b.dataset.pl;save();sync();return}
  if(b.dataset.hl){ST.hlab=+b.dataset.hl;ST.houses=true;K=null;save();sync();return}
- if(b.dataset.sw){const k=b.dataset.sw;ST[k]=!ST[k];if(/houses|grid$/.test(k))K=null}
+ if(b.dataset.sw){const k=b.dataset.sw;ST[k]=!ST[k];if(ST[k]){const X={band:'zsg',zsg:'band',egb:'ptb',ptb:'egb'}[k];if(X)ST[X]=false}   /* Zodiac or Zodiac Band, Egyptian or Ptolemaic Bounds: one or the other (Gemini, Dec 31, as in the Observatory) */if(/houses|grid$/.test(k))K=null}
  else if(b.dataset.hs){ST.hsys=b.dataset.hs;ST.houses=true;K=null}
  else if(b.dataset.ps)ST.psize=b.dataset.ps;
  else if(b.dataset.cm){const m=b.dataset.cm;if(m==='off')camOff();else camOn(m)}
@@ -3277,7 +3334,7 @@ $('zsel').addEventListener('change',()=>{ST.zod=$('zsel').value;K=null;save();sy
 /* ---- sub-menu rows (Gemini, Nov 12): holding Armillary or Orion opens a row of smaller icons; each one taps its layers on or off and holds for its own short panel. The pattern for every menu that grows. ---- */
 const SUBS={arm:[['circ','Circles',['ecl','equ','mer'],'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(-22 12 12)"/><ellipse cx="12" cy="12" rx="3.5" ry="9"/>'],
   ['agrid','Ground',['agrid'],'<path d="M3 17a9 9 0 0 1 18 0M3 17h18M12 8v9M7.5 9.5L9 17M16.5 9.5L15 17M4.5 13h15"/>'],
-  ['zod','Zodiac',['band','glyphs'],'<ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-20 12 12)" stroke-width="3.6"/><circle cx="12" cy="12" r="1.3" fill="#d1ab74" stroke="none"/>'],
+  ['zod','Zodiac',['band','zsg'],'<ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-20 12 12)" stroke-width="3.6"/><circle cx="12" cy="12" r="1.3" fill="#d1ab74" stroke="none"/>'],
   ['div','Divisions',['decl','decd','dwad','decg','egb','ptb'],'<path d="M3 12h18"/><path d="M5 8v8M12 7v10M19 8v8M8.5 10v4M15.5 10v4" stroke-width="1.4"/>'],
   ['decn','Declination',['sol','lsl','scp','rbw'],'<path d="M2.5 9.7Q12 3.3 21.5 9.7"/><path d="M2.5 15.2Q12 8.8 21.5 15.2"/><path d="M2.5 20.7Q12 14.3 21.5 20.7"/>'/* three gold curves: solstice, equinox, solstice (Gemini, Dec 20) */],
   ['grids','Grids',['lgrid','egrid','ggrid','agrid'],'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5 7.5h14M5 16.5h14M7.5 4.5c-2 5-2 10 0 15M16.5 4.5c2 5 2 10 0 15"/>']],
@@ -4246,7 +4303,7 @@ const TSTEPS=[
  {s:'#eabtn',t:'The Logo Menu',p:'The App Tour, Camera, and Music fold into this logo to keep your sky clear. Tap it to unfold them in a row; tap it again to fold them away. A small gold dot means the camera or music is on.'},
  {s:'#tbtn',t:'Track Sky',p:'With Track Sky on, the sky follows your phone as you point it around.',tap:'Tap it now to try it.',on:[]},
  {t:'The Horizon',p:'The green line is your horizon and the ground sits below it. Hold the Armillary icon, then hold Ground, for the grid, the ground’s opacity, landscapes, and color.',on:['hline','ground'],g:['#abtn','#subbar [data-sub="agrid"]'],done:'#s-agrid'},
- {s:'#abtn',t:'Armillary',p:'The sky’s great circles: the ecliptic with the zodiac band and sign glyphs, the celestial equator, and the meridian. Tap to turn them on or off. Hold for a row of smaller icons.',on:['ecl','equ','mer','band','glyphs']},
+ {s:'#abtn',t:'Armillary',p:'The sky’s great circles: the ecliptic with the Zodiac (thin) or the Zodiac Band, the celestial equator, and the meridian. Tap to turn them on or off. Hold for a row of smaller icons.',on:['ecl','equ','mer','band','glyphs']},
  {s:'#obtn',t:'Constellations',p:'Star figures, the planets, and the Milky Way. Hold for Figures, Star Names, Planets, Aspects, and Sky (the Milky Way is in Sky).',on:['cons','planets','mw']},
  {s:'#obtn',t:'Aspects',p:'Lines between the planets for the major aspects: blue for trines and sextiles, red for squares and oppositions, and gold for conjunctions. Each line starts at its planet’s point on the ecliptic (in Zodiaco), and closer aspects are thicker. Hold Orion, then hold Aspects, for the Aspect Grid: tap a square to pin an aspect, or a parallel to see both planets’ arcs. Holding Chart in the sky, or the Aspects tab in Stargazer, opens it too.',on:['asp']},
  {s:'#obtn',t:'Aspectarian',p:'An aspectarian is the old ephemeris name for a dated list of aspects. Tap Aspectarian in the Aspect Grid or on the Moon card. It lists the Moon’s aspects and the planets’ exact aspects, with ingresses and stations if you like, and minor aspects too. Tap any row to jump the sky to that moment.'},
@@ -4661,7 +4718,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-hn]'))setTimeou
 /* FUNCTION AUDIT (Gemini, Dec 23): a setting that applies to both the sky and the chart affects both.
    Decans: the chart's Traditional / By Element / Modern is the sky's decan scheme, and Off turns the sky's decan guides off.
    Bounds: the chart's Egyptian / Ptolemaic is the sky's Egyptian / Ptolemaic Bounds switch. */
-{const D2S={chaldean:'trad',element:'elem',modern:'mod'},S2D={trad:'chaldean',elem:'element',mod:'modern'};
+{const D2S={chaldean:'trad',element:'mod',modern:'mod'},S2D={trad:'chaldean',elem:'element',mod:'modern'};
  const skyRef=()=>{K=null;save();sync();document.querySelectorAll('[data-dgm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.dgm===ST.decgm))},chRef=()=>{CHE.key='';chSave();chCenterUI()};
  document.addEventListener('click',e=>{const d=e.target.closest('[data-cdec]'),b=e.target.closest('[data-cbnd]'),g=e.target.closest('[data-dgm]'),w=e.target.closest('[data-sw]');
   setTimeout(()=>{if(d){const v=d.dataset.cdec;if(v){ST.decgm=D2S[v]||ST.decgm;ST.decg=true}else ST.decg=false;skyRef()}
@@ -5405,7 +5462,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='2f718d0c49';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='d06ba295ee';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
