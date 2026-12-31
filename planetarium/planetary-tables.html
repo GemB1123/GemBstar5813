@@ -554,6 +554,7 @@ select{height:36px;border-radius:9px;border:1px solid #d1ab7488;background:#2a22
 #box .dt .sg{min-width:0}
 #box textarea.nt{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.28);color:#efe6d2;resize:vertical}
 #box input.srch{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.28);color:#efe6d2}
+#plwpop select.plwrec{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.28);color:#efe6d2;cursor:pointer}#plwpop .plwrecd small{display:none}   /* Recent Places dropdown in the Location window (Gemini, Dec 30) */
 .scn .sn{white-space:normal;font-style:italic;opacity:.85}.msg.ask .btns{margin-top:6px}
 
 .lb .bb{flex-direction:column;align-items:flex-start;gap:5px}.lb.ur .bb,.lb.lr .bb{align-items:flex-end}.lb .bmenu{display:flex;flex-direction:column;gap:4px;min-width:130px}.lb.ur .bmenu,.lb.lr .bmenu{align-items:stretch}.lb .bmenu button{text-align:left}.lb .bb button.mn.op{background:rgba(214,205,184,.25)}
@@ -3886,7 +3887,7 @@ function make(cfg){
    +recentRow(pl0)
    +(D.locs.length?`<div class="plwsv"><small>Saved Locations</small>${D.locs.map((l,i)=>`<span class="plwchip">${btn('dklocsv',esc(l.label),'',i)}<button data-dk="${key}" data-act="dklocdel" data-id="${i}" aria-label="Remove ${esc(l.label)}" title="Remove">&times;</button></span>`).join('')}</div>`:'')
    +`<div id="plw-map" aria-label="World map. Click to choose a location."></div><small class="note">Now: ${esc(pl.label)} · ${LL(pl.lat,pl.lon)}. Click the map to choose a place; scroll or the + and − to zoom.</small>`
-   +llRow('lat','Latitude',pe.lat!=null?+pe.lat:pl.lat)+llRow('lon','Longitude',pe.lon!=null?+pe.lon:pl.lon)+`<div class="btns plwgo">${btn('dkll','Go To','solid')}</div><small class="note" id="plw-llh">Type in any field, or press the up and down arrows (Shift: by ten)${cfg.livePlace?'; the sky follows as you go':''}. Enter or Go To names the place.</small>`
+   +llRow('lat','Latitude',pe.lat!=null?+pe.lat:pl.lat)+llRow('lon','Longitude',pe.lon!=null?+pe.lon:pl.lon)+`<div class="btns plwgo">${btn('dkll','Go To','solid')}</div>`
    +(pd?`<div class="plwpend"><b>${LL(pd.lat,pd.lon)}</b>${pd.near?`<small>Nearest listed place: ${esc(pd.near.label)}, ${pd.near.km} km</small>`:''}
     <label>Name<input type="text" id="plw-lname" value="${esc(pe.lname||'')}"></label>
     <label>Time Zone (suggested from the nearest place)<select id="plw-tz">${tzs.map(z=>`<option${z===pe.tz?' selected':''}>${z}</option>`).join('')}</select></label>
@@ -3909,8 +3910,9 @@ function make(cfg){
  const same=(a,b)=>a&&b&&Math.abs(a.lat-b.lat)<1e-3&&Math.abs(a.lon-b.lon)<1e-3,
   recent=()=>{try{return window.EARelocRecent?EARelocRecent.list()||[]:[]}catch(e){return []}},
   recentRow=cur=>{const H=cfg.homePlace&&cfg.homePlace(),L=recent().filter(p=>!same(p,cur)&&!same(p,H)).slice(0,8);if(!(H&&!same(H,cur))&&!L.length)return '';
-   return `<div class="plwsv"><small>Recent Places</small>${H&&!same(H,cur)?btn('dklocrc','Birth Place: '+esc(H.label),'','h'):''}${L.map((p,i)=>btn('dklocrc',esc(p.label),'',i)).join('')}</div>`};
- function place(pl,why,keep){try{if(window.EARelocRecent)EARelocRecent.add({label:pl.label,lat:pl.lat,lon:pl.lon,tz:pl.tz})}catch(e){}if(keep&&!D.locs.some(l=>l.label===pl.label&&l.lat===pl.lat&&l.lon===pl.lon)){D.locs.unshift(pl);D.locs=D.locs.slice(0,20);D.save()}D.close();cfg.setPlace(pl,why)}
+   return `<div class="plwsv plwrecd"><select class="plwrec" aria-label="Recent Places"><option value="">Recent Places</option>${H&&!same(H,cur)?`<option value="h">${esc(H.label)} (entered place)</option>`:''}${L.map((p,i)=>`<option value="${i}">${esc(p.label)}</option>`).join('')}</select></div>`};   /* a dropdown (Gemini, Dec 30); the chart's entered place first when you've relocated */
+ if(!window.__plwRecL){window.__plwRecL=1;document.addEventListener('change',e=>{const t=e.target;if(!(t&&t.matches&&t.matches('#plwpop select.plwrec'))||t.value==='')return;const D=CUR;if(D)D.act('dklocrc',t.value,e)})}
+function place(pl,why,keep){try{if(window.EARelocRecent)EARelocRecent.add({label:pl.label,lat:pl.lat,lon:pl.lon,tz:pl.tz})}catch(e){}if(keep&&!D.locs.some(l=>l.label===pl.label&&l.lat===pl.lat&&l.lon===pl.lon)){D.locs.unshift(pl);D.locs=D.locs.slice(0,20);D.save()}D.close();cfg.setPlace(pl,why)}
  D.act=(act,id,e)=>{const pe=D.pe;
   if(act==='dkw'){if(id==='x'||D.pop===id)D.close();else D.open(id)}
   else if(act==='dkhide'){const v=id==='all'?true:id==='none'?false:null;for(const [k] of cfg.fields)if(v!=null)D.hide[k]=v;if(v==null)D.hide[id]=!D.hide[id];D.save();pe.from=D.pop}
