@@ -1895,8 +1895,16 @@ window.APP_GLYK=["data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5v
   const AY = {   /* key: [epoch JD (TT), ayanamsa at that epoch in degrees] */
     fagan: [2433282.42346, 24.042044444],
     lahiri: [2435553.5, 23.250182778 - 0.004658035],
-    kp: [2415020.0, 360 - 337.636111]
+    kp: [2415020.0, 360 - 337.636111],
+    /* the Observatory's other sidereal zodiacs (Gemini, Dec 31: one zodiac for the sky and every chart), each given by its
+       mean ayanamsa at J2000 as the Swiss Ephemeris 2.10 lists it (audited Dec 31 2026); the star-anchored ones are the star's
+       own J2000 ecliptic longitude (Hipparcos, Sgr A* for the Galactic Center), proper motion left out */
+    raman: [2451545, 22.410791], yukt: [2451545, 22.478803], bhasin: [2451545, 22.762137], deluce: [2451545, 27.815753],
+    djk: [2451545, 28.359679], sassan: [2451545, 19.992959], ushas: [2451545, 20.057541], gc0sag: [2451545, 26.851728],
+    tchitra: [2451545, 23.841356], trevati: [2451545, 20.044188], tpushya: [2451545, 22.721994], aldeb15: [2451545, 24.789192],
+    giamario: [2451545, 0.023217]
   };
+  const MORE = [['raman', 'Raman'], ['yukt', 'Sri Yukteshwar'], ['bhasin', 'J.N. Bhasin'], ['deluce', 'De Luce'], ['djk', 'Djwhal Khul'], ['sassan', 'Sassanian'], ['ushas', 'Ushashashi'], ['gc0sag', 'Galactic Center At 0 Sagittarius'], ['tchitra', 'True Chitrapaksha'], ['trevati', 'True Revati'], ['tpushya', 'True Pushya'], ['aldeb15', 'Aldebaran At 15 Taurus'], ['giamario', 'Giamario (Golden Gate)']];
   /* general precession in longitude since J2000, in degrees (IAU 2006 p_A) */
   const pA = jd => { const T = (jd - 2451545) / 36525; return (5028.796195 * T + 1.1054348 * T * T + 0.00007964 * T ** 3 - 0.000023857 * T ** 4 - 0.0000000383 * T ** 5) / 3600; };
   /* nutation in longitude, degrees: EA_JPL's full series when that century is loaded, else the four largest terms (Meeus ch. 22) */
@@ -1910,7 +1918,10 @@ window.APP_GLYK=["data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5v
     LIST: [['trop', 'Tropical'], ['fagan', 'Fagan-Bradley'], ['lahiri', 'Lahiri'], ['kp', 'Krishnamurti (KP)'], ['drac', 'Draconic']],
     SIDEREAL: ['fagan', 'lahiri', 'kp'],
     isSidereal: key => !!AY[key],
-    name: key => { const x = window.EAAyan.LIST.find(l => l[0] === key); return x ? x[1] : 'Tropical'; },
+    MORE,
+    name: key => { const x = window.EAAyan.LIST.concat(MORE).find(l => l[0] === key); return x ? x[1] : 'Tropical'; },
+    /* Main's Zodiac menu: its usual list, plus the one the Observatory chose when it is another */
+    menu: cur => { const L = window.EAAyan.LIST, m = MORE.find(l => l[0] === cur); return m ? L.slice(0, 4).concat([m], L.slice(4)) : L; },
     mean,
     value: (jd, key) => AY[key] ? mean(jd, key) + dpsi(jd) : 0,   /* 0 for Tropical and Draconic */
     /* a longitude moved into the chosen sidereal zodiac */
@@ -4990,12 +5001,23 @@ document.addEventListener('pointerup',()=>{if(S.gv==='sky')setTimeout(plnDodge,0
 /* the Planetarium opens on what the main wheel shows (Gemini, Oct 31): Chart 1 is the sky, and transits, progressions,
    solar arc or a second chart become the see-through second ring. Re-synced whenever the main wheel changes */
 function plnMainSig(){const L=S.layers,x=['x1','x2','x3','x4'].find(k=>L[k]&&S.xchart[k]),id=r=>r&&(r.id||r.name+r.date+r.time);return JSON.stringify([L.nat&&id(S.baseRec),!!L.trn,!!L.prog,!!L.arc,x&&id(S.xchart[x])])}
-function plnSync(){const P=plnS(),L=S.layers,sig=plnMainSig();if(P.mainSig===sig)return;P.mainSig=sig;P.loc=null;P.az=null;P.sel=null;
+function plnSync(){const P=plnS(),L=S.layers,sig=plnMainSig();if(P.mainSig===sig)return;P.mainSig=sig;P.loc=null;P.relSig=null;P.az=null;P.sel=null;
  const x=['x1','x2','x3','x4'].find(k=>L[k]&&S.xchart[k]);
  if(L.nat&&S.baseRec){P.chart=S.baseRec;if(x){P.bi='syn';P.chartB=S.xchart[x];P.biFrom='a'}else P.bi=L.trn?'trn':L.prog?'prog':L.arc?'arc':'off';if(window.EA_PLNAPP&&!window.EA_PLNAPP_RINGS)P.bi='off';P.solo=P.bi==='off'}   /* stand-alone app (Gemini, Dec 12): one chart while testing; Transits come later, through Leo */
  else{P.chart=null;P.solo=false;P.bi='off'}
  if(window.EA_PLNAPP){P.alt=0;P.az=P.zcirc?plnZPoleAz():plnNonagAz()}}   /* the app re-faces the nonagesimal (AS To DS) when the chart changes (Gemini, Dec 15) */
-function plnSVG(){plnFit();plnSync();{const P=plnS(),f=P.view==='ground'&&window.EA_PLN_FOLLOW&&window.EA_PLN_FOLLOW(P.az==null?180:P.az);if(f!=null)P.az=f;if(window.EA_PLN_LOCKGO&&!PLN_FT){try{const w=window.EA_PLN_LOCKGO();if(w&&isFinite(w.az)){P.view='ground';P.az=w.az;P.alt=Math.max(-80,Math.min(85,w.alt))}}catch(e){}}}   /* Space's follow (Dec 29): the centered object stays in the middle as time moves */   /* the app's AS To DS follow, exact every frame */
+/* ONE PLACE (Gemini, Dec 31): a new place in the Location box relocates the chart on screen (its houses and angles, as Chart >
+   Relocate does; the saved chart keeps its own place), and its own place again removes the relocation. The other way, a chart
+   relocated or un-relocated from its menu moves the sky there */
+const plnNear=(a,b)=>a&&b&&Math.abs(a.lat-b.lat)<1e-3&&Math.abs(a.lon-b.lon)<1e-3;
+function plnChartRec(P){const k=plnOneLayer(P);return k==='trn'?null:{k,r:k[0]==='x'?S.xchart[k]:S.baseRec}}
+function plnRelocChart(pl){const P=plnS();if(!P.chart||!A.applyTo||!pl)return;const c=plnChartRec(P);if(!c||!c.r||c.r.comp)return;const r=c.r;
+ const want=plnNear(pl,r.place)?null:{label:pl.label,lat:pl.lat,lon:pl.lon,tz:pl.tz||'UTC'};if(plnNear(want,r.reloc)||(!want&&!r.reloc))return;
+ P.relSig=JSON.stringify(want);try{A.applyTo(Object.assign({},r,{reloc:want}),c.k)}catch(e){}}
+window.EA_PLN_RELOC=pl=>{const P=plnS();P.loc=pl;plnRelocChart(pl);renderAll()};
+function plnRelocSync(){const P=plnS();if(!P.chart)return;const c=plnChartRec(P);if(!c||!c.r)return;const sig=JSON.stringify(c.r.reloc||null);if(P.relSig===sig)return;const first=P.relSig==null;P.relSig=sig;
+ const to=c.r.reloc||(!first&&c.r.place);if(to&&isFinite(to.lat))P.loc={label:to.label,lat:to.lat,lon:to.lon,tz:to.tz||to.timezone||'UTC'}}
+function plnSVG(){plnFit();plnSync();plnRelocSync();{const P=plnS(),f=P.view==='ground'&&window.EA_PLN_FOLLOW&&window.EA_PLN_FOLLOW(P.az==null?180:P.az);if(f!=null)P.az=f;if(window.EA_PLN_LOCKGO&&!PLN_FT){try{const w=window.EA_PLN_LOCKGO();if(w&&isFinite(w.az)){P.view='ground';P.az=w.az;P.alt=Math.max(-80,Math.min(85,w.alt))}}catch(e){}}}   /* Space's follow (Dec 29): the centered object stays in the middle as time moves */   /* the app's AS To DS follow, exact every frame */
  requestAnimationFrame(plnDodge);return (plnS().view==='dome'?plnDomeSVG():plnGroundSVG()+plnQuick()+plnZoomBtns()+plnInfo()+plnWheel()+plnWheelH())+plnCSHTML()}
 /* the floating chart wheel (Gemini, Nov 7): the main wheel's charts at the Time Machine's moment, moving with the sky; drag it, scroll over it to resize, double-click or the quick bar's Chart Wheel button closes it */
 let plnLook=false,plnWC={k:'',h:''},plnFrUntil=0;
@@ -5038,7 +5060,7 @@ const C=PLN_CFG;
  return `<div class="plnwheel plnwh${Date.now()<plnFrUntil?' fon':''}" data-w="h" role="img" aria-label="Heliocentric chart wheel. Drag to move, drag the corner or scroll to resize, double-click to close" title="Drag to move · drag the corner or scroll to resize · double-click to close" style="left:${x}px;top:${y}px;width:${z}px;height:${z}px">${plnWCh.h}<div class="plnwcap">Heliocentric</div><div class="plnwfr" aria-hidden="true">${['nw','sw','se'].map(c=>`<i class="plnwgrip g${c}" data-c="${c}" title="Drag to resize"></i>`).join('')}<button type="button" class="plnwx" aria-label="Close the heliocentric chart wheel" title="Close (Escape)">×</button></div></div>`}
 function plnWheel(){const P=plnS();if(!P.cw||!wheelFor)return '';const C=PLN_CFG;
  if(P.cwx==null&&window.EAPopMem){const m=EAPopMem.get('plnwheel');if(m&&m.l!=null){P.cwx=m.l;P.cwy=m.t;if(m.w)P.cws=m.w}}   /* POP-UPS REMEMBER: reopens where and how big she left it */
- const z=P.cws,loc=P.chart?null:plnPlace(),k=[nowMs(),loc?loc.lat+','+loc.lon:'c','simple-plain',plnOneLayer(P),JSON.stringify(S.wpl||{}),(S.g.pins||[]).join()].join('|');
+ const z=P.cws,loc=P.chart?null:plnPlace(),k=[nowMs(),loc?loc.lat+','+loc.lon:'c','simple-plain',plnOneLayer(P),JSON.stringify(S.wpl||{}),(S.g.pins||[]).join(),S.wd&&S.wd.zod,S.wd&&S.wd.hsys,S.wd&&S.wd.lines,P.relSig].join('|');
  /* SIMPLE WHEEL is always the Planetarium pop-up (Gemini, Dec 18, via Leo): the plain template, whatever Wheel Style Main uses */
  if(!plnLook||plnWC.k!==k){const ws=S.ws,wp=S.wplain,L0=S.layers,one=plnOneLayer(P);S.ws='simple';S.wplain=true;S.layers=Object.assign({},L0);for(const q in S.layers)S.layers[q]=q===one;try{plnWC={k,h:wheelFor(loc?{lat:loc.lat,lon:loc.lon}:null)}}finally{S.ws=ws;S.wplain=wp;S.layers=L0}}
  const x=P.cwx!=null?P.cwx:Math.max(C.gx+24,plnLeftX()),y=P.cwy!=null?P.cwy:C.gy+64;
@@ -5232,7 +5254,11 @@ for(const k of ['plines','pgrid','pobj','pcons','pland','pzod','qdrain','phouse'
 const PLN_AYAN=[['fagan','Fagan-Bradley',24.7403],['lahiri','Lahiri (Chitrapaksha)',23.8571],['krishna','Krishnamurti',23.7602],['raman','Raman',22.4108],['yukt','Sri Yukteshwar',22.4788],['bhasin','J.N. Bhasin',22.7621],['deluce','De Luce',27.8158],['djk','Djwhal Khul',28.3597],['sassan','Sassanian',19.9930],['ushas','Ushashashi',20.0575],['gc0sag','Galactic Center At 0 Sagittarius',26.8460],
  ['tchitra','True Chitrapaksha (Spica At 0 Libra)',23.8414],['trevati','True Revati (Zeta Piscium At 29°50\u2032 Pisces)',20.0443],['tpushya','True Pushya (Delta Cancri At 16 Cancer)',22.7219],['aldeb15','Aldebaran At 15 Taurus',24.7892],
  ['giamario','Giamario (Golden Gate)',0.0232]];   /* Gemini, Dec 29: Daniel Giamario's zodiac, the Golden Gate (the galactic equator crossing the ecliptic in the Archer; IAU galactic pole RA 192.85948, Dec 27.12825) at the start of the tenth sign. Sign names for it to be settled with Daniel */   /* star-anchored: the star\'s J2000 longitude, proper motion left out */
-const plnAyan=(id,jd)=>{const a=(PLN_AYAN.find(x=>x[0]===id)||PLN_AYAN[0])[2],T=(jd-2451545)/36525;return a+(5028.796195*T+1.1054348*T*T)/3600};
+/* ONE ZODIAC (Gemini, Dec 31): the sky and every chart use the shared EAAyan (src/ayanamsa.js), the true ayanamsa, so the sky,
+   the pop-up wheel, and the Big Wheel agree to the second. The sky keeps its old key 'krishna' for Krishnamurti, which is 'kp' there */
+const plnAyKey=id=>id==='krishna'?'kp':id,plnAyId=k=>k==='kp'?'krishna':k;
+function plnZodToChart(){const P=plnS();if(!S.wd)return;const k=plnAyKey(P.ayan||'fagan');if(P.zod==='sid'&&window.EAAyan&&EAAyan.isSidereal(k))S.wd.zod=k;else if(P.zod!=='sid'&&S.wd.zod!=='drac')delete S.wd.zod;try{save()}catch(e){}}
+const plnAyan=(id,jd)=>{if(window.EAAyan&&EAAyan.isSidereal(plnAyKey(id)))return EAAyan.value(jd,plnAyKey(id));const a=(PLN_AYAN.find(x=>x[0]===id)||PLN_AYAN[0])[2],T=(jd-2451545)/36525;return a+(5028.796195*T+1.1054348*T*T)/3600};
 const plnPrec=jd=>{const T=(jd-2451545)/36525;return (5028.796195*T+1.1054348*T*T)/3600};
 const PLN_IAU13=['Ari','Tau','Gem','Cnc','Leo','Vir','Lib','Sco','Oph','Sgr','Cap','Aqr','Psc'];
 let PLN_I13=null;   /* [[abbr, start J2000 ecliptic longitude]...] from the IAU boundaries, worked out once */
@@ -5642,7 +5668,7 @@ window.EA_PLN_SHEETX=kind=>{const P=plnS(),o=(l,v)=>l.map(([k,n])=>`<option valu
  return ''};
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[data-plnsidg]')){{const P=plnS();P.sidGrid=t.checked;if(t.checked)P.lgrid=true}renderAll();return}});
 document.addEventListener('change',e=>{const t=e.target,a=t&&t.dataset&&t.dataset.act;if(!a||!/^pln(zod|ayan|div|hsys|bi|scene)$/.test(a))return;const P=plnS();
- if(a==='plnzod'){P.zod=t.value;if(t.value!=='sid')P.sidGrid=false;   /* back to Tropical unticks the Sidereal Ecliptic Grid (Gemini, Dec 31) */if(t.value==='iau13'&&P.div!=='none'&&P.div!=='mans')P.div='none'}else if(a==='plnayan')P.ayan=t.value;else if(a==='plndiv')P.div=t.value;else if(a==='plnhsys'){if(P.znat)P.hsysNat=t.value;else{P.hsys=t.value;if(S.wd)S.wd.hsys=t.value}P.hs=true}else if(a==='plnbi'){P.bi=t.value;P.az=null}else if(a==='plnscene')P.scene=t.value;renderAll()});
+ if(a==='plnzod'){P.zod=t.value;if(t.value!=='sid')P.sidGrid=false;   /* back to Tropical unticks the Sidereal Ecliptic Grid (Gemini, Dec 31) */if(t.value==='iau13'&&P.div!=='none'&&P.div!=='mans')P.div='none';plnZodToChart()}else if(a==='plnayan'){P.ayan=t.value;plnZodToChart()}else if(a==='plndiv')P.div=t.value;else if(a==='plnhsys'){if(P.znat)P.hsysNat=t.value;else{P.hsys=t.value;if(S.wd)S.wd.hsys=t.value}P.hs=true}else if(a==='plnbi'){P.bi=t.value;P.az=null}else if(a==='plnscene')P.scene=t.value;renderAll()});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-plncur'))EA_PLN_CURSET(t.value);if(t&&t.hasAttribute&&t.hasAttribute('data-plnpcs')){const P=plnS();P.pcs=t.value;P.pcoord=true;try{save()}catch(x){}}});
 document.addEventListener('input',e=>{const t=e.target,ci=t&&t.dataset&&t.dataset.plndc;if(ci==null)return;const P=plnS();P.dcols=plnDCols();P.dcols[+ci]=t.value;if(!P.drain)P.drain=true;plnTickOn();plnRedraw()});
 document.addEventListener('input',e=>{const t=e.target,id=t&&t.dataset&&t.dataset.plnsl;if(!id)return;const P=plnS();P[id]=t.value/100;const b=document.getElementById('plnsl-'+id);if(b)b.textContent=id==='starLim'?plnStarLimText(t.value/100):t.value+'%';
@@ -5680,7 +5706,7 @@ function plnStar(){const c=plnSavedNow(),on=!!(c&&S.favs.includes(c.id)),t=c?(on
 const DK=EADock.make({key:'pln',store:PLN_LS,fields:PLW_F,values:plwVals,getPlace:()=>plnPlace(),getMoment:()=>nowMs(),
  livePlace:pl=>{const P=plnS();P.loc=pl;renderAll()},
  homePlace:()=>{const P=plnS(),c=P.chart&&P.chart.place;return c&&isFinite(c.lat)?{label:c.label,lat:c.lat,lon:c.lon,tz:c.tz}:null},   /* Recent Places: Birth Place snaps back to the chart's place */   /* arrow keys in the Location window move the sky as you go (Gemini, Dec 24) */
- setPlace:(pl,why)=>{const P=plnS();P.loc=pl;plnSug=(P.chart?P.chart.name+' in ':'Sky Over ')+(/^\d/.test(pl.label)?pl.label:pl.label.split(',')[0]);DK.close()},
+ setPlace:(pl,why)=>{const P=plnS();P.loc=pl;plnRelocChart(pl);plnSug=(P.chart?P.chart.name+' in ':'Sky Over ')+(/^\d/.test(pl.label)?pl.label:pl.label.split(',')[0]);DK.close()},
  setMoment:(ms,why,txt)=>{const P=plnS();setPlay(false);S.tm.active=true;S.tm.time=ms;S.tm.msg='';plnSug=(P.chart?P.chart.name+' ':'Sky ')+txt;DK.close()},
  redraw:()=>renderAll(),active:()=>S.gv==='sky'&&!S.synView&&!S.game,
  extraPop:k=>plwPop(k),popAnchor:k=>k==='ask'?'.plnfav':k==='grid'||k==='asptab'?'#dock [data-id="name"]':null,popLabel:k=>({name:'Chart',ask:'Save This Chart',snap:'Snap',grid:'Aspect Grid',asptab:'Aspectarian'})[k],
@@ -6066,7 +6092,7 @@ function plnAspBars(K,pr,ecp){const L=plnAspList();if(!L.length)return '';const 
 function plnGridBtn(){const on=DK.pop==='grid',n=gPinsOf().filter(k=>/^S:/.test(k)).length+(plnS().aspAll?1:0);   /* a small grid of cells, the Aspect Grid's own shape: a staircase of squares */
  return `<button type="button" class="plw plngb${on?' on':''}${n?' lit':''}" data-dk="pln" data-act="dkw" data-id="grid" aria-expanded="${on}" aria-label="Aspect Grid" title="Aspect Grid: light aspects across the sky"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3h4.5v4.5H3zM3 7.5h4.5V12H3zM7.5 7.5H12V12H7.5zM3 12h4.5v4.5H3zM7.5 12H12v4.5H7.5zM12 12h4.5v4.5H12zM3 16.5h4.5V21H3zM7.5 16.5H12V21H7.5zM12 16.5h4.5V21H12zM16.5 16.5H21V21h-4.5z"/></svg></button>`}
 window.EA_PLN_GRID=()=>{if(DK.pop==='grid')DK.close();else DK.open('grid');renderAll()};/* A (Gemini, Dec 19): tap = the aspect lines on or off in the sky (none chosen yet: Show All Aspects); hold A = the Aspect Grid */
-window.EA_PLN_ASPTOG=()=>{const P=plnS(),has=gPinsOf().some(k=>/^S:/.test(k))||P.aspAll;let on;if(!has){P.aspAll=true;P.aspHide=false;on=true}else{P.aspHide=!P.aspHide;on=!P.aspHide}try{save()}catch(e){}plnNote('Aspects '+(on?'on':'off'));renderAll();return on};
+window.EA_PLN_ASPTOG=()=>{const P=plnS(),has=gPinsOf().some(k=>/^S:/.test(k))||P.aspAll;let on;if(!has){P.aspAll=true;P.aspHide=false;on=true}else{P.aspHide=!P.aspHide;on=!P.aspHide}if(S.wd)S.wd.lines=on;   /* one aspect setting for the sky and the wheels (Gemini, Dec 31) */try{save()}catch(e){}plnNote('Aspects '+(on?'on':'off'));renderAll();return on};
 window.EA_PLN_GRIDOPEN=()=>{if(DK.pop!=='grid'){DK.open('grid');renderAll()}};
 window.EA_PLN_GRIDON=()=>DK.pop==='grid'||gPinsOf().some(k=>/^S:/.test(k))||!!plnS().aspAll;
 function plnGridPop(){if(!gridData||!gridDraw)return '<div class="plph">Aspect Grid</div><p>The Aspect Grid is not available here.</p>';const P=plnS();
@@ -6085,7 +6111,7 @@ function plnNodeDots(K,ks,pr,ecp0){const L=plnNodes(K,ks),sel=plnS().sel,ecpT=pl
  return h}
 /* the hover box shows what the viewer picks (Planets menu): Main's planet box reads this while the Observatory is open */
 window.EA_PLN_ASPSET=v=>{const P=plnS();if(!v)P.aspHide=true;else{P.aspHide=false;if(!(P.apls||[]).length)P.aspAll=true}};   /* right-click > Aspects: Hide hides the sky's lines; a set shows them (Gemini, Dec 29) */
-window.EA_PLN_ZOD=v=>{const P=plnS(),m={fagan:'fagan',lahiri:'lahiri',kp:'krishna'};if(m[v]){P.zod='sid';P.ayan=m[v]}else if(v==='trop')P.zod='trop'};   /* right-click > Zodiac turns the sky too (Gemini, Dec 22) */
+window.EA_PLN_ZOD=v=>{const P=plnS();if(window.EAAyan&&EAAyan.isSidereal(v)){P.zod='sid';P.ayan=plnAyId(v)}else if(v==='trop'){P.zod='trop';P.sidGrid=false}};   /* right-click > Zodiac turns the sky too (Gemini, Dec 22) */
 window.EA_PLN_HOVOFF=()=>S.gv==='sky'&&!plnS().hover;
 window.EA_HOVF=()=>{if(S.gv!=='sky')return null;const P=plnS();return {gly:1,lon:P.hvlon!==false,lat:P.hvlat!==false,dec:P.hvdec!==false,spd:P.hvspd!==false,elo:P.hvelo!==false,alt:P.hvalt!==false?(k=>{try{const b=plnSky().bodies.find(x=>x.k===k);return b?b.alt:null}catch(e){return null}}):null}};   /* Altitude moved off the sky labels into the box (Gemini, Dec 19) */
 /* HOVER A NAKSHATRA OR MANSION IMAGE to see its name (and the nakshatra's guide), even with Quick Info off (Gemini, Dec 30) */
@@ -16257,7 +16283,7 @@ function qmDef(id){const sec=t=>({k:'sec',t}),it=(t,a,ck)=>({t,a,ck}),W=(S.paint
   const sky=S.gv==='sky'&&S.pln,hOn=!sky||!!S.pln.hs;   /* Observatory: No Houses on top (Gemini, Dec 30) */
   return {t:'House System',L:(sky?[it('No Houses','hs:none',!hOn),sec('')]:[]).concat([it('Default (Placidus)','hs:',hOn&&!v)]).concat(F.length?[sec('Most used')].concat(F.map(k=>it((L.find(x=>x[0]===k)||[k,k])[1],'hs:'+k,hOn&&v===k)),[sec('All')]):[],L.filter(([k])=>!F.includes(k)).map(([k,n])=>it(n,'hs:'+k,hOn&&v===k)))}}
  if(id==='ctr'){const c=ctrKey();return {t:'Viewpoint',L:[it('Geocentric','ctr:geo',c==='geo'),it('Topocentric (Parallax Moon)','ctr:topo',c==='topo'),it('Heliocentric','ctr:helio',c==='helio')]}}   /* Gemini, Dec 18: from the Earth's center, from the chart's place on its surface, or from the Sun */
- if(id==='zod')return {t:'Zodiac',L:(window.EAAyan?EAAyan.LIST:[['trop','Tropical'],['drac','Draconic']]).map(([k,n])=>it(n,'zod:'+k,(S.wd.zod||'trop')===k))   /* Gemini, Dec 16: Tropical, Fagan-Bradley, Lahiri, Krishnamurti (KP), Draconic */.concat(drac()?[sec('Draconic Node'),it('True Node','dnode:true',S.wd.dnode!=='mean'),it('Mean Node','dnode:mean',S.wd.dnode==='mean'),sec('Own Node for added wheels')].concat(shownIds().filter(i=>i!=='nat').map(i=>it(i==='arc'?'Solar Arc':layerLbl(i).split(' (')[0],'down:'+i,dracOwn(i)))):[])};
+ if(id==='zod')return {t:'Zodiac',L:(window.EAAyan?(EAAyan.menu?EAAyan.menu(S.wd.zod):EAAyan.LIST):[['trop','Tropical'],['drac','Draconic']]).map(([k,n])=>it(n,'zod:'+k,(S.wd.zod||'trop')===k))   /* Gemini, Dec 16: Tropical, Fagan-Bradley, Lahiri, Krishnamurti (KP), Draconic */.concat(drac()?[sec('Draconic Node'),it('True Node','dnode:true',S.wd.dnode!=='mean'),it('Mean Node','dnode:mean',S.wd.dnode==='mean'),sec('Own Node for added wheels')].concat(shownIds().filter(i=>i!=='nat').map(i=>it(i==='arc'?'Solar Arc':layerLbl(i).split(' (')[0],'down:'+i,dracOwn(i)))):[])};
  return {t:'',L:[]}}
 function qmRow(x,lv){if(x.k==='sec')return `<div class="qms">${esc(x.t)}</div>`;
  if(x.k==='save')return QM.saving?`<div class="qmsave"><input id="qm-name" type="text" maxlength="40" placeholder="Name this set" aria-label="Name for this set of planets"><button data-qm="dosave">Save</button></div>`:`<button role="menuitem" data-qm="save" class="qmsv"><span class="qmc"></span>Save This Set…</button>`;
@@ -16537,7 +16563,7 @@ function settingsBox(){let h=head('gear','Settings','C+,')+constellationHTML(SET
   else if(sec==='colors')h+=`${haloPicker()}${zbPicker()}${innerPicker()}<div class="cap">CONSTELLATIONS</div>${conPicker()}<div class="cap">COMING NEXT</div><small class="note">${PAINTER_SECS[1][2]}</small>`;
   else h+=`<div class="cap">${PAINTER_SECS.find(x=>x[0]===sec)[1].toUpperCase()}</div><small class="note">${PAINTER_SECS.find(x=>x[0]===sec)[2]}</small>`}
  if(S.sub==='astro'){const zc=S.wd.zod||'trop';   /* ASTROLOGY SETTINGS (Gemini, Dec 16): Zodiac, House System and Displayed Planets in one place, the same as the AstroTarot app's */
-  h+=`<div class="cap">ZODIAC</div><div class="btns">${(window.EAAyan?EAAyan.LIST:[['trop','Tropical'],['drac','Draconic']]).map(([k,n])=>`<button data-act="szod" data-id="${k}" class="${zc===k?'solid':''}">${n}</button>`).join('')}</div>`
+  h+=`<div class="cap">ZODIAC</div><div class="btns">${(window.EAAyan?(EAAyan.menu?EAAyan.menu(zc):EAAyan.LIST):[['trop','Tropical'],['drac','Draconic']]).map(([k,n])=>`<button data-act="szod" data-id="${k}" class="${zc===k?'solid':''}">${n}</button>`).join('')}</div>`
    +(drac()?`<div class="cap">DRACONIC NODE</div><div class="btns"><button data-act="szod" data-id="dnode:true" class="${S.wd.dnode!=='mean'?'solid':''}">True Node</button><button data-act="szod" data-id="dnode:mean" class="${S.wd.dnode==='mean'?'solid':''}">Mean Node</button></div>`:'')
    +`<small class="note">Sidereal zodiacs move every planet, angle and cusp back by the ayanamsa for each chart's own date${window.EAAyan&&EAAyan.isSidereal(zc)?` (${EAAyan.name(zc)} today: ${plhFmt(EAAyan.value(jdOf(Date.now()),zc))})`:''}. Draconic measures from the chart's own North Node. The stars keep their places among the planets.</small>`
    +`<div class="cap">VIEWPOINT</div><div class="btns">${[['geo','Geocentric'],['topo','Topocentric'],['helio','Heliocentric']].map(([k,n])=>`<button data-act="szod" data-id="ctr:${k}" class="${ctrKey()===k?'solid':''}">${n}</button>`).join('')}</div><small class="note">Geocentric is from the Earth's center. Topocentric is from the chart's own place on the Earth's surface, which moves the Moon by up to about a degree (parallax). Heliocentric is from the Sun: the Earth and Moon share one glyph, and there are no houses, angles, Moon, or Nodes.</small>`
@@ -17613,7 +17639,7 @@ let PHW=null;function phw(){return PHW||(PHW=window.EA_WORLDS.planetaryhours({S,
 let HMW=null;function hmw(){return HMW||(HMW=window.EA_WORLDS.harmonia({S,head,esc,renderAll,toast}))}   /* Harmonia World (Cellarius plates) */
 let ECL=null;function ecl(){return ECL||(ECL=window.EA_WORLDS.eclipses({S,head,esc,agHtml,renderAll,toast,HOME,parts,openGaze:o=>{stg().open(o);S.open='stargaze';renderAll()}}))}
 let STG=null;function stg(){return STG||(STG=window.EA_WORLDS.stargazing({S,positions,jdOf,HOME,head,esc,opt,rad,deg,n360,pgI,pgS,renderAll,pickerHTML,cpRegister,localToMs,parts,toast,pln:()=>pln(),openSky:o=>{pln().goto(o);S.gv='sky';S.synView=false;S.game='';S.hv='';S.open=null;renderAll()}}))}
-let PLN=null;function pln(){return PLN||(PLN=window.EA_WORLDS.planetarium({ASPG,aspSvg,pgI,S,save,gridData,gridDraw,gridTitle,gPinTog,gPinsOf,aspectOf,wheelFor:(loc,ctr)=>mainWheelSVG(loc,true,ctr),formNew:()=>{S.form=defaultForm()},formFields:()=>cfFields(true),formRec:()=>recFromForm(),formMsg:m=>{if(S.form)S.form.msg=m},   /* the Planetarium's Enter Chart Data (Gemini, Dec 18): the same fields, in its own window */tipHTML:aspTipHTML,positions,helio,nowMs,jdOf,HOME,BIRTH,head,cb,opt,esc,PGW,PGH,agSvg,ELC,fmtDM,rad,deg,n360,renderAll,pickerHTML,cpRegister,addRecent,saveCharts,localToMs,parts,setPlay,toast,snapHTML,savedOf,openAsChart1,constellationHTML,cuspsFor,houseSystem,openGaze:o=>{stg().open(o);S.open='stargaze';renderAll()},planetTex:(id,jd,pr)=>{/* Painter's planet texture, Phases From Earth, for the Planetarium */if(!PP.file[id])return null;ppLoad();const tx=PP.tex[id];if(!tx||!tx.ok)return null;const sv=S.wd.ph;S.wd.ph='earth';try{const b=detail(id,jd),sn=detail('Sun',jd);return ppBody(id,(jd-2440587.5)*864e5,b,sn,pr)}catch(e){return null}finally{S.wd.ph=sv}}}))}
+let PLN=null;function pln(){return PLN||(PLN=window.EA_WORLDS.planetarium({ASPG,aspSvg,pgI,S,save,gridData,gridDraw,gridTitle,gPinTog,gPinsOf,aspectOf,wheelFor:(loc,ctr)=>mainWheelSVG(loc,true,ctr),recForLayer,applyTo,formNew:()=>{S.form=defaultForm()},formFields:()=>cfFields(true),formRec:()=>recFromForm(),formMsg:m=>{if(S.form)S.form.msg=m},   /* the Planetarium's Enter Chart Data (Gemini, Dec 18): the same fields, in its own window */tipHTML:aspTipHTML,positions,helio,nowMs,jdOf,HOME,BIRTH,head,cb,opt,esc,PGW,PGH,agSvg,ELC,fmtDM,rad,deg,n360,renderAll,pickerHTML,cpRegister,addRecent,saveCharts,localToMs,parts,setPlay,toast,snapHTML,savedOf,openAsChart1,constellationHTML,cuspsFor,houseSystem,openGaze:o=>{stg().open(o);S.open='stargaze';renderAll()},planetTex:(id,jd,pr)=>{/* Painter's planet texture, Phases From Earth, for the Planetarium */if(!PP.file[id])return null;ppLoad();const tx=PP.tex[id];if(!tx||!tx.ok)return null;const sv=S.wd.ph;S.wd.ph='earth';try{const b=detail(id,jd),sn=detail('Sun',jd);return ppBody(id,(jd-2440587.5)*864e5,b,sn,pr)}catch(e){return null}finally{S.wd.ph=sv}}}))}
 /* ---- Hermes' Winged Boot and Hermes' Winged Boot Rx (Gemini, Nov 30) ----
    "I couldn't find an easy way to get back to main from Planetary Tables... Let's have Hermes' Winged Boot available in every world.
    Because users will tap it just to see what it does and be sad that they left something unfinished. Let's also create a Hermes'
