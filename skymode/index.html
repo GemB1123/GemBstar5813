@@ -2932,8 +2932,9 @@ function draw(){playTick();if(typeof vwTick==='function')vwTick();const now=Date
  /* constellation figures */
  const fadeA=camOn||ST.daystars?1:1-.8*day,fade=camOn?fadeA:DL<.5?fadeA+(1-fadeA)*(1-DL/.5):fadeA*(1-dlT*day);   /* Daytime Stars (Gemini, Nov 12, on by default): stars and figures stay bright by day; off, they fade with the daylight */
  if(ST.cons||ST.cnames){g.globalAlpha=fade*ST.cbr;g.strokeStyle=CFG.figCol;g.lineWidth=ST.cw;g.beginPath();const lab=[];
+  const FZ=Math.max(1,60/Math.max(1,fovNow()));   /* the wrap-around guard grows with zoom, so long real lines (the Bull's horns) stay when zoomed in (Gemini, Dec 30, from the Observatory) */
   for(const ab in D.figs){const f=D.figs[ab],pts=[];for(let i=0;i+1<f.length;i+=2){const a=K.stars[f[i]],b=K.stars[f[i+1]];if(!a||!b)continue;const pa=proj(a),pb=proj(b);if(!pa||!pb)continue;
-    if(Math.abs(pa[0]-pb[0])>W||Math.abs(pa[1]-pb[1])>H)continue;if(ST.cons){g.moveTo(pa[0],pa[1]);g.lineTo(pb[0],pb[1])}pts.push(pa,pb)}
+    if(Math.abs(pa[0]-pb[0])>W*FZ||Math.abs(pa[1]-pb[1])>H*FZ)continue;if(ST.cons){g.moveTo(pa[0],pa[1]);g.lineTo(pb[0],pb[1])}pts.push(pa,pb)}
    const inn=pts.filter(p=>p[0]>0&&p[0]<W&&p[1]>0&&p[1]<H);if(inn.length>=3)lab.push([D.names[ab]||ab,inn.reduce((v,p)=>v+p[0],0)/inn.length,inn.reduce((v,p)=>v+p[1],0)/inn.length])}
   if(ST.cons)g.stroke();if(ST.cnames){g.fillStyle='rgba(160,180,225,.85)';g.font=`${12*tiny}px -apple-system,Inter,sans-serif`;g.textAlign='center';for(const [n,x,y] of lab)g.fillText(n,x,y+18)}g.globalAlpha=1}
  /* stars, fading in daylight */
@@ -5371,7 +5372,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='b225f8a5b6';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='4299ef7d73';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
