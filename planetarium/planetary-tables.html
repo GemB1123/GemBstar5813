@@ -5539,7 +5539,7 @@ function plnPatch(K,pr,a,b,c,d){const pts=[],st=(x,y,n)=>{for(let i=0;i<=n;i++)p
 function plnPatchBk(){return Math.max(-.975,Math.min(-.45,PLN_BACK-.3))}
 /* house cusps for the sky: the chart's own place and moment, in the chosen system */
 /* Gemini's order (Oct 24): Placidus, Whole Sign, Equal, Regiomontanus, Campanus, Koch, then Porphyry */
-const PLN_HSYS=[['placidus','Placidus'],['whole','Whole Sign'],['equal','Equal'],['porphyry','Porphyry'],['alcabitius','Alcabitius'],['regio','Regiomontanus'],['campanus','Campanus'],['koch','Koch'],['topo','Topocentric (Polich-Page)'],['meridian','Meridian (Axial)'],['morinus','Morinus'],['vehlow','Vehlow'],['sripati','Sripati'],['horizon','Horizontal (Azimuthal)']];
+const PLN_HSYS=[['placidus','Placidus'],['whole','Whole Sign'],['equal','Equal'],['natural','Natural Zodiac'],['porphyry','Porphyry'],['alcabitius','Alcabitius'],['regio','Regiomontanus'],['campanus','Campanus'],['koch','Koch'],['topo','Topocentric (Polich-Page)'],['meridian','Meridian (Axial)'],['morinus','Morinus'],['vehlow','Vehlow'],['sripati','Sripati'],['horizon','Horizontal (Azimuthal)']];
 /* the core's systems, plus Meridian (Axial), Topocentric, Vehlow, Sripati, and Horizontal, which the Planetarium works out itself */
 function plnHouses(K,sys){const h=cuspsFor(K.jd,K.w.lat,K.w.lon);if(/^sun|^moonph|^solarsign/.test(sys||'')){const ps=positions(K.jd);return houseSystem(h,sys,ps.Sun,ps.Moon)}   /* Sun-based systems from the right-click menu (Dec 29) */
  if(!/^(meridian|topo|vehlow|sripati|horizon)$/.test(sys))return houseSystem(h,sys||'placidus');
