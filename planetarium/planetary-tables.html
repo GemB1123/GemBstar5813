@@ -4739,8 +4739,9 @@ function plnGroundSVG(){{const P=plnS();if(!!P.zcirc!==PLN_ZL){PLN_ZL=!!P.zcirc;
  if(P.div==='none'||PLN_STK[P.div]){const G=P.div==='db'?{dec:'chaldean',bnd:'egyptian'}:PLN_STK[P.div]?{bnd:'egyptian'}:window.EA_DB&&EA_DB(),W8=window.EAWheel;   /* Divisions > Decans And Bounds: both at once (Gemini, Dec 30) */if(G&&W8&&(G.dec||G.bnd)){const z=P.zod==='sid'?plnAyan(P.ayan,K.jd):0,bw=P.band?10:4,two=(G.dec&&G.bnd)||!!PLN_STK[P.div];
   const pass=(L,lo,hi,lab)=>{let tk='',lb='';L.forEach(([pl,a,b])=>{tk+=plnLine(pr,[ecp(a+z,lo),ecp(a+z,(lo+hi)/2),ecp(a+z,hi)]);const m=pr(...ecp((a+b)/2+z,lab));if(m[2]<plnBk(-.3)||m[0]<0||m[0]>W||m[1]<0||m[1]>H)return;lb+=PGW(pl,plnF(m[0]),plnF(m[1]),.5,'#efe6d2')});
    return `<path d="${tk}" fill="none" stroke="#efe6d2" stroke-opacity=".55" stroke-width=".9"/>`+lb};
-  if(G.dec)h+=pass(W8.decans[G.dec]||W8.decans.chaldean,two?0:-bw,bw,two?bw*.55:-bw*.55);   /* both on: bounds along the bottom, decans just above (Gemini, Dec 30) */
-  if(G.bnd)h+=pass(W8.bounds[G.bnd]||W8.bounds.egyptian,-bw,two?0:bw,two?-bw*.55:bw*.55)}}
+  if(G.dec&&G.bnd){const cp=[];for(let l=0;l<=360;l+=2)cp.push(ecp(l,-bw/2));h+=`<path d="${plnLine(pr,cp)}" fill="none" stroke="#efe6d2" stroke-opacity=".55" stroke-width=".9"/>`}   /* a circle at 5 deg south divides Bounds (10-5 S) from Decans (5 S-0) (Gemini, Dec 30) */
+  if(G.dec)h+=pass(W8.decans[G.dec]||W8.decans.chaldean,two?-bw/2:-bw,two?0:bw,two?-bw*.25:-bw*.55);   /* both on: bounds along the bottom, decans just above (Gemini, Dec 30) */
+  if(G.bnd)h+=pass(W8.bounds[G.bnd]||W8.bounds.egyptian,-bw,G.dec?-bw/2:two?0:bw,G.dec?-bw*.77:two?-bw*.55:bw*.55)}}
  /* stars, constellation figures, boundaries, and names (below the horizon they stay faintly visible under the ground) */
  if(plnSkyData())h+=`<g opacity="${day}">`+plnStarsSVG(K,pr,P)+`</g>`;else{
  /* stars and patterns (stars below the horizon stay faintly visible under the ground) */
