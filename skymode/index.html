@@ -2564,8 +2564,7 @@ function sky(){const jd=jdNow(),eps=obl(jd),gm=E.gmst(jd),lst=n360(gm+ST.lon),ph
  const gLat=ST.houses?(ST.lat<0?-1:1)*CFG.bandHalf*.55:0,glyphV=[];for(let s=0;s<12;s++)glyphV.push(ev(s*30+15+z,gLat));
  /* grids: ecliptic (latitude every 10°, longitude every 30° from the zodiac's 0 Aries), equatorial (declination every 10°, right ascension every hour), galactic (every 10° and 30°, J2000) */
  const grids={};
- if(ST.lgrid){const L=[];for(let b=-80;b<=80;b+=10){if(!b)continue;const a=[];for(let l=0;l<=360;l+=3)a.push(ev(l,b));L.push(a)}for(let l=0;l<360;l+=30){const a=[];for(let b=-88;b<=88;b+=4)a.push(ev(l+z,b));L.push(a)}grids.l=L}
- if(ST.egrid){const L=[];for(let d=-80;d<=80;d+=10){if(!d)continue;const a=[];for(let ra=0;ra<=360;ra+=3)a.push(v(ra,d));L.push(a)}for(let ra=0;ra<360;ra+=15){const a=[];for(let d=-88;d<=88;d+=4)a.push(v(ra,d));L.push(a)}grids.e=L}
+ /* the ecliptic, equatorial, and galactic grids are built by gridsNow(), finer as you zoom in */
  const equ=[];for(let ra=0;ra<=360;ra+=3)equ.push(v(ra,0));
  /* houses In Zodiaco: each cusp's line runs through its zodiac degree and both poles of the ecliptic */
  let hs=null,non=null;if(ST.houses){const h0=cuspsFor(jd,ST.lat,ST.lon),c=houseSystem(h0,ST.hsys);hs=[];for(let i=1;i<=12;i++){const L=c[i],pts=[];for(let b=-90;b<=90;b+=3)pts.push(ev(L,b));
@@ -2576,9 +2575,7 @@ function sky(){const jd=jdNow(),eps=obl(jd),gm=E.gmst(jd),lst=n360(gm+ST.lon),ph
  /* J2000 equatorial to east, north, up, for the photo Milky Way */
  const t=rad(lst),ct=Math.cos(t),st=Math.sin(t),cp=Math.cos(phi),sp=Math.sin(phi);
  const Q=[[-st,ct,0],[-sp*ct,-sp*st,cp],[cp*ct,cp*st,sp]];
- if(ST.ggrid){const gv=(l,b)=>{const L=rad(l),B=rad(b),g=[Math.cos(B)*Math.cos(L),Math.cos(B)*Math.sin(L),Math.sin(B)],e=[0,1,2].map(i=>PLN_GAL[i][0]*g[0]+PLN_GAL[i][1]*g[1]+PLN_GAL[i][2]*g[2]);return [0,1,2].map(i=>Q[i][0]*e[0]+Q[i][1]*e[1]+Q[i][2]*e[2])};
-  const L=[],eq=[];for(let b=-80;b<=80;b+=10){if(!b)continue;const a=[];for(let l=0;l<=360;l+=3)a.push(gv(l,b));L.push(a)}for(let l=0;l<360;l+=30){const a=[];for(let b=-88;b<=88;b+=4)a.push(gv(l,b));L.push(a)}for(let l=0;l<=360;l+=3)eq.push(gv(l,0));grids.g=L;grids.geq=eq}
- return {jd,z,stars,bodies,ecl,band,glyphV,grids,equ,hs,non,sunAlt,v,ev,Q}}
+ return {jd,z,stars,bodies,ecl,band,glyphV,grids,equ,hs,non,sunAlt,v,ev,Q,lst,eps,phi}}
 function zoff(jd){return ST.zod==='trop'?0:plnAyan(ST.zod,jd)}
 const FIGSTARS=new Set();for(const ab in D.figs)for(const i of D.figs[ab])FIGSTARS.add(i);
 const NAMED=[];D.info.forEach((f,i)=>{if(f&&f[7]&&D.stars[i][2]<=1.6)NAMED.push([i,f[7]])});
@@ -2613,6 +2610,31 @@ const cv=document.getElementById('sky'),cx=cv.getContext('2d');let W=0,H=0,DPR=1
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px'}
 addEventListener('resize',resize);resize();
 let K=null,lastSky=0,CAM=null;
+/* GRIDS GROW FINER AS YOU ZOOM IN (Gemini, Dec 30, every grid, from the Observatory, Device PR 643): steps change at fields of
+   60, 25, and 10 degrees. Ecliptic 10 (decans) / 5 / 2.5 (dwads) / 1; azimuthal, declination, galactic latitude 10/5/2/1;
+   right ascension 1 h / 30 min / 10 min / 5 min; galactic longitude 30/10/5/1. Zoomed far in, only lines near the view are drawn. */
+let GZC=null;
+function gridZ(){const f=fovNow(),i=f>=60?0:f>=25?1:f>=10?2:3;return {i,s:a=>a[i],q:[3,1.5,1,.5][i],w:i>=2?f*.9+3:0}}
+function gridLines(Z,sa,so,ci,cj,pt){const L=[],w=Z.w,q=Z.q,win=w&&ci!=null&&Math.abs(cj)+w<84,ja=win?Math.max(-90,cj-w):-90,jb=win?Math.min(90,cj+w):90,
+  wi=win?Math.min(180,w/Math.cos(rad(cj))):180,ia=win?ci-wi:0,ib=win?ci+wi:360;
+ for(let j=Math.ceil((ja+1e-9)/sa)*sa;j<jb;j+=sa){if(j<=-90||j>=90||Math.abs(j)<1e-6)continue;const a=[];for(let i=ia;i<=ib+1e-9;i+=q)a.push(pt(i,j));L.push(a)}
+ for(let i=Math.ceil(ia/so)*so;i<(win?ib:360)-1e-9;i+=so){const a=[];for(let j=Math.max(-88,ja);j<=Math.min(88,jb)+1e-9;j+=q)a.push(pt(i,j));L.push(a)}return L}
+function gridCtr(){if(!CAM)return null;const f=CAM.f,[az,alt]=azAlt(f),A=rad(az),h=rad(alt),phi=K.phi,
+  dec=deg(Math.asin(Math.sin(phi)*Math.sin(h)+Math.cos(phi)*Math.cos(h)*Math.cos(A))),H=deg(Math.atan2(-Math.sin(A)*Math.cos(h),Math.cos(phi)*Math.sin(h)-Math.sin(phi)*Math.cos(h)*Math.cos(A))),
+  ra=n360(K.lst-H),e=rad(K.eps),r=rad(ra),d=rad(dec),x=Math.cos(d)*Math.cos(r),y=Math.cos(d)*Math.sin(r),z=Math.sin(d),
+  l=n360(deg(Math.atan2(y*Math.cos(e)+z*Math.sin(e),x))),b=deg(Math.asin(Math.max(-1,Math.min(1,z*Math.cos(e)-y*Math.sin(e))))),
+  Q=K.Q,q=[0,1,2].map(i=>Q[0][i]*f[0]+Q[1][i]*f[1]+Q[2][i]*f[2]),G=[0,1,2].map(i=>PLN_GAL[0][i]*q[0]+PLN_GAL[1][i]*q[1]+PLN_GAL[2][i]*q[2]);
+ return {az,alt,ra,dec,l,b,gl:n360(deg(Math.atan2(G[1],G[0]))),gb:deg(Math.asin(Math.max(-1,Math.min(1,G[2]))))}}
+function gridsNow(){const Z=gridZ(),c=Z.w?gridCtr():null,r=x=>c?Math.round(x/Math.max(.5,Z.w/6)):0,
+  key=[K.jd,Z.i,ST.lgrid,ST.egrid,ST.ggrid,ST.agrid,c?[c.az,c.alt,c.ra,c.dec,c.l,c.b,c.gl,c.gb].map(r).join():''].join('|');
+ if(GZC&&GZC.key===key&&GZC.K===K)return GZC.g;const g={},z=K.z;
+ if(ST.agrid)g.a=gridLines(Z,Z.s([10,5,2,1]),Z.s([10,5,2,1]),c&&c.az,c&&c.alt,(az,al)=>azV(az,al));
+ if(ST.lgrid)g.l=gridLines(Z,Z.s([10,5,2.5,1]),Z.s([10,5,2.5,1]),c&&n360(c.l-z),c&&c.b,(l,b)=>K.ev(l+z,b));
+ if(ST.egrid)g.e=gridLines(Z,Z.s([10,5,2,1]),Z.s([15,7.5,2.5,1.25]),c&&c.ra,c&&c.dec,(ra,de)=>K.v(ra,de));
+ if(ST.ggrid){const Q=K.Q,gv=(l,b)=>{const L=rad(l),B=rad(b),gg=[Math.cos(B)*Math.cos(L),Math.cos(B)*Math.sin(L),Math.sin(B)],e=[0,1,2].map(i=>PLN_GAL[i][0]*gg[0]+PLN_GAL[i][1]*gg[1]+PLN_GAL[i][2]*gg[2]);return [0,1,2].map(i=>Q[i][0]*e[0]+Q[i][1]*e[1]+Q[i][2]*e[2])};
+  g.g=gridLines(Z,Z.s([10,5,2,1]),Z.s([30,10,5,1]),c&&c.gl,c&&c.gb,gv);const eq=[];for(let l=0;l<=360;l+=3)eq.push(gv(l,0));g.geq=eq}
+ GZC={key,K,g};return g}
+
 /* the field of view: the camera's own when it is on (Match Camera, in the Camera menu), otherwise the zoom */
 /* the zoom is set on the screen's short side, as Stellarium does (Gemini, Nov 13: start at 40°, like Stellarium's opening view) */
 /* the projection (Gemini, Nov 13): stereographic by default, as in Stellarium (shapes stay true, wide views stay graceful);
@@ -2762,10 +2784,10 @@ function draw(){playTick();if(typeof vwTick==='function')vwTick();const now=Date
    for(let i=0;i<4;i++){const a=pts[i],b=pts[(i+1)%4],va=val(...a),vb=val(...b);if(va<0)out.push(a);if((va<0)!==(vb<0)){const t=va/(va-vb);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}
    if(out.length>2)GP={c:gc,path:g=>{g.beginPath();g.moveTo(out[0][0],out[0][1]);for(const q of out.slice(1))g.lineTo(q[0],q[1]);g.closePath()},rule:'nonzero'}}}
  /* the azimuthal (horizon) grid, very thin */
- if(ST.agrid){g.strokeStyle=CFG.gridCol;g.globalAlpha=.4;g.lineWidth=.9;g.beginPath();for(const a of AGRID)poly(g,a);g.stroke();g.globalAlpha=1}
+ const GR=gridsNow();if(GR.a){g.strokeStyle=CFG.gridCol;g.globalAlpha=.4;g.lineWidth=.9;g.beginPath();for(const a of GR.a)poly(g,a);g.stroke();g.globalAlpha=1}
  /* the ecliptic, equatorial, and galactic grids: any of them at once, each in its own color */
- for(const [k,c] of [['l',CFG.lgridCol],['e',CFG.egridCol],['g',CFG.ggridCol]]){const L=K.grids[k];if(!L)continue;g.strokeStyle=c;g.globalAlpha=.32;g.lineWidth=.8;g.beginPath();for(const a of L)poly(g,a);g.stroke()}
- if(K.grids.geq){g.strokeStyle=CFG.ggridCol;g.globalAlpha=.75;g.lineWidth=1.3;g.beginPath();poly(g,K.grids.geq);g.stroke()}g.globalAlpha=1;
+ for(const [k,c] of [['l',CFG.lgridCol],['e',CFG.egridCol],['g',CFG.ggridCol]]){const L=GR[k];if(!L)continue;g.strokeStyle=c;g.globalAlpha=.32;g.lineWidth=.8;g.beginPath();for(const a of L)poly(g,a);g.stroke()}
+ if(GR.geq){g.strokeStyle=CFG.ggridCol;g.globalAlpha=.75;g.lineWidth=1.3;g.beginPath();poly(g,GR.geq);g.stroke()}g.globalAlpha=1;
  /* the zodiac band in the Planetarium's sign colors, 10° either side of the ecliptic */
  /* Declination (Gemini, Nov 13; Galileo's Planetarium and AstroGraphs): rainbow bands between circles of declination, each
     shared by the two signs whose degrees reach the same declinations, plus solstice, sign cusp, and lunar standstill lines.
@@ -5218,7 +5240,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='eb88b45ea9';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='52f5d4483e';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
