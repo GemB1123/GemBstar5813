@@ -110,7 +110,11 @@ function spread(L,gap){L.sort((a,b)=>a.l-b.l);L.forEach(x=>x.d=x.l);const n=L.le
     spaced gap apart around its members' mean; repeat until no group touches the next */
  let w=0,wi=0;for(let i=0;i<n;i++){const g=n360(L[(i+1)%n].l-L[i].l);if(g>w){w=g;wi=(i+1)%n}}
  const A=L.slice(wi).concat(L.slice(0,wi)).map(x=>({x,l:x.l}));for(let i=1;i<n;i++)while(A[i].l<A[i-1].l)A[i].l+=360;
- let G=A.map(a=>[a]);const pos=g=>{const m=g.reduce((s,a)=>s+a.l,0)/g.length;g.forEach((a,i)=>a.d=m+(i-(g.length-1)/2)*gap)};G.forEach(pos);
+ /* TIGHT ONES MOVE, LONE ONES STAY (Gemini, Dec 31: "Mercury and Sun glyphs closer to one another and right of their ticks so Moon can be
+    aligned with hers"): a glyph whose true neighbour is within 3° (or half a gap, if less) is part of a tight knot and weighs 1; a lone glyph weighs 40,
+    so when a knot bumps a lone glyph, the knot slides off its ticks as a compact group and the lone glyph keeps (nearly) its own tick */
+ A.forEach((a,i)=>{const pv=i>0?a.l-A[i-1].l:Infinity,nx=i<n-1?A[i+1].l-a.l:Infinity;a.w=Math.min(pv,nx)<Math.min(3,gap*.5)?1:40});
+ let G=A.map(a=>[a]);const pos=g=>{const k=(g.length-1)/2,W=g.reduce((s,a)=>s+a.w,0),c=g.reduce((s,a,i)=>s+a.w*(a.l-(i-k)*gap),0)/W;g.forEach((a,i)=>a.d=c+(i-k)*gap)};G.forEach(pos);
  for(let it=0;it<n*2;it++){let hit=-1;for(let i=0;i<G.length-1;i++)if(G[i+1][0].d-G[i][G[i].length-1].d<gap-1e-6){hit=i;break}if(hit<0)break;G.splice(hit,2,G[hit].concat(G[hit+1]));pos(G[hit])}
  A.forEach(a=>a.x.d=a.d)}
 /* each wheel gets its own gradient and filter ids, so two wheels on one page keep their own colors */
@@ -169,7 +173,7 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
  /* the Solar bezel (Gemini, Nov 19, global): the outer rim is bright gold on the Sun's side fading to dark gray on the deepest night side (colors.rim);
     the cusp ring keeps the silver Mercury-to-iron colors.bezel. A custom colors.bezel without colors.rim still recolors both. */
  const sun=P.Sun!=null?xy(P.Sun,200):[-141,-141];
- let h=`<svg class="eaw" viewBox="-200 -200 400 400" width="100%" height="100%" role="img" aria-label="${(opts.label||'Chart wheel').replace(/"/g,'&quot;')}" style="font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums">`;
+ let h=`<svg class="eaw" viewBox="-200 -200 400 400" data-rh="${f(RH)}" data-rx="${f(RX0)}" width="100%" height="100%" role="img" aria-label="${(opts.label||'Chart wheel').replace(/"/g,'&quot;')}" style="font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums">`;
  const CB=[].concat(T.cuspBand||[T.band||T.house]);if(CB.length<2)CB.push(CB[0]);const BLU=opts.cuspRing==='blue',MET=opts.cuspRing!=='silver'&&!BLU,ME=sty==='houses'?R0:RX0,cIn=T.cuspInk||null,cEl=T.cuspEl||T.el;
  h+=`<defs><linearGradient id="eawbz" gradientUnits="userSpaceOnUse" x1="${f(sun[0])}" y1="${f(sun[1])}" x2="${f(-sun[0])}" y2="${f(-sun[1])}">${(C.rim||C.bezel||T.rim).map((c,i)=>`<stop offset="${[0,.3,.6,1][i]}" stop-color="${c}"/>`).join('')}</linearGradient><linearGradient id="eawcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${CB[0]}"/><stop offset="1" stop-color="${CB[1]}"/></linearGradient><linearGradient id="eawcm" gradientUnits="userSpaceOnUse" x1="0" y1="${f(-ME)}" x2="0" y2="${f(ME)}">${T.bezel.map((c,i)=>`<stop offset="${[0,.3,.6,1][i]}" stop-color="${c}"/>`).join('')}</linearGradient><linearGradient id="eawgg" gradientUnits="userSpaceOnUse" x1="0" y1="-14" x2="0" y2="14"><stop offset="0" stop-color="${T.goldHi}"/><stop offset=".5" stop-color="${T.gold}"/><stop offset="1" stop-color="${T.goldLo}"/></linearGradient><filter id="eawglow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/><feFlood flood-color="${T.gold}" flood-opacity="${T.glow}"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="eawph" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.2"/></filter><filter id="eawph2" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation=".9"/></filter><filter id="eawbold" x="-20%" y="-20%" width="140%" height="140%"><feMorphology operator="dilate" radius="${+opts.signBold||0}"/></filter></defs><circle r="${R0}" fill="${T.bg}"/>`;
  /* bezel: a thin metal rim around the zodiac ring (after Gemini's AstroSynth wheel, Nov 13) */
@@ -340,7 +344,15 @@ const tx=(s,x,y,sz,col,w)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="middle" d
     mg=RING2?(opts.ring2Margin||3):Math.min({full:5.5,compact:5,bi:4.5,tri:4}[mode]||4,HM),HG={};list.forEach(x=>{x.sc=1;(HG[hs(x.l)]=HG[hs(x.l)]||[]).push(x)});
    const lay=(g0,k)=>{const g=g0.slice(),c0=CS[k],wid=n360(CS[(+k+1)%NB]-c0),n2=g.length;g.sort((p,q)=>n360(p.l-c0+wid/2)-n360(q.l-c0+wid/2));   /* a planet just outside the house (cusp hugger) sorts to the near end */
     const raw=(wid-.8)/(n2*gap),blk=(raw<.6||(raw<.85&&n2>=4))&&n2>=3&&main&&(mode==='full'||mode==='compact'||mode==='bi')&&opts.stellium!==false,fz=FX.some(f=>Math.abs(((f-c0+540)%360)-180)<.6||Math.abs(((f-c0-wid+540)%360)-180)<.6),sc=Math.max(fz&&n2>1&&!blk?Math.min(GMIN,.62):GMIN,Math.min(1,raw)),gp=gap*sc,mh=Math.max(gp/2+.4,Math.min(mg,(wid-(n2-1)*gp)/2)),lo=mh,hi=wid-mh,P=g.map(x=>{const v=n360(x.l-c0);return v>wid+(360-wid)/2?v-360:v});
-    let D=P.map(v=>Math.min(hi,Math.max(lo,v)));for(let i=1;i<n2;i++)D[i]=Math.max(D[i],D[i-1]+gp);for(let i=n2-1;i>=0;i--){if(D[i]>hi)D[i]=hi;if(i<n2-1&&D[i]>D[i+1]-gp)D[i]=D[i+1]-gp}
+    /* TIGHT ONES MOVE, LONE ONES STAY (Gemini, Dec 31: "Mercury and Sun glyphs closer to one another and right of their ticks so Moon can be
+       aligned with hers"): glyphs at least gp apart in zodiac order, as close to their true degrees as can be, where a glyph in a tight knot
+       (a true neighbour within 3 degrees) weighs 1 and a lone glyph weighs 40, so a knot slides off its ticks as a compact group and a lone
+       glyph keeps its own tick. Weighted pool-adjacent-violators on E = D - i*gp, then kept inside the house */
+    const Wt=P.map((v,i)=>Math.min(i>0?v-P[i-1]:Infinity,i<n2-1?P[i+1]-v:Infinity)<Math.min(3,gp)?1:40),
+     GQ=P.map((v,i)=>i&&DO&&v-P[i-1]<Math.min(3,gp)?gp*.82:gp),CU=[];GQ.forEach((q,i)=>CU.push(i?CU[i-1]+q:0));   /* with degrees only, a tight pair sits a little closer (Gemini, Dec 31: "closer to one another"); full stacks keep their room so minutes never touch */
+    const blks=[];P.forEach((v,i)=>{blks.push({s:(v-CU[i])*Wt[i],w:Wt[i],n:1});while(blks.length>1&&blks[blks.length-2].s/blks[blks.length-2].w>blks[blks.length-1].s/blks[blks.length-1].w){const b=blks.pop(),a2=blks[blks.length-1];a2.s+=b.s;a2.w+=b.w;a2.n+=b.n}});
+    const hiE=hi-CU[n2-1];let D=[];blks.forEach(b=>{const e=b.s/b.w;for(let j=0;j<b.n;j++)D.push(e)});
+    D=hiE<lo?P.map((v,i)=>n2>1?lo+i*(hi-lo)/(n2-1):(lo+hi)/2):D.map((e,i)=>Math.min(Math.max(e,lo),hiE)+CU[i]);
     if(D[0]<lo){const sp=n2>1?(hi-lo)/(n2-1):0;D=D.map((v,i)=>n2>1?lo+i*sp:(lo+hi)/2)}
     return {g,D,sc,blk,c0,cost:g.reduce((t,x,i)=>t+Math.abs(D[i]-P[i]),0)}};
    /* CUSP HUGGERS (Gemini, Dec 15: Mercury at 27 Sag just past the 6th cusp pushed the Sun onto Lilith's marker and Mercury onto the Sun's):
