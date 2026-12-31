@@ -4687,11 +4687,19 @@ function plnGroundSVG(){{const P=plnS();if(!!P.zcirc!==PLN_ZL){PLN_ZL=!!P.zcirc;
  /* Declination (Gemini, Nov 9, from AstroGraphs): rainbow bands between circles of declination, each shared by the two signs
     whose degrees reach the same declinations (edges at asin(sin e sin l), l = 0, 30, 60, 90), plus solstice, sign cusp and
     lunar standstill lines; all fixed to the stars. Colors are the viewer's own (Declination section) */
- if(P.drain||P.dsol||P.dcusp||P.dlun){const e=K.eps,dl=l=>deg(Math.asin(Math.sin(rad(e))*Math.sin(rad(l)))),E=[e,dl(60),dl(30),0,-dl(30),-dl(60),-e],
+ if(P.drain||P.dsol||P.dcusp||P.dlun||P.dean||P.deq){const e=K.eps,dl=l=>deg(Math.asin(Math.sin(rad(e))*Math.sin(rad(l)))),E=[e,dl(60),dl(30),0,-dl(30),-dl(60),-e],
    cols=plnDCols(),prs=[[2,3],[1,4],[0,5],[11,6],[10,7],[9,8]],circ=de=>{const pts=[];for(let ra=0;ra<=360;ra+=2)pts.push(eqp(ra,de));return plnLine(pr,pts)};
   if(P.drain&&P.drOp>0)for(let i=0;i<6;i++){let d='';for(let ra=0;ra<360;ra+=8)d+=plnDecPatch(K,pr,ra,ra+8,E[i+1],E[i]);h+=`<path d="${d}" fill="${cols[i]}" stroke="${cols[i]}" stroke-width=".9" stroke-linejoin="round" opacity="${P.drOp}"/>`}
+/* EA, ANU, AND ENLIL (Gemini, Dec 31): the three Babylonian ways as bands of declination. Ea runs from the winter solstice to the
+   low cross-quarter, Anu between the two cross-quarters, Enlil from the high cross-quarter to the summer solstice; the winter
+   solstice is the south for northern places and the north for southern ones, so Ea and Enlil trade sides below the equator */
+  if(P.dean){const xq=dl(45),S0=plnPlace().lat<0?-1:1,ways=[['Ea',-e*S0,-xq*S0,'#5b9bd5'],['Anu',-xq,xq,'#e0c068'],['Enlil',xq*S0,e*S0,'#c98ab8']],op=P.eaOp??.25;
+   for(const [nm,a,b,c] of ways){const lo=Math.min(a,b),hi=Math.max(a,b);let d='';for(let ra=0;ra<360;ra+=8)d+=plnDecPatch(K,pr,ra,ra+8,lo,hi);if(op>0)h+=`<path d="${d}" fill="${c}" stroke="${c}" stroke-width=".9" stroke-linejoin="round" opacity="${op}"/>`;
+    for(const de of [lo,hi])h+=`<path d="${circ(de)}" fill="none" stroke="${c}" stroke-opacity=".7" stroke-width="1"/>`;
+    for(const off of [0]){const m=pr(...eqp(K.lst+off,(lo+hi)/2));if(m[2]<plnBk(-.3)||m[0]<-30||m[0]>W+30||m[1]<-30||m[1]>H+30)continue;h+=`<text x="${plnF(m[0])}" y="${plnF(m[1]+5)}" text-anchor="middle" font-size="14" font-weight="600" letter-spacing="1" fill="${c}" paint-order="stroke" stroke="#0b0f1a" stroke-width="3" stroke-opacity=".6">${nm}</text>`}}}
 /* SOLID LINES (Gemini, Dec 31): dashes stand out more than solid lines, so sky lines are solid; hidden parts (below the horizon, far side in Space) are fainter instead */
   if(P.dsol)for(const de of [e,-e])h+=`<path d="${circ(de)}" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"/>`;
+  if(P.deq)h+=`<path d="${circ(0)}" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"/>`;
   if(P.dcusp)for(const de of [E[1],E[2],E[4],E[5]])h+=`<path d="${circ(de)}" fill="none" stroke="#ffffff" stroke-opacity=".42" stroke-width=".9"/>`;
   if(P.dlun)for(const de of [e+5.145,-(e+5.145),e-5.145,-(e-5.145)]){const maj=Math.abs(de)>e;h+=`<path d="${circ(de)}" fill="none" stroke="#d9def5" stroke-opacity="${maj?.7:.5}" stroke-width="${maj?1.1:.9}" stroke-linecap="round"/>`}
   if(P.dgly&&(P.drain||P.dcusp))for(let i=0;i<6;i++){const m=pr(...eqp(K.lst,(E[i]+E[i+1])/2));if(m[2]<plnBk(-.3)||m[0]<-30||m[0]>W+30||m[1]<-30||m[1]>H+30)continue;const [a,b]=prs[i];
@@ -5175,11 +5183,13 @@ const PLN_TOGGLES=[
  ['ggrid','grids','Galactic Grid','Galactic latitude every 10 degrees, longitude every 30, around the Milky Way; finer lines as you zoom in',false,'Alt+KeyX',0,''],
  ['meas','grids','Measure The Sky','Drag across the sky to measure the angle between two points; the ends snap to stars and planets (Option+A)',false,'Alt+KeyA',0,''],   /* Gemini, Dec 29 */
  ['pcoord','grids','Pointer Coordinates','Where the pointer is on the sky, in the system you choose below (Option+U)',false,'Alt+KeyU',0,''],   /* Gemini, Dec 29 */
- ['drain','decl','Rainbow Bands','Six bands of declination, each shared by two signs: Gemini and Cancer at the top, Capricorn and Sagittarius at the bottom',false,'r',0,''],
+ ['drain','decl','Rainbow','Six bands of declination, each shared by two signs: Gemini and Cancer at the top, Capricorn and Sagittarius at the bottom',false,'r',0,''],
  ['dsol','decl','Solstice Lines','The Tropics of Cancer and Capricorn on the sky: the farthest north and south the Sun goes',false,'Alt+KeyL',0,''],
- ['dcusp','decl','Sign Cusp Lines','The declinations of the sign cusps: 11°28′ (Taurus, Virgo, Scorpio, Pisces) and 20°09′ (Gemini, Leo, Sagittarius, Aquarius), north and south',false,'Alt+KeyK',0,''],
+ ['dcusp','decl','Zodiac Cusps','The declinations of the sign cusps: 11°28′ (Taurus, Virgo, Scorpio, Pisces) and 20°09′ (Gemini, Leo, Sagittarius, Aquarius), north and south',false,'Alt+KeyK',0,''],
+ ['dean','decl','Ea-Anu-Enlil','The three ways of the Babylonian sky, our best reading: Ea from the winter solstice to the low cross-quarter, Anu between the cross-quarters, Enlil up to the summer solstice',false,'',0,''],
+ ['deq','decl','Equinox Line','The celestial equator, 0° declination, where the Sun crosses at the equinoxes',false,'',0,''],
  ['dlun','decl','Lunar Standstill Lines','The Moon\'s farthest reach north and south: major standstill (about 28°35′) and minor standstill (about 18°17′) over its 18.6-year cycle',false,'Alt+KeyM',0,''],
- ['dgly','decl','Sign Glyphs','Each band\'s two signs on the meridian',true,'',0,''],   /* Option+G moved to the landscape cycle (Gemini, Dec 30); this switch waits for a key */
+ ['dgly','decl','Zodiac Glyphs','Each band\'s two signs on the meridian',true,'',0,''],   /* Option+G moved to the landscape cycle (Gemini, Dec 30); this switch waits for a key */
  ['stars','objects','Stars','9,096 stars from the Yale Bright Star Catalog',true,'s',0,''],
  ['snames','objects','Star Names','Names of the brightest stars',true,'Alt+KeyS',1,'qsnames'],
  ['planets','objects','Planets','Sun, Moon, and planets with their phases',true,'p',0,''],
@@ -5659,7 +5669,7 @@ window.EA_PLN_SHEETX=kind=>{const P=plnS(),o=(l,v)=>l.map(([k,n])=>`<option valu
  sel=(act,l,v,lab)=>`<label class="ps-lands"><span class="ps-lh">${lab}</span><select data-act="${act}" aria-label="${lab}">${o(l,v)}</select></label>`,bt=(act,t,id)=>`<button type="button" class="ps-m ps-arch" data-act="${act}"${id!=null?` data-id="${id}"`:''}>${t}</button>`;
  if(kind==='houses')return sel('plnhsys',PLN_HSYS,plnHsys(),'House System')+bt('plncsopen',(plnCS().on?'Close':'Open')+' The Celestial Sphere');
  if(kind==='zod'){const K=plnSky();return sel('plnzod',[['trop','Tropical'],['sid','Sidereal']],P.zod==='sid'?'sid':'trop','Zodiac')+(P.zod==='sid'?sel('plnayan',PLN_AYAN.map(a=>[a[0],a[1]]),P.ayan,'Ayanamsa')+`<small class="ps-note">The signs begin ${fmtDM(plnAyan(P.ayan,K.jd))} along from the tropical signs.</small><label class="ps-chk" style="display:flex;gap:8px;align-items:center;padding:6px 10px"><input type="checkbox" data-plnsidg${P.sidGrid?' checked':''} style="width:auto;margin:0"><span>Sidereal Ecliptic Grid</span></label>`:'')}   /* off = the grid stays with the equinox (Gemini, Dec 31) */
- if(kind==='decl'){const c=plnDCols();return `<div class="ps-lh" style="margin:8px 0 4px">Rainbow Colors</div><div class="plndc">${c.map((x,i)=>`<label><input type="color" value="${x}" data-plndc="${i}" aria-label="${PLN_DNAMES[i]} color"><span>${PLN_DNAMES[i]}</span></label>`).join('')}</div>`+bt('plndcreset','Reset Colors')}
+ if(kind==='decl'){if(!plnS().drain)return '';   /* Rainbow Colors only while Rainbow is on (Gemini, Dec 31) */const c=plnDCols();return `<div class="ps-lh" style="margin:8px 0 4px">Rainbow Colors</div><div class="plndc">${c.map((x,i)=>`<label><input type="color" value="${x}" data-plndc="${i}" aria-label="${PLN_DNAMES[i]} color"><span>${PLN_DNAMES[i]}</span></label>`).join('')}</div>`+bt('plndcreset','Reset Colors')}
  if(kind==='bi'){const A=plnBiA(),B=P.chartB;return sel('plnbi',[['off','Off'],['trn','Transits'],['prog','Secondary Progressions'],['arc','Solar Arc'],['syn','Synastry (Chart B)']],P.bi||'off','Second Ring')
   +(P.bi==='syn'?bt('plnpickb',B?'Change Chart B: '+esc(B.name):'Choose Chart B')+(P.pickB?pickerHTML('plnB'):'')
    +(B?`<div class="ps-lh" style="margin:8px 0 4px">Whose Sky</div>`+bt('plnbifrom',esc(A?A.name:'Chart A')+(P.biFrom!=='b'?' ✓':''),'a')+bt('plnbifrom',esc(B.name)+(P.biFrom==='b'?' ✓':''),'b'):''):'')}
@@ -5672,7 +5682,7 @@ document.addEventListener('change',e=>{const t=e.target,a=t&&t.dataset&&t.datase
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-plncur'))EA_PLN_CURSET(t.value);if(t&&t.hasAttribute&&t.hasAttribute('data-plnpcs')){const P=plnS();P.pcs=t.value;P.pcoord=true;try{save()}catch(x){}}});
 document.addEventListener('input',e=>{const t=e.target,ci=t&&t.dataset&&t.dataset.plndc;if(ci==null)return;const P=plnS();P.dcols=plnDCols();P.dcols[+ci]=t.value;if(!P.drain)P.drain=true;plnTickOn();plnRedraw()});
 document.addEventListener('input',e=>{const t=e.target,id=t&&t.dataset&&t.dataset.plnsl;if(!id)return;const P=plnS();P[id]=t.value/100;const b=document.getElementById('plnsl-'+id);if(b)b.textContent=id==='starLim'?plnStarLimText(t.value/100):t.value+'%';
- if(id==='bandOp'&&!P.band&&P.bandOp>0){P.band=true;P.zsg=false}if(id==='drOp'&&!P.drain&&P.drOp>0)P.drain=true;if(id==='ballOp'&&!P.ball&&P.ballOp>0)P.ball=true;if((id==='ballBr'||id==='ballSat')&&!P.ball)P.ball=true;if((id==='bandBr'||id==='bandSat')&&!P.band){P.band=true;P.zsg=false}if((id==='mwBr'||id==='mwSat')&&!P.mw)P.mw=true;if((id==='starBr'||id==='starLim')&&!P.stars)P.stars=true;plnTickOn();plnRedraw()});
+ if(id==='bandOp'&&!P.band&&P.bandOp>0){P.band=true;P.zsg=false}if(id==='drOp'&&!P.drain&&P.drOp>0)P.drain=true;if(id==='eaOp'&&!P.dean&&P.eaOp>0)P.dean=true;if(id==='ballOp'&&!P.ball&&P.ballOp>0)P.ball=true;if((id==='ballBr'||id==='ballSat')&&!P.ball)P.ball=true;if((id==='bandBr'||id==='bandSat')&&!P.band){P.band=true;P.zsg=false}if((id==='mwBr'||id==='mwSat')&&!P.mw)P.mw=true;if((id==='starBr'||id==='starLim')&&!P.stars)P.stars=true;plnTickOn();plnRedraw()});
 /* a slider or color that turns its layer on also ticks that layer's switch in the open menu, so it can be unticked (Gemini, Dec 18) */
 function plnTickOn(){const P=plnS();document.querySelectorAll('.ps-r[data-o]').forEach(b=>{const k=b.dataset.o;if(k in P&&typeof P[k]==='boolean')b.setAttribute('aria-checked',String(P[k]))})}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-act^="pln"]');if(!a)return;const P=plnS(),id=a.dataset.id,act=a.dataset.act;
@@ -18647,7 +18657,7 @@ const B={
  horz:{ic:'horz',nm:'Horizon',set:['hor'],opts:['hor','mer','pv','card','icard','ticks','zn','grid']},
  zod:{ic:'zod',nm:'Zodiac',set:['band'],opts:['zsg','band','ball'],sl:[['bandBr','Band Brightness',.4],['bandSat','Band Saturation',1],['ballBr','Sphere Brightness',.3],['ballSat','Sphere Saturation',1]],x:'zod'},
  div:{ic:'div',nm:'Divisions',div:1},
- decn:{ic:'decl',nm:'Declination',set:['drain','dsol','dcusp','dlun'],def:['dsol','dlun'],opts:['drain','dsol','dcusp','dlun','dgly'],sl:[['drOp','Rainbow Opacity',.3,100]],x:'decl'},
+ decn:{ic:'decl',nm:'Declination',set:['drain','dsol','dcusp','dlun'],def:['dsol','dlun'],opts:['dsol','deq','dlun','dcusp','dgly','dean','drain'],sl:[['eaOp','Ea-Anu-Enlil Opacity',.25,100,'dean'],['drOp','Rainbow Opacity',.3,100,'drain']],x:'decl'},
  grids:{ic:'grids',nm:'Grids',set:['egrid','lgrid'],def:['lgrid'],opts:['egrid','lgrid','ggrid','grid','meas','pcoord'],x:'grids'},
  figs:{ic:'cons',nm:'Constellations',set:['lines','cnames'],def:['lines'],opts:['lines','cnames','hoop','bounds'],cs:1},
  snm:{ic:'stars',nm:'Star Names',set:['snames'],opts:['stars','snames'],sl:[['starLim','Stars',.6,100]]},
@@ -18771,7 +18781,7 @@ function landSet(k){L().set(k==='none'?{ground:false}:k==='plain'?{scene:'plain'
 window.EA_PLN_LANDCYCLE=()=>{const ks=landKeys(),cyc=landCyc().filter(k=>ks.includes(k));if(!cyc.length)return null;const cur=landCur();let i=ks.indexOf(cur);for(let n=1;n<=ks.length;n++){const k=ks[(i+n)%ks.length];if(cyc.includes(k)){landSet(k);try{fillSheet();sync()}catch(e){}const Ls=window.EA_PLN_LANDS||{};return k==='none'?'No Ground':k==='plain'?'Plain Ground':Ls[k].name}}return null};
 /* Dec 28: the last two things only the Landscapes And More page had */
 const earthExtras=b=>!b.lands?'':`<button type="button" class="ps-r" role="switch" data-o="rzoom" aria-checked="${L().get('rzoom')}"><i></i><span><b>Reverse Scroll Zoom</b><small>Scrolling zooms in the same direction your trackpad or mouse scrolls a page. If zooming feels backward to you, turn this on to flip it.</small></span></button>`;   /* ArcheoAstronomy moved to Tours And Tools (Dec 30) */
-const sliders=b=>(b.sl||[]).map(([id,lab,d,mx])=>{const v=L().val(id),p=Math.round((v!=null?v:d)*100),tx=id==='starLim'&&window.EA_PLN_STARLIM?EA_PLN_STARLIM(p/100):p+'%';return `<label class="ps-sl"><span>${lab} <b id="plnsl-${id}">${tx}</b></span><input type="range" min="0" max="${mx||200}" step="5" value="${p}" data-plnsl="${id}" aria-label="${lab}"></label>`}).join('');
+const sliders=b=>(b.sl||[]).filter(x=>!x[4]||L().get(x[4])).map(([id,lab,d,mx])=>{   /* a slider with a switch id shows only while that switch is on (Rainbow Opacity, Gemini, Dec 31) */const v=L().val(id),p=Math.round((v!=null?v:d)*100),tx=id==='starLim'&&window.EA_PLN_STARLIM?EA_PLN_STARLIM(p/100):p+'%';return `<label class="ps-sl"><span>${lab} <b id="plnsl-${id}">${tx}</b></span><input type="range" min="0" max="${mx||200}" step="5" value="${p}" data-plnsl="${id}" aria-label="${lab}"></label>`}).join('');
 function fillSheet(){const b=B[sheetFor];if(!b)return;
  if(b.row){const fo=document.activeElement&&sheet.contains(document.activeElement)?(document.activeElement.dataset.o||document.activeElement.dataset.dv||''):'';
   const mores=b.row.filter(j=>B[j].more).map(j=>`<button type="button" class="ps-m" data-more="${B[j].more}">${B[j].moreNm||B[j].nm}</button>`).join('');
