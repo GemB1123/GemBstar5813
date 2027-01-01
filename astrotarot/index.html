@@ -921,8 +921,16 @@ window.EA_CHIRON={source:'NASA JPL Horizons, 2060 Chiron (public domain)',range:
   const AY = {   /* key: [epoch JD (TT), ayanamsa at that epoch in degrees] */
     fagan: [2433282.42346, 24.042044444],
     lahiri: [2435553.5, 23.250182778 - 0.004658035],
-    kp: [2415020.0, 360 - 337.636111]
+    kp: [2415020.0, 360 - 337.636111],
+    /* the Observatory's other sidereal zodiacs (Gemini, Dec 31: one zodiac for the sky and every chart), each given by its
+       mean ayanamsa at J2000 as the Swiss Ephemeris 2.10 lists it (audited Dec 31 2026); the star-anchored ones are the star's
+       own J2000 ecliptic longitude (Hipparcos, Sgr A* for the Galactic Center), proper motion left out */
+    raman: [2451545, 22.410791], yukt: [2451545, 22.478803], bhasin: [2451545, 22.762137], deluce: [2451545, 27.815753],
+    djk: [2451545, 28.359679], sassan: [2451545, 19.992959], ushas: [2451545, 20.057541], gc0sag: [2451545, 26.851728],
+    tchitra: [2451545, 23.841356], trevati: [2451545, 20.044188], tpushya: [2451545, 22.721994], aldeb15: [2451545, 24.789192],
+    giamario: [2451545, 0.023217]
   };
+  const MORE = [['raman', 'Raman'], ['yukt', 'Sri Yukteshwar'], ['bhasin', 'J.N. Bhasin'], ['deluce', 'De Luce'], ['djk', 'Djwhal Khul'], ['sassan', 'Sassanian'], ['ushas', 'Ushashashi'], ['gc0sag', 'Galactic Center At 0 Sagittarius'], ['tchitra', 'True Chitrapaksha'], ['trevati', 'True Revati'], ['tpushya', 'True Pushya'], ['aldeb15', 'Aldebaran At 15 Taurus'], ['giamario', 'Giamario (Golden Gate)']];
   /* general precession in longitude since J2000, in degrees (IAU 2006 p_A) */
   const pA = jd => { const T = (jd - 2451545) / 36525; return (5028.796195 * T + 1.1054348 * T * T + 0.00007964 * T ** 3 - 0.000023857 * T ** 4 - 0.0000000383 * T ** 5) / 3600; };
   /* nutation in longitude, degrees: EA_JPL's full series when that century is loaded, else the four largest terms (Meeus ch. 22) */
@@ -936,7 +944,10 @@ window.EA_CHIRON={source:'NASA JPL Horizons, 2060 Chiron (public domain)',range:
     LIST: [['trop', 'Tropical'], ['fagan', 'Fagan-Bradley'], ['lahiri', 'Lahiri'], ['kp', 'Krishnamurti (KP)'], ['drac', 'Draconic']],
     SIDEREAL: ['fagan', 'lahiri', 'kp'],
     isSidereal: key => !!AY[key],
-    name: key => { const x = window.EAAyan.LIST.find(l => l[0] === key); return x ? x[1] : 'Tropical'; },
+    MORE,
+    name: key => { const x = window.EAAyan.LIST.concat(MORE).find(l => l[0] === key); return x ? x[1] : 'Tropical'; },
+    /* Main's Zodiac menu: its usual list, plus the one the Observatory chose when it is another */
+    menu: cur => { const L = window.EAAyan.LIST, m = MORE.find(l => l[0] === cur); return m ? L.slice(0, 4).concat([m], L.slice(4)) : L; },
     mean,
     value: (jd, key) => AY[key] ? mean(jd, key) + dpsi(jd) : 0,   /* 0 for Tropical and Draconic */
     /* a longitude moved into the chosen sidereal zodiac */
@@ -5053,17 +5064,18 @@ function cuspsFor(jd,lat,lon){const T=(jd-2451545)/36525,th=n360(280.46061837+36
  const mc=n360(deg(Math.atan2(Math.sin(t),Math.cos(eps)*Math.cos(t))));
  const asc=n360(deg(Math.atan2(Math.cos(t),-(Math.sin(t)*Math.cos(eps)+Math.tan(rad(lat))*Math.sin(eps)))));
  function cusp(frac,below){let lam=th;for(let k=0;k<40;k++){const dec=Math.asin(Math.sin(eps)*Math.sin(rad(lam)));let x=-Math.tan(rad(lat))*Math.tan(dec);x=Math.max(-1,Math.min(1,x));const dsa=deg(Math.acos(x)),nsa=180-dsa;const ra=th+(below?dsa+nsa*frac:dsa*frac);lam=n360(deg(Math.atan2(Math.sin(rad(ra)),Math.cos(rad(ra))*Math.cos(eps))))}return lam}
- const c=new Array(13).fill(0);c[1]=asc;c[10]=mc;c[11]=cusp(1/3,false);c[12]=cusp(2/3,false);c[2]=cusp(1/3,true);c[3]=cusp(2/3,true);
+ const c=new Array(13).fill(0);c.ramc=th;c.eps=deg(eps);c.lat=lat;c[1]=asc;c[10]=mc;c[11]=cusp(1/3,false);c[12]=cusp(2/3,false);c[2]=cusp(1/3,true);c[3]=cusp(2/3,true);
  c[4]=n360(mc+180);c[7]=n360(asc+180);c[5]=n360(c[11]+180);c[6]=n360(c[12]+180);c[8]=n360(c[2]+180);c[9]=n360(c[3]+180);return c}
-const HOUSE_SYS=[['placidus','Placidus'],['whole','Whole Sign'],['equal','Equal'],['natural','Natural Zodiac'],['regio','Regiomontanus'],['alcabitius','Alcabitius'],['campanus','Campanus'],['koch','Koch'],['morinus','Morinus'],['sun1','Sun on 1st'],['sun10','Sun on 10th'],['sun7','Sun on 7th'],['sun4','Sun on 4th'],['moonph','Moon Phase'],['solarsign','Solar Sign'],['porphyry','Porphyry']];
+const HOUSE_SYS=[['placidus','Placidus'],['whole','Whole Sign'],['equal','Equal'],['natural','Natural Zodiac'],['regio','Regiomontanus'],['alcabitius','Alcabitius'],['campanus','Campanus'],['koch','Koch'],['morinus','Morinus'],['sun1','Sun on 1st'],['sun10','Sun on 10th'],['sun7','Sun on 7th'],['sun4','Sun on 4th'],['moonph','Moon Phase'],['solarsign','Solar Sign'],['porphyry','Porphyry'],['topo','Topocentric (Polich-Page)'],['meridian','Meridian (Axial)'],['vehlow','Vehlow'],['sripati','Sripati'],['horizon','Horizontal (Azimuthal)']];
 function sunHouses(h,sys,sun,moon){const off={sun1:0,sun10:90,sun7:180,sun4:270};let a=off[sys];
  if(sys==='moonph')a=((moon-sun)%360+360)%360<180?180:0;
  const n=new Array(13).fill(0);if(sys==='solarsign'){for(let i=1;i<=12;i++)n[i]=n360(Math.floor(sun/30)*30+30*(i-1));n.noAngles=true;n.even=true;return n}
  /* no AS or MC; the Sun's axis is thick: horizontal (1st/7th) for Sun on 1st and 7th, vertical (4th/10th) for Sun on 10th and 4th */
  for(let i=1;i<=12;i++)n[i]=n360(sun+a+30*(i-1));n.noAngles=true;n.thick=a%180?[4,10]:[1,7];return n}
 function naturalHouses(h){const n=Array.from({length:13},(_,i)=>i?(i-1)*30:0);n.noAngles=true;n.even=true;if(h&&h[1]!=null){n.realAsc=h[1];n.realMc=h[10]}return n}
-function houseSystem(h,sys,sun,moon){if(!sys||sys==='placidus')return h;if(sys==='natural')return naturalHouses(h);
+function houseSystem(h,sys,sun,moon,ctx){if((!sys||sys==='placidus'||sys==='koch')&&polarHouses(h))return houseSystem(h,'porphyry');if(!sys||sys==='placidus')return h;if(sys==='natural')return naturalHouses(h);
  if(/^sun|^moonph|^solarsign/.test(sys))return sun==null?h:sunHouses(h,sys,sun,moon);
+ if(/^(meridian|topo|vehlow|sripati|horizon)$/.test(sys))return moreHouses(h,sys,ctx);
  const R=Math.PI/180,eps=23.4393*R,asc=h[1],mc=h[10],n=new Array(13).fill(0),lab=sys==='equal'||sys==='whole'||sys==='morinus';
  const t=n360(Math.atan2(Math.sin(mc*R)*Math.cos(eps),Math.cos(mc*R))/R),tr=t*R,ta=Math.tan(asc*R);
  let tphi=Math.abs(ta)<1e-9?0:(-Math.cos(tr)/ta-Math.sin(tr)*Math.cos(eps))/Math.sin(eps);const phi=Math.atan(tphi);
@@ -5379,7 +5391,7 @@ window.EAInitials=initials;window.EAInitialsList=initialsList;})();</script>
       m.tz = placeOf(r).tz; }
     else if (k === 'sr') { j = await back('Sun', nat.Sun, 0.9856, now); name = 'Solar Return ' + Math.round((j - jb) / 365.2422);   /* RETURN LABEL (Gemini, Dec 5, global via Leo): titled by the age (the Nth return), never the year; the date line has it */ m.tz = placeOf(r).tz; }
     else if (k === 'lr') { j = await back('Moon', nat.Moon, 13.176, now); name = 'Lunar Return ' + Math.round((j - jb) / 27.321582);   /* LUNAR RETURN NUMBER (Gemini, Dec 6, global via Leo, Device PR #347): the Nth since birth, one per tropical month */ m.tz = placeOf(r).tz; }
-    else if (k === 'pr') { j = jb + (now - jb) / 365.2422; await needAll([j, j + 1]); name = 'Secondary Progressions'; m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    else if (k === 'pr') { j = jb + (now - jb) / 365.2422; await needAll([j, j + 1]); name = 'Secondary Progressions'; m.tz = (placeOf(r) || r.place).tz || Intl.DateTimeFormat().resolvedOptions().timeZone;   /* at the chart's place (its relocation when relocated), not the phone's (Gemini via Leo, Jan 1, global) */
       const f = (ms, tz, o) => { try { return new Date(ms).toLocaleString(undefined, Object.assign({ timeZone: tz }, o)); } catch (e) { return new Date(ms).toLocaleString(undefined, o); } },
         D = { month: '2-digit', day: '2-digit', year: 'numeric' }, T = { hour: 'numeric', minute: '2-digit' };
       /* REFERENCE DATE (Gemini, Dec 5, GLOBAL; Main's label via Leo): the date and time it is progressed FOR, then the reference date (the
@@ -5391,7 +5403,7 @@ window.EAInitials=initials;window.EAInitialsList=initialsList;})();</script>
           const SA = window.EATime && EATime.angles;   /* Leo's shared helper (Device PR #336) once it is in main; same math */
           m.angles = SA ? SA.progressed(pm, { natMC: mc0, lat: pl.lat, natSun: pn.Sun, progSun: pp.Sun, birthJd: jb, jd: now, progJd: j }) : angOf(n360(ramc), pl.lat); } }
       m.note = 'For ' + f(msOfJd(now), m.tz, Object.assign({}, D, T)) + '\nReference date ' + f(msOfJd(j), r.place.tz, D) + '\n' + f(msOfJd(j), r.place.tz, T) + ', age ' + ((now - jb) / 365.2422).toFixed(2); }
-    else if (k === 'sa') { j = jb + (now - jb) / 365.2422; await needAll([j, j + 1]); m.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; }
+    else if (k === 'sa') { j = jb + (now - jb) / 365.2422; await needAll([j, j + 1]); m.tz = (placeOf(r) || r.place).tz || Intl.DateTimeFormat().resolvedOptions().timeZone; }
     if (j == null || getW2() !== k || curRec !== r) return;
     let p = posAt(j); if (!p) return off();
     if (k === 'sa') {   /* SOLAR ARC DIRECTIONS (Gemini, Dec 5; Main's method via Leo): arc = the progressed Sun (a day for a year) minus the natal Sun,
