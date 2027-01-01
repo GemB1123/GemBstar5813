@@ -3799,7 +3799,7 @@ window.__sky&&(window.__sky.glb=GLB);
    The wheel follows Main's default: the stars, the constellations, and the Milky Way sit inside the wheel, placed by ecliptic
    longitude and latitude (north outward), with the ecliptic drawn as a circle, so each planet's latitude shows. ---- */
 const CHS=window.EA_CHARTS;let CHREC=null,CHMS=null;
-function chOpen(rec){if(!rec||!CHS)return;if(typeof CHR!=='undefined'&&CHR.base){CHR.base=rec;CHS.addRecent(rec);CHRK='';CHHK='';closeSheets();say(rec.name+' opened.',2500);return}const ms=CHS.ms(rec),y=new Date(ms).getUTCFullYear();if(y<LIM[0]||y>LIM[1]){say('That date is outside the range for now.',3500);return}
+function chOpen(rec){if(!rec||!CHS)return;if(typeof CHR!=='undefined'&&CHR.base){CHR.base=rec;{const q=rec.place||{};if(typeof q.lat==='number'){ST.lat=q.lat;ST.lon=q.lon;ST.place=q.label||ST.place;ST.tz=q.tz||null;SKY=null;K=null;barText()}}   /* a new Birth chart under open Transits: the Transits move to its place (Gemini, Jan 1, global) */CHS.addRecent(rec);CHRK='';CHHK='';closeSheets();say(rec.name+' opened.',2500);return}const ms=CHS.ms(rec),y=new Date(ms).getUTCFullYear();if(y<LIM[0]||y>LIM[1]){say('That date is outside the range for now.',3500);return}
  const p=rec.place||{};if(typeof p.lat==='number'){ST.lat=p.lat;ST.lon=p.lon;ST.place=p.label||ST.place;ST.tz=p.tz||null}
  if(PLAY.dir)playSet(0);TOFF=ms-Date.now();CHREC=rec;CHMS=ms;CHS.addRecent(rec);SKY=null;K=null;save();barText();closeSheets();chList();say(rec.name+' opened.',2500)}
 /* the chart still shown: the one opened, while the Time Machine and place still hold its moment */
@@ -5480,7 +5480,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='c600b3c52d';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='4673a2c611';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
