@@ -7043,7 +7043,7 @@ function cpRec(key){if(key==='cur')return S.baseRec;const t=key[0],v=key.slice(2
  if(t==='r'){const r=S.recents[+v];return r&&(savedOf(r)||r)}return S.charts.find(c=>c.id===v)||null}
 function cpMatches(q){q=q.trim().toLowerCase();if(!q)return [];return S.charts.filter(c=>((c.name||'')+' '+(c.notes||'')).toLowerCase().includes(q))}
 function cpRow(ctx,key,r,withNotes){const mine=ctx==='chartinfo',sv=r.id&&savedOf(r),f=S.form;
- return `<div class="sc"><div class="scn" data-act="cppick" data-ctx="${ctx}" data-id="${key}" title="Open this chart"><b>${esc(r.name)}</b>${withNotes&&r.notes?`<small class="sn">${esc(r.notes)}</small>`:''}</div>`
+ return `<div class="sc"><div class="scn" data-act="cppick" data-ctx="${ctx}" data-id="${key}" title="Open this chart"><b>${esc(r.name)}</b></div>`
  +(sv?`<button class="st ${isFav(r.id)?'on':''}" data-act="cpfav" data-ctx="${ctx}" data-id="${r.id}" title="${isFav(r.id)?'Remove from Favorites':'Add to Favorites'}" aria-label="Favorite">${isFav(r.id)?'&#9733;':'&#9734;'}</button>`:'')
  +(mine?`<button data-act="cpedit" data-ctx="${ctx}" data-id="${key}" title="Show this chart's data to change it">Edit</button>`:'')
  +(mine&&withNotes?`<button data-act="fnotes" data-id="${r.id}" title="Edit notes">Notes</button><button data-act="fdel" data-id="${r.id}">${f.confirm===r.id?'Sure?':'Delete'}</button>`:'')+`</div>`

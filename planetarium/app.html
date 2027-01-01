@@ -13718,7 +13718,7 @@ function initialsList(ns){const key=n=>iniWords(n).join(' ').toLowerCase(),st=ns
  const seen={};return out.map(o=>{seen[o]=(seen[o]||0)+1;return seen[o]>1?o+' '+seen[o]:o})}
 window.EAInitials=initials;window.EAInitialsList=initialsList;
 function cpRow(ctx,key,r,withNotes,ini){const mine=ctx==='chartinfo',sv=r.id&&savedOf(r),f=S.form;
- return `<div class="sc"><div class="scn" data-act="cppick" data-ctx="${ctx}" data-id="${key}" title="Open this chart"><b>${esc(ini?(typeof ini==='string'?ini:initials(r.name)):r.name)}</b>${withNotes&&r.notes?`<small class="sn">${esc(r.notes)}</small>`:''}</div>`
+ return `<div class="sc"><div class="scn" data-act="cppick" data-ctx="${ctx}" data-id="${key}" title="Open this chart"><b>${esc(ini?(typeof ini==='string'?ini:initials(r.name)):r.name)}</b></div>`
  +(sv?`<button class="st ${isFav(r.id)?'on':''}" data-act="cpfav" data-ctx="${ctx}" data-id="${r.id}" title="${isFav(r.id)?'Remove from Favorites':'Add to Favorites'}" aria-label="Favorite">${isFav(r.id)?'&#9733;':'&#9734;'}</button>`:'')
  +(mine?`<button data-act="cpedit" data-ctx="${ctx}" data-id="${key}" title="Show this chart's data to change it">Edit</button>`:'')
  +(mine&&withNotes?`<button data-act="fnotes" data-id="${r.id}" title="Edit notes">Notes</button><button data-act="fdel" data-id="${r.id}">${f.confirm===r.id?'Sure?':'Delete'}</button>`:'')
