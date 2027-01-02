@@ -4162,11 +4162,12 @@ function chMulti(jd,z){const B=CHR.base;if(!B||!B.place)return null;const P=CHR.
  else main=chOf(B);
  const bj=chRecJd(B),rings=[];
  for(const r of CHR.rings){if(r==='tr'){const t=chAt(jd,ST.lat,ST.lon,z);rings.push({pos:t.pos,ret:t.ret,label:'Transits'})}
-  else if(r==='pr'){const t=chAt(bj+(jd-bj)/365.2422,B.place.lat,B.place.lon,z);rings.push({pos:t.pos,ret:t.ret,label:'Progressions'})}
-  else if(r==='sa'){const n=chOf(B),p=chAt(bj+(jd-bj)/365.2422,B.place.lat,B.place.lon,z),arc=p.pos.Sun-n.pos.Sun,pos={};for(const k in n.pos)pos[k]=n360(n.pos[k]+arc);rings.push({pos,ret:{},label:'Solar Arc'})}
+  else if(r==='pr'){const t=chAt(bj+(jd-bj)/365.2422,B.place.lat,B.place.lon,z);rings.push({pos:t.pos,ret:t.ret,label:'Progressions · Reference date '+chRefDate(bj+(jd-bj)/365.2422)})}
+  else if(r==='sa'){const n=chOf(B),p=chAt(bj+(jd-bj)/365.2422,B.place.lat,B.place.lon,z),arc=n360(p.pos.Sun-n.pos.Sun),pos={};for(const k in n.pos)pos[k]=n360(n.pos[k]+arc);const am=Math.round(arc*60);rings.push({pos,ret:{},label:`Solar Arc · Reference date ${chRefDate(bj+(jd-bj)/365.2422)} · Arc ${Math.floor(am/60)}°${String(am%60).padStart(2,'0')}′`})}   /* Solar Arc labeled like Progressions: reference date (the progressed Sun's ephemeris day), then the Arc (Gemini, Jan 2, global) */
   else if(r==='syn'&&P&&P.place){const t=chOf(P);rings.push({pos:t.pos,ret:t.ret,label:P.name||'Partner'})}}
  const chart={pos:ST.planets?main.pos:{},ret:main.ret,cusps:main.cusps,label,rings};
  return {chart,key:JSON.stringify([B.id||B.name,B.date,B.time,P&&(P.id||P.name),CHR.rings,CHR.mode,CHR.rings.some(x=>x!=='syn')?Math.round(jd*1440):0])}}
+function chRefDate(j){const q=zparts((j-2440587.5)*864e5);return `${q.mo}/${q.d}/${yrTxt(q.y)}`}
 function chLegend(){if(!CHR.base||!window.EAWheel||!EAWheel.legend)return '';const M=chMulti(K?K.jd:0,K?K.z:0);if(!M||!M.chart.rings.length)return '';try{return EAWheel.legend(M.chart,swOpts())}catch(e){return ''}}
 const CHBOT=()=>{let t=innerHeight-62;for(const id of ['chrow2','tmdock']){const r=$(id);if(r&&!r.hidden&&r.getClientRects().length)t=Math.min(t,r.getBoundingClientRect().top)}
  CHDK=t;return Math.ceil(innerHeight-t)+6};
@@ -4186,7 +4187,7 @@ function chRowUI(){const el=$('chrow2');if(!el)return;const has=ST.view==='chart
 function chPickPartner(then){const seen=new Set(),L=[];for(const c of CHS.favorites().concat(CHS.recents(),CHS.saved())){const k=c.id||c.name+c.date;if(seen.has(k))continue;seen.add(k);if(CHR.base&&(c.id&&c.id===CHR.base.id))continue;L.push(c)}
  pList('Pick the other chart',[{html:'＋ Enter Chart Data',go:()=>{$('plist').hidden=true;CHR.pend=then;chForm(null)}}].concat(L.slice(0,40).map(c=>({html:`${chEsc(c.name||'Untitled')} <small>${chEsc(c.date||'')}</small>`,go:()=>{$('plist').hidden=true;CHR.partner=c;then()}}))))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-chr]');if(!b||!CHS)return;const a=b.dataset.chr;
- if(!CHR.base){const c=chCur();if(!c){say('Cast or open a chart first.',2500);return}CHR.base=c;CHREC=null;if(a!=='syn'&&a!=='davison'&&a!=='composite'){TOFF=0;SKY=null;K=null;barText()}}
+ if(!CHR.base){const c=chCur();if(!c){say('Cast or open a chart first.',2500);return}CHR.base=c;CHREC=null;if(a!=='syn'&&a!=='davison'&&a!=='composite'){TOFF=CHS.ms(c)-Date.now();SKY=null;K=null;barText()}}   /* Transits, Progressions and Solar Arc start on the Birth chart's own moment; the Time Machine steps them on (Gemini, Jan 2, global) */
  if(a==='swap'){if(CHR.partner){const t=CHR.base;CHR.base=CHR.partner;CHR.partner=t}}
  else if(a==='davison'||a==='composite'){const go=()=>{CHR.mode=CHR.mode===a?null:a;CHRK='';CHHK=''};if(CHR.mode===a)go();else if(CHR.partner)go();else{chPickPartner(go);return}}
  else{const i=CHR.rings.indexOf(a);if(i>=0)CHR.rings.splice(i,1);else{const add=()=>{if(!CHR.rings.includes(a)){CHR.rings.push(a);if(CHR.rings.length>2)CHR.rings.shift()}CHRK='';CHHK=''};if(a==='syn'&&!CHR.partner){chPickPartner(add);return}add()}}
@@ -5480,7 +5481,7 @@ function platDraw(keep){const t=$('plattab'),sc=keep&&t?t.scrollTop:0;$('platb')
 <script>/* STAY CURRENT (Gemini, Dec 23: the phone kept an old copy, so fixed things came back): the Home Screen app often just wakes
    instead of reloading. On launch and on every wake it asks GitHub for the tiny version.txt (past every cache) and compares build stamps.
    A newer build is saved for offline use and loads at once if you haven't touched anything yet, otherwise the next time you come back. */
-{const LSV='4673a2c611';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
+{const LSV='d5f84d9256';let at=0,touched=false,ready=false,hid=0,away=0;   /* a waiting update loads only after 5+ minutes away (Gemini, Dec 24: it restarted each time she came back) */addEventListener('pointerdown',()=>{touched=true},{passive:true,capture:true});
  const check=async wake=>{if(location.protocol!=='https:'||LSV.startsWith('__'))return;if(ready){if(wake&&away>=3e5)location.reload();return}if(Date.now()-at<30000)return;at=Date.now();
   try{const u=location.href.split('#')[0].split('?')[0],v=await fetch(new URL('version.txt',u).href,{cache:'no-store'});if(!v.ok)return;const m=(await v.text()).trim();   /* a tiny file, so weak signal isn't spent */
    if(!/^[0-9a-f]{6,}$/.test(m)||m===LSV)return;let tried='';try{tried=localStorage.getItem('livesky-upd')||''}catch(e){}if(tried===m)return;   /* never loop if GitHub still hands out the old page */
