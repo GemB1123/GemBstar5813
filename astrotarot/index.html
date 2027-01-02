@@ -5326,7 +5326,10 @@ window.EAInitials=initials;window.EAInitialsList=initialsList;})();</script>
   function paDraw(box) { box.innerHTML = PA.map(([k, n]) => '<p' + (getPA() === k ? ' class="on"' : '') + '><b>' + n + '</b> ' + esc(paInfo(k)) + '</p>').join(''); }
   const getPA = () => { try { const v = localStorage.getItem('at-pang'); return PA.some(x => x[0] === v) ? v : 'sal'; } catch (e) { return 'sal'; } };
   const getW2 = () => { try { return localStorage.getItem('at-wheel2') || ''; } catch (e) { return ''; } };
-  const setW2 = k => { try { localStorage.setItem('at-wheel2', k); } catch (e) { } tmT = null; tmStop(); second(); };
+  const setW2 = k => { try { localStorage.setItem('at-wheel2', k); } catch (e) { } tmT = birthMs(k); tmStop(); second(); };
+  /* START ON THE CHART'S DATE (Gemini via Leo, Jan 1, global; Main PR 711): Transits, Progressions and Solar Arc added to a birth chart
+     begin at that chart's own moment, and the Time Machine steps them forward from there. Returns keep finding the latest return. */
+  function birthMs(k) { const r = curRec; if (!r || !/^(now|pr|sa)$/.test(k || '')) return null; const [y, mo, d] = r.date.split('-').map(Number), [h, mi] = r.unknown ? [12, 0] : (r.time || '12:00').split(':').map(Number); return localToMs(y, mo, d, h, mi, r.place.tz); }
   const msOfJd = jd => (jd - 2440587.5) * 864e5;
   async function back(body, target, speed, from) {   /* the last moment before 'from' when the body stood at 'target' */
     const P = j => EA_JPL.positions(j), at = j => ((P(j)[body] - target) % 360 + 360) % 360;
@@ -5412,7 +5415,7 @@ window.EAInitials=initials;window.EAInitialsList=initialsList;})();</script>
       for (const n in pn) if (pn[n] != null && isFinite(pn[n])) q[n] = (pn[n] + arc) % 360;
       const f = (ms, tz, o) => { try { return new Date(ms).toLocaleString(undefined, Object.assign({ timeZone: tz }, o)); } catch (e) { return new Date(ms).toLocaleString(undefined, o); } };
       const dg = Math.floor(arc), mn = Math.floor((arc - dg) * 60);
-      m.note = 'For ' + f(msOfJd(now), m.tz, { month: '2-digit', day: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + '\nArc ' + dg + '\u00b0' + String(mn).padStart(2, '0') + '\u2032\nReference date ' + f(msOfJd(j), r.place.tz, { month: '2-digit', day: '2-digit', year: 'numeric' });
+      m.note = 'For ' + f(msOfJd(now), m.tz, { month: '2-digit', day: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + '\nReference date ' + f(msOfJd(j), r.place.tz, { month: '2-digit', day: '2-digit', year: 'numeric' }) + '\nArc ' + dg + '\u00b0' + String(mn).padStart(2, '0') + '\u2032';   /* three lines like Progressions: date and time, Reference date, Arc (Gemini via Leo, Jan 1, global) */
       Object.assign(m, { name: 'Solar Arc', pos: q, ret: {}, ms: msOfJd(now), color: '#86d9a5' });
       /* "Arc the angles" (Gemini, Dec 5, via Leo): directed AS and MC = natal AS and MC + the arc in longitude */
       const pl = placeOf(r); if (!r.unknown && pl && pl.lat != null) { const as = ascOf(jb, pl.lat, pl.lon), mc = mcOf(jb, pl.lon); if (as != null && mc != null) m.angles = window.EATime && EATime.angles ? EATime.angles.directed(as, mc, arc) : { AS: (as + arc) % 360, MC: (mc + arc) % 360 }; }
