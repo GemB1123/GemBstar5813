@@ -12,18 +12,23 @@
 html,body{height:100%;background:#05071a;overflow:hidden;color-scheme:dark;color:#d5d9e2;font-family:Inter,Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #cap{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 3.2vh);text-align:center;padding:0 20px;pointer-events:none;text-shadow:0 0 18px #05071a,0 0 6px #05071a}
-body.video #cap{top:11.5vh}body.video #bar{bottom:9vh}
+body.video #cap{top:11.5vh}body.video #bar{bottom:14.5vh}
 #cap h1{font:700 var(--a)/1.05 CG,Georgia,serif;color:#dfe3ea;font-variant-numeric:lining-nums}
 #cap h2{font:italic 600 var(--b)/1.2 CG,Georgia,serif;color:#e8c37a;margin-top:.1em;font-variant-numeric:lining-nums}
 #cap p{font-size:var(--c);line-height:1.35;color:#c3c9d6;margin-top:.5em;text-wrap:balance}
+#music,#ad{display:none;position:fixed;left:0;right:0;bottom:calc(14.5vh + 2px);height:var(--l);padding:0 64px;text-align:center;font-size:var(--c);line-height:1.45;color:#dfe3ea;opacity:0;place-content:center;text-shadow:0 0 10px #05071a}body.video #music,body.video #ad{display:grid}#ad b{font-weight:400;color:#e8c37a}
+#deg{position:fixed;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto;column-gap:.7em;font-size:var(--c);line-height:1.4;color:#dfe3ea;opacity:0;pointer-events:none;text-shadow:0 0 10px #05071a,0 0 4px #05071a;font-variant-numeric:tabular-nums}body.video #deg{display:none}
 #bar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 2.2vh);display:flex;align-items:center;justify-content:center;gap:14px;padding:0 20px}
-#bar img{position:absolute;bottom:2px;height:var(--l);width:auto;pointer-events:none}#gb{left:24px}#es{right:24px}
+#bar img{position:absolute;bottom:2px;height:var(--l);width:auto;pointer-events:none}#gb{left:24px}#bar #es{right:24px;height:calc(var(--l)*1.3)}/* bottoms aligned; Earth's neck meets GB's top line */
 button{width:48px;height:48px;border-radius:50%;border:1px solid #e8c37a66;background:#0a0e28b0;color:#e8c37a;padding:0;display:grid;place-items:center;cursor:pointer}
 button:focus-visible{outline:2px solid #e8c37a;outline-offset:3px}button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #line{position:fixed;left:0;bottom:0;height:2px;background:#e8c37a;opacity:.7;width:0}
 .video #bar button,.video #line{display:none}
 </style></head><body>
 <canvas id="c"></canvas>
+<div id="ad"><span>Travel the spiral at your own pace</span><b>Free at Earthstrology.com/dance</b></div>
+<div id="deg"></div>
+<div id="music">Music by Erik Deutsch with Gemini Brett<br>Song of the Soul · ChartSong.com</div>
 <div id="cap" aria-live="polite"><h1>576 BC</h1><h2>The Seed</h2><p></p></div>
 <div id="bar"><img id="gb" src="gb.png" alt="Gemini Brett"><button id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><img id="es" src="es.png" alt="Earthstrology"></div><div id="line"></div>
 <script src="data.js"></script>
@@ -33,12 +38,13 @@ if(VIDEO)document.body.classList.add('video');
 const GOLD='#e8c37a',COL=['#8fe3ff','#4f86f0','#b3a0de'],N=SHAPES.length,RS=35;
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2,mix=(a,b,t)=>a+(b-a)*t;
 // the passes from 2023 to 2030 (G0 on) share the last place on the spiral and fade from one to the next
-// steps: 0 close-up on the conjunction, 1 the whole wheel with only the three, 2 first circle, then every wheel through 2030,
+// steps: -1 the whole spiral, diving into 0 close-up on the conjunction, 1 the whole wheel with only the three, 2 first circle, then every wheel through 2030,
 // BI back to June 2027, BI+1 the star in Taurus, LAST that wheel scales down into the whole spiral
 const W0=2,BI=W0+N,LAST=BI+2,J27=SHAPES.findIndex(s=>s.t==='June 2027'),G0=SHAPES.findIndex(s=>s.t==='September 2023'),M=G0+1,first=(s=>[s.t,s.n,s.d])(SHAPES[0]);
 const STEPS=[first,first,...SHAPES.map(s=>[s.t,s.n,s.d]),(s=>[s.t,s.n,s.d])(SHAPES[J27]),
- ['June 2027','A Star for 576 BC','Where all three conjoined in Taurus'],
- ['2,600 Years','Every Shape, from the Seed to Our Triangle',VIDEO?'Music: Sagittarius New Moon 2026 by Erik Deutsch with Gemini Brett':'']];
+ ['June 2027','A Star for 576 BC','Where all three conjoined, 10° to 12° Taurus'],
+ ['2,600 Years','Every Shape, from the Seed to Our Triangle',VIDEO?'Travel it yourself, free at Earthstrology.com/dance':'']];
+const INTRO=['2,600 Years','The Dance of Uranus, Neptune, and Pluto',''],ST=i=>i<0?INTRO:STEPS[i];
 // glyph paths
 const PP=PLANET_PATHS.map(a=>{const p=new Path2D;a.forEach(d=>p.addPath(new Path2D(d)));return p}),SP=SIGN_PATHS.map(d=>new Path2D(d));
 const IM={};const load=Promise.all(['chart-576bc','chart-576bc-close','chart-576bc-trio'].map(k=>new Promise(r=>{const i=new Image;i.onload=i.onerror=r;i.src=k+'.webp';IM[k]=i})));
@@ -72,20 +78,34 @@ const SPR=[];function sprite(i){if(SPR[i])return SPR[i];const n=300,c=document.c
 let W,H,DPR,BG;function size(){W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2.5);cv.width=W*DPR;cv.height=H*DPR;
  BG=document.createElement('canvas');BG.width=cv.width;BG.height=cv.height;const q=BG.getContext('2d');q.scale(DPR,DPR);const a=q.createRadialGradient(W/2,H*.54,0,W/2,H*.54,Math.hypot(W,H)*.55);a.addColorStop(0,'#141b46');a.addColorStop(.55,'#0a0e28');a.addColorStop(1,'#05071a');q.fillStyle=a;q.fillRect(0,0,W,H);
  let s=1123;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<W*H/2600;i++){q.globalAlpha=.12+r()*.45;q.fillStyle='#fff';q.beginPath();q.arc(r()*W,r()*H,[.5,.7,.9,1.3][r()*4|0]*Math.max(1,Math.min(W,H)/900),0,TAU);q.fill()}
- const u=Math.min(W*.085,H*.066,76),d=document.documentElement.style;d.setProperty('--a',Math.max(30,u)+'px');d.setProperty('--b',Math.max(20,u*.55)+'px');d.setProperty('--c',Math.max(14,u*.34)+'px');d.setProperty('--l',Math.max(34,Math.min(W,H)*.055)+'px')}
-let shown=-1,drift=0;
+ const u=Math.min(W*.085,H*.066,76),d=document.documentElement.style;FS=[Math.max(30,u),Math.max(20,u*.55),Math.max(14,u*.34),Math.max(34,Math.min(W,H)*.055)];d.setProperty('--a',Math.max(30,u)+'px');d.setProperty('--b',Math.max(20,u*.55)+'px');d.setProperty('--c',Math.max(14,u*.34)+'px');{const [y,c,w]=LAY();$('deg').style.top=y+Math.max(c/2,w*.535)+H*.012+'px'}d.setProperty('--l',Math.max(34,Math.min(W,H)*.055)+'px')}
+let shown=-9,drift=0,degShown=-1;
+const degOf=i=>i<1||i===LAST?-1:i<W0?0:i>=BI?J27:i-W0;
 // words that stay the same from one step to the next hold still; only what changes fades
-function caption(s){const i=Math.round(s),c=$('cap').children,t=STEPS[i],o=STEPS[cl(s>i?i+1:i-1,0,LAST)],a=cl(1.25-Math.abs(s-i)*3.2);
+function caption(s){const i=Math.round(s),c=$('cap').children,t=ST(i),nb=cl(s>i?i+1:i-1,-1,LAST),o=ST(nb),a=cl(1.25-Math.abs(s-i)*3.2);
+ if(VIDEO){$('music').style.opacity=i===LAST?a:0;$('ad').style.opacity=1-cl((s-LAST+.75)/.2)}
+ else{const q=degOf(i);if(q!==degShown){degShown=q;if(q>=0)$('deg').innerHTML=['Uranus','Neptune','Pluto'].map((n,k)=>`<span style="color:${COL[k]}">${n}</span><span>${SHAPES[q].m[k]}</span>`).join('')}$('deg').style.opacity=q<0?0:degOf(nb)===q?1:a}
  for(let k=0;k<3;k++){if(i!==shown)c[k].textContent=t[k];c[k].style.opacity=o[k]===t[k]?1:a}shown=i}
+// degrees on the June 2027 wheel, beside each glyph: text, color, place, alignment
+const DEG=[['6°52′',COL[0],-5.5,22.3,'left'],['6°30′',COL[1],-23.7,-3.3,'center'],['6°52′',COL[2],-10.2,-19.4,'left'],['10°42′','#ffe9b8',-20.3,9.3,'center']];
+function degrees(x,y,k,a,b){g.save();g.translate(x,y);g.scale(k,k);g.textBaseline='middle';g.font='500 2.9px Inter,sans-serif';DEG.forEach((d,i)=>{g.globalAlpha=i<3?a:b;if(g.globalAlpha<.003)return;g.textAlign=d[4];g.fillStyle=d[1];g.fillText(d[0],d[2],d[3])});g.restore()}
 // the star that marks the 576 BC conjunction, at 10°41' Taurus
 function star(x,y,r,a){if(a<.002)return;g.save();g.translate(x,y);g.globalAlpha=a;const q=g.createRadialGradient(0,0,0,0,0,r*2.6);q.addColorStop(0,'rgba(255,240,205,.85)');q.addColorStop(.22,'rgba(240,205,130,.38)');q.addColorStop(1,'rgba(232,195,122,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,r*2.6,0,TAU);g.fill();
  g.fillStyle='#fff6df';for(const [n,l,w] of[[4,1.5,.17],[4,.8,.15]]){g.beginPath();for(let k=0;k<n*2;k++){const u=k*Math.PI/n+(l<1?Math.PI/4:0),d=r*(k%2?w:l);g.lineTo(d*Math.sin(u),-d*Math.cos(u))}g.closePath();g.fill()}g.restore()}
+// the 576 BC Earth wheel: images are 1600 units wide; the close-up tile covers 60,740 to 860,1540
+const CK0=()=>H>W?Math.min(W,H*.9)/430:H/545;
+function opening(k,X,Y,all,a){const put=(n,a,x,y,w)=>{if(a>.002&&IM[n].naturalWidth){g.globalAlpha=a;g.drawImage(IM[n],X+x*k,Y+y*k,w*k,w*k)}};
+ g.save();g.beginPath();g.arc(X+800*k,Y+800*k,797*k,0,TAU);g.clip();put('chart-576bc-trio',a,0,0,1600);put('chart-576bc',all*a,0,0,1600);if(k*DPR>1.1)put('chart-576bc-close',all*a*cl((k*DPR-1.1)*3),60,740,800);g.restore()}
+// the height halfway between the words above and the words (or buttons) below; p: 1 when there is a third line above
+let FS=[30,20,14,34];
+const MID=p=>{const [a,b,c,l]=FS,t=H*(VIDEO?.115:.032)+a*1.02+b*1.2+(p?c*1.75:0),f=VIDEO?H*.855-2-l/2-c*1.25:H*.978-48;return (t+f)/2};
+const LAY=()=>VIDEO?[H>W?MID(1):H*.555,Math.min(W*.94,H*.7),Math.min(W*.8,H*.58)]:[H*(H>W*1.2?.48:.51),Math.min(W*.94,H*.54),Math.min(W*.8,H*.49)];
 function draw(s){
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(BG,0,0);g.setTransform(DPR,0,0,DPR,0,0);
- const cy=H*(VIDEO&&H>W?.545:H>W*1.2?.5:.555),chart=Math.min(W*.94,H*.7),dia=Math.min(W*.8,H*.58),K=dia/(2*RS);
- const x0=cl(s),e0=.45*x0+.55*(.5-.5*Math.cos(Math.PI*x0)),f0=ease(cl((s-.42)/.55)),f1=ease(cl(s-1)),fb=cl(s-(BI-1)),fs=cl(s-BI),fo=ease(cl(s-BI-1));
+ const [cy,chart,dia]=LAY(),K=dia/(2*RS);
+ const x0=cl(s),e0=.5-.5*Math.cos(Math.PI*x0),sx=cl(s+1),dive=s<0?sx*sx*(3-2*sx)+.5*sx*(1-sx)**2:1,f0=ease(cl((s-.42)/.55)),f1=ease(cl(s-1)),fb=cl(s-(BI-1)),fs=cl(s-BI),fo=ease(cl(s-BI-1));
  // world
- const world=f1;
+ const world=s<0?1:f1;
  if(world>.002){const u=cl(s-W0,0,M-1),i=Math.min(M-2,Math.floor(u)),e=ease(u-i);
   // in our own time the view holds still, leaning in a little, while one date fades into the next and then back to June 2027
   const w=cl(s-W0,G0,N-1),wi=Math.min(N-2,Math.floor(w)),sm=x=>.5-.5*Math.cos(Math.PI*cl((x-.12)/.76));
@@ -93,42 +113,47 @@ function draw(s){
   const v=i+e,vi=Math.min(M-2,Math.floor(v)),ve=v-vi;
   let p;if(vi===0)p=[C[1][0]*ve,C[1][1]*ve];else{const t=mix(POS[vi][1],POS[vi+1][1],ve);p=xy(B*t,t)}
   let k=K2*(1-.16*Math.sin(Math.PI*e));
-  const fit=Math.min(W*.94/(BBX[1]-BBX[0]+2.6*RS),H*.72/(BBX[3]-BBX[2]+2.6*RS)),mid=[(BBX[0]+BBX[1])/2,(BBX[2]+BBX[3])/2];
+  const fit=Math.min(W*.94/(BBX[1]-BBX[0]+2.6*RS),H*(VIDEO?.72:.6)/(BBX[3]-BBX[2]+2.6*RS)),mid=[(BBX[0]+BBX[1])/2,(BBX[2]+BBX[3])/2];
   if(fo){k=Math.exp(mix(Math.log(k),Math.log(fit),fo));const z=(1/k-1/K2)/(1/fit-1/K2);p=[mix(p[0],mid[0],z),mix(p[1],mid[1],z)]}
-  const X=q=>W/2+(q[0]-p[0])*k,Y=q=>cy+(q[1]-p[1])*k;
-  g.save();g.globalAlpha=world*.5;g.translate(W/2-p[0]*k,cy-p[1]*k);g.scale(k,k);g.strokeStyle='#8f9bc4';g.lineWidth=Math.max(.5,1.1/k);g.stroke(TR);g.restore();
+  // the opening dive: from the whole spiral to the three planets in the wheel at its center
+  let seed=0,oy=fo?mix(cy,MID(VIDEO?1:0),(1/k-1/K2)/(1/fit-1/K2)):cy;if(s<0){const kA=fit*(1+.07*drift),kB=CK0()*797/RS,tg=[(437-800)/797*RS,(1150-800)/797*RS];k=Math.exp(mix(Math.log(kA),Math.log(kB),dive));const z=(1/k-1/kA)/(1/kB-1/kA),kF=Math.min(W,H)*.34/RS,y=cl(Math.log(k/kF)/Math.log(kB/kF)),v=y*y*(3-2*y);p=[mid[0]*(1-z)+tg[0]*v,mid[1]*(1-z)+tg[1]*v];oy=mix(MID(0),H*(H>W?.56:.53),v);seed=ease(cl((RS*k/Math.min(W,H)-.12)/.16))}
+  const X=q=>W/2+(q[0]-p[0])*k,Y=q=>oy+(q[1]-p[1])*k;
+  g.save();g.globalAlpha=world*.5;g.translate(W/2-p[0]*k,oy-p[1]*k);g.scale(k,k);g.strokeStyle='#8f9bc4';g.lineWidth=Math.max(.5,1.1/k);g.stroke(TR);g.restore();
   for(let j=0;j<M;j++){const x=X(C[j]),y=Y(C[j]),r=RS*k;if(x<-r*1.5||x>W+r*1.5||y<-r*1.5||y>H+r*1.5)continue;
-   const near=cl(1-Math.abs(u-j)),al=world*mix(mix(.22,1,ease(near)),1,fo);
+   const near=cl(1-Math.abs(u-j)),al=(s<0?(j?1-.6*seed:1-seed):world*mix(mix(.22,1,ease(near)),1,fo));if(al<.002)continue;
    if(SHAPES[j].g){const q=g.createRadialGradient(x,y,r*.95,x,y,r*1.42);q.addColorStop(0,'rgba(232,195,122,.34)');q.addColorStop(1,'rgba(232,195,122,0)');g.globalAlpha=al;g.fillStyle=q;g.beginPath();g.arc(x,y,r*1.42,0,TAU);g.fill()}
-   g.globalAlpha=al;if(r*2*DPR<230){const z=r*74/70*2;g.drawImage(sprite(j===G0&&fb?J27:j),x-z/2,y-z/2,z,z)}else{g.save();g.translate(x,y);g.scale(k,k);if(j<G0)ring(g,SHAPES[j]);else{rim(g,SHAPES[j]);for(const [n,a] of era)if(a>.002){g.globalAlpha=al*a;inside(g,SHAPES[n])}}g.restore()}}
+   g.globalAlpha=al;if(r*2*DPR<230){const z=r*74/70*2;g.drawImage(sprite(j===G0&&(fb||s<0)?J27:j),x-z/2,y-z/2,z,z)}else{g.save();g.translate(x,y);g.scale(k,k);if(j<G0)ring(g,SHAPES[j]);else{rim(g,SHAPES[j]);for(const [n,a] of era)if(a>.002){g.globalAlpha=al*a;inside(g,SHAPES[n])}}g.restore()}}
+  if(fb>.5){const out=1-cl((fo?s-BI-1.12:0)/.22);degrees(X(C[G0]),Y(C[G0]),k,ease(cl((fb-.55)/.4))*out,ease(cl((fs-.7)/.25))*out)}
+  if(s<0&&seed>.002)opening(k*RS/797,X(C[0])-800*k*RS/797,Y(C[0])-800*k*RS/797,1,seed);
   // the star falls from above and comes to rest in Taurus
   if(fs>0){const q=pt(40.7,RS*.83-4.9),x=X(C[G0])+q[0]*k,y=Y(C[G0])+q[1]*k,R=Math.max(RS*k*.085,Math.min(W,H)*.009),T=cl(fs/.72),h=1-(1-T)**3,x0=W*.95,y0=-R*4,at=t=>[mix(x0,x,t)+Math.sin(Math.PI*t)*W*.06,mix(y0,y,t*t*.35+t*.65)];
    if(T<1)for(let n=22;n>0;n--){const c=at(Math.max(0,h-n*.011*(1-h*.6)));g.globalAlpha=.3*(1-n/23)*(1-T);g.fillStyle='#f3d9a0';g.beginPath();g.arc(c[0],c[1],R*.55*(1-n/24),0,TAU);g.fill()}
    const c=at(h),land=Math.sin(Math.PI*cl((fs-.5)/.5));star(c[0],c[1],R*(1+.55*land),1)}}
  // charts
- // the opening: images are 1600 units wide; the close-up tile covers 60,740 to 860,1540
- if(f1<1){const k1=chart/1600*mix(1,dia/chart*1.06,f1),k0=(H>W?Math.min(W,H*.9)/430:H/545)*(1-drift*.12),k=Math.exp(mix(Math.log(k0),Math.log(k1),e0)),q=(1/k-1/k0)/(1/k1-1/k0),px=mix(437,800,q),py=mix(1150,800,q),X=W/2-px*k,Y=mix(H*(H>W?.56:.53),cy,q)-py*k;
-  const put=(n,a,x,y,w)=>{if(a>.002&&IM[n].naturalWidth){g.globalAlpha=a;g.drawImage(IM[n],X+x*k,Y+y*k,w*k,w*k)}};
-  g.save();g.beginPath();g.arc(X+800*k,Y+800*k,797*k,0,TAU);g.clip();put('chart-576bc-trio',1-f1,0,0,1600);put('chart-576bc',(1-f0)*(1-f1),0,0,1600);if(k*DPR>1.1)put('chart-576bc-close',(1-f0)*cl((k*DPR-1.1)*3),60,740,800);g.restore()}
+ if(s>=0&&f1<1){const k1=chart/1600*mix(1,dia/chart*1.06,f1),k0=CK0(),k=Math.exp(mix(Math.log(k0),Math.log(k1),e0)),q=(1/k-1/k0)/(1/k1-1/k0),px=mix(437,800,q),py=mix(1150,800,q);
+  opening(k,W/2-px*k,mix(H*(H>W?.56:.53),cy,q)-py*k,1-f0,1-f1)}
  // soft shade behind the words while the close-up fills the screen
- {const a=1-ease(cl((s-.55)/.45));if(a>.002){const h=H*(VIDEO?.4:.34),q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(5,7,26,.94)');q.addColorStop(.55,'rgba(5,7,26,.8)');q.addColorStop(1,'rgba(5,7,26,0)');g.globalAlpha=a;g.fillStyle=q;g.fillRect(0,0,W,h)}}
- g.globalAlpha=1;caption(s);$('line').style.width=s/LAST*100+'%'}
+ {const a=(1-ease(cl((s-.55)/.45)))*cl((s+.55)/.4);if(a>.002){const shade=(y0,y1,m=1)=>{const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,`rgba(5,7,26,${.94*m})`);q.addColorStop(.55,`rgba(5,7,26,${.8*m})`);q.addColorStop(1,'rgba(5,7,26,0)');g.globalAlpha=a;g.fillStyle=q;g.fillRect(0,Math.min(y0,y1),W,Math.abs(y1-y0))};
+  shade(0,H*(VIDEO?.4:.34));if(VIDEO)shade(H,H*.7)}}
+ g.globalAlpha=1;caption(s);$('line').style.width=(s+1)/(LAST+1)*100+'%'}
 // movement
-let cur=0,from=0,to=0,t0=0,dur=0,raf=0,playing=false,timer=0;
+let cur=-1,from=-1,to=-1,t0=0,dur=0,raf=0,playing=false,timer=0;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const span=(a,b)=>calm?1:(Math.max(a,b)<=W0?3200:Math.max(a,b)>=BI?(Math.max(a,b)===LAST?7000:5000):2600)*Math.max(1,Math.abs(b-a)*.7);
+const span=(a,b)=>calm?1:(Math.min(a,b)<0?5600:Math.max(a,b)<=W0?3400:Math.max(a,b)>=BI?(Math.max(a,b)===LAST?7000:5000):2600)*Math.max(1,Math.abs(b-a)*.7);
 function tick(n){const x=dur?cl((n-t0)/dur):1;cur=mix(from,to,x);draw(cur);if(x<1)raf=requestAnimationFrame(tick);else{raf=0;if(playing){to<LAST?timer=setTimeout(()=>go(1),to<2?2600:to>=BI-8?2200:1100):play(false)}}}
 // a slow drift keeps the opening alive until the first click
-let d0=0;function idle(n){if(cur>0||to>0||calm)return;d0=d0||n;drift=1-Math.exp(-(n-d0)/9000);draw(0);requestAnimationFrame(idle)}
-function go(d){clearTimeout(timer);to=cl(to+d,0,LAST);if(to===cur)return;from=cur;t0=performance.now();dur=span(from,to);if(!raf)raf=requestAnimationFrame(tick)}
+let d0=0;function idle(n){if(cur>-1||to>-1||calm)return;d0=d0||n;drift=1-Math.exp(-(n-d0)/9000);draw(-1);requestAnimationFrame(idle)}
+function go(d){clearTimeout(timer);to=cl(to+d,-1,LAST);if(to===cur)return;from=cur;t0=performance.now();dur=span(from,to);if(!raf)raf=requestAnimationFrame(tick)}
 const ICON={on:'M8 5v14M16 5v14',off:'M8 5l11 7-11 7z'};
-function play(v){playing=v;clearTimeout(timer);$('play').querySelector('path').setAttribute('d',v?ICON.on:ICON.off);$('play').setAttribute('aria-label',v?'Pause':'Play');if(v){if(to===LAST){cur=from=to=0;draw(0)}timer=setTimeout(()=>go(1),600)}}
+function play(v){playing=v;clearTimeout(timer);$('play').querySelector('path').setAttribute('d',v?ICON.on:ICON.off);$('play').setAttribute('aria-label',v?'Pause':'Play');if(v){if(to===LAST){cur=from=to=-1;draw(-1)}timer=setTimeout(()=>go(1),600)}}
 $('next').onclick=()=>{play(false);go(1)};$('back').onclick=()=>{play(false);go(-1)};$('play').onclick=()=>play(!playing);
 cv.onclick=e=>{play(false);go(e.clientX<W*.3?-1:1)};
-addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowRight'||k==='PageDown'||(k===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();play(false);go(1)}else if(k==='ArrowLeft'||k==='PageUp'){play(false);go(-1)}else if(k==='Home'){play(false);go(-LAST)}else if(k==='End'){play(false);go(LAST)}else if(k==='p')play(!playing)});
+addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowRight'||k==='PageDown'||(k===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();play(false);go(1)}else if(k==='ArrowLeft'||k==='PageUp'){play(false);go(-1)}else if(k==='Home'){play(false);go(-LAST-1)}else if(k==='End'){play(false);go(LAST+1)}else if(k==='p')play(!playing)});
 addEventListener('resize',()=>{size();draw(cur)});
+// SH keeps the star on the music: it starts to fall at 155.95 seconds
+const SH=1.9561;
 // the Reel: seconds for each step, same scenes
-const SEC_=STEPS.slice(1).map((_,i)=>i===0?9:i===1?5:i+1===BI?3.9:i+1===BI+1?6:i+1===LAST?9:i+1>=BI-8?3.3:/Our Triangle/.test(STEPS[i+1][1]+STEPS[i][1])?2.8:2.05);
-const at=t=>{let i=0;while(i<SEC_.length&&t>=SEC_[i])t-=SEC_[i++];return i+(i<SEC_.length?t/SEC_[i]:0)};
-size();draw(0);if(!VIDEO)load.then(()=>requestAnimationFrame(idle));window.journey={draw:s=>{cur=from=to=s;draw(s)},LAST,BI,W0,N,STEPS,at,total:SEC_.reduce((a,b)=>a+b)+4.5,ready:Promise.all([load,document.fonts.load('700 40px CG'),document.fonts.load('italic 600 30px CG'),document.fonts.load('16px Inter')]).then(()=>draw(cur))};
+const SEC_=[7.2,...STEPS.slice(1).map((_,i)=>i===0?7.4:i===1?4.4:i+1===BI?3.9:i+1===BI+1?6:i+1===LAST?9:i+1>=BI-8?3.3:/Our Triangle/.test(STEPS[i+1][1]+STEPS[i][1])?2.7:SH)];
+const at=t=>{let i=0;while(i<SEC_.length&&t>=SEC_[i])t-=SEC_[i++];return i-1+(i<SEC_.length?t/SEC_[i]:0)};
+size();draw(-1);if(!VIDEO)load.then(()=>requestAnimationFrame(idle));window.journey={draw:s=>{cur=from=to=s;draw(s)},LAST,BI,W0,N,STEPS,at,total:SEC_.reduce((a,b)=>a+b)+8.4,ready:Promise.all([load,document.fonts.load('700 40px CG'),document.fonts.load('italic 600 30px CG'),document.fonts.load('16px Inter')]).then(()=>draw(cur))};
 }</script></body></html>
