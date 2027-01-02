@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>The Dance of Uranus, Neptune, and Pluto</title>
+<title>The Waltz of Uranus, Neptune, and Pluto</title>
 <meta name="description" content="Travel 2,600 years of shapes made by Uranus, Neptune, and Pluto, from 576 BC to June 2027. By Gemini Brett and Earthstrology.">
 <meta name="robots" content="noindex">
-<meta property="og:title" content="The Dance of Uranus, Neptune, and Pluto">
+<meta property="og:title" content="The Waltz of Uranus, Neptune, and Pluto">
 <meta property="og:image" content="https://app.earthstrology.com/dance/poster.jpg">
 <style>
 @font-face{font-family:CG;font-weight:700;src:url(cormorant-garamond-latin-700-normal.woff2)}
@@ -44,7 +44,7 @@ const W0=2,BI=W0+N,LAST=BI+2,J27=SHAPES.findIndex(s=>s.t==='June 2027'),G0=SHAPE
 const STEPS=[first,first,...SHAPES.map(s=>[s.t,s.n,s.d]),(s=>[s.t,s.n,s.d])(SHAPES[J27]),
  ['June 2027','A Star for 576 BC','Where all three conjoined, 10° to 12° Taurus'],
  ['2,600 Years','Every Shape, from the Seed to Our Triangle',VIDEO?'Travel it yourself, free at Earthstrology.com/dance':'']];
-const INTRO=['2,600 Years','The Dance of Uranus, Neptune, and Pluto',''],ST=i=>i<0?INTRO:STEPS[i];
+const INTRO=['2,600 Years','The Waltz of Uranus, Neptune, and Pluto',''],ST=i=>i<0?INTRO:STEPS[i];
 // glyph paths
 const PP=PLANET_PATHS.map(a=>{const p=new Path2D;a.forEach(d=>p.addPath(new Path2D(d)));return p}),SP=SIGN_PATHS.map(d=>new Path2D(d));
 const IM={};const load=Promise.all(['chart-576bc','chart-576bc-close','chart-576bc-trio'].map(k=>new Promise(r=>{const i=new Image;i.onload=i.onerror=r;i.src=k+'.webp';IM[k]=i})));
