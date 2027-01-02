@@ -5730,6 +5730,14 @@ window.EAInitials=initials;window.EAInitialsList=initialsList;})();</script>
   if (window.EAWipe) EAWipe.onClearChart = id => { clearTimeout(hTap);
     if (id === 'w2') { if (getW2()) setW2(''); return; }
     if (getW2()) setW2(''); setLast('now'); setAT(false); cast(null); };
+  /* CHART CORNERS (Gemini via Leo, Jan 2, global; Main PR 714): the chart sits upper left, the added wheel upper right (AstroTarot holds
+     two wheels, Gemini Jan 2). Double-clicking the empty upper-right corner with a birth chart open adds Transits there. */
+  document.addEventListener('dblclick', e => {
+    if (!curRec || getW2() || document.documentElement.classList.contains('mn-atonly')) return;
+    if (e.clientX < innerWidth * 0.62 || e.clientY > innerHeight * 0.3) return;
+    const t = e.target; if (t.closest && t.closest('button,a,input,select,label,[role=dialog],.mn-pop,.mn-chs,.mn-head,.mn-img,.mn-dd,.mn-tcam,#mn-ring *,.mn-full')) return;
+    if (document.querySelector('.mn-pop:not([hidden]),.mn-chs:not([hidden])')) return;
+    e.preventDefault(); setW2('now'); });
   function choose(id) {
     if (id !== 'now' && id !== 'at') alone(load().find(x => x.id === id));
     setLast(id); closeSheet(); setAT(id === 'at');
