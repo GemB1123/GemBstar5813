@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Dance of Uranus, Neptune, and Pluto</title>
+<meta name="description" content="Travel 2,600 years of shapes made by Uranus, Neptune, and Pluto, from 576 BC to June 2027. By Gemini Brett and Earthstrology.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="The Dance of Uranus, Neptune, and Pluto">
+<meta property="og:image" content="https://app.earthstrology.com/dance/poster.jpg">
+<style>
+@font-face{font-family:CG;font-weight:700;src:url(cormorant-garamond-latin-700-normal.woff2)}
+@font-face{font-family:CG;font-weight:600;font-style:italic;src:url(cormorant-garamond-latin-600-italic.woff2)}
+@font-face{font-family:Inter;src:url(inter-latin-400-normal.woff2)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#05071a;overflow:hidden;color-scheme:dark;color:#d5d9e2;font-family:Inter,Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#cap{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 3.2vh);text-align:center;padding:0 20px;pointer-events:none;text-shadow:0 0 18px #05071a,0 0 6px #05071a}
+body.video #cap{top:11.5vh}body.video #bar{bottom:9vh}
+#cap h1{font:700 var(--a)/1.05 CG,Georgia,serif;color:#dfe3ea;font-variant-numeric:lining-nums}
+#cap h2{font:italic 600 var(--b)/1.2 CG,Georgia,serif;color:#e8c37a;margin-top:.1em;font-variant-numeric:lining-nums}
+#cap p{font-size:var(--c);line-height:1.35;color:#c3c9d6;margin-top:.5em;text-wrap:balance}
+#bar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 2.2vh);display:flex;align-items:center;justify-content:center;gap:14px;padding:0 20px}
+#bar img{position:absolute;bottom:2px;height:var(--l);width:auto;pointer-events:none}#gb{left:24px}#es{right:24px}
+button{width:48px;height:48px;border-radius:50%;border:1px solid #e8c37a66;background:#0a0e28b0;color:#e8c37a;padding:0;display:grid;place-items:center;cursor:pointer}
+button:focus-visible{outline:2px solid #e8c37a;outline-offset:3px}button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#line{position:fixed;left:0;bottom:0;height:2px;background:#e8c37a;opacity:.7;width:0}
+.video #bar button,.video #line{display:none}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="cap" aria-live="polite"><h1>576 BC</h1><h2>The Seed</h2><p></p></div>
+<div id="bar"><img id="gb" src="gb.png" alt="Gemini Brett"><button id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><img id="es" src="es.png" alt="Earthstrology"></div><div id="line"></div>
+<script src="data.js"></script>
+<script>{
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),VIDEO=/video/.test(location.hash);
+if(VIDEO)document.body.classList.add('video');
+const GOLD='#e8c37a',COL=['#8fe3ff','#4f86f0','#b3a0de'],N=SHAPES.length,RS=35;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2,mix=(a,b,t)=>a+(b-a)*t;
+// the passes from 2023 to 2030 (G0 on) share the last place on the spiral and fade from one to the next
+// steps: 0 close-up on the conjunction, 1 the whole wheel with only the three, 2 first circle, then every wheel through 2030,
+// BI back to June 2027, BI+1 the star in Taurus, LAST that wheel scales down into the whole spiral
+const W0=2,BI=W0+N,LAST=BI+2,J27=SHAPES.findIndex(s=>s.t==='June 2027'),G0=SHAPES.findIndex(s=>s.t==='September 2023'),M=G0+1,first=(s=>[s.t,s.n,s.d])(SHAPES[0]);
+const STEPS=[first,first,...SHAPES.map(s=>[s.t,s.n,s.d]),(s=>[s.t,s.n,s.d])(SHAPES[J27]),
+ ['June 2027','A Star for 576 BC','Where all three conjoined in Taurus'],
+ ['2,600 Years','Every Shape, from the Seed to Our Triangle',VIDEO?'Music: Sagittarius New Moon 2026 by Erik Deutsch with Gemini Brett':'']];
+// glyph paths
+const PP=PLANET_PATHS.map(a=>{const p=new Path2D;a.forEach(d=>p.addPath(new Path2D(d)));return p}),SP=SIGN_PATHS.map(d=>new Path2D(d));
+const IM={};const load=Promise.all(['chart-576bc','chart-576bc-close','chart-576bc-trio'].map(k=>new Promise(r=>{const i=new Image;i.onload=i.onerror=r;i.src=k+'.webp';IM[k]=i})));
+// muted zodiac colors: fire, earth, air, water
+const HUE=[['#8a3231','#6b2226','#a4483f'],['#2f6455','#234e43','#437a68'],['#a8834a','#86662f','#bd9a63'],['#34408f','#262c6e','#4a59a8']];
+const soft=h=>{const v=[1,3,5].map(k=>parseInt(h.substr(k,2),16)),y=.3*v[0]+.59*v[1]+.11*v[2],b=[16,21,50];return 'rgb('+v.map((x,i)=>Math.round((y+(x-y)*.7)*.66+b[i]*.34)).join()+')'};
+const SEC=[...Array(12)].map((_,i)=>soft(HUE[i%4][i%3]));
+// wheel math: 0 Aries at the left, signs run counterclockwise
+const pt=(l,r)=>{const a=l*Math.PI/180;return [-r*Math.cos(a),r*Math.sin(a)]};
+for(const s of SHAPES){const a=s.l.slice();if(!s.q)for(let n=0;n<60;n++)for(let i=0;i<3;i++)for(let j=0;j<i;j++){const d=((a[i]-a[j]+540)%360)-180;if(Math.abs(d)<17){const q=(17-Math.abs(d))/2*(d>=0?1:-1);a[i]+=q;a[j]-=q}}s.ga=a}
+// spiral
+const TAU=2*Math.PI,pit=109,st=101,B=pit/TAU,POS=[[0,0]];let th=104/B;POS[0]=[0,th];
+while(POS.length<M){POS.push([B*th,th]);let lo=th,hi=th+3;const f=u=>Math.hypot(B*u*Math.cos(u)-B*th*Math.cos(th),B*u*Math.sin(u)-B*th*Math.sin(th));for(let k=0;k<40;k++){const m=(lo+hi)/2;f(m)<st?lo=m:hi=m}th=lo}
+const ROT=-2.2-POS[M-1][1],xy=(r,t)=>[r*Math.cos(-(t+ROT)),r*Math.sin(-(t+ROT))],C=POS.map(p=>xy(...p));
+const TR=new Path2D;for(let k=0;k<=1400;k++){const t=POS[M-1][1]*k/1400,p=xy(B*t,t);k?TR.lineTo(...p):TR.moveTo(...p)}
+const RMAX=Math.max(...C.map(c=>Math.hypot(...c)))+RS*1.5;
+let BBX=[Math.min(...C.map(c=>c[0])),Math.max(...C.map(c=>c[0])),Math.min(...C.map(c=>c[1])),Math.max(...C.map(c=>c[1]))];
+function ring(g,s){rim(g,s);inside(g,s)}
+function rim(g,s){const r=RS,R=RS*.83,bd=r-R,e=s.g?GOLD:'#98a2c0';
+ g.beginPath();g.arc(0,0,r,0,TAU);g.fillStyle='#070a1c';g.fill();
+ for(let i=0;i<12;i++){const a=Math.PI-i*Math.PI/6,b=a-Math.PI/6;g.beginPath();g.arc(0,0,r,a,b,true);g.arc(0,0,R,b,a);g.closePath();g.fillStyle=SEC[i];g.fill();g.strokeStyle=e;g.lineWidth=.14;g.stroke();
+  const [x,y]=pt(i*30+15,r-bd/2),k=bd/96*.85;g.save();g.translate(x,y);g.scale(k,k);g.translate(-48,-48);g.fillStyle=s.g?GOLD:'#c9cfdd';g.fill(SP[i],'evenodd');g.restore()}
+ g.strokeStyle=e;g.lineWidth=.55;for(const q of[r,R]){g.beginPath();g.arc(0,0,q,0,TAU);g.stroke()}
+}
+function inside(g,s){const gr=RS*.83-4.9,vr=gr-4.6;
+ if(!s.q){const p=s.l.map(l=>pt(l,vr));g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.globalAlpha*=.17;g.fillStyle=s.g?GOLD:'#a9bede';g.fill();g.globalAlpha/=.17;g.strokeStyle=s.g?GOLD:'#b3bcd2';g.lineWidth=.45;g.lineJoin='round';g.stroke();
+  p.forEach((q,i)=>{g.beginPath();g.arc(...q,.75,0,TAU);g.fillStyle=COL[i];g.fill()})}
+ for(let i=0;i<3;i++){const [x,y]=s.q?pt(s.l[i],gr-i*6.4):pt(s.ga[i],gr),k=.3*.26;g.save();g.translate(x,y);g.scale(k,k);g.translate(-50,-50);g.strokeStyle=COL[i];g.lineWidth=7;g.lineCap=g.lineJoin='round';g.stroke(PP[i]);g.restore()}}
+const SPR=[];function sprite(i){if(SPR[i])return SPR[i];const n=300,c=document.createElement('canvas');c.width=c.height=n;const q=c.getContext('2d');q.translate(n/2,n/2);q.scale(n/74,n/74);ring(q,SHAPES[i]);return SPR[i]=c}
+// background
+let W,H,DPR,BG;function size(){W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2.5);cv.width=W*DPR;cv.height=H*DPR;
+ BG=document.createElement('canvas');BG.width=cv.width;BG.height=cv.height;const q=BG.getContext('2d');q.scale(DPR,DPR);const a=q.createRadialGradient(W/2,H*.54,0,W/2,H*.54,Math.hypot(W,H)*.55);a.addColorStop(0,'#141b46');a.addColorStop(.55,'#0a0e28');a.addColorStop(1,'#05071a');q.fillStyle=a;q.fillRect(0,0,W,H);
+ let s=1123;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<W*H/2600;i++){q.globalAlpha=.12+r()*.45;q.fillStyle='#fff';q.beginPath();q.arc(r()*W,r()*H,[.5,.7,.9,1.3][r()*4|0]*Math.max(1,Math.min(W,H)/900),0,TAU);q.fill()}
+ const u=Math.min(W*.085,H*.066,76),d=document.documentElement.style;d.setProperty('--a',Math.max(30,u)+'px');d.setProperty('--b',Math.max(20,u*.55)+'px');d.setProperty('--c',Math.max(14,u*.34)+'px');d.setProperty('--l',Math.max(34,Math.min(W,H)*.055)+'px')}
+let shown=-1,drift=0;
+// words that stay the same from one step to the next hold still; only what changes fades
+function caption(s){const i=Math.round(s),c=$('cap').children,t=STEPS[i],o=STEPS[cl(s>i?i+1:i-1,0,LAST)],a=cl(1.25-Math.abs(s-i)*3.2);
+ for(let k=0;k<3;k++){if(i!==shown)c[k].textContent=t[k];c[k].style.opacity=o[k]===t[k]?1:a}shown=i}
+// the star that marks the 576 BC conjunction, at 10°41' Taurus
+function star(x,y,r,a){if(a<.002)return;g.save();g.translate(x,y);g.globalAlpha=a;const q=g.createRadialGradient(0,0,0,0,0,r*2.6);q.addColorStop(0,'rgba(255,240,205,.85)');q.addColorStop(.22,'rgba(240,205,130,.38)');q.addColorStop(1,'rgba(232,195,122,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,r*2.6,0,TAU);g.fill();
+ g.fillStyle='#fff6df';for(const [n,l,w] of[[4,1.5,.17],[4,.8,.15]]){g.beginPath();for(let k=0;k<n*2;k++){const u=k*Math.PI/n+(l<1?Math.PI/4:0),d=r*(k%2?w:l);g.lineTo(d*Math.sin(u),-d*Math.cos(u))}g.closePath();g.fill()}g.restore()}
+function draw(s){
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(BG,0,0);g.setTransform(DPR,0,0,DPR,0,0);
+ const cy=H*(VIDEO&&H>W?.545:H>W*1.2?.5:.555),chart=Math.min(W*.94,H*.7),dia=Math.min(W*.8,H*.58),K=dia/(2*RS);
+ const x0=cl(s),e0=.45*x0+.55*(.5-.5*Math.cos(Math.PI*x0)),f0=ease(cl((s-.42)/.55)),f1=ease(cl(s-1)),fb=cl(s-(BI-1)),fs=cl(s-BI),fo=ease(cl(s-BI-1));
+ // world
+ const world=f1;
+ if(world>.002){const u=cl(s-W0,0,M-1),i=Math.min(M-2,Math.floor(u)),e=ease(u-i);
+  // in our own time the view holds still, leaning in a little, while one date fades into the next and then back to June 2027
+  const w=cl(s-W0,G0,N-1),wi=Math.min(N-2,Math.floor(w)),sm=x=>.5-.5*Math.cos(Math.PI*cl((x-.12)/.76));
+  const era=fb>=1?[[J27,1]]:fb>0?[[N-1,1-sm(fb)],[J27,sm(fb)]]:[[wi,1-sm(w-wi)],[wi+1,sm(w-wi)]],lean=cl((s-W0-G0)/(N-G0+1)),K2=K*(1+.07*lean*lean*(3-2*lean));
+  const v=i+e,vi=Math.min(M-2,Math.floor(v)),ve=v-vi;
+  let p;if(vi===0)p=[C[1][0]*ve,C[1][1]*ve];else{const t=mix(POS[vi][1],POS[vi+1][1],ve);p=xy(B*t,t)}
+  let k=K2*(1-.16*Math.sin(Math.PI*e));
+  const fit=Math.min(W*.94/(BBX[1]-BBX[0]+2.6*RS),H*.72/(BBX[3]-BBX[2]+2.6*RS)),mid=[(BBX[0]+BBX[1])/2,(BBX[2]+BBX[3])/2];
+  if(fo){k=Math.exp(mix(Math.log(k),Math.log(fit),fo));const z=(1/k-1/K2)/(1/fit-1/K2);p=[mix(p[0],mid[0],z),mix(p[1],mid[1],z)]}
+  const X=q=>W/2+(q[0]-p[0])*k,Y=q=>cy+(q[1]-p[1])*k;
+  g.save();g.globalAlpha=world*.5;g.translate(W/2-p[0]*k,cy-p[1]*k);g.scale(k,k);g.strokeStyle='#8f9bc4';g.lineWidth=Math.max(.5,1.1/k);g.stroke(TR);g.restore();
+  for(let j=0;j<M;j++){const x=X(C[j]),y=Y(C[j]),r=RS*k;if(x<-r*1.5||x>W+r*1.5||y<-r*1.5||y>H+r*1.5)continue;
+   const near=cl(1-Math.abs(u-j)),al=world*mix(mix(.22,1,ease(near)),1,fo);
+   if(SHAPES[j].g){const q=g.createRadialGradient(x,y,r*.95,x,y,r*1.42);q.addColorStop(0,'rgba(232,195,122,.34)');q.addColorStop(1,'rgba(232,195,122,0)');g.globalAlpha=al;g.fillStyle=q;g.beginPath();g.arc(x,y,r*1.42,0,TAU);g.fill()}
+   g.globalAlpha=al;if(r*2*DPR<230){const z=r*74/70*2;g.drawImage(sprite(j===G0&&fb?J27:j),x-z/2,y-z/2,z,z)}else{g.save();g.translate(x,y);g.scale(k,k);if(j<G0)ring(g,SHAPES[j]);else{rim(g,SHAPES[j]);for(const [n,a] of era)if(a>.002){g.globalAlpha=al*a;inside(g,SHAPES[n])}}g.restore()}}
+  // the star falls from above and comes to rest in Taurus
+  if(fs>0){const q=pt(40.7,RS*.83-4.9),x=X(C[G0])+q[0]*k,y=Y(C[G0])+q[1]*k,R=Math.max(RS*k*.085,Math.min(W,H)*.009),T=cl(fs/.72),h=1-(1-T)**3,x0=W*.95,y0=-R*4,at=t=>[mix(x0,x,t)+Math.sin(Math.PI*t)*W*.06,mix(y0,y,t*t*.35+t*.65)];
+   if(T<1)for(let n=22;n>0;n--){const c=at(Math.max(0,h-n*.011*(1-h*.6)));g.globalAlpha=.3*(1-n/23)*(1-T);g.fillStyle='#f3d9a0';g.beginPath();g.arc(c[0],c[1],R*.55*(1-n/24),0,TAU);g.fill()}
+   const c=at(h),land=Math.sin(Math.PI*cl((fs-.5)/.5));star(c[0],c[1],R*(1+.55*land),1)}}
+ // charts
+ // the opening: images are 1600 units wide; the close-up tile covers 60,740 to 860,1540
+ if(f1<1){const k1=chart/1600*mix(1,dia/chart*1.06,f1),k0=(H>W?Math.min(W,H*.9)/430:H/545)*(1-drift*.12),k=Math.exp(mix(Math.log(k0),Math.log(k1),e0)),q=(1/k-1/k0)/(1/k1-1/k0),px=mix(437,800,q),py=mix(1150,800,q),X=W/2-px*k,Y=mix(H*(H>W?.56:.53),cy,q)-py*k;
+  const put=(n,a,x,y,w)=>{if(a>.002&&IM[n].naturalWidth){g.globalAlpha=a;g.drawImage(IM[n],X+x*k,Y+y*k,w*k,w*k)}};
+  g.save();g.beginPath();g.arc(X+800*k,Y+800*k,797*k,0,TAU);g.clip();put('chart-576bc-trio',1-f1,0,0,1600);put('chart-576bc',(1-f0)*(1-f1),0,0,1600);if(k*DPR>1.1)put('chart-576bc-close',(1-f0)*cl((k*DPR-1.1)*3),60,740,800);g.restore()}
+ // soft shade behind the words while the close-up fills the screen
+ {const a=1-ease(cl((s-.55)/.45));if(a>.002){const h=H*(VIDEO?.4:.34),q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(5,7,26,.94)');q.addColorStop(.55,'rgba(5,7,26,.8)');q.addColorStop(1,'rgba(5,7,26,0)');g.globalAlpha=a;g.fillStyle=q;g.fillRect(0,0,W,h)}}
+ g.globalAlpha=1;caption(s);$('line').style.width=s/LAST*100+'%'}
+// movement
+let cur=0,from=0,to=0,t0=0,dur=0,raf=0,playing=false,timer=0;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const span=(a,b)=>calm?1:(Math.max(a,b)<=W0?3200:Math.max(a,b)>=BI?(Math.max(a,b)===LAST?7000:5000):2600)*Math.max(1,Math.abs(b-a)*.7);
+function tick(n){const x=dur?cl((n-t0)/dur):1;cur=mix(from,to,x);draw(cur);if(x<1)raf=requestAnimationFrame(tick);else{raf=0;if(playing){to<LAST?timer=setTimeout(()=>go(1),to<2?2600:to>=BI-8?2200:1100):play(false)}}}
+// a slow drift keeps the opening alive until the first click
+let d0=0;function idle(n){if(cur>0||to>0||calm)return;d0=d0||n;drift=1-Math.exp(-(n-d0)/9000);draw(0);requestAnimationFrame(idle)}
+function go(d){clearTimeout(timer);to=cl(to+d,0,LAST);if(to===cur)return;from=cur;t0=performance.now();dur=span(from,to);if(!raf)raf=requestAnimationFrame(tick)}
+const ICON={on:'M8 5v14M16 5v14',off:'M8 5l11 7-11 7z'};
+function play(v){playing=v;clearTimeout(timer);$('play').querySelector('path').setAttribute('d',v?ICON.on:ICON.off);$('play').setAttribute('aria-label',v?'Pause':'Play');if(v){if(to===LAST){cur=from=to=0;draw(0)}timer=setTimeout(()=>go(1),600)}}
+$('next').onclick=()=>{play(false);go(1)};$('back').onclick=()=>{play(false);go(-1)};$('play').onclick=()=>play(!playing);
+cv.onclick=e=>{play(false);go(e.clientX<W*.3?-1:1)};
+addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowRight'||k==='PageDown'||(k===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();play(false);go(1)}else if(k==='ArrowLeft'||k==='PageUp'){play(false);go(-1)}else if(k==='Home'){play(false);go(-LAST)}else if(k==='End'){play(false);go(LAST)}else if(k==='p')play(!playing)});
+addEventListener('resize',()=>{size();draw(cur)});
+// the Reel: seconds for each step, same scenes
+const SEC_=STEPS.slice(1).map((_,i)=>i===0?9:i===1?5:i+1===BI?3.9:i+1===BI+1?6:i+1===LAST?9:i+1>=BI-8?3.3:/Our Triangle/.test(STEPS[i+1][1]+STEPS[i][1])?2.8:2.05);
+const at=t=>{let i=0;while(i<SEC_.length&&t>=SEC_[i])t-=SEC_[i++];return i+(i<SEC_.length?t/SEC_[i]:0)};
+size();draw(0);if(!VIDEO)load.then(()=>requestAnimationFrame(idle));window.journey={draw:s=>{cur=from=to=s;draw(s)},LAST,BI,W0,N,STEPS,at,total:SEC_.reduce((a,b)=>a+b)+4.5,ready:Promise.all([load,document.fonts.load('700 40px CG'),document.fonts.load('italic 600 30px CG'),document.fonts.load('16px Inter')]).then(()=>draw(cur))};
+}</script></body></html>
