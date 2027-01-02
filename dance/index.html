@@ -23,14 +23,17 @@ body.video #cap{top:11.5vh}body.video #bar{bottom:14.5vh}
 button{width:48px;height:48px;border-radius:50%;border:1px solid #e8c37a66;background:#0a0e28b0;color:#e8c37a;padding:0;display:grid;place-items:center;cursor:pointer}
 button:focus-visible{outline:2px solid #e8c37a;outline-offset:3px}button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #line{position:fixed;left:0;bottom:0;height:2px;background:#e8c37a;opacity:.7;width:0}
+/* the one solid gold button: easy to spot, with words where there is room */
+#snd{width:auto;border-radius:24px;padding:0 18px 0 14px;display:flex;align-items:center;gap:9px;background:#e8c37a;color:#14182c;border-color:#e8c37a;font:400 16px/1 Inter,Arial,sans-serif;white-space:nowrap}#snd svg{width:23px;height:23px}#snd span{min-width:5.3em;text-align:left}
+@media(max-width:560px){#bar{gap:8px}#bar button:not(#snd){width:46px;height:46px}#snd{height:46px;padding:0 11px 0 9px;gap:6px;font-size:13px;line-height:1.15;white-space:normal}#snd svg{width:20px;height:20px}#snd span{width:min-content;min-width:2.8em}}@media(max-width:375px){#bar{gap:6px}#bar button:not(#snd){width:44px}}
 .video #bar button,.video #line{display:none}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="ad"><span>Travel the spiral at your own pace</span><b>Free at Earthstrology.com/dance</b></div>
 <div id="deg"></div>
-<div id="music">Music by Erik Deutsch with Gemini Brett<br>Song of the Soul · ChartSong.com</div>
+<div id="music">Music: “Moon Man” by Erik Deutsch<br>Song of the Soul · ChartSong.com</div>
 <div id="cap" aria-live="polite"><h1>576 BC</h1><h2>The Seed</h2><p></p></div>
-<div id="bar"><img id="gb" src="gb.png" alt="Gemini Brett"><button id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><img id="es" src="es.png" alt="Earthstrology"></div><div id="line"></div>
+<div id="bar"><img id="gb" src="gb.png" alt="Gemini Brett"><button id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button id="snd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/></svg><span>Hear Music</span></button><img id="es" src="es.png" alt="Earthstrology"></div><div id="line"></div>
 <script src="data.js"></script>
 <script>{
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),VIDEO=/video/.test(location.hash);
@@ -141,22 +144,29 @@ let cur=-1,from=-1,to=-1,t0=0,dur=0,raf=0,playing=false,timer=0;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const span=(a,b)=>calm?1:(Math.min(a,b)<0?5600:Math.max(a,b)<=W0?3400:Math.max(a,b)>=BI?(Math.max(a,b)===LAST?7000:5000):2600)*Math.max(1,Math.abs(b-a)*.7);
 const rest=i=>i<2?2600:i>=BI-8?2200:1100;
-// the music plays only while the journey plays by itself. It follows the step, so its ending always meets the last scene and then rings out
-const song=new Audio();song.preload='none';song.src='song.mp3';let fade=0;
-const when=i=>{let t=0;for(let k=-1;k<i;k++)t+=span(k,k+1)+(k<0?600:rest(k));return t/1000};
-function sing(v){clearInterval(fade);
- if(v){const t=when(to);if(Math.abs(song.currentTime-t)>2.5)song.currentTime=t;song.volume=t?0:1;const p=song.play();if(p)p.then(()=>document.body.classList.add('heard'),()=>{});if(t){let v=0;fade=setInterval(()=>{v+=.05;song.volume=Math.min(1,v);if(v>=1)clearInterval(fade)},60)}}
- else if(!song.paused){let v=song.volume;fade=setInterval(()=>{v-=.04;song.volume=Math.max(0,v);if(v<=0){clearInterval(fade);song.pause()}},50)}} // iPhones ignore volume, so count it ourselves
-function tick(n){const x=dur?cl((n-t0)/dur):1;cur=mix(from,to,x);draw(cur);if(x<1)raf=requestAnimationFrame(tick);else{raf=0;if(playing){to<LAST?timer=setTimeout(()=>go(1),rest(to)):play(false,true)}}}
+// the music starts with Play or the sound button, then repeats through every tap until the sound button turns it off
+const song=new Audio();song.preload='none';song.src='song.mp3';song.loop=true;let on=false,hush=false,fade=0;
+const WAVES='M4 9v6h4l5 4V5L8 9zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',MUTE='M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5';
+function show(){$('snd').querySelector('path').setAttribute('d',on?WAVES:MUTE);$('snd').querySelector('span').textContent=on?'Hush Music':'Hear Music'}
+function sing(v){clearInterval(fade);on=v;show();
+ if(v){song.loop=true;song.volume=1;const p=song.play();if(p)p.then(()=>document.body.classList.add('heard'),()=>{on=false;show()})}
+ else{let n=song.volume;fade=setInterval(()=>{n-=.05;song.volume=Math.max(0,n);if(n<=0){clearInterval(fade);song.pause()}},40)}} // iPhones ignore volume, so count it ourselves
+song.onended=()=>{on=false;show()};
+$('snd').onclick=()=>{hush=on;sing(!on)};
+// playing by itself takes 7:20, the song twice through: slower moves (SL) and longer looks (HOLD). Taps keep their own quicker pace
+const SL=1.5,SONG2=437000;let HOLD=0;
+{let m=600,h=0;for(let k=-1;k<LAST;k++){m+=span(k,k+1)*SL;if(k>=0)h+=rest(k)}HOLD=Math.max(1,(SONG2-m)/h)}
+const stay=i=>rest(i)*HOLD;
+function tick(n){const x=dur?cl((n-t0)/dur):1;cur=mix(from,to,x);draw(cur);if(x<1)raf=requestAnimationFrame(tick);else{raf=0;if(playing){to<LAST?timer=setTimeout(()=>go(1),stay(to)):play(false,true)}}}
 // a slow drift keeps the opening alive until the first click
 let d0=0;function idle(n){if(cur>-1||to>-1||calm)return;d0=d0||n;drift=1-Math.exp(-(n-d0)/9000);draw(-1);requestAnimationFrame(idle)}
-function go(d){clearTimeout(timer);to=cl(to+d,-1,LAST);if(to===cur)return;from=cur;t0=performance.now();dur=span(from,to);if(!raf)raf=requestAnimationFrame(tick)}
+function go(d){clearTimeout(timer);to=cl(to+d,-1,LAST);if(to===cur)return;from=cur;t0=performance.now();dur=span(from,to)*(playing?SL:1);if(!raf)raf=requestAnimationFrame(tick)}
 const ICON={on:'M8 5v14M16 5v14',off:'M8 5l11 7-11 7z'};
-function play(v,end){playing=v;clearTimeout(timer);$('play').querySelector('path').setAttribute('d',v?ICON.on:ICON.off);$('play').setAttribute('aria-label',v?'Pause':'Play');if(v){if(to===LAST){cur=from=to=-1;draw(-1)}timer=setTimeout(()=>go(1),600)}if(!end)sing(v)}
+function play(v,end){playing=v;clearTimeout(timer);$('play').querySelector('path').setAttribute('d',v?ICON.on:ICON.off);$('play').setAttribute('aria-label',v?'Pause':'Play');if(v){if(to===LAST){cur=from=to=-1;draw(-1)}timer=setTimeout(()=>go(1),600)}if(v){song.loop=true;if(!on&&!hush)sing(true)}else if(end)song.loop=false}
 $('next').onclick=()=>{play(false);go(1)};$('back').onclick=()=>{play(false);go(-1)};$('play').onclick=()=>play(!playing);
 cv.onclick=e=>{play(false);go(e.clientX<W*.3?-1:1)};
 addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowRight'||k==='PageDown'||(k===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();play(false);go(1)}else if(k==='ArrowLeft'||k==='PageUp'){play(false);go(-1)}else if(k==='Home'){play(false);go(-LAST-1)}else if(k==='End'){play(false);go(LAST+1)}else if(k==='p')play(!playing)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){play(false);clearInterval(fade);song.pause()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){play(false);clearInterval(fade);song.pause()}else if(on){const p=song.play();if(p)p.catch(()=>{on=false;show()})}});
 addEventListener('resize',()=>{size();draw(cur)});
 // SH keeps the star on the music: it starts to fall at 155.95 seconds
 const SH=1.9561;
